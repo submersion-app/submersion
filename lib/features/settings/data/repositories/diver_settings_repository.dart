@@ -501,6 +501,7 @@ class DiverSettingsRepository {
                 o2Narcotic: Value(s.o2Narcotic),
                 endLimit: Value(s.endLimit),
                 icdWarningsEnabled: Value(s.icdWarningsEnabled),
+                icdNitrogenRiseLimitBar: Value(s.icdNitrogenRiseLimitBar),
                 defaultNdlSource: Value(s.defaultNdlSource.toInt()),
                 defaultDecoStopSource: Value(s.defaultDecoStopSource.toInt()),
                 defaultTtsSource: Value(s.defaultTtsSource.toInt()),
@@ -1039,6 +1040,7 @@ class DiverSettingsRepository {
       o2Narcotic: Value(settings.o2Narcotic),
       endLimit: Value(settings.endLimit),
       icdWarningsEnabled: Value(settings.icdWarningsEnabled),
+      icdNitrogenRiseLimitBar: Value(settings.icdNitrogenRiseLimitBar),
       defaultNdlSource: Value(settings.defaultNdlSource.toInt()),
       defaultDecoStopSource: Value(settings.defaultDecoStopSource.toInt()),
       defaultTtsSource: Value(settings.defaultTtsSource.toInt()),
@@ -1397,6 +1399,7 @@ class DiverSettingsRepository {
       o2Narcotic: row.o2Narcotic,
       endLimit: row.endLimit,
       icdWarningsEnabled: row.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar: row.icdNitrogenRiseLimitBar,
       defaultNdlSource: MetricDataSource.fromInt(row.defaultNdlSource),
       defaultDecoStopSource: MetricDataSource.fromInt(
         row.defaultDecoStopSource,

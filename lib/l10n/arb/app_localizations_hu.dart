@@ -20660,6 +20660,44 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Környezeti nyomás a váltásnál';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'A belélegzett nitrogén $rise barral nő a kiválasztott nyomáson; heurisztikus határérték: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'A nitrogénnövekedés heurisztikus határértéke túllépve: $rise bar a kiválasztott nyomáson; határérték: $limit bar. Ez tervezési heurisztika, nem biztonsági küszöb.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD ötödök szabálya: $from → $to, $depth méteren; nitrogén +$nitrogen%, hélium −$helium% (idő $runtime mp).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD nitrogénnövekedési heurisztika: $from → $to, $depth méteren; a nitrogén $rise értékkel nő, meghaladva a(z) $limit határt (idő $runtime mp).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'Az ICD-értékelés ki van kapcsolva a Beállítások > Dekompresszió menüben.';
 
@@ -30178,6 +30216,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'ICD-figyelmeztetések engedélyezve';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'ICD nitrogénemelkedési határérték';
+
+  @override
   String get settings_conflict_field_endLongitude => 'Végpont hosszúsága';
 
   @override
@@ -33912,6 +33954,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'Az ötödszabály szerinti értékelést jeleníti meg az ICD-kalkulátorban és a profil ellendiffúziós rétegén, amikor héliumban gazdagabb gázról nitrogénben gazdagabb gázra váltunk.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'A nitrogénnyomás emelkedésének küszöbe';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Tájékoztató küszöbérték a nitrogén parciális nyomásának gázváltáskor becsült emelkedéséhez.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS-számítás';

@@ -32,6 +32,7 @@ import 'package:submersion/features/planner/domain/services/diluent_switch_time.
 import 'package:submersion/features/planner/domain/services/issue_onset.dart';
 import 'package:submersion/features/planner/domain/services/esot_issue.dart';
 import 'package:submersion/features/planner/domain/services/otu_issue.dart';
+import 'package:submersion/features/planner/domain/services/icd_plan_advisories.dart';
 import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
@@ -114,6 +115,15 @@ class PlanEngineConfig extends Equatable {
 
   final int cnsWarningThreshold;
   final bool o2Narcotic;
+
+  /// Whether the shared ICD advisories are shown. They are heuristic
+  /// reminders only and never affect plan validity or gas selection.
+  final bool icdWarningsEnabled;
+
+  /// Depth-aware inspired-nitrogen rise heuristic, in bar. The default is the
+  /// explicitly identified 0.5 bar BSAC planning heuristic; it is not a
+  /// physiological threshold.
+  final double icdNitrogenRiseLimitBar;
 
   /// END above which a segment raises [PlanIssueType.endExceeded]. Sourced
   /// from the diver's Settings END limit (issue #1499).
@@ -242,6 +252,10 @@ class PlanEngineConfig extends Equatable {
     this.ccrAscentSetpointStages = const [],
     this.cnsWarningThreshold = 80,
     this.o2Narcotic = true,
+    // Match the default diver preference. The settings mapper passes an
+    // explicit false when the diver has turned these advisories off.
+    this.icdWarningsEnabled = true,
+    this.icdNitrogenRiseLimitBar = 0.5,
     this.endLimitMeters = 30.0,
     this.bestMixEndMeters = 30.0,
     this.otuLimit = OtuRun.singleDayLimit,
@@ -299,6 +313,8 @@ class PlanEngineConfig extends Equatable {
     ccrAscentSetpointStages,
     cnsWarningThreshold,
     o2Narcotic,
+    icdWarningsEnabled,
+    icdNitrogenRiseLimitBar,
     endLimitMeters,
     bestMixEndMeters,
     otuLimit,
@@ -355,6 +371,8 @@ class PlanEngineConfig extends Equatable {
     List<SetpointStage>? ccrAscentSetpointStages,
     int? cnsWarningThreshold,
     bool? o2Narcotic,
+    bool? icdWarningsEnabled,
+    double? icdNitrogenRiseLimitBar,
     double? endLimitMeters,
     double? bestMixEndMeters,
     double? otuLimit,
@@ -415,6 +433,9 @@ class PlanEngineConfig extends Equatable {
           ccrAscentSetpointStages ?? this.ccrAscentSetpointStages,
       cnsWarningThreshold: cnsWarningThreshold ?? this.cnsWarningThreshold,
       o2Narcotic: o2Narcotic ?? this.o2Narcotic,
+      icdWarningsEnabled: icdWarningsEnabled ?? this.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar:
+          icdNitrogenRiseLimitBar ?? this.icdNitrogenRiseLimitBar,
       endLimitMeters: endLimitMeters ?? this.endLimitMeters,
       bestMixEndMeters: bestMixEndMeters ?? this.bestMixEndMeters,
       otuLimit: otuLimit ?? this.otuLimit,
@@ -495,6 +516,8 @@ class PlanEngineConfig extends Equatable {
         hasCustomValue: plan.maxO2DepthMeters != null,
       ),
       o2Narcotic: plan.o2Narcotic,
+      icdWarningsEnabled: plan.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar: plan.icdNitrogenRiseLimitBar,
       bestMixEndMeters: plan.bestMixEndMeters,
       buddyFactor: plan.sacFactor,
       descentRate: plan.descentRate,
@@ -1464,6 +1487,14 @@ class PlanEngine {
       ),
     ], cutDepths: setpointChangeDepthsFor(plan, config));
 
+    final icdIssues = icdPlanAdvisories(
+      scheduleRows,
+      environment: environment,
+      loopRows: plan.mode == domain.PlanMode.ccr ? scheduleRows : const [],
+      warningsEnabled: config.icdWarningsEnabled,
+      nitrogenRiseLimitBar: config.icdNitrogenRiseLimitBar,
+    );
+
     return PlanOutcome(
       runtimeSeconds: totalRuntime,
       maxDepth: maxDepth,
@@ -1482,7 +1513,7 @@ class PlanEngine {
         plan.startEsot.dose,
         (sum, step) => sum + step.amount,
       ),
-      issues: issues,
+      issues: [...issues, ...icdIssues],
       endTissue: state as BuhlmannState,
       tissueTimeline: timeline,
       surfacedTissue: surfaced,

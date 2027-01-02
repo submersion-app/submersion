@@ -27,7 +27,7 @@ void main() {
         threshold: 1.4,
       );
       expect(a, equals(b));
-      expect(a.props, hasLength(11));
+      expect(a.props, hasLength(14));
       // The donor and partner an overhead shortfall names (#5534) take part
       // in equality.
       expect(

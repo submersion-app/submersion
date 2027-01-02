@@ -20614,6 +20614,44 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Omgevingsdruk bij de gaswissel';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'De ingeademde stikstof stijgt $rise bar bij de geselecteerde druk; heuristische limiet: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Heuristische limiet voor stikstofstijging overschreden: $rise bar bij de geselecteerde druk; limiet: $limit bar. Dit is een planningsheuristiek, geen veiligheidsdrempel.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD-vijfde-regel: $from → $to op $depth; stikstof +$nitrogen%, helium −$helium% (verstreken tijd ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD-heuristiek voor stikstofstijging: $from → $to op $depth; stikstof stijgt $rise, boven de limiet $limit (verstreken tijd ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'De ICD-beoordeling is uitgeschakeld in Instellingen > Decompressie.';
 
@@ -30133,6 +30171,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'ICD-waarschuwingen ingeschakeld';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'ICD-stikstofstijgingslimiet';
+
+  @override
   String get settings_conflict_field_endLongitude =>
       'Lengtegraad aan het einde';
 
@@ -33881,6 +33923,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'Toont in de ICD-rekenmachine en in de tegendiffusielaag van het profiel een beoordeling volgens de vijfde-regel bij het overschakelen van een heliumrijker naar een stikstofrijker gas.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Drempel voor stijging van de stikstofdruk';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Indicatieve drempel voor de geschatte stijging van de partiële stikstofdruk bij een gaswissel.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS-berekening';

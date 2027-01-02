@@ -674,6 +674,10 @@ class DivePlanState extends Equatable {
   /// app-wide setting. Mirrors [DivePlan.o2Narcotic].
   final bool? o2Narcotic;
 
+  /// The saved plan's ICD advisory settings, captured for reproducibility.
+  final bool? icdWarningsEnabled;
+  final double? icdNitrogenRiseLimitBar;
+
   /// Diver-authored minimum hold time in seconds, keyed by whole-metre stop
   /// depth. Mirrors [DivePlan.stopMinimums]; wired into the engine via
   /// [SchedulePolicy.minStopSecondsByDepth] rather than baking a fixed stop
@@ -798,6 +802,8 @@ class DivePlanState extends Equatable {
     this.hypercapniaExplicitlyOff = false,
     this.bestMixEndMeters,
     this.o2Narcotic,
+    this.icdWarningsEnabled,
+    this.icdNitrogenRiseLimitBar,
     this.stopMinimums = const {},
     this.annotations = const [],
     this.equipmentIds = const [],
@@ -948,6 +954,8 @@ class DivePlanState extends Equatable {
     bool clearBestMixEndMeters = false,
     bool? o2Narcotic,
     bool clearO2Narcotic = false,
+    bool? icdWarningsEnabled,
+    double? icdNitrogenRiseLimitBar,
     Map<int, int>? stopMinimums,
     List<PlanAnnotation>? annotations,
     List<String>? equipmentIds,
@@ -1115,6 +1123,9 @@ class DivePlanState extends Equatable {
           ? null
           : (bestMixEndMeters ?? this.bestMixEndMeters),
       o2Narcotic: clearO2Narcotic ? null : (o2Narcotic ?? this.o2Narcotic),
+      icdWarningsEnabled: icdWarningsEnabled ?? this.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar:
+          icdNitrogenRiseLimitBar ?? this.icdNitrogenRiseLimitBar,
       stopMinimums: stopMinimums ?? this.stopMinimums,
       annotations: annotations ?? this.annotations,
       equipmentIds: equipmentIds ?? this.equipmentIds,
@@ -1203,6 +1214,8 @@ class DivePlanState extends Equatable {
     hypercapniaExplicitlyOff,
     bestMixEndMeters,
     o2Narcotic,
+    icdWarningsEnabled,
+    icdNitrogenRiseLimitBar,
     stopMinimums,
     annotations,
     equipmentIds,

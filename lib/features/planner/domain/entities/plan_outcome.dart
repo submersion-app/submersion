@@ -80,6 +80,13 @@ enum PlanIssueType {
   noUsableGas,
   diluentModExceeded,
 
+  /// Advisory only: a gas transition breaks the shared rule-of-fifths check.
+  icdRuleOfFifths,
+
+  /// Advisory only: inspired nitrogen rises above the configured planning
+  /// heuristic at a gas transition.
+  icdNitrogenRise,
+
   /// A CCR ascent setpoint stage the loop cannot hold where it is breathed
   /// (#5923): above the most the loop reaches there (pure O2 at that depth,
   /// less water vapour), or below what the diluent alone gives. A warning
@@ -211,6 +218,11 @@ class PlanIssue extends Equatable {
   final double? value;
   final double? threshold;
 
+  /// Gas labels and the secondary helium value used by localized ICD issues.
+  final String? icdFromGas;
+  final String? icdToGas;
+  final double? icdSecondaryValue;
+
   /// The people the issue is about, where the message must name them to be
   /// acted on: the donor and partner of an overhead shortfall.
   final List<PlanIssuePerson> people;
@@ -226,6 +238,9 @@ class PlanIssue extends Equatable {
     this.gasMix,
     this.value,
     this.threshold,
+    this.icdFromGas,
+    this.icdToGas,
+    this.icdSecondaryValue,
     this.people = const [],
   });
 
@@ -241,6 +256,9 @@ class PlanIssue extends Equatable {
     gasMix,
     value,
     threshold,
+    icdFromGas,
+    icdToGas,
+    icdSecondaryValue,
     people,
   ];
 }

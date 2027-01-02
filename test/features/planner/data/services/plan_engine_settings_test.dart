@@ -129,6 +129,16 @@ void main() {
       expect(c.pscrVo2Lpm, 0.9);
     });
 
+    test('honors a disabled ICD advisory and the saved threshold', () {
+      final config = planEngineConfigFromSettings(
+        const AppSettings(
+          icdWarningsEnabled: false,
+          icdNitrogenRiseLimitBar: 0.75,
+        ),
+      );
+      expect(config.icdWarningsEnabled, isFalse);
+      expect(config.icdNitrogenRiseLimitBar, 0.75);
+    });
     test('default settings give the default config', () {
       expect(
         planEngineConfigFromSettings(const AppSettings()),

@@ -20701,6 +20701,44 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Umgebungsdruck beim Wechsel';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'Der inspirierte Stickstoff steigt beim ausgewählten Druck um $rise bar; Richtwert: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Richtwert für den Stickstoffanstieg überschritten: $rise bar beim ausgewählten Druck; Grenzwert: $limit bar. Dies ist ein Planungsrichtwert, kein Sicherheitsgrenzwert.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD-Fünftelregel: $from → $to bei $depth; Stickstoff +$nitrogen %, Helium −$helium % (Laufzeit ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD-Richtwert für den Stickstoffanstieg: $from → $to bei $depth; Stickstoffanstieg $rise über dem Grenzwert $limit (Laufzeit ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'Die ICD-Bewertung ist in Einstellungen > Dekompression ausgeschaltet.';
 
@@ -30257,6 +30295,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'ICD-Warnungen aktiviert';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'ICD-Grenzwert für Stickstoffanstieg';
+
+  @override
   String get settings_conflict_field_endLongitude => 'Längengrad am Ende';
 
   @override
@@ -34015,6 +34057,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'Zeigt im ICD-Rechner und in der Gegendiffusionsanzeige des Tauchprofils eine Bewertung nach der Fünftel-Regel beim Wechsel von einem heliumreicheren zu einem stickstoffreicheren Gas.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Schwellenwert für den Stickstoffanstieg';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Hinweisschwelle für den geschätzten Anstieg des Stickstoffpartialdrucks bei einem Gaswechsel.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS-Berechnung';

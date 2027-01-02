@@ -268,5 +268,10 @@ extension RungsFromV454 on AppDatabase {
     // holds 830, and open PRs claim up to 837 and 850.
     if (from < 840) await _assertDiveComputerBackupColumn();
     if (from < 840) await reportProgress();
+
+    // v846 (issue #6342): per-plan ICD advisory settings. Defaulted, synced
+    // columns; older readers omit them, so the compatibility floor stays put.
+    if (from < 846) await _assertDivePlanIcdColumns();
+    if (from < 846) await reportProgress();
   }
 }

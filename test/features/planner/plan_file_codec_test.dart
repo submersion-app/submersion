@@ -32,6 +32,8 @@ domain.DivePlan _plan() {
     sacBottom: 16.0,
     sacDeco: 13.0,
     reservePressure: 60.0,
+    icdWarningsEnabled: false,
+    icdNitrogenRiseLimitBar: 0.8,
     setpointLow: 0.7,
     setpointHigh: 1.4,
     setpointSwitchDepth: 12.0,
@@ -105,6 +107,8 @@ void main() {
     expect(restored.sacBottom, original.sacBottom);
     expect(restored.sacDeco, original.sacDeco);
     expect(restored.reservePressure, original.reservePressure);
+    expect(restored.icdWarningsEnabled, isFalse);
+    expect(restored.icdNitrogenRiseLimitBar, 0.8);
     expect(restored.setpointHigh, original.setpointHigh);
     expect(restored.setpointSwitchDepth, original.setpointSwitchDepth);
     expect(restored.deviationDepthDelta, original.deviationDepthDelta);
@@ -157,11 +161,18 @@ void main() {
     expect(restored.hypercapniaExplicitlyOff, isTrue);
 
     // A file from before these fields existed imports as "follow Settings".
-    final legacy = subplanFromJson(planToSubplanJson(_plan()));
+    final legacyFile =
+        jsonDecode(planToSubplanJson(_plan())) as Map<String, dynamic>;
+    final legacyPlan = legacyFile['plan'] as Map<String, dynamic>;
+    legacyPlan.remove('icdWarningsEnabled');
+    legacyPlan.remove('icdNitrogenRiseLimitBar');
+    final legacy = subplanFromJson(jsonEncode(legacyFile));
     expect(legacy.ppO2DecoBand1, isNull);
     expect(legacy.maxO2DepthMeters, isNull);
     expect(legacy.hypercapniaAmv, isNull);
     expect(legacy.ppO2DecoBandsExplicitlyOff, isFalse);
+    expect(legacy.icdWarningsEnabled, isNull);
+    expect(legacy.icdNitrogenRiseLimitBar, isNull);
   });
 
   test('the switch-off flag is written only when true and read as false '

@@ -19979,6 +19979,43 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => '切り替え時の周囲圧力';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return '選択した圧力で吸気窒素が$rise bar上昇します。ヒューリスティック上限：$limit bar。';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return '窒素上昇のヒューリスティック上限を超えています：選択した圧力で$rise bar、上限は$limit barです。これは計画用の目安であり、安全限界ではありません。';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICDの5分の1ルール：$depthで$from → $to、窒素 +$nitrogen%、ヘリウム −$helium%（経過時間 $runtime秒）。';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD窒素上昇ヒューリスティック：$depthで$from → $to、窒素上昇 $rise は上限 $limit を超えています（経過時間 $runtime秒）。';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice => 'ICDの評価は「設定」>「減圧」でオフになっています。';
 
   @override
@@ -29020,6 +29057,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_icdWarningsEnabled => 'ICD警告を有効化';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar => 'ICD窒素上昇限界';
+
+  @override
   String get settings_conflict_field_endLongitude => '終了地点の経度';
 
   @override
@@ -32560,6 +32600,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'ヘリウムの多いガスから窒素の多いガスに切り替えるとき、ICD計算機とダイブプロファイルの逆拡散オーバーレイに「5分の1ルール」による評価を表示します。';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit => '窒素分圧の上昇しきい値';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'ガス切り替え時の推定窒素分圧上昇量に対して注意を促すためのしきい値です。';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNSの計算方法';

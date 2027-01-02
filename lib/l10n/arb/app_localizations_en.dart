@@ -20439,6 +20439,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Ambient pressure at the switch';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'Inspired nitrogen rises $rise bar at the selected pressure; heuristic limit: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Nitrogen-rise heuristic exceeded: $rise bar at the selected pressure; limit: $limit bar. This is a planning heuristic, not a safety threshold.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD rule of fifths: $from → $to at $depth; nitrogen +$nitrogen%, helium −$helium% (runtime ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD nitrogen-rise heuristic: $from → $to at $depth; nitrogen rises $rise, above the $limit limit (runtime ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'The ICD assessment is turned off in Settings > Decompression.';
 
@@ -29850,6 +29888,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'ICD warnings enabled';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'ICD nitrogen-rise limit';
+
+  @override
   String get settings_conflict_field_endLongitude => 'End longitude';
 
   @override
@@ -33544,6 +33586,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'Shows a rule-of-fifths assessment in the ICD calculator, and on the dive profile\'s counterdiffusion overlay, when switching from a more helium-rich to a more nitrogen-rich gas.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Nitrogen-rise threshold';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS calculation';
@@ -74184,7 +74234,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_settings_icd_summary =>
-      'The check the app runs on gas switches for counterdiffusion between helium and nitrogen.';
+      'The check the app runs on gas switches for counterdiffusion between helium and nitrogen. The configurable 0.5 bar nitrogen partial-pressure-rise advisory follows BSAC\'s approximately 0.5 bar PN₂ differential guidance at the switch: https://www.bsac.com/advice-and-support/technical-diving/gas-density-tables/';
 
   @override
   String get info_settings_ascent_summary =>

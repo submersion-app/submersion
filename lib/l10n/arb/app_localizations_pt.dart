@@ -20734,6 +20734,43 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => 'Pressão ambiente na troca';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'O nitrogénio inspirado aumenta $rise bar à pressão selecionada; limite heurístico: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Limite heurístico de aumento de nitrogénio excedido: $rise bar à pressão selecionada; limite: $limit bar. Isto é uma heurística de planeamento, não um limiar de segurança.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'Regra dos quintos do ICD: $from → $to a $depth; nitrogénio +$nitrogen%, hélio −$helium% (tempo ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'Heurística de aumento de nitrogénio do ICD: $from → $to a $depth; o nitrogénio aumenta $rise, acima do limite $limit (tempo ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'A avaliação de ICD está desativada em Configurações > Descompressão.';
 
@@ -30297,6 +30334,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Avisos de ICD ativados';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'Limite de aumento de nitrogênio do ICD';
+
+  @override
   String get settings_conflict_field_endLongitude => 'Longitude final';
 
   @override
@@ -34071,6 +34112,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'Mostra na calculadora de ICD e na camada de contradifusão do perfil uma avaliação pela regra do quinto ao trocar de um gás mais rico em hélio para um mais rico em nitrogênio.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Limite de aumento da pressão parcial de nitrogênio';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Limite de aviso para o aumento estimado da pressão parcial de nitrogênio ao trocar de gás.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'Cálculo de CNS';

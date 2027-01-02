@@ -32527,6 +32527,50 @@ abstract class AppLocalizations {
   /// **'Rule of fifths violated: nitrogen rises {increase}%, the allowed maximum is {max}%.'**
   String gasCalculators_icd_violation(String increase, String max);
 
+  /// No description provided for @gasCalculators_icd_ambientPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambient pressure at the switch'**
+  String get gasCalculators_icd_ambientPressure;
+
+  /// No description provided for @gasCalculators_icd_nitrogenRiseAssessment.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspired nitrogen rises {rise} bar at the selected pressure; heuristic limit: {limit} bar.'**
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit);
+
+  /// No description provided for @gasCalculators_icd_nitrogenRiseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrogen-rise heuristic exceeded: {rise} bar at the selected pressure; limit: {limit} bar. This is a planning heuristic, not a safety threshold.'**
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit);
+
+  /// No description provided for @planner_icd_ruleOfFifths.
+  ///
+  /// In en, this message translates to:
+  /// **'ICD rule of fifths: {from} → {to} at {depth}; nitrogen +{nitrogen}%, helium −{helium}% (runtime {runtime}s).'**
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  );
+
+  /// No description provided for @planner_icd_nitrogenRise.
+  ///
+  /// In en, this message translates to:
+  /// **'ICD nitrogen-rise heuristic: {from} → {to} at {depth}; nitrogen rises {rise}, above the {limit} limit (runtime {runtime}s).'**
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  );
+
   /// No description provided for @gasCalculators_icd_disabledNotice.
   ///
   /// In en, this message translates to:
@@ -47284,6 +47328,12 @@ abstract class AppLocalizations {
   /// **'ICD warnings enabled'**
   String get settings_conflict_field_icdWarningsEnabled;
 
+  /// No description provided for @settings_conflict_field_icdNitrogenRiseLimitBar.
+  ///
+  /// In en, this message translates to:
+  /// **'ICD nitrogen-rise limit'**
+  String get settings_conflict_field_icdNitrogenRiseLimitBar;
+
   /// No description provided for @settings_conflict_field_endLongitude.
   ///
   /// In en, this message translates to:
@@ -53569,6 +53619,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shows a rule-of-fifths assessment in the ICD calculator, and on the dive profile\'s counterdiffusion overlay, when switching from a more helium-rich to a more nitrogen-rich gas.'**
   String get settings_decompression_icdWarnings_subtitle;
+
+  /// No description provided for @settings_decompression_icdNitrogenRiseLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrogen-rise threshold'**
+  String get settings_decompression_icdNitrogenRiseLimit;
+
+  /// No description provided for @settings_decompression_icdNitrogenRiseLimit_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.'**
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle;
 
   /// Title of the CNS calculation method setting tile and its picker dialog.
   ///
@@ -116379,7 +116441,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_settings_icd_summary.
   ///
   /// In en, this message translates to:
-  /// **'The check the app runs on gas switches for counterdiffusion between helium and nitrogen.'**
+  /// **'The check the app runs on gas switches for counterdiffusion between helium and nitrogen. The configurable 0.5 bar nitrogen partial-pressure-rise advisory follows BSAC\'s approximately 0.5 bar PN₂ differential guidance at the switch: https://www.bsac.com/advice-and-support/technical-diving/gas-density-tables/'**
   String get info_settings_icd_summary;
 
   /// No description provided for @info_settings_ascent_summary.

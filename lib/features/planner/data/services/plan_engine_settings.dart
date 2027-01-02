@@ -29,6 +29,8 @@ PlanEngineConfig planEngineConfigFromSettings(AppSettings settings) {
     ccrAscentSetpointStages: settings.ccrAscentSetpointStages,
     cnsWarningThreshold: settings.cnsWarningThreshold,
     o2Narcotic: settings.o2Narcotic,
+    icdWarningsEnabled: settings.icdWarningsEnabled,
+    icdNitrogenRiseLimitBar: settings.icdNitrogenRiseLimitBar,
     endLimitMeters: settings.endLimit,
     pscrRatio: settings.pscrRatio,
     scrInjectionRateLpm: settings.plannerScrInjectionRate,

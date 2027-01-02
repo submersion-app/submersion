@@ -20721,6 +20721,44 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Presión ambiente en el cambio';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'El nitrógeno inspirado aumenta $rise bar a la presión seleccionada; límite heurístico: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Se supera el límite heurístico de aumento de nitrógeno: $rise bar a la presión seleccionada; límite: $limit bar. Es una heurística de planificación, no un umbral de seguridad.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'Regla de quintos ICD: $from → $to a $depth; nitrógeno +$nitrogen %, helio −$helium % (tiempo ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'Heurística de aumento de nitrógeno ICD: $from → $to a $depth; el nitrógeno aumenta $rise, por encima del límite $limit (tiempo ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'La evaluación ICD está desactivada en Configuración > Descompresión.';
 
@@ -30308,6 +30346,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Avisos de ICD activados';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'Límite de aumento de nitrógeno ICD';
+
+  @override
   String get settings_conflict_field_endLongitude => 'Longitud final';
 
   @override
@@ -34098,6 +34140,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'Muestra una evaluación según la regla del quinto en la calculadora ICD y en la capa de contradifusión del perfil al cambiar de un gas más rico en helio a uno más rico en nitrógeno.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Umbral de aumento del nitrógeno';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Umbral orientativo para el aumento estimado de la presión parcial de nitrógeno al cambiar de gas.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'Cálculo de CNS';

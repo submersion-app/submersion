@@ -50,6 +50,7 @@ Map<String, Object?> _contact(EmergencyContact c) => {
 const kSettingUnitKeys = <String, String>{
   'default_tank_volume': 'default_tank_volume_l',
   'default_start_pressure': 'default_start_pressure_bar',
+  'icd_nitrogen_rise_limit_bar': 'icd_nitrogen_rise_limit_bar',
   'pp_o2_max_working': 'pp_o2_max_working_bar',
   'pp_o2_max_deco': 'pp_o2_max_deco_bar',
   'pp_o2_deco_band1': 'pp_o2_deco_band1_bar',

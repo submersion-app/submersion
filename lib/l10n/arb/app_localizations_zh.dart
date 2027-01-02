@@ -19709,6 +19709,43 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => '切换时的环境压力';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return '在所选压力下，吸入氮气上升 $rise bar；启发式限值：$limit bar。';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return '超过氮气上升启发式限值：在所选压力下为 $rise bar，限值为 $limit bar。这是规划启发式指标，不是安全阈值。';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'ICD五分之一规则：在$depth处从$from切换到$to；氮气 +$nitrogen%，氦气 −$helium%（运行时间 $runtime秒）。';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'ICD氮气上升启发式：在$depth处从$from切换到$to；氮气上升 $rise，超过限值 $limit（运行时间 $runtime秒）。';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice => 'ICD评估已在设置 > 减压中关闭。';
 
   @override
@@ -28583,6 +28620,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_icdWarningsEnabled => '已启用ICD警告';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar => 'ICD氮气上升限制';
+
+  @override
   String get settings_conflict_field_endLongitude => '终点经度';
 
   @override
@@ -32074,6 +32114,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       '在从氦气含量较高的气体切换到氮气含量较高的气体时,在ICD计算器和潜水曲线的逆向扩散图层中显示根据五分之一法则得出的评估。';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit => '氮分压升高阈值';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      '切换气体时，用于提示氮分压预计升幅的参考阈值。';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS 计算';

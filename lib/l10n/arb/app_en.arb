@@ -12661,6 +12661,19 @@
       }
     }
   },
+  "gasCalculators_icd_ambientPressure": "Ambient pressure at the switch",
+  "gasCalculators_icd_nitrogenRiseAssessment": "Inspired nitrogen rises {rise} bar at the selected pressure; heuristic limit: {limit} bar.",
+  "gasCalculators_icd_nitrogenRiseWarning": "Nitrogen-rise heuristic exceeded: {rise} bar at the selected pressure; limit: {limit} bar. This is a planning heuristic, not a safety threshold.",
+  "planner_icd_ruleOfFifths": "ICD rule of fifths: {from} → {to} at {depth}; nitrogen +{nitrogen}%, helium −{helium}% (runtime {runtime}s).",
+  "planner_icd_nitrogenRise": "ICD nitrogen-rise heuristic: {from} → {to} at {depth}; nitrogen rises {rise}, above the {limit} limit (runtime {runtime}s).",
+  "@planner_icd_ruleOfFifths": {"placeholders": {"from": {}, "to": {}, "depth": {}, "nitrogen": {}, "helium": {}, "runtime": {}}},
+  "@planner_icd_nitrogenRise": {"placeholders": {"from": {}, "to": {}, "depth": {}, "rise": {}, "limit": {}, "runtime": {}}},
+  "@gasCalculators_icd_nitrogenRiseAssessment": {
+    "placeholders": {"rise": {"type": "String"}, "limit": {"type": "String"}}
+  },
+  "@gasCalculators_icd_nitrogenRiseWarning": {
+    "placeholders": {"rise": {"type": "String"}, "limit": {"type": "String"}}
+  },
   "gasCalculators_icd_disabledNotice": "The ICD assessment is turned off in Settings > Decompression.",
   "gasCalculators_icd_suggestionsTitle": "Make it comply",
   "gasCalculators_icd_suggestionSetHe": "Set He to {he}%",
@@ -18691,6 +18704,7 @@
   "settings_conflict_field_endLatitude": "End latitude",
   "settings_conflict_field_endLimit": "Narcotic depth limit",
   "settings_conflict_field_icdWarningsEnabled": "ICD warnings enabled",
+  "settings_conflict_field_icdNitrogenRiseLimitBar": "ICD nitrogen-rise limit",
   "settings_conflict_field_endLongitude": "End longitude",
   "settings_conflict_field_endMode": "Route end",
   "settings_conflict_field_endTime": "End time",
@@ -19998,6 +20012,8 @@
   "settings_decompression_header_icd": "Isobaric Counterdiffusion",
   "settings_decompression_icdWarnings": "Warn on ICD risk",
   "settings_decompression_icdWarnings_subtitle": "Shows a rule-of-fifths assessment in the ICD calculator, and on the dive profile's counterdiffusion overlay, when switching from a more helium-rich to a more nitrogen-rich gas.",
+  "settings_decompression_icdNitrogenRiseLimit": "Nitrogen-rise threshold",
+  "settings_decompression_icdNitrogenRiseLimit_subtitle": "Advisory threshold for the estimated nitrogen partial-pressure rise during a gas switch.",
   "settings_decompression_cnsMethodTitle": "CNS calculation",
   "settings_decompression_cnsMethodClassic": "NOAA table, stepped (classic)",
   "settings_decompression_cnsMethodClassicDesc": "Charges each 0.1 bar band at its harsher edge. Submersion's original method.",
@@ -43613,7 +43629,7 @@
   "info_settings_oxygenToxicity_summary": "The ppO2 limits and the CNS method used for oxygen figures across the app.",
   "info_settings_dataSources_summary": "Whether NDL, deco stops, TTS, GTR and CNS come from the dive computer or from the app's own calculation.",
   "info_settings_narcosis_summary": "The END limit and how END and MND are worked out across the app.",
-  "info_settings_icd_summary": "The check the app runs on gas switches for counterdiffusion between helium and nitrogen.",
+  "info_settings_icd_summary": "The check the app runs on gas switches for counterdiffusion between helium and nitrogen. The configurable 0.5 bar nitrogen partial-pressure-rise advisory follows BSAC's approximately 0.5 bar PN₂ differential guidance at the switch: https://www.bsac.com/advice-and-support/technical-diving/gas-density-tables/",
   "info_settings_ascent_summary": "Which gases the simulated ascent may switch to when the app works out TTS, the ceiling and stops.",
   "info_settings_safetyRules_summary": "The rules each dive is checked against after it is logged. A rule that is off is never reported.",
   "info_settings_conditionThresholds_summary": "The lines that make a dive count as cold, deep or high-oxygen for service clocks.",

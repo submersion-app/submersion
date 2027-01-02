@@ -1015,6 +1015,8 @@ class DivePlanRepository {
       hypercapniaExplicitlyOff: Value(plan.hypercapniaExplicitlyOff),
       bestMixEndMeters: Value(plan.bestMixEndMeters),
       o2Narcotic: Value(plan.o2Narcotic),
+      icdWarningsEnabled: Value(plan.icdWarningsEnabled),
+      icdNitrogenRiseLimitBar: Value(plan.icdNitrogenRiseLimitBar),
       summaryMaxDepth: summary != null
           ? Value(summary.maxDepth)
           : const Value.absent(),
@@ -1216,6 +1218,8 @@ class DivePlanRepository {
       hypercapniaExplicitlyOff: row.hypercapniaExplicitlyOff,
       bestMixEndMeters: row.bestMixEndMeters,
       o2Narcotic: row.o2Narcotic,
+      icdWarningsEnabled: row.icdWarningsEnabled,
+      icdNitrogenRiseLimitBar: row.icdNitrogenRiseLimitBar,
       equipmentIds: equipmentIds,
       gearProvenance: gearProvenance,
       plannedWeightKg: row.plannedWeightKg,

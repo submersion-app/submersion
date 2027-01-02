@@ -21118,6 +21118,43 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => 'الضغط المحيط عند التبديل';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'يرتفع ضغط النيتروجين المستنشق $rise bar عند الضغط المحدد؛ حد الإرشاد: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'تم تجاوز إرشاد ارتفاع النيتروجين: $rise bar عند الضغط المحدد؛ الحد: $limit bar. هذا إرشاد للتخطيط وليس حدًا للسلامة.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'قاعدة الأخماس لـ ICD: $from ← $to عند $depth؛ ارتفاع النيتروجين +$nitrogen%، والهيليوم −$helium% (الزمن $runtimeث).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'إرشاد ارتفاع النيتروجين لـ ICD: $from ← $to عند $depth؛ يرتفع النيتروجين $rise، متجاوزًا حد $limit (الزمن $runtimeث).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'تقييم ICD معطل في الإعدادات > إزالة الضغط.';
 
@@ -30771,6 +30808,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_icdWarningsEnabled => 'تحذيرات ICD مفعلة';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'حد ارتفاع النيتروجين في ICD';
+
+  @override
   String get settings_conflict_field_endLongitude => 'خط طول النهاية';
 
   @override
@@ -34514,6 +34555,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'يعرض في حاسبة ICD وفي طبقة الانتشار العكسي في مخطط الغوص تقييمًا وفق قاعدة الخُمس عند التبديل من غاز أغنى بالهيليوم إلى غاز أغنى بالنيتروجين.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'عتبة ارتفاع الضغط الجزئي للنيتروجين';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'عتبة إرشادية للارتفاع المقدّر في الضغط الجزئي للنيتروجين عند تبديل غاز التنفس.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'حساب الـ CNS';

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/gas_calculators/domain/icd_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/info/calculator_info.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/icd_calculator_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
@@ -27,6 +30,12 @@ class IcdCalculator extends ConsumerWidget {
     final inputs = ref.watch(icdInputsProvider);
     final warningsEnabled = ref.watch(icdWarningsEnabledProvider);
     final result = ref.watch(icdResultProvider);
+    final ambientPressureBar = ref.watch(icdAmbientPressureProvider);
+    final nitrogenRiseBar = ref.watch(icdNitrogenRiseBarProvider);
+    final nitrogenRiseLimitBar = ref.watch(
+      settingsProvider.select((s) => s.icdNitrogenRiseLimitBar),
+    );
+    final units = ref.watch(unitFormatterProvider);
     final suggestions = ref.watch(icdFixSuggestionsProvider);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -74,12 +83,21 @@ class IcdCalculator extends ConsumerWidget {
                     ref.read(icdHeBProvider.notifier).state = value,
               ),
               const SizedBox(height: 16),
+              _buildAmbientPressure(
+                context,
+                ref,
+                units: units,
+                valueBar: ambientPressureBar,
+              ),
+              const SizedBox(height: 16),
               _buildResultCard(
                 context,
                 ref,
                 textTheme: textTheme,
                 colorScheme: colorScheme,
                 result: result,
+                nitrogenRiseBar: nitrogenRiseBar,
+                nitrogenRiseLimitBar: nitrogenRiseLimitBar,
                 warningsEnabled: warningsEnabled,
                 suggestions: suggestions,
               ),
@@ -170,12 +188,38 @@ class IcdCalculator extends ConsumerWidget {
   // Result card
   // ===========================================================================
 
+  Widget _buildAmbientPressure(
+    BuildContext context,
+    WidgetRef ref, {
+    required UnitFormatter units,
+    required double valueBar,
+  }) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: _buildSliderSection(
+        context,
+        label: context.l10n.gasCalculators_icd_ambientPressure,
+        value: units.convertPressure(valueBar),
+        unit: ' ${units.pressureSymbol}',
+        min: units.convertPressure(1),
+        max: units.convertPressure(6),
+        divisions: 50,
+        fractionDigits: units.settings.pressureUnit == PressureUnit.bar ? 1 : 0,
+        onChanged: (pressure) =>
+            ref.read(icdAmbientPressureProvider.notifier).state = units
+                .pressureToBar(pressure),
+      ),
+    ),
+  );
+
   Widget _buildResultCard(
     BuildContext context,
     WidgetRef ref, {
     required TextTheme textTheme,
     required ColorScheme colorScheme,
     required IcdResult result,
+    required double nitrogenRiseBar,
+    required double nitrogenRiseLimitBar,
     required bool warningsEnabled,
     required IcdFixSuggestions suggestions,
   }) {
@@ -251,6 +295,13 @@ class IcdCalculator extends ConsumerWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            _buildNitrogenRiseAdvisory(
+              context,
+              colorScheme: colorScheme,
+              riseBar: nitrogenRiseBar,
+              limitBar: nitrogenRiseLimitBar,
+            ),
             // Only a violation needs fixing; a caution already complies.
             if (result.severity == IcdSeverity.violation) ...[
               const SizedBox(height: 16),
@@ -293,6 +344,44 @@ class IcdCalculator extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildNitrogenRiseAdvisory(
+    BuildContext context, {
+    required ColorScheme colorScheme,
+    required double riseBar,
+    required double limitBar,
+  }) {
+    final exceeded = riseBar > limitBar + 1e-9;
+    final text = exceeded
+        ? context.l10n.gasCalculators_icd_nitrogenRiseWarning(
+            formatFixedForDisplay(riseBar, 2),
+            formatFixedForDisplay(limitBar, 2),
+          )
+        : context.l10n.gasCalculators_icd_nitrogenRiseAssessment(
+            formatFixedForDisplay(riseBar, 2),
+            formatFixedForDisplay(limitBar, 2),
+          );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          exceeded ? Icons.warning_amber : Icons.info_outline,
+          color: exceeded ? colorScheme.error : colorScheme.onPrimaryContainer,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              color: exceeded
+                  ? colorScheme.error
+                  : colorScheme.onPrimaryContainer,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -392,6 +481,7 @@ class IcdCalculator extends ConsumerWidget {
     required double min,
     required double max,
     required int divisions,
+    int fractionDigits = 0,
     required ValueChanged<double> onChanged,
   }) {
     final scheme = Theme.of(context).colorScheme;
@@ -401,20 +491,26 @@ class IcdCalculator extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Icon(Icons.air, size: 20, color: scheme.primary),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w500,
+            Expanded(
+              child: Row(
+                children: [
+                  Icon(Icons.air, size: 20, color: scheme.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
@@ -422,7 +518,7 @@ class IcdCalculator extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                '${value.toStringAsFixed(0)}$unit',
+                '${value.toStringAsFixed(fractionDigits)}$unit',
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: scheme.onPrimaryContainer,
@@ -433,7 +529,7 @@ class IcdCalculator extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Semantics(
-          label: '$label: ${value.toStringAsFixed(0)}$unit',
+          label: '$label: ${value.toStringAsFixed(fractionDigits)}$unit',
           child: Slider(
             value: value.clamp(min, max),
             min: min,

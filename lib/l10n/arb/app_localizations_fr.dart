@@ -20773,6 +20773,44 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure =>
+      'Pression ambiante au changement';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'L\'azote inspiré augmente de $rise bar à la pression sélectionnée ; limite heuristique : $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'Limite heuristique d\'augmentation de l\'azote dépassée : $rise bar à la pression sélectionnée ; limite : $limit bar. Il s\'agit d\'une heuristique de planification, pas d\'un seuil de sécurité.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'Règle des cinquièmes ICD : $from → $to à $depth ; azote +$nitrogen %, hélium −$helium % (durée ${runtime}s).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'Heuristique d\'augmentation de l\'azote ICD : $from → $to à $depth ; l\'azote augmente de $rise, au-dessus de la limite $limit (durée ${runtime}s).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'L\'évaluation ICD est désactivée dans Paramètres > Décompression.';
 
@@ -30375,6 +30413,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Avertissements ICD activés';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'Limite d’augmentation de l’azote ICD';
+
+  @override
   String get settings_conflict_field_endLongitude => 'Longitude finale';
 
   @override
@@ -34161,6 +34203,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'Affiche une évaluation selon la règle du cinquième dans le calculateur ICD et sur la couche de contre-diffusion du profil lors d\'un passage d\'un gaz plus riche en hélium à un gaz plus riche en azote.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'Seuil de hausse de la pression partielle d’azote';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'Seuil indicatif pour la hausse estimée de la pression partielle d’azote lors d’un changement de gaz.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'Calcul du CNS';

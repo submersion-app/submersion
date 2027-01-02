@@ -572,6 +572,10 @@ class DiverSettings extends Table with DiverSettingsLeadingColumns {
   BoolColumn get showModeledBuoyancy =>
       boolean().withDefault(const Constant(true))();
 
+  /// Maximum allowed inspired-N2 rise for the configurable ICD advisory.
+  RealColumn get icdNitrogenRiseLimitBar =>
+      real().withDefault(const Constant(0.5))();
+
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();

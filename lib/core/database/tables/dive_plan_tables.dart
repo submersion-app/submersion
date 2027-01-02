@@ -225,6 +225,11 @@ class DivePlans extends Table {
   RealColumn get bestMixEndMeters => real().nullable()();
   BoolColumn get o2Narcotic => boolean().nullable()();
 
+  /// ICD advisories captured with the plan so results remain reproducible
+  /// after the diver changes global decompression settings (issue #6342).
+  BoolColumn get icdWarningsEnabled => boolean().nullable()();
+  RealColumn get icdNitrogenRiseLimitBar => real().nullable()();
+
   /// Denormalized list-display summary (no engine run per list row).
   RealColumn get summaryMaxDepth => real().nullable()();
   IntColumn get summaryRuntimeSeconds => integer().nullable()();

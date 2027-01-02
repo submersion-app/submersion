@@ -124,6 +124,8 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'hypercapniaMinutes': plan.hypercapniaMinutes,
   'hypercapniaExplicitlyOff': plan.hypercapniaExplicitlyOff,
   'reservePressure': plan.reservePressure,
+  'icdWarningsEnabled': plan.icdWarningsEnabled,
+  'icdNitrogenRiseLimitBar': plan.icdNitrogenRiseLimitBar,
   'setpointLow': plan.setpointLow,
   'setpointHigh': plan.setpointHigh,
   'setpointSwitchDepth': plan.setpointSwitchDepth,
@@ -512,6 +514,9 @@ domain.DivePlan _importedPlan(
     hypercapniaExplicitlyOff:
         plan['hypercapniaExplicitlyOff'] as bool? ?? false,
     reservePressure: (plan['reservePressure'] as num?)?.toDouble(),
+    icdWarningsEnabled: plan['icdWarningsEnabled'] as bool?,
+    icdNitrogenRiseLimitBar: (plan['icdNitrogenRiseLimitBar'] as num?)
+        ?.toDouble(),
     setpointLow: (plan['setpointLow'] as num?)?.toDouble(),
     setpointHigh: (plan['setpointHigh'] as num?)?.toDouble(),
     setpointSwitchDepth: (plan['setpointSwitchDepth'] as num?)?.toDouble(),

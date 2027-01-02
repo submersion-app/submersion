@@ -20297,6 +20297,43 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get gasCalculators_icd_ambientPressure => 'לחץ הסביבה בעת המעבר';
+
+  @override
+  String gasCalculators_icd_nitrogenRiseAssessment(String rise, String limit) {
+    return 'החנקן הנשאף עולה ב-$rise bar בלחץ שנבחר; גבול היוריסטי: $limit bar.';
+  }
+
+  @override
+  String gasCalculators_icd_nitrogenRiseWarning(String rise, String limit) {
+    return 'חריגה מהגבול היוריסטי לעליית חנקן: $rise bar בלחץ שנבחר; הגבול: $limit bar. זהו כלי תכנון היוריסטי, לא סף בטיחות.';
+  }
+
+  @override
+  String planner_icd_ruleOfFifths(
+    Object from,
+    Object to,
+    Object depth,
+    Object nitrogen,
+    Object helium,
+    Object runtime,
+  ) {
+    return 'כלל החמישיות של ICD: $from → $to בעומק $depth; חנקן +$nitrogen%, הליום −$helium% (זמן $runtime שניות).';
+  }
+
+  @override
+  String planner_icd_nitrogenRise(
+    Object from,
+    Object to,
+    Object depth,
+    Object rise,
+    Object limit,
+    Object runtime,
+  ) {
+    return 'היוריסטיקת עליית החנקן של ICD: $from → $to בעומק $depth; החנקן עולה $rise, מעל הגבול $limit (זמן $runtime שניות).';
+  }
+
+  @override
   String get gasCalculators_icd_disabledNotice =>
       'הערכת ה-ICD כבויה בהגדרות > דקומפרסיה.';
 
@@ -29617,6 +29654,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_icdWarningsEnabled => 'אזהרות ICD מופעלות';
 
   @override
+  String get settings_conflict_field_icdNitrogenRiseLimitBar =>
+      'מגבלת עליית החנקן ב-ICD';
+
+  @override
   String get settings_conflict_field_endLongitude => 'קו אורך בסיום';
 
   @override
@@ -33267,6 +33308,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_decompression_icdWarnings_subtitle =>
       'מציג במחשבון ה-ICD ובשכבת הדיפוזיה הנגדית בפרופיל הערכה לפי כלל החמישית במעבר מגז עשיר יותר בהליום לגז עשיר יותר בחנקן.';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit =>
+      'סף לעלייה בלחץ החלקי של החנקן';
+
+  @override
+  String get settings_decompression_icdNitrogenRiseLimit_subtitle =>
+      'סף להתרעה על העלייה המשוערת בלחץ החלקי של החנקן בעת החלפת גז נשימה.';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'חישוב CNS';
