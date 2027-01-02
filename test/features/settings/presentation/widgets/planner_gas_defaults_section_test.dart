@@ -128,6 +128,7 @@ void main() {
     await tester.pumpWidget(_app(notifier));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Hypercapnia bailout phase'));
     await tester.tap(find.text('Hypercapnia bailout phase'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
@@ -136,6 +137,29 @@ void main() {
     expect(notifier.state.plannerHypercapniaEnabled, isFalse);
     expect(notifier.state.plannerHypercapniaFactor, 4.0);
     expect(notifier.state.plannerHypercapniaMinutes, 5);
+  });
+
+  testWidgets('saving bailout residual and demand margin writes defaults', (
+    tester,
+  ) async {
+    final notifier = MockSettingsNotifier(const AppSettings());
+    await tester.pumpWidget(_app(notifier));
+    await tester.pumpAndSettle();
+
+    Future<void> edit(String label, String value) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), value);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+
+    await edit('Bailout residual pressure', '60');
+    await edit('Additional bailout demand margin', '15');
+
+    expect(notifier.state.plannerBailoutResidualPressure, 60);
+    expect(notifier.state.plannerBailoutDemandMarginPercent, 15);
   });
 
   testWidgets(
