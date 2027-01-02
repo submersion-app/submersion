@@ -16,10 +16,14 @@ dart run build_runner build --delete-conflicting-outputs
 git config core.hooksPath hooks
 ```
 
-The generated `*.g.dart` and `*.mocks.dart` files are gitignored, but they are
-required for whole-repository analysis and the pre-push checks. The setup
-script, `./scripts/setup.sh`, performs the first three setup steps and enables
-the hooks.
+The setup script, `./scripts/setup.sh`, does not initialize submodules. Run
+`git submodule update --init --recursive` separately first in every fresh
+worktree. The script then gets Flutter dependencies, runs code generation, and
+configures the hooks. The generated `*.g.dart` and `*.mocks.dart` files are
+gitignored, but they are required for whole-repository analysis and the
+pre-push checks. Generated localization files under
+`lib/l10n/arb/app_localizations*.dart` are tracked and must be regenerated with
+`flutter gen-l10n` and committed when ARB files change.
 
 Pre-push hooks run formatting, analysis, generated-l10n staleness, and test
 checks. If a push must bypass them, use `git push --no-verify` deliberately and
@@ -59,10 +63,16 @@ record why in the pull request.
 ## General Project Instructions
 
 - Anything displaying units should respect the active diver's unit settings.
+- Build every screen for the whole range of divers it serves: a new diver
+  with 5 dives and an experienced one with 15,000, a 6 m reef dive and a deep
+  trimix dive with stops from 40 m and more. Check lists, charts, labels and
+  layouts at both ends (few and many items, short and long values, phone and
+  desktop width) before calling UI work done. A view that only works for the
+  typical case is not finished.
 - Design records live under `docs/design/`: specs in `docs/design/specs/`,
   implementation plans in `docs/design/plans/`, investigation write-ups in
   `docs/design/findings/`. This overrides the superpowers skills' default
-  location. `scripts/check_docs_links.py` fails CI if the retired
+  location. `scripts/checks/check_docs_links.py` fails CI if the retired
   `docs/superpowers/` or `docs/plans/` folder reappears or is cited from code.
 
 ## Code Conventions
@@ -83,6 +93,9 @@ record why in the pull request.
 - High cohesion, low coupling
 - 200-400 lines typical, 800 max per file
 - Organize by feature/domain, not by type
+- Scripts live in scripts/<purpose>/ (Python, shell) and tool/ (Dart);
+  scripts/README.md indexes every one, and check_scripts_index.py fails CI on
+  a loose or unindexed script
 
 ### 2. Code Style
 
