@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/router/track_locations.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
@@ -74,7 +75,7 @@ class QuickActionsCard extends StatelessWidget {
               child: FilledButton.tonalIcon(
                 // A fresh start, like the hub's Dive Planner row (#5872).
                 onPressed: () => openNewDivePlan(context),
-                icon: const Icon(Icons.edit_calendar),
+                icon: const Icon(SubmersionIcons.divePlanner),
                 label: Text(context.l10n.planning_card_divePlanner_title),
               ),
             ),
