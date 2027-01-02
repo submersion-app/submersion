@@ -24,7 +24,10 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// What the layers drawn around a site put in its mark, inside to outside.
-const List<SiteAnchoredSource> kSiteAnchoredSources = [SeasonsSource()];
+const List<SiteAnchoredSource> kSiteAnchoredSources = [
+  SeasonsSource(),
+  BuddiesSource(),
+];
 
 /// The marks of the layers drawn around a site (issue #6412): one marker
 /// for every site the Sites layer draws, in its order and with its merge

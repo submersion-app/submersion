@@ -1,13 +1,21 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/insights/domain/map/map_ring_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_layer.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_app.dart';
 
 /// Fixtures for the layers drawn around a site (issue #6412).
 
@@ -36,6 +44,7 @@ List<Object> ringOverrides({
   required List<SiteMapAggregate> sites,
   required Set<String> on,
   Map<String, List<int>>? months,
+  MapBuddies? buddies,
 }) => [
   siteMapAggregatesProvider.overrideWith((ref) async => sites),
   enabledInsightsMapLayersProvider.overrideWith((ref) => on),
@@ -43,6 +52,7 @@ List<Object> ringOverrides({
     mapSeasonsProvider.overrideWith(
       (ref) async => MapSeasons(diverId: null, bySite: months),
     ),
+  if (buddies != null) mapBuddiesProvider.overrideWith((ref) async => buddies),
 ];
 
 Finder get ringMarks => find.byType(SiteAnchoredMark);
@@ -65,3 +75,46 @@ Finder ringMarkOf(String id) => find.byWidgetPredicate(
   (w) =>
       w is SiteAnchoredMark && w.siteIds.length == 1 && w.siteIds.single == id,
 );
+
+/// Taps "View dives" on [layer]'s card for [selection], over the real
+/// repository, and returns the dives the list was opened on.
+Future<List<String>?> openedFromCard(
+  WidgetTester tester,
+  InsightsMapLayer layer,
+  InsightsMapSelection selection, {
+  List<Object> overrides = const [],
+}) async {
+  tester.view.physicalSize = const Size(900, 1200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, _) =>
+            Scaffold(body: layer.buildCardFor(context, selection)),
+      ),
+      GoRoute(path: '/dives', builder: (_, _) => const Text('dive list')),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    testAppRouter(
+      router: router,
+      locale: const Locale('en'),
+      overrides: [...await getBaseOverrides(), ...overrides],
+    ),
+  );
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  final container = ProviderScope.containerOf(
+    tester.element(find.text('View dives')),
+  );
+  await tester.tap(find.text('View dives'));
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(find.text('dive list'), findsOneWidget);
+  return container.read(diveFilterProvider).diveIds;
+}
