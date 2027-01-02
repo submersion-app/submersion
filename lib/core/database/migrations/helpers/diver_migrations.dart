@@ -564,7 +564,7 @@ extension DiverMigrations on AppDatabase {
     }
   }
 
-  /// v793: per-plan ICD advisory settings, captured with the saved plan so
+  /// v797: per-plan ICD advisory settings, captured with the saved plan so
   /// recomputing it later does not depend on changed diver settings.
   Future<void> _assertDivePlanIcdColumns() async {
     final cols = await customSelect("PRAGMA table_info('dive_plans')").get();

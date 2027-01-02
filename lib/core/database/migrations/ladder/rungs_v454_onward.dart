@@ -242,9 +242,9 @@ extension RungsFromV454 on AppDatabase {
     if (from < 790) await _assertShowModeledBuoyancyColumn();
     if (from < 790) await reportProgress();
 
-    // v793 (issue #6342): per-plan ICD advisory settings. Defaulted, synced
+    // v797 (issue #6342): per-plan ICD advisory settings. Defaulted, synced
     // columns; older readers omit them, so the compatibility floor stays put.
-    if (from < 793) await _assertDivePlanIcdColumns();
-    if (from < 793) await reportProgress();
+    if (from < 797) await _assertDivePlanIcdColumns();
+    if (from < 797) await reportProgress();
   }
 }

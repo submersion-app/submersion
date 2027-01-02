@@ -205,9 +205,9 @@ class IcdCalculator extends ConsumerWidget {
         max: units.convertPressure(6),
         divisions: 50,
         fractionDigits: units.settings.pressureUnit == PressureUnit.bar ? 1 : 0,
-        onChanged: (pressure) => ref
-            .read(icdAmbientPressureProvider.notifier)
-            .state = units.pressureToBar(pressure),
+        onChanged: (pressure) =>
+            ref.read(icdAmbientPressureProvider.notifier).state = units
+                .pressureToBar(pressure),
       ),
     ),
   );
