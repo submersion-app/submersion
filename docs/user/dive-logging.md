@@ -400,9 +400,10 @@ data, or for weather you entered entirely yourself.
 
 The same question comes up when a dive's time changes in another way: when
 another computer's recording becomes the primary one (by **Set as primary**, by
+[**Set primary source**](#selecting-and-bulk-editing) for several dives, by
 editing its profile, or by removing the primary recording), and when an Apple
-Health import corrects dives an older version saved at the wrong hour. An import
-asks once for all the dives it corrected.
+Health import corrects dives an older version saved at the wrong hour. A change
+to several dives asks once for all of them.
 
 If you changed weather fields in the same edit, Submersion does not ask and only
 fills the empty fields. Planned dives are never fetched for. To fill the weather
