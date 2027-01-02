@@ -1,0 +1,122 @@
+import 'package:equatable/equatable.dart';
+import 'package:flutter/widgets.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+
+/// The layers of the Insights map drawn around a site rather than beside
+/// it (issue #6412), by their ids in the catalogue.
+const String kSeasonsLayerId = 'seasons';
+const String kBuddiesLayerId = 'buddies';
+const String kCurrentLayerId = 'current';
+const String kWindLayerId = 'wind';
+
+/// Inside to outside, which is also lowest draw order first.
+const List<String> kSiteAnchoredLayerIds = [
+  kSeasonsLayerId,
+  kBuddiesLayerId,
+  kCurrentLayerId,
+  kWindLayerId,
+];
+
+/// How thick a ring is, and the gap between one band and the next.
+const double kSiteRingThickness = 7;
+const double kSiteRingGap = 2;
+
+/// An arrow from its tail to its tip, and how far beside its bearing's ray
+/// it rides: Current to the left of the way it points and Wind to the
+/// right, always, so the two never stack and neither jumps when the other
+/// is switched.
+const double kSiteArrowLength = 16;
+const double kSiteArrowLane = 5;
+
+/// Room around the outermost band for outlines and arrow heads.
+const double kSiteMarkPadding = 4;
+
+/// The dot a ring is drawn round while the Sites layer is off.
+const double kSiteCentreDotRadius = 3;
+
+typedef SiteBand = ({double inner, double outer});
+
+/// Where each layer's ink sits around a bubble. A band exists only while
+/// its layer is on: with Seasons off, the Buddies ring hugs the bubble.
+class SiteBands extends Equatable {
+  const SiteBands({
+    required this.bubble,
+    required this.seasons,
+    required this.buddies,
+    required this.arrowStart,
+    required this.outer,
+  });
+
+  final double bubble;
+  final SiteBand? seasons;
+  final SiteBand? buddies;
+
+  /// Where an arrow's tail sits.
+  final double arrowStart;
+
+  /// The outermost ink.
+  final double outer;
+
+  /// The square a marker needs to hold every band.
+  double get extent => 2 * (outer + kSiteMarkPadding);
+
+  @override
+  List<Object?> get props => [bubble, seasons, buddies, arrowStart, outer];
+}
+
+/// The bands around a bubble of [bubbleRadius] with the layers in [on].
+SiteBands siteBands({required double bubbleRadius, required Set<String> on}) {
+  var edge = bubbleRadius;
+  SiteBand? ring(String layerId) {
+    if (!on.contains(layerId)) return null;
+    final inner = edge + kSiteRingGap;
+    edge = inner + kSiteRingThickness;
+    return (inner: inner, outer: edge);
+  }
+
+  final seasons = ring(kSeasonsLayerId);
+  final buddies = ring(kBuddiesLayerId);
+  final arrowStart = edge + kSiteRingGap;
+  final hasArrows = on.contains(kCurrentLayerId) || on.contains(kWindLayerId);
+  return SiteBands(
+    bubble: bubbleRadius,
+    seasons: seasons,
+    buddies: buddies,
+    arrowStart: arrowStart,
+    outer: hasArrows ? arrowStart + kSiteArrowLength : edge,
+  );
+}
+
+/// One layer's ink in a site's mark: it paints itself and knows where it
+/// can be tapped, so the shared mark needs to know nothing about it.
+/// Equatable, so a mark repaints only when its data changed.
+abstract class SiteMarkPart extends Equatable {
+  const SiteMarkPart();
+
+  String get layerId;
+
+  /// [rotation] is the map's, in radians clockwise. A marker turns with the
+  /// map, so an arrow drawn at its bearing turns by itself, and what must
+  /// stay upright is drawn at minus the rotation. [outline] is the color a
+  /// selected mark is outlined in, or null for the usual white.
+  void paint(Canvas canvas, Offset centre, double rotation, Color? outline);
+
+  /// Whether a tap at [fromCentre] lands on this ink.
+  bool hits(Offset fromCentre, double rotation);
+}
+
+/// What a layer gives the shared mark.
+abstract class SiteAnchoredSource {
+  const SiteAnchoredSource();
+
+  String get layerId;
+
+  /// The color of the centre dot while this layer is the innermost.
+  Color get hue;
+
+  /// The layer's part for [siteIds] (one site, or those of a merged mark),
+  /// or null while it loads or has nothing to draw there. Called only while
+  /// the layer is on, so a layer that is off watches nothing.
+  SiteMarkPart? watchPart(WidgetRef ref, List<String> siteIds, SiteBands bands);
+}
