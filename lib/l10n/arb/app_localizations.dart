@@ -21513,6 +21513,18 @@ abstract class AppLocalizations {
   /// **'Location lookup failed. Check your connection and try again.'**
   String get diveSites_edit_snackbar_lookupFailed;
 
+  /// Button under a dive site's water type that takes the water type worked out from its position, e.g. Suggested: Fresh Water
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {waterType}'**
+  String diveSites_edit_waterType_suggested(String waterType);
+
+  /// Tooltip of the suggested water type
+  ///
+  /// In en, this message translates to:
+  /// **'Based on the site\'s position and type. Tap to use it.'**
+  String get diveSites_edit_waterType_suggestedTooltip;
+
   /// Tooltip of the altitude suggested from the site's coordinates on the Altitude card
   ///
   /// In en, this message translates to:
@@ -22120,7 +22132,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveSites_backfill_confirm_body.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 site with coordinates has an empty country, region, town or body of water.} other{{count} sites with coordinates have an empty country, region, town or body of water.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.'**
+  /// **'{count, plural, =1{1 site with coordinates has an empty country, region, town, body of water or water type.} other{{count} sites with coordinates have an empty country, region, town, body of water or water type.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.'**
   String diveSites_backfill_confirm_body(int count, int minutes);
 
   /// No description provided for @diveSites_backfill_confirm_start.

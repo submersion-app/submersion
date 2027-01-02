@@ -13487,6 +13487,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location lookup failed. Check your connection and try again.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Suggested: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Based on the site\'s position and type. Tap to use it.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Found for these coordinates';
 
@@ -13894,9 +13903,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count sites with coordinates have an empty country, region, town or body of water.',
+          '$count sites with coordinates have an empty country, region, town, body of water or water type.',
       one:
-          '1 site with coordinates has an empty country, region, town or body of water.',
+          '1 site with coordinates has an empty country, region, town, body of water or water type.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,

@@ -13608,6 +13608,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Locatie opzoeken mislukt. Controleer je verbinding en probeer het opnieuw.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Suggestie: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Op basis van de positie en het type van de duikstek. Tik om te gebruiken.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Gevonden voor deze coördinaten';
 
@@ -14019,9 +14028,9 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count duikstekken met coördinaten hebben geen land, regio, plaats of water.',
+          '$count duikstekken met coördinaten hebben geen land, regio, plaats, water of watertype.',
       one:
-          '1 duikstek met coördinaten heeft geen land, regio, plaats of water.',
+          '1 duikstek met coördinaten heeft geen land, regio, plaats, water of watertype.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,

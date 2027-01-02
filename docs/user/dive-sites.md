@@ -25,7 +25,15 @@ The sections below list what each card holds.
 | **Region** | Autocomplete suggests regions already used for the same country; fuzzy matching is enabled so partial names surface near-matches. |
 | **City**, **Island**, **Body of Water** | More location detail, all optional. |
 
-**Look up from coordinates**, under Body of Water, finds the country, region, city and body of water for the site's coordinates. One press fills whatever is blank and offers to replace any value that differs, such as a name in another language. Nothing is stored until you save the site. The button needs coordinates, which you add in the Location section below.
+**Look up from coordinates**, under Body of Water, finds the country, region, city and body of water for the site's coordinates. One press fills whatever is blank and offers to replace any value that differs, such as a name in another language. Nothing is stored until you save the site. It also looks for the site's water type, see below. The button needs coordinates, which you add in the Location section below.
+
+**Water type** gets a suggestion when it is empty and the site has coordinates, such as **Suggested: Fresh Water** under the choices. Tap it to take it, or pick another. Nothing changes until you do, and a water type you have set is never replaced. The suggestion comes from:
+
+- the sea the site lies in, which also works offline. The Baltic Sea, the Black Sea and the Sea of Azov count as brackish; where brackish and ocean water meet, as in the Kattegat, nothing is suggested;
+- the lake or river on OpenStreetMap, if it is marked there as salt or fresh. This needs **Look up from coordinates** or a newly set position, and can replace the sea's suggestion a moment after the place names appear, for a lake by the coast;
+- the site type: a lake, quarry or river is suggested as fresh water.
+
+A cenote, spring or pool gets no suggestion, since its water can be anything.
 
 ### Location (GPS coordinates)
 
@@ -305,7 +313,7 @@ A site you add arrives with everything the catalogue holds for it: name, descrip
 
 **A lake** opens its lake map. Its row says how many of your own sites lie in it, shows the size of its download, and has the button that downloads it for use without a connection. A lake on a border is listed under each of its countries.
 
-The overflow menu on the Sites list also offers **Fill in missing location details** (looks up country and region for sites that have coordinates but no place names) and **Refresh place names** (looks them up again, in your chosen place-name language).
+The overflow menu on the Sites list also offers **Fill in missing location details** (looks up the place names and water type of sites that have coordinates but miss any of them; a water type is only filled in when OpenStreetMap confirms that the site lies in the sea, or in a lake marked as salt or fresh) and **Refresh place names** (looks them up again, in your chosen place-name language).
 
 ## Picking a site for a dive
 

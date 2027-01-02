@@ -13394,6 +13394,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'חיפוש המיקום נכשל. בדקו את החיבור ונסו שוב.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'הצעה: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'על סמך מיקום האתר וסוגו. יש להקיש כדי להשתמש.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'נמצא עבור הקואורדינטות האלה';
 
@@ -13798,8 +13807,10 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ל-$count אתרים עם קואורדינטות חסרים מדינה, אזור, עיר או גוף מים.',
-      one: 'לאתר אחד עם קואורדינטות חסרים מדינה, אזור, עיר או גוף מים.',
+      other:
+          'ל-$count אתרים עם קואורדינטות חסרים מדינה, אזור, עיר, גוף מים או סוג מים.',
+      one:
+          'לאתר אחד עם קואורדינטות חסרים מדינה, אזור, עיר, גוף מים או סוג מים.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,

@@ -13673,6 +13673,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ortssuche fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Vorschlag: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Aus Position und Art des Tauchplatzes. Zum Übernehmen antippen.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Für diese Koordinaten gefunden';
 
@@ -14089,9 +14098,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count Tauchplätze mit Koordinaten haben kein Land, keine Region, keinen Ort oder kein Gewässer.',
+          '$count Tauchplätze mit Koordinaten haben kein Land, keine Region, keinen Ort, kein Gewässer oder keine Wasserart.',
       one:
-          '1 Tauchplatz mit Koordinaten hat kein Land, keine Region, keinen Ort oder kein Gewässer.',
+          '1 Tauchplatz mit Koordinaten hat kein Land, keine Region, keinen Ort, kein Gewässer oder keine Wasserart.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
