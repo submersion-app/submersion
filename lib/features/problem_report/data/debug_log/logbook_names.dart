@@ -194,6 +194,8 @@ const unmaskedNameColumns = <String, Set<String>>{
   'certifications': {'agency'},
   'courses': {'agency'},
   'diver_settings': {'emergency_region'},
+  // The kind of watch, such as "Apple Watch".
+  'dive_energy_records': {'source_name'},
   // The kind and place of a cylinder or weight, such as "Back gas" or
   // "AL80", and copies of preset names.
   'cylinder_config_items': {'label'},

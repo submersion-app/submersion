@@ -35,6 +35,7 @@ Widget _buildChart({
   String? existingLabel,
   String? incomingLabel,
   double height = 80,
+  int incomingOffsetSeconds = 0,
 }) {
   return MaterialApp(
     home: Scaffold(
@@ -47,6 +48,7 @@ Widget _buildChart({
           existingLabel: existingLabel,
           incomingLabel: incomingLabel,
           height: height,
+          incomingOffsetSeconds: incomingOffsetSeconds,
         ),
       ),
     ),
@@ -67,6 +69,41 @@ void main() {
 
       expect(find.text('No profile data'), findsOneWidget);
       expect(find.byType(LineChart), findsNothing);
+    });
+  });
+
+  group('OverlaidProfileChart - incoming placed on the existing (#6392)', () {
+    LineChartData chart(WidgetTester tester) =>
+        tester.widget<LineChart>(find.byType(LineChart)).data;
+
+    testWidgets('one that started earlier begins left of zero', (tester) async {
+      await tester.pumpWidget(
+        _buildChart(
+          existingProfile: _existingProfile,
+          incomingProfile: _incomingProfile,
+          incomingOffsetSeconds: -600,
+        ),
+      );
+      final data = chart(tester);
+      expect(data.lineBarsData.first.spots.first.x, 0);
+      expect(data.lineBarsData.last.spots.first.x, -600);
+      expect(data.lineBarsData.last.spots.last.x, -120);
+      expect(data.minX, -600);
+      expect(data.maxX, 420);
+    });
+
+    testWidgets('one that started later stretches the end', (tester) async {
+      await tester.pumpWidget(
+        _buildChart(
+          existingProfile: _existingProfile,
+          incomingProfile: _incomingProfile,
+          incomingOffsetSeconds: 600,
+        ),
+      );
+      final data = chart(tester);
+      expect(data.lineBarsData.last.spots.first.x, 600);
+      expect(data.minX, 0);
+      expect(data.maxX, 1080);
     });
   });
 

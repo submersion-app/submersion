@@ -11,7 +11,8 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
-import 'package:submersion/core/services/geocoding/sea_area_service.dart';
+import 'package:submersion/core/services/geocoding/water_evidence.dart';
+import 'package:submersion/core/services/geocoding/water_lookup.dart';
 import 'package:submersion/core/services/logger_service.dart';
 
 /// Check if we're on a mobile platform (iOS/Android)
@@ -44,18 +45,6 @@ String? normalizeGeocodedRegion(String? region, {String? country}) {
   return trimmed;
 }
 
-/// Nominatim answered with something other than 200. "Nothing here" is a
-/// 200 with an error body, so a non-200 is the service itself (rate limit,
-/// outage, blocked user agent), which callers must not mistake for "no
-/// location details found".
-class _NominatimStatusException implements Exception {
-  const _NominatimStatusException(this.statusCode);
-  final int statusCode;
-
-  @override
-  String toString() => 'Nominatim responded with HTTP $statusCode';
-}
-
 /// Result of a location capture
 class LocationResult {
   final double latitude;
@@ -68,6 +57,9 @@ class LocationResult {
   final String? region;
   final String? locality;
   final String? bodyOfWater;
+
+  /// What the position says about the kind of water (issue #6387).
+  final WaterEvidence? water;
 
   /// True when the position was found but the geocoder could not be
   /// reached, so the empty place fields mean "unknown", not "nothing there".
@@ -82,6 +74,7 @@ class LocationResult {
     this.region,
     this.locality,
     this.bodyOfWater,
+    this.water,
     this.geocodeUnavailable = false,
   });
 
@@ -92,6 +85,7 @@ class LocationResult {
     region: region,
     locality: locality,
     bodyOfWater: bodyOfWater,
+    water: water,
     networkFailed: geocodeUnavailable,
   );
 
@@ -136,16 +130,29 @@ class LocationService {
   /// the lake, bay or strait a point lies in. zoom=14 keeps the answer to a
   /// named feature rather than the whole region. Nominatim has no ocean or
   /// sea polygons, so open-sea points come back "Unable to geocode"; the
-  /// bundled table in [SeaAreaService] covers those instead.
+  /// bundled table in [SeaAreaService] covers those instead. `extratags`
+  /// brings the feature's `salt` tag, and an [outline] says whether it holds
+  /// the point (issue #6387). Simplified, that is off by up to
+  /// [naturalOutlineTolerance]; for the lakes with the most islands it takes
+  /// longer than [requestTimeout].
   static Uri buildNaturalFeatureUri(
     double latitude,
     double longitude, {
     required String languageCode,
-  }) => Uri.parse(
-    'https://nominatim.openstreetmap.org/reverse?format=json'
-    '&lat=$latitude&lon=$longitude&zoom=14&layer=natural'
-    '&accept-language=${Uri.encodeQueryComponent(languageCode)}',
-  );
+    NaturalOutline outline = NaturalOutline.none,
+  }) {
+    final polygon = switch (outline) {
+      NaturalOutline.none => '',
+      NaturalOutline.simplified =>
+        '&polygon_geojson=1&polygon_threshold=$naturalOutlineTolerance',
+      NaturalOutline.full => '&polygon_geojson=1',
+    };
+    return Uri.parse(
+      'https://nominatim.openstreetmap.org/reverse?format=json'
+      '&lat=$latitude&lon=$longitude&zoom=14&layer=natural&extratags=1$polygon'
+      '&accept-language=${Uri.encodeQueryComponent(languageCode)}',
+    );
+  }
 
   /// The name of a water feature from a natural-layer answer, or null when
   /// the hit is not water. The natural layer also carries mountain ranges,
@@ -325,6 +332,7 @@ class LocationService {
         region: place.region,
         locality: place.locality,
         bodyOfWater: place.bodyOfWater,
+        water: place.water,
         geocodeUnavailable: place.networkFailed,
       );
     } catch (e, stackTrace) {
@@ -445,7 +453,7 @@ class LocationService {
     } on SocketException catch (e) {
       _log.warning('Web reverse geocoding unreachable: $e');
       return const PlaceLookup.unavailable();
-    } on _NominatimStatusException catch (e) {
+    } on NominatimStatusException catch (e) {
       _log.warning('Web reverse geocoding refused: $e');
       return const PlaceLookup.unavailable();
     } on NominatimSwitchedOff catch (e) {
@@ -460,62 +468,80 @@ class LocationService {
     }
   }
 
+  late final _water = WaterLookup(
+    ask: (latitude, longitude, languageCode, outline) => _fetchNominatimJson(
+      buildNaturalFeatureUri(
+        latitude,
+        longitude,
+        languageCode: languageCode,
+        outline: outline,
+      ),
+      languageCode,
+    ),
+    nameOf: bodyOfWaterFromNaturalFeature,
+    isUnreachable: _isUnreachable,
+  );
+
   Future<PlaceLookup> _withBodyOfWater(
     PlaceLookup address,
     double latitude,
     double longitude,
     String languageCode,
   ) async {
-    final water = await _lookupBodyOfWater(latitude, longitude, languageCode);
+    final water = await _water.find(latitude, longitude, languageCode);
     if (water.failed) return address.copyWith(bodyOfWaterUnknown: true);
-    final name = water.name;
-    return name == null ? address : address.copyWith(bodyOfWater: name);
+    return address.copyWith(bodyOfWater: water.name, water: water.evidence);
   }
 
-  /// Best-effort: any failure here leaves the address result untouched, and
-  /// is reported as `failed` so a caller can tell "no water here" from "the
-  /// natural layer could not be asked" (issue #4992).
-  ///
-  /// The bundled ocean and sea table answers first. OpenStreetMap has no
-  /// ocean or sea polygons at all, so the natural layer used to answer
-  /// "Unable to geocode" for any point in open salt water and to snap to
-  /// the nearest land feature near a coast, which left the body of water
-  /// empty for most dive sites. Asking the table first also spares
-  /// Nominatim a throttled request per marine site, and works with no
-  /// signal.
-  ///
-  /// Inland and coastal fresh water is the other way round: lakes, quarries
-  /// and fjord interiors are not in the IHO table, and the natural layer
-  /// names them well, so a miss there falls through to the network.
-  Future<({String? name, bool failed})> _lookupBodyOfWater(
+  /// The body of water at a coordinate and what it says about the kind of
+  /// water, without the address: for a site that misses nothing else (issue
+  /// #6387). What it finds is checked as [confirmWater] does, so it always
+  /// asks OpenStreetMap. Never throws: it is [PlaceLookup.unavailable] when
+  /// that cannot be reached, and has [PlaceLookup.bodyOfWaterUnknown] set
+  /// when its answer could not be read.
+  Future<PlaceLookup> lookUpWater(
     double latitude,
-    double longitude,
-    String languageCode,
-  ) async {
-    final index = await SeaAreaService.load();
-    final sea = index?.nameAt(latitude, longitude, languageCode: languageCode);
-    if (sea != null) {
-      _log.info('Found in the sea area table');
-      return (name: sea, failed: false);
-    }
-
-    try {
-      final json = await _fetchNominatimJson(
-        buildNaturalFeatureUri(latitude, longitude, languageCode: languageCode),
-        languageCode,
-      );
-      final water = bodyOfWaterFromNaturalFeature(json);
-      _log.info(
-        water == null
-            ? 'Natural layer: no water feature'
-            : 'Found in the natural layer',
-      );
-      return (name: water, failed: false);
-    } catch (e) {
-      _log.warning('Body of water lookup failed: $e');
-      return (name: null, failed: true);
-    }
+    double longitude, {
+    required String languageCode,
+  }) async {
+    final water = await _water.find(latitude, longitude, languageCode);
+    if (water.unreachable) return const PlaceLookup.unavailable();
+    final checked = await _water.check(
+      PlaceLookup(
+        bodyOfWater: water.name,
+        water: water.evidence,
+        bodyOfWaterUnknown: water.failed,
+      ),
+      latitude,
+      longitude,
+      languageCode,
+    );
+    return checked.unreachable
+        ? const PlaceLookup.unavailable()
+        : checked.lookup;
   }
+
+  /// [lookup] with the water it found checked against OpenStreetMap (issue
+  /// #6387): a tagged lake or bay that holds the position speaks instead of
+  /// a sea of the table, near ones included, and a feature's outline says
+  /// whether it holds the position. The body of water keeps its name. One
+  /// more request, or two next to a lake; none when no water was found.
+  /// When it cannot be checked the water stays as it was, with
+  /// [PlaceLookup.bodyOfWaterUnknown] set.
+  Future<PlaceLookup> confirmWater(
+    PlaceLookup lookup,
+    double latitude,
+    double longitude, {
+    required String languageCode,
+  }) async =>
+      (await _water.check(lookup, latitude, longitude, languageCode)).lookup;
+
+  /// Whether [error] is the service itself, unreachable, refusing or
+  /// switched off, rather than one answer that went wrong.
+  static bool _isUnreachable(Object error) =>
+      error is SocketException ||
+      error is NominatimStatusException ||
+      error is NominatimSwitchedOff;
 
   /// How long one Nominatim request may take, connecting and answering
   /// alike. A bare `HttpClient` has no timeout, so a connection that stalls
@@ -524,7 +550,7 @@ class LocationService {
   static const Duration requestTimeout = Duration(seconds: 20);
 
   /// One Nominatim GET, decoded, from the server [NominatimHost] names for
-  /// [publicUrl]. Throws [_NominatimStatusException] on a non-200 status and
+  /// [publicUrl]. Throws [NominatimStatusException] on a non-200 status and
   /// [NominatimSwitchedOff] when lookups are off, and lets socket errors
   /// propagate, so callers can tell "offline" and "refused" from "nothing
   /// there"; a request that outlives
@@ -547,7 +573,7 @@ class LocationService {
       request.headers.set('Accept-Language', languageCode);
       final response = await request.close().timeout(requestTimeout);
       if (response.statusCode != 200) {
-        throw _NominatimStatusException(response.statusCode);
+        throw NominatimStatusException(response.statusCode);
       }
       final body = await response
           .transform(utf8.decoder)

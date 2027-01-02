@@ -437,6 +437,54 @@ void main() {
     );
   });
 
+  group('a value kept on one line', () {
+    // The test font's glyphs are square: 14 px a letter.
+    const value = '20 / 12 / 16';
+    const row = DetailRow(
+      label: 'Water',
+      value: Text(value, style: TextStyle(fontSize: 14)),
+      valueOnOneLine: true,
+    );
+
+    testWidgets('sits beside its label where it fits', (tester) async {
+      await _pump(tester, row);
+
+      expect(tester.getTopLeft(find.text(value)).dy, 8);
+      expect(left(tester, value), greaterThan(right(tester, 'Water')));
+    });
+
+    for (final direction in TextDirection.values) {
+      testWidgets('goes below its label where it does not, $direction', (
+        tester,
+      ) async {
+        await _pump(tester, row, width: 200, textDirection: direction);
+
+        final label = tester.getRect(find.text('Water'));
+        final shown = tester.getRect(find.text(value));
+        expect(shown.top, greaterThanOrEqualTo(label.bottom));
+        expect(shown.height, label.height, reason: 'one line');
+        direction == TextDirection.ltr
+            ? expect(shown.left, label.left)
+            : expect(shown.right, label.right);
+
+        final box = tester.renderObject<RenderBox>(
+          find.byType(DetailRowLayout),
+        );
+        expect(box.getDryLayout(const BoxConstraints(maxWidth: 200)), box.size);
+        expect(box.getMinIntrinsicHeight(200), box.size.height);
+        expect(box.getMaxIntrinsicHeight(200), box.size.height);
+      });
+    }
+
+    testWidgets('shrinks where a whole line is not enough', (tester) async {
+      await _pump(tester, row, width: 100);
+
+      final shown = tester.getRect(find.text(value));
+      expect(shown.width, moreOrLessEquals(100, epsilon: 0.01));
+      expect(shown.height, lessThan(20));
+    });
+  });
+
   testWidgets('a row moved to another group leaves the old column', (
     tester,
   ) async {

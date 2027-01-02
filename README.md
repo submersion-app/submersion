@@ -378,6 +378,9 @@ before any database upgrade.
   [web.submersion.app](https://web.submersion.app), so connect it to the
   sync store your other beta devices use
 
+[How Releases Work](docs/user/how-releases-work.md) follows a change from a
+merge to a stable release, and says how long each step takes.
+
 ## Building from Source
 
 <details>

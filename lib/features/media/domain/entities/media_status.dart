@@ -44,10 +44,11 @@ MediaStatus mediaStatusFor(MediaProvenance provenance) {
   final missing = provenance.origin.health == OriginHealth.missing;
   final backup = provenance.backup;
   // Two conditions, both load-bearing. The store must be ATTACHED, and
-  // "backed up" must be the upload pipeline's own predicate rather than
-  // tier != none: a thumb-only stamp yields BackupTier.thumbOnly while
-  // isBackedUp stays false, and treating that as covered would report a
-  // photo as cloud-only when only its thumbnail was ever uploaded.
+  // it must hold something that can stand in for the original, which is
+  // neither tier != none nor always backedUp: an ordinary row with only a
+  // thumbnail is not backed up at all, and a photo library item that keeps
+  // only a thumbnail (issue #5815) is backed up and still cannot be shown
+  // in full from the store.
   //
   // Attached is deliberately weaker than REACHABLE. storeAttached resolves to
   // a single SharedPreferences read (media_store_providers.dart), and a real
@@ -56,7 +57,7 @@ MediaStatus mediaStatusFor(MediaProvenance provenance) {
   // mediaProvenanceProvider). The residual risk is that an offline device
   // with a configured store reports a missing local file as cloudOnly rather
   // than broken.
-  final coveredByStore = backup.backedUp && backup.storeAttached;
+  final coveredByStore = backup.standsInForOriginal && backup.storeAttached;
 
   if (missing && !coveredByStore) return MediaStatus.broken;
 

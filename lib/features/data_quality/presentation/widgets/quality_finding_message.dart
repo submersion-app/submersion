@@ -1,3 +1,4 @@
+import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/core/utils/gas_percent.dart';
@@ -143,6 +144,11 @@ QualityFindingMessage buildFindingMessage(
             ? l10n.dataQuality_msg_clock_ancient(dateText)
             : l10n.dataQuality_msg_clock_future(dateText);
       }
+    case 'duplicate' when p['profileMatch'] == true:
+      final clocks = Duration(seconds: i('clockDiffSeconds'));
+      detail = clocks < const Duration(minutes: 1)
+          ? l10n.dataQuality_msg_duplicateProfile_sameClock
+          : l10n.dataQuality_msg_duplicateProfile(formatElapsed(l10n, clocks));
     case 'duplicate':
       detail = l10n.dataQuality_msg_duplicate(
         (d('score') * 100).round(),

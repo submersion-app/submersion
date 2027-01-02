@@ -133,6 +133,13 @@ class DiveComputer extends Equatable {
   static const appleWatchModel = 'Apple Watch';
   static const appleWatchManufacturer = 'Apple';
 
+  /// What an Apple Watch recording is called once its computer is deleted and
+  /// only a name is left on it: the model, or the [fullName].
+  static const appleWatchNames = [
+    appleWatchModel,
+    '$appleWatchManufacturer $appleWatchModel',
+  ];
+
   /// The diver's Apple Watch, whose dives come from Apple Health rather
   /// than a download.
   bool get isAppleWatch =>

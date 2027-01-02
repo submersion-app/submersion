@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_reference_mapper.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_site_keys.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 
 DivingLogLogbook logbook({
@@ -100,7 +101,7 @@ void main() {
       expect(site['longitude'], closeTo(-68.28, 1e-9));
       expect(
         sites.keys.single,
-        DivingLogReferenceMapper.siteKeyFor(book, book.dives.single),
+        DivingLogSiteKeys(book).keyFor(book.dives.single),
         reason: 'the dive has to reference the key the site is stored under',
       );
     });
@@ -115,10 +116,7 @@ void main() {
       );
 
       expect(DivingLogReferenceMapper.sites(book), isEmpty);
-      expect(
-        DivingLogReferenceMapper.siteKeyFor(book, book.dives.single),
-        isNull,
-      );
+      expect(DivingLogSiteKeys(book).keyFor(book.dives.single), isNull);
     });
   });
 

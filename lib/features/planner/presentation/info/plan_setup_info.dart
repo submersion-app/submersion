@@ -1,4 +1,5 @@
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/planner/presentation/info/gas_setup_fields.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
@@ -20,11 +21,17 @@ const planSetupSectionKeys = [
 
 /// The info sheet for the setup section [key] (one of
 /// [planSetupSectionKeys]), titled [title] as the accordion shows it.
+///
+/// Without [showsTurnRule], the contingencies are described as a loop plan
+/// shows them, with no turn rule (issue #6258). [gasFields] are the gas
+/// settings on screen, which the gas section's help explains.
 InfoContent planSetupSectionInfo(
   AppLocalizations l10n,
   UnitFormatter units,
   String key, {
   required String title,
+  bool showsTurnRule = true,
+  List<GasSetupField> gasFields = GasSetupField.values,
 }) {
   final (summary, howToUse, terms) = switch (key) {
     'deco' => (
@@ -40,7 +47,7 @@ InfoContent planSetupSectionInfo(
     'gas' => (
       l10n.info_plannerSetup_gas_summary,
       l10n.info_plannerSetup_gas_howToUse,
-      const [DiveTerm.sac, DiveTerm.reserveGas],
+      const <DiveTerm>[],
     ),
     'environment' => (
       l10n.info_plannerSetup_environment_summary,
@@ -65,6 +72,11 @@ InfoContent planSetupSectionInfo(
       l10n.info_plannerSetup_pscr_summary,
       l10n.info_plannerSetup_pscr_howToUse,
       const [DiveTerm.pscrRatio, DiveTerm.vo2],
+    ),
+    'contingencies' when !showsTurnRule => (
+      l10n.info_plannerSetup_contingenciesLoop_summary,
+      l10n.info_plannerSetup_contingenciesLoop_howToUse,
+      const <DiveTerm>[],
     ),
     'contingencies' => (
       l10n.info_plannerSetup_contingencies_summary,
@@ -91,7 +103,9 @@ InfoContent planSetupSectionInfo(
   return InfoContent(
     title: title,
     summary: summary,
-    terms: diveTermEntries(l10n, units, terms),
+    terms: key == 'gas'
+        ? [for (final field in gasFields) gasSetupEntry(l10n, units, field)]
+        : diveTermEntries(l10n, units, terms),
     howToUse: howToUse,
   );
 }

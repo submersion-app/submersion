@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_import/data/services/parsed_profile_eve
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
+import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/universal_import/data/services/divemate_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_dive_mapper.dart';
@@ -146,14 +147,17 @@ void main() {
     });
 
     test(
-      'splits the buddy column and puts the divemaster in diveGuideRefs',
+      'splits the buddy column and gives the divemaster that role (#6231)',
       () {
         final payload = DivingLogDiveMapper.toPayload(
           book([dive(buddy: 'Alice, Bob', divemaster: 'Carol')]),
         );
         final d = payload.entitiesOf(ImportEntityType.dives).single;
         expect(d['buddyRefs'], ['Alice', 'Bob']);
-        expect(d['diveGuideRefs'], ['Carol']);
+        expect(d['buddyRoleRefs'], [
+          {'buddyRef': 'Carol', 'roleId': DiveRole.diveMasterId},
+        ]);
+        expect(d['diveGuideRefs'], isNull);
         final buddies = payload
             .entitiesOf(ImportEntityType.buddies)
             .map((b) => b['name'])

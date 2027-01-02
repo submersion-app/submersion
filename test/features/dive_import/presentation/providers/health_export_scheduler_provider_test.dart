@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_scheduler.dart';
@@ -59,6 +60,48 @@ void main() {
 
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 50));
+
+  test(
+    'independent changes to calories and body weight both schedule an export',
+    () async {
+      await addDive(db, 'd');
+      await db
+          .into(db.divers)
+          .insert(
+            DiversCompanion.insert(
+              id: 'owner',
+              name: 'Ana',
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+      final (scheduler, runs) = counting();
+      final follow = followHealthExportChanges(
+        scheduler,
+        DatabaseService.instance,
+      );
+      addTearDown(follow.cancel);
+      await DiveEnergyRepository(
+        db,
+      ).setManualOverride(diveId: 'd', activeKilocalories: 240);
+      await settle();
+      expect(runs, hasLength(1));
+      await db
+          .into(db.diverWeightEntries)
+          .insert(
+            DiverWeightEntriesCompanion.insert(
+              id: 'w',
+              diverId: 'owner',
+              measuredAt: 1,
+              weightKg: 70,
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+      await settle();
+      expect(runs, hasLength(2));
+    },
+  );
 
   test('a dive or a dive site write starts a run', () async {
     final (scheduler, runs) = counting();

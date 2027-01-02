@@ -646,6 +646,22 @@ class DiveComputerRepository {
         // Best-effort like every other serial heal: it must not block the
         // delete.
         await _healSnapshotSerials(id, includeDives: false);
+        // An Apple Watch recording carries only the link to its computer.
+        // Give it the name while the link is there, or the active energy it
+        // brought could not be told from energy left behind by another (see
+        // DepartingWatchEnergy).
+        if (_mapRowToComputer(row, diveCount: row.diveCount).isAppleWatch) {
+          // child-clock: the detach below stamps and stages every source
+          // linked to this computer, these among them.
+          await (_db.update(_db.diveDataSources)..where(
+                (t) => t.computerId.equals(id) & t.computerModel.isNull(),
+              ))
+              .write(
+                const DiveDataSourcesCompanion(
+                  computerModel: Value(domain.DiveComputer.appleWatchModel),
+                ),
+              );
+        }
       }
 
       // Clear the series first: their FK is ON DELETE SET NULL, so the

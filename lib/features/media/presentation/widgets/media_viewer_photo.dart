@@ -5,6 +5,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_tile_image_memo.dart';
 import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
+import 'package:submersion/features/media/presentation/widgets/library_thumbnail_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
@@ -32,7 +33,8 @@ class MediaViewerPhoto extends ConsumerStatefulWidget {
 
   final MediaItem item;
 
-  /// The full image's [MediaItemView.onImageSize]. Never the thumbnail's.
+  /// The full image's [MediaItemView.onImageSize]. Never the stand-in's; a
+  /// thumbnail that is all there is has the same shape.
   final ValueChanged<Size>? onImageSize;
 
   @override
@@ -52,6 +54,11 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
   /// The size of the thumbnail asked for, once it has decoded.
   Size? _arrived;
 
+  /// What the photo library said, when the full image is only a thumbnail
+  /// (issue #5815), and the size it was drawn at.
+  UnavailableKind? _thumbnailOnly;
+  Size? _drawn;
+
   @override
   void initState() {
     super.initState();
@@ -67,6 +74,7 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
     _remembered = null;
     _asked = false;
     _arrived = null;
+    _thumbnailOnly = null;
     _askUnlessShown();
   }
 
@@ -92,8 +100,12 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
     setState(() => _asked = true);
   }
 
-  void _settle() {
-    if (mounted && !_settled) setState(() => _settled = true);
+  void _settle([Size? drawn]) {
+    if (!mounted || (_settled && drawn == _drawn)) return;
+    setState(() {
+      _settled = true;
+      _drawn = drawn;
+    });
   }
 
   /// Only a photo that is likely to appear: an orphaned row's answer is most
@@ -123,10 +135,21 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
         showAccessActions: true,
         fades: false,
         onImageSize: widget.onImageSize,
-        onImageReady: (_, _) => _settle(),
+        onImageReady: (_, size) => _settle(size),
         onImageFailed: _settle,
+        onLibraryThumbnail: (failure) {
+          if (failure != _thumbnailOnly) {
+            setState(() => _thumbnailOnly = failure);
+          }
+        },
         stillFetchingBuilder: _stillLoading,
       ),
+      if ((_thumbnailOnly, _drawn) case (final failure?, final drawn?))
+        LibraryThumbnailNotice(
+          item: widget.item,
+          picture: drawn,
+          failure: failure,
+        ),
     ],
   );
 

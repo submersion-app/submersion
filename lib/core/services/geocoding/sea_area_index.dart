@@ -1,5 +1,9 @@
 import 'package:submersion/core/services/geocoding/sea_area.dart';
 
+/// The sea found for a coordinate. [contained] is false when the point lies
+/// outside it, within [SeaAreaIndex.nearShoreKm] of its limit.
+typedef SeaAreaHit = ({SeaArea area, bool contained});
+
 /// Resolves a coordinate to the name of the ocean or sea it lies in.
 ///
 /// This exists because OpenStreetMap has no ocean or sea polygons at all: a
@@ -68,9 +72,14 @@ class SeaAreaIndex {
     double latitude,
     double longitude, {
     String languageCode = 'en',
-  }) {
+  }) => areaAt(latitude, longitude)?.area.nameIn(languageCode);
+
+  /// The sea or ocean [nameAt] names, and whether it holds the point.
+  SeaAreaHit? areaAt(double latitude, double longitude) {
     for (final area in areas) {
-      if (area.contains(longitude, latitude)) return area.nameIn(languageCode);
+      if (area.contains(longitude, latitude)) {
+        return (area: area, contained: true);
+      }
     }
 
     SeaArea? nearest;
@@ -83,6 +92,6 @@ class SeaAreaIndex {
         nearestKm = distance;
       }
     }
-    return nearest?.nameIn(languageCode);
+    return nearest == null ? null : (area: nearest, contained: false);
   }
 }

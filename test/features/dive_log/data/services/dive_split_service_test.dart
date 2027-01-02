@@ -4,6 +4,9 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
@@ -165,6 +168,17 @@ void main() {
         );
     return id;
   }
+
+  /// Makes [computerId] the diver's Apple Watch.
+  Future<void> makeAppleWatch(String computerId) =>
+      (db.update(
+        db.diveComputers,
+      )..where((c) => c.id.equals(computerId))).write(
+        const DiveComputersCompanion(
+          manufacturer: Value('Apple'),
+          model: Value('Apple Watch'),
+        ),
+      );
 
   setUp(() async {
     db = await setUpTestDatabase();
@@ -928,6 +942,75 @@ void main() {
     )..where((t) => t.id.equals(id))).getSingle()).coverMediaId;
     expect(await coverOf(newDiveId), isNull);
     expect(await coverOf('dive-1'), 'photo-1');
+  });
+
+  group('active energy', () {
+    final energy = DiveEnergyRepository();
+
+    Future<List<String>> provenances(String diveId) async => [
+      for (final r in await energy.candidatesForDive(diveId)) r.provenance.name,
+    ];
+
+    setUp(() async {
+      await insertComputer('dc-w', 'Apple Watch');
+      await makeAppleWatch('dc-w');
+      await insertDive('dive-1', computerId: 'dc-a');
+      await insertSource('src-a', 'dive-1', 'dc-a', isPrimary: true);
+      await insertSource('src-w', 'dive-1', 'dc-w', isPrimary: false);
+      await energy.upsertEstimate(
+        diveId: 'dive-1',
+        activeKilocalories: 200,
+        method: 'met',
+        algorithmVersion: 'met-v1',
+        inputs: const {},
+        parameters: const {},
+      );
+      await energy.upsertImported(
+        diveId: 'dive-1',
+        activeKilocalories: 150,
+        sourceId: 'workout-1',
+        sourceName: 'Apple Watch',
+      );
+    });
+
+    test('goes with the Apple Watch recording it came from', () async {
+      final newId = await service.split(diveId: 'dive-1', sourceId: 'src-w');
+
+      expect(await provenances(newId), ['imported']);
+      expect(await provenances('dive-1'), ['estimated']);
+      // Health no longer has the dive left behind, so it may be saved again.
+      final facts = await readDiveExportFacts(db, 'dive-1');
+      expect(facts?.energyRevision, isNot('external'));
+      expect(facts?.recordedByAppleWatch, isFalse);
+    });
+
+    test(
+      'goes too when the Apple Watch was deleted from the computers first',
+      () async {
+        await DiveComputerRepository().deleteComputer('dc-w');
+
+        final newId = await service.split(diveId: 'dive-1', sourceId: 'src-w');
+
+        expect(await provenances(newId), ['imported']);
+        expect(await provenances('dive-1'), ['estimated']);
+      },
+    );
+
+    test('stays when another source is the one that leaves', () async {
+      final newId = await service.split(diveId: 'dive-1', sourceId: 'src-a');
+
+      expect(await provenances(newId), isEmpty);
+      expect(await provenances('dive-1'), ['imported', 'estimated']);
+    });
+
+    test('stays while another Apple Watch recording does', () async {
+      await insertSource('src-w2', 'dive-1', 'dc-w', isPrimary: false);
+
+      final newId = await service.split(diveId: 'dive-1', sourceId: 'src-w');
+
+      expect(await provenances(newId), isEmpty);
+      expect(await provenances('dive-1'), ['imported', 'estimated']);
+    });
   });
 
   test('split moves every series of the source onto the new dive', () async {

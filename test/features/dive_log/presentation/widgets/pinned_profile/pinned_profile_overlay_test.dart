@@ -338,6 +338,24 @@ void main() {
     },
   );
 
+  // Opaque half way through the hand-over, the strip hid the chart still
+  // taking the pointer, readout and all (#6322).
+  testWidgets('the strip takes the pointer once it is the more visible', (
+    tester,
+  ) async {
+    await pump(tester, profileKey: GlobalKey());
+    for (final (t, ignores) in [
+      (fadeEnd * 0.4, true),
+      (fadeEnd * 0.6, false),
+      (fadeEnd, false),
+      (1.0, false),
+      (fadeEnd * 0.4, true),
+    ]) {
+      await condenseTo(tester, t);
+      expect(stripIgnoresPointer(tester), ignores, reason: 't=$t');
+    }
+  });
+
   // A fast scroll back up skips frames: from pinned, where the copy is not
   // built, it lands in one frame where the copy shows. That first frame must
   // already be right, or a half-faded strip and a wrongly squashed chart
@@ -500,7 +518,7 @@ void main() {
     expect(header.bottom, lessThanOrEqualTo(stripBox.top + 0.01));
   });
 
-  testWidgets('then, opaque, the strip morphs, not yet scrubbable', (
+  testWidgets('then, opaque, the strip morphs, already scrubbable', (
     tester,
   ) async {
     await pump(tester, profileKey: GlobalKey());
@@ -515,7 +533,8 @@ void main() {
     );
     expect(s.condense, inExclusiveRange(0, 1));
     expect(tester.getSize(strip).height, greaterThan(kPinnedStripHeight));
-    expect(stripIgnoresPointer(tester), isTrue);
+    // The chart under it can no longer be seen, nor its readout (#6322).
+    expect(stripIgnoresPointer(tester), isFalse);
   });
 
   // Past the moment its plot reaches the top, the card slides the plot out

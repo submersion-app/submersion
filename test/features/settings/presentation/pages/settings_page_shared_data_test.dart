@@ -160,6 +160,9 @@ class _FakeAppSettingsRepository implements AppSettingsRepository {
   Future<String?> getRawSetting(String key) async => null;
 
   @override
+  Future<DateTime?> getSettingChangedAt(String key) async => null;
+
+  @override
   Future<void> setRawSetting(String key, String value) async {}
   @override
   Future<BlenderPreferences?> getBlenderPreferences() async => null;
@@ -1031,6 +1034,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowDiveFigure(bool value) async =>
       state = state.copyWith(showDiveFigure: value);
+  @override
+  Future<void> setShowModeledBuoyancy(bool value) async =>
+      state = state.copyWith(showModeledBuoyancy: value);
   @override
   Future<void> setAutoColorCorrection(bool value) async =>
       state = state.copyWith(autoColorCorrection: value);

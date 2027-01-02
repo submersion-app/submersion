@@ -33,7 +33,7 @@ class DiveWorkoutMapper {
       return null;
     }
 
-    final toInstant = _instantReader(dive.entryLocation ?? dive.site?.location);
+    final toInstant = instantReader(dive.entryLocation ?? dive.site?.location);
     final start = toInstant(dive.effectiveEntryTime);
     final end = _end(dive, start, toInstant);
     if (end == null) return null;
@@ -84,7 +84,8 @@ class DiveWorkoutMapper {
       dive.importSource != 'appleWatch' &&
       !recordedByAppleWatch;
 
-  DateTime Function(DateTime) _instantReader(GeoPoint? at) {
+  /// Shared by workout export and historical weight selection.
+  DateTime Function(DateTime) instantReader(GeoPoint? at) {
     if (at == null) return deviceInstant;
     return (wallClock) =>
         SiteTimeZone.instantFromWallClock(wallClock, at.latitude, at.longitude);
@@ -108,6 +109,31 @@ class DiveWorkoutMapper {
     DateTime start,
     DateTime Function(DateTime) toInstant,
   ) {
+    final measured = _measuredEnd(dive, start, toInstant);
+    if (measured != null) return measured;
+    final length = dive.effectiveRuntime;
+    if (length == null || length <= Duration.zero) return null;
+    return start.add(length);
+  }
+
+  /// How long [dive]'s workout lasts, when that was measured. Null when the
+  /// length is only an estimate, such as a table dive's bottom time.
+  ///
+  /// Calories are worked out over this, not `Dive.measuredRuntime`: that
+  /// trusts the exit wall clock before the profile, so the two can differ.
+  Duration? measuredLength(Dive dive) {
+    if (dive.isDraft) return null;
+    final toInstant = instantReader(dive.entryLocation ?? dive.site?.location);
+    final start = toInstant(dive.effectiveEntryTime);
+    return _measuredEnd(dive, start, toInstant)?.difference(start);
+  }
+
+  /// [_end] from a reading: the runtime, the profile or the exit.
+  DateTime? _measuredEnd(
+    Dive dive,
+    DateTime start,
+    DateTime Function(DateTime) toInstant,
+  ) {
     final exitTime = dive.exitTime;
     final exit = exitTime == null ? null : toInstant(exitTime);
     final runtime = _measuredRuntime(dive);
@@ -118,10 +144,7 @@ class DiveWorkoutMapper {
       }
       return end;
     }
-    if (exit != null && exit.isAfter(start)) return exit;
-    final length = dive.effectiveRuntime;
-    if (length == null || length <= Duration.zero) return null;
-    return start.add(length);
+    return exit != null && exit.isAfter(start) ? exit : null;
   }
 
   /// The runtime the dive measured, independent of its exit wall clock: the

@@ -137,6 +137,8 @@ extension _FileEvidence on LocalFileResolver {
     return switch (kind) {
       UnavailableKind.notFound => VerifyResult.notFound,
       UnavailableKind.volumeOffline => VerifyResult.volumeOffline,
+      // Only the photo library gives it.
+      UnavailableKind.keptAsThumbnail => VerifyResult.keptAsThumbnail,
       // Another device's file: a reachability fact about this device, not a
       // finding about the bytes.
       UnavailableKind.fromOtherDevice => VerifyResult.fromOtherDevice,

@@ -109,6 +109,56 @@ List<String> tankRecorderNames({
   return names;
 }
 
+/// The name of each of [sources], in their order, with what tells it from
+/// the others that read the same behind it: the serial number, whether it was
+/// [downloaded] or imported from a file, and the file, each only where it
+/// differs. A file import and a download of one device are registered as two
+/// computers of one name and serial (issue #6318). Sources that none of these
+/// tell apart are numbered, so no two read the same.
+List<String> distinctSourceNames(
+  List<DiveDataSource> sources,
+  SourceNameLabels labels, {
+  required String downloaded,
+}) {
+  String? origin(DiveDataSource s) => s.sourceFormat == 'dive_computer'
+      ? downloaded
+      : s.sourceFormat != null ||
+            s.sourceFileFormat != null ||
+            s.sourceFileName != null
+      ? labels.importedFile
+      : null;
+  final details = <String? Function(DiveDataSource)>[
+    (s) => s.computerSerial,
+    origin,
+    (s) => s.sourceFileName,
+  ];
+  return [
+    for (final source in sources)
+      () {
+        final name = resolveSourceName(source, labels);
+        var alike = [
+          for (final s in sources)
+            if (resolveSourceName(s, labels) == name) s,
+        ];
+        final shown = <String>[];
+        for (final detail in details) {
+          final value = detail(source);
+          final same = [
+            for (final s in alike)
+              if (detail(s) == value) s,
+          ];
+          if (same.length == alike.length) continue;
+          if (value != null) shown.add(value);
+          alike = same;
+        }
+        if (alike.length > 1) {
+          shown.add('#${alike.indexWhere((s) => s.id == source.id) + 1}');
+        }
+        return shown.isEmpty ? name : '$name (${shown.join(', ')})';
+      }(),
+  ];
+}
+
 String _typeLabel(DiveDataSource source, SourceNameLabels labels) {
   if (source.computerId != null) return labels.unknownComputer;
   if (source.sourceFileName != null || source.sourceFileFormat != null) {

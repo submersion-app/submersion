@@ -130,5 +130,20 @@ void main() {
       expect(bare.computerTissue, isNull);
       expect(dive, isNot(bare));
     });
+
+    test('ImportedDive equality includes active energy', () {
+      ImportedDive make(double? energy) => ImportedDive(
+        sourceId: 'healthkit-1',
+        source: ImportSource.appleWatch,
+        startTime: DateTime(2026, 1, 1, 10),
+        endTime: DateTime(2026, 1, 1, 11),
+        maxDepth: 18,
+        activeEnergyKcal: energy,
+        profile: const [],
+      );
+
+      expect(make(275), make(275));
+      expect(make(275), isNot(make(276)));
+    });
   });
 }

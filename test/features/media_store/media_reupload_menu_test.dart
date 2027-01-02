@@ -10,7 +10,9 @@ import 'package:submersion/features/media/data/resolvers/media_store_resolver.da
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/widgets/media_reupload_menu.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -61,8 +63,12 @@ void main() {
     String? attachedStoreId,
     Future<String?>? storeIdRead,
     Set<String> lightroomAccountIds = const {},
+    LibraryThumbnailRule library = LibraryThumbnailRule.off,
+    Key? key,
   }) => ProviderScope(
+    key: key,
     overrides: [
+      libraryThumbnailRuleProvider.overrideWith((ref) async => library),
       mediaAttachedStoreIdProvider.overrideWith(
         (ref) => storeIdRead ?? Future.value(attachedStoreId),
       ),
@@ -135,6 +141,30 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('media-reupload-button')), findsNothing);
   });
+
+  // Issue #5815.
+  testWidgets(
+    'hidden for a photo library item that keeps only a thumbnail',
+    (tester) async {
+      final photo = item.copyWith(sourceType: MediaSourceType.platformGallery);
+      for (final (rule, shown) in [
+        (const LibraryThumbnailRule(apple: true), findsNothing),
+        (LibraryThumbnailRule.off, findsOneWidget),
+      ]) {
+        await tester.pumpWidget(
+          host(
+            key: ValueKey(rule),
+            connected: true,
+            recorded: [],
+            photo: photo,
+            library: rule,
+          ),
+        );
+        await tester.pump();
+        expect(find.byKey(const Key('media-reupload-button')), shown);
+      }
+    },
+  );
 
   testWidgets("shown for a Lightroom photo, whose original the store takes", (
     tester,

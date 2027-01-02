@@ -688,6 +688,9 @@ void main() {
 
   group('stays as it is', () {
     for (final line in [
+      'Transfer: 12 dives in 184.3 s; 20481 reads (12345678 bytes, 3 timed '
+          'out) took 170.2 s, slowest reply 1.9 s; 5120 writes (1048576 '
+          'bytes) took 4.1 s; pauses 0.5 s',
       'Saved dive 0b9d7c1e-5a6f-4b1c-8d2e-3f4a5b6c7d8e',
       'Session start: Submersion 1.9.0.138 | macos 27.3.0 | locale de_DE.UTF-8',
       'Chrome/120.0.0.0 on version 10.0.0.1',
