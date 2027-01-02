@@ -420,6 +420,11 @@ void main() {
     await tester.pumpAndSettle();
 
     for (var i = 0; i < 100; i++) {
+      if (find.text('Use my defaults').evaluate().isNotEmpty) {
+        expect(find.textContaining('No shared defaults'), findsOneWidget);
+        await tester.tap(find.text('Use my defaults'));
+        await tester.pumpAndSettle();
+      }
       final done =
           find.textContaining('plan:').evaluate().isNotEmpty ||
           find.byType(SnackBar).evaluate().isNotEmpty;

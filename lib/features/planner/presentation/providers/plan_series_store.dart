@@ -147,6 +147,7 @@ Future<StoredSeries> currentStoredSeries(ProviderContainer container) async {
     id: series.id ?? const Uuid().v4(),
     name: series.dives.first.state.name,
     diverId: container.read(currentDiverIdProvider),
+    startingExposureOmitted: series.startingExposureOmitted,
     followedDiveId: series.follow?.followed.id,
     dives: dives,
   );

@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "Gedeelde standaardwaarden",
+  "plannerCanvas_share_localDefaults": "Mijn standaardwaarden gebruiken",
+  "plannerCanvas_share_checkCalculation": "Controleer het herberekende plan voor gebruik.",
+  "plannerCanvas_share_legacyDefaults": "Geen gedeelde standaardwaarden. Je instellingen gelden.",
+  "plannerCanvas_share_priorExposure": "Eerdere gelogde blootstelling ontbreekt. Controleer de beginstatus van de reeks.",
   "divePlanner_field_diluentAlsoBailout": "Ook bruikbaar als bailout",
   "divePlanner_field_diluentAlsoBailoutHint": "Gedeelde diluent-/bailoutfles of offboard diluent. Vul een lagere vuldruk in als hij ook het droogpak voedt.",
   "divePlanner_label_bailoutFromDiluent": "Bailout uit de diluentfles",

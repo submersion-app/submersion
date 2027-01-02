@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "Shared defaults",
+  "plannerCanvas_share_localDefaults": "Use my defaults",
+  "plannerCanvas_share_checkCalculation": "Check the recalculated plan before use.",
+  "plannerCanvas_share_legacyDefaults": "No shared defaults. Your settings apply.",
+  "plannerCanvas_share_priorExposure": "Prior logged exposure is not included. Verify the series starting state.",
   "connections_action_centreHere": "Centre here",
   "connections_around_centredOn": "Centred on",
   "connections_around_hops": "Reach",

@@ -1,3 +1,4 @@
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
@@ -589,6 +590,9 @@ class DivePlanState extends Equatable {
   /// switching back to a custom depth restores it.
   final bool setpointSwitchOff;
 
+  /// Shared defaults, separate from explicit overrides. Null follows Settings.
+  final PlanEngineConfig? portableEngine;
+
   /// The setpoints the loop rises to on the ascent, each from its own depth
   /// up (issue #5923); null follows the diver's Settings through
   /// `PlanEngineConfig.ascentSetpointStagesFor`, and an empty list turns
@@ -773,6 +777,7 @@ class DivePlanState extends Equatable {
     this.setpointHigh,
     this.setpointSwitchDepth,
     this.setpointSwitchOff = false,
+    this.portableEngine,
     this.ascentSetpointStages,
     this.scrInjectionRate,
     this.scrVo2,
@@ -902,6 +907,8 @@ class DivePlanState extends Equatable {
     double? setpointSwitchDepth,
     bool clearSetpointSwitchDepth = false,
     bool? setpointSwitchOff,
+    PlanEngineConfig? portableEngine,
+    bool clearPortableEngine = false,
     List<SetpointStage>? ascentSetpointStages,
     bool clearAscentSetpointStages = false,
     double? scrInjectionRate,
@@ -1054,6 +1061,9 @@ class DivePlanState extends Equatable {
       setpointSwitchDepth: clearSetpointSwitchDepth
           ? null
           : (setpointSwitchDepth ?? this.setpointSwitchDepth),
+      portableEngine: clearPortableEngine
+          ? null
+          : portableEngine ?? this.portableEngine,
       setpointSwitchOff: setpointSwitchOff ?? this.setpointSwitchOff,
       ascentSetpointStages: clearAscentSetpointStages
           ? null
@@ -1177,6 +1187,7 @@ class DivePlanState extends Equatable {
     setpointLow,
     setpointHigh,
     setpointSwitchDepth,
+    portableEngine,
     setpointSwitchOff,
     ascentSetpointStages,
     scrInjectionRate,

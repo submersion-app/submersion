@@ -9,6 +9,24 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => 'الإعدادات المشتركة';
+
+  @override
+  String get plannerCanvas_share_localDefaults => 'استخدام إعداداتي';
+
+  @override
+  String get plannerCanvas_share_checkCalculation =>
+      'تحقق من الخطة بعد إعادة الحساب قبل استخدامها.';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults =>
+      'لا توجد إعدادات مشتركة. ستُستخدم إعداداتك.';
+
+  @override
+  String get plannerCanvas_share_priorExposure =>
+      'التعرض السابق المسجل غير مدرج. تحقق من الحالة الأولية للسلسلة.';
+
+  @override
   String get connections_action_centreHere => 'التوسيط هنا';
 
   @override

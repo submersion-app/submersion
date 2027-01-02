@@ -78,6 +78,7 @@ class DivePlanSeriesRepository {
                 id: Value(series.id),
                 diverId: Value(owner),
                 name: Value(series.name),
+                startingExposureOmitted: Value(series.startingExposureOmitted),
                 followedDiveId: Value(followed),
                 createdAt: Value(existing?.createdAt ?? now),
                 updatedAt: Value(now),
@@ -162,6 +163,7 @@ class DivePlanSeriesRepository {
           id: series.id,
           name: series.name,
           diverId: owner,
+          startingExposureOmitted: series.startingExposureOmitted,
           followedDiveId: followed,
           dives: dives,
         );
@@ -247,6 +249,7 @@ class DivePlanSeriesRepository {
       id: row.id,
       name: row.name,
       diverId: row.diverId,
+      startingExposureOmitted: row.startingExposureOmitted,
       followedDiveId: row.followedDiveId,
       dives: dives,
     );
@@ -297,6 +300,7 @@ class DivePlanSeriesRepository {
           id: _uuid.v4(),
           name: name,
           diverId: diverId ?? source.diverId,
+          startingExposureOmitted: source.startingExposureOmitted,
           followedDiveId: source.followedDiveId,
           dives: dives,
         ),

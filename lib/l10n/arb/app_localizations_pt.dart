@@ -9,6 +9,24 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => 'Padrões compartilhados';
+
+  @override
+  String get plannerCanvas_share_localDefaults => 'Usar meus padrões';
+
+  @override
+  String get plannerCanvas_share_checkCalculation =>
+      'Confira o plano recalculado antes de usá-lo.';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults =>
+      'Sem padrões compartilhados. Valem as suas configurações.';
+
+  @override
+  String get plannerCanvas_share_priorExposure =>
+      'A exposição anterior registrada não está incluída. Verifique o estado inicial da série.';
+
+  @override
   String get connections_action_centreHere => 'Centrar aqui';
 
   @override

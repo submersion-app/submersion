@@ -9,6 +9,24 @@ class AppLocalizationsHe extends AppLocalizations {
   AppLocalizationsHe([String locale = 'he']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => 'הגדרות משותפות';
+
+  @override
+  String get plannerCanvas_share_localDefaults => 'שימוש בהגדרות שלי';
+
+  @override
+  String get plannerCanvas_share_checkCalculation =>
+      'יש לבדוק את התוכנית המחושבת מחדש לפני השימוש.';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults =>
+      'אין הגדרות משותפות. ההגדרות שלך יחולו.';
+
+  @override
+  String get plannerCanvas_share_priorExposure =>
+      'החשיפה הקודמת שתועדה אינה כלולה. יש לבדוק את מצב הפתיחה של הסדרה.';
+
+  @override
   String get connections_action_centreHere => 'מרכוז כאן';
 
   @override

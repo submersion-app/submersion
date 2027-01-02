@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "共有の既定値",
+  "plannerCanvas_share_localDefaults": "自分の既定値を使用",
+  "plannerCanvas_share_checkCalculation": "使用前に再計算した計画を確認してください。",
+  "plannerCanvas_share_legacyDefaults": "共有の既定値がないため自分の設定が適用されます。",
+  "plannerCanvas_share_priorExposure": "以前のログの曝露は含まれません。シリーズの開始状態を確認してください。",
   "connections_action_centreHere": "ここを中心にする",
   "connections_around_centredOn": "中心",
   "connections_around_hops": "範囲",

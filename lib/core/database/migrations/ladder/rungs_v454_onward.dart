@@ -241,7 +241,6 @@ extension RungsFromV454 on AppDatabase {
     // Numbered 790: main holds 700, and open PRs claim 701 to 780.
     if (from < 790) await _assertShowModeledBuoyancyColumn();
     if (from < 790) await reportProgress();
-
     // v791: Local dive energy candidates and export receipts.
     // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
     if (from < 791) await _assertDiveEnergyTables();
@@ -268,5 +267,16 @@ extension RungsFromV454 on AppDatabase {
     // holds 830, and open PRs claim up to 837 and 850.
     if (from < 840) await _assertDiveComputerBackupColumn();
     if (from < 840) await reportProgress();
+
+    // v845 (issue #6344): nullable portable planner defaults.
+    if (from < 845) {
+      await _addColumnIfMissing('dive_plans', 'portable_engine_json', 'TEXT');
+      await _addColumnIfMissing(
+        'dive_plan_series',
+        'starting_exposure_omitted',
+        'INTEGER NOT NULL DEFAULT 0 CHECK (starting_exposure_omitted IN (0, 1))',
+      );
+      await reportProgress();
+    }
   }
 }

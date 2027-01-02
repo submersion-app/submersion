@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "الإعدادات المشتركة",
+  "plannerCanvas_share_localDefaults": "استخدام إعداداتي",
+  "plannerCanvas_share_checkCalculation": "تحقق من الخطة بعد إعادة الحساب قبل استخدامها.",
+  "plannerCanvas_share_legacyDefaults": "لا توجد إعدادات مشتركة. ستُستخدم إعداداتك.",
+  "plannerCanvas_share_priorExposure": "التعرض السابق المسجل غير مدرج. تحقق من الحالة الأولية للسلسلة.",
   "divePlanner_field_diluentAlsoBailout": "قابل للاستخدام كغاز إنقاذ أيضًا",
   "divePlanner_field_diluentAlsoBailoutHint": "أسطوانة مشتركة للمخفِّف وغاز الإنقاذ أو مخفِّف خارجي. أدخل ضغط تعبئة أقل إذا كانت تغذي البدلة الجافة أيضًا.",
   "divePlanner_label_bailoutFromDiluent": "غاز الإنقاذ من أسطوانة المخفِّف",

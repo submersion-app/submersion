@@ -212,6 +212,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'dive_plan_series': {
     'followed_dive_id': 'The logged dive the series follows on from, whose tissues and tanks seed its first plan',
+    'starting_exposure_omitted': 'Only the absence of the exported seed is retained, never its source ID',
   },
   'dive_plan_tanks': {
     'deco_switch_depth': 'MOD set by hand in meters, for any role',
@@ -246,6 +247,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'mode': 'PlanMode enum name: \'oc\' | \'ccr\' | \'scr\' | \'pscr\'',
     'overhead_json': 'The overhead (cave) settings of an open-circuit plan',
     'planned_weight_kg': 'Accepted weight prediction snapshot',
+    'portable_engine_json': 'Shared calculation defaults',
     'pp_o2_deco_band1': 'Per-O2-band deco ppO2 ceilings for this plan',
     'pp_o2_deco_bands_explicitly_off': 'True = this plan never uses per-band deco ppO2 limits, regardless of the diver\'s Settings band toggle',
     'pscr_vo2': 'Diver VO2 on a passive (pSCR) loop, surface L per minute',

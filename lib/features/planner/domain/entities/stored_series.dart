@@ -109,10 +109,14 @@ class StoredSeries extends Equatable {
   final String? followedDiveId;
   final List<StoredSeriesDive> dives;
 
+  /// The source series depended on a logged dive excluded from the file.
+  final bool startingExposureOmitted;
+
   const StoredSeries({
     required this.id,
     required this.name,
     this.diverId,
+    this.startingExposureOmitted = false,
     this.followedDiveId,
     required this.dives,
   });
@@ -129,6 +133,7 @@ class StoredSeries extends Equatable {
       id: id ?? this.id,
       name: name ?? this.name,
       diverId: diverId ?? this.diverId,
+      startingExposureOmitted: startingExposureOmitted,
       followedDiveId: clearFollowedDiveId
           ? null
           : (followedDiveId ?? this.followedDiveId),
@@ -137,5 +142,12 @@ class StoredSeries extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, name, diverId, followedDiveId, dives];
+  List<Object?> get props => [
+    id,
+    name,
+    diverId,
+    followedDiveId,
+    startingExposureOmitted,
+    dives,
+  ];
 }

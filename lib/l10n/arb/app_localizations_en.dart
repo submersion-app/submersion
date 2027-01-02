@@ -9,6 +9,24 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => 'Shared defaults';
+
+  @override
+  String get plannerCanvas_share_localDefaults => 'Use my defaults';
+
+  @override
+  String get plannerCanvas_share_checkCalculation =>
+      'Check the recalculated plan before use.';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults =>
+      'No shared defaults. Your settings apply.';
+
+  @override
+  String get plannerCanvas_share_priorExposure =>
+      'Prior logged exposure is not included. Verify the series starting state.';
+
+  @override
   String get connections_action_centreHere => 'Centre here';
 
   @override

@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "Megosztott alapértékek",
+  "plannerCanvas_share_localDefaults": "Saját alapértékek",
+  "plannerCanvas_share_checkCalculation": "Használat előtt ellenőrizd az újraszámolt tervet.",
+  "plannerCanvas_share_legacyDefaults": "Nincsenek megosztott értékek. Saját beállításaid érvényesek.",
+  "plannerCanvas_share_priorExposure": "A korábbi naplózott terhelés hiányzik. Ellenőrizd a sorozat kezdeti állapotát.",
   "divePlanner_field_diluentAlsoBailout": "Bailoutként is használható",
   "divePlanner_field_diluentAlsoBailoutHint": "Közös hígító/bailout palack vagy külső hígító. Ha a szárazruhát is táplálja, adj meg alacsonyabb töltőnyomást.",
   "divePlanner_label_bailoutFromDiluent": "Bailout a hígítópalackból",

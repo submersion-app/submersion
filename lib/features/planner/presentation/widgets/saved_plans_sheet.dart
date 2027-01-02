@@ -233,39 +233,9 @@ class _SavedPlansSheetState extends ConsumerState<SavedPlansSheet> {
 
     try {
       final source = await File(path).readAsString();
-      // An overhead plan's generated segments are stored at the importing
-      // diver's rates, as a save stores them (issue #5534).
-      final config = ref.read(planEngineConfigProvider);
-      // A version 4 file can hold a whole series (issue #3565).
-      final series = seriesFromSubplanJson(source);
-      final String planId;
-      if (series != null) {
-        // The file leaves the sender's diver out; an imported series is a
-        // first save, so it belongs to the diver importing it.
-        final stored = await ref
-            .read(divePlanSeriesRepositoryProvider)
-            .saveSeries(
-              series.copyWith(
-                diverId: ref.read(currentDiverIdProvider),
-                dives: [
-                  for (final dive in series.dives)
-                    dive.copyWith(plan: planForStorage(dive.plan, config)),
-                ],
-              ),
-            );
-        planId = stored.dives.first.plan.id;
-      } else {
-        // As a series: the file names no diver, and an imported plan is a
-        // first save, so it belongs to the diver importing it (issue #4074).
-        final plan = planForStorage(
-          subplanFromJson(
-            source,
-          ).copyWith(diverId: ref.read(currentDiverIdProvider)),
-          config,
-        );
-        await ref.read(divePlanRepositoryProvider).savePlan(plan);
-        planId = plan.id;
-      }
+      if (!context.mounted) return;
+      final planId = await importSharedPlan(context, ref, source);
+      if (planId == null || !context.mounted) return;
       navigator.pop();
       // PUSH (not go): keep the canvas poppable so system back does not
       // close the app (#647).
@@ -533,4 +503,96 @@ Future<void> _confirmAndDeletePlan(
   } else {
     await repository.deletePlan(id);
   }
+}
+
+/// Null cancels. Local adoption only removes inherited defaults.
+Future<bool?> chooseImportDefaults(
+  BuildContext context, {
+  required bool shared,
+  required bool exposureMissing,
+}) {
+  final l = context.l10n;
+  return showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      scrollable: true,
+      content: Text(
+        [
+          if (!shared) l.plannerCanvas_share_legacyDefaults,
+          if (exposureMissing) l.plannerCanvas_share_priorExposure,
+          l.plannerCanvas_share_checkCalculation,
+        ].join('\n\n'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialog, true),
+          child: Text(l.plannerCanvas_share_localDefaults),
+        ),
+        if (shared)
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(l.plannerCanvas_share_sharedDefaults),
+          ),
+      ],
+    ),
+  );
+}
+
+/// Imports a picked file only after the receiving diver has chosen defaults.
+Future<String?> importSharedPlan(
+  BuildContext context,
+  WidgetRef ref,
+  String source,
+) async {
+  final diver = ref.read(currentDiverIdProvider);
+  // An overhead plan's generated segments are stored at the importing
+  // diver's rates, as a save stores them (issue #5534).
+  final config = ref.read(planEngineConfigProvider);
+  // A version 4 file can hold a whole series (issue #3565).
+  final series = seriesFromSubplanJson(source);
+  final single = series == null ? subplanFromJson(source) : null;
+  final shared = (single ?? series!.dives.first.plan).portableEngine != null;
+
+  final local = await chooseImportDefaults(
+    context,
+    shared: shared,
+    exposureMissing:
+        series != null && (!shared || series.startingExposureOmitted),
+  );
+  if (local == null ||
+      !context.mounted ||
+      diver != ref.read(currentDiverIdProvider)) {
+    return null;
+  }
+  DivePlan prepare(DivePlan plan) => planForStorage(
+    plan.copyWith(
+      clearPortableEngine: local,
+      diverId: ref.read(currentDiverIdProvider),
+    ),
+    config,
+  );
+  final String planId;
+  if (series != null) {
+    // The file leaves the sender's diver out; an imported series is a
+    // first save, so it belongs to the diver importing it.
+    final stored = await ref
+        .read(divePlanSeriesRepositoryProvider)
+        .saveSeries(
+          series.copyWith(
+            diverId: ref.read(currentDiverIdProvider),
+            dives: [
+              for (final dive in series.dives)
+                dive.copyWith(plan: prepare(dive.plan)),
+            ],
+          ),
+        );
+    planId = stored.dives.first.plan.id;
+  } else {
+    // As a series: the file names no diver, and an imported plan is a
+    // first save, so it belongs to the diver importing it (issue #4074).
+    final plan = prepare(single!);
+    await ref.read(divePlanRepositoryProvider).savePlan(plan);
+    planId = plan.id;
+  }
+  return planId;
 }

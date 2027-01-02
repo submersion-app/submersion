@@ -16,6 +16,9 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 
 /// Saved dive plans (dive planner redesign, Phase 2)
 class DivePlans extends Table {
+  /// Shared calculation defaults. Null for plans following local settings.
+  TextColumn get portableEngineJson => text().nullable()();
+
   // coverage:ignore-start
   TextColumn get id => text()();
   TextColumn get diverId => text().nullable().references(Divers, #id)();
@@ -257,6 +260,10 @@ class DivePlanSeries extends Table {
   TextColumn get id => text()();
   TextColumn get diverId => text().nullable().references(Divers, #id)();
   TextColumn get name => text()();
+
+  /// Only the absence of the exported seed is retained, never its source ID.
+  BoolColumn get startingExposureOmitted =>
+      boolean().withDefault(const Constant(false))();
 
   /// The logged dive the series follows on from, whose tissues and tanks
   /// seed its first plan; null = the series starts clean.

@@ -9,6 +9,25 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get plannerCanvas_share_sharedDefaults => 'Gedeelde standaardwaarden';
+
+  @override
+  String get plannerCanvas_share_localDefaults =>
+      'Mijn standaardwaarden gebruiken';
+
+  @override
+  String get plannerCanvas_share_checkCalculation =>
+      'Controleer het herberekende plan voor gebruik.';
+
+  @override
+  String get plannerCanvas_share_legacyDefaults =>
+      'Geen gedeelde standaardwaarden. Je instellingen gelden.';
+
+  @override
+  String get plannerCanvas_share_priorExposure =>
+      'Eerdere gelogde blootstelling ontbreekt. Controleer de beginstatus van de reeks.';
+
+  @override
   String get connections_action_centreHere => 'Hier centreren';
 
   @override

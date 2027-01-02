@@ -1,3 +1,4 @@
+import 'package:submersion/features/planner/data/services/portable_engine.dart';
 import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_pl
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/overhead/route_entry_migration.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 
 /// The `.subplan` file format: versioned JSON around the plan aggregate.
 /// Every version carries the engine-relevant inputs; schedules are never
@@ -55,7 +57,7 @@ import 'package:submersion/features/planner/domain/services/plan_breathing_tanks
 /// a file without them still imports, and an older install that does not
 /// know them opens the file without its times.
 const subplanFormat = 'submersion-plan';
-const subplanVersion = 4;
+const subplanVersion = 5;
 const subplanMinReadableVersion = 1;
 const subplanExtension = 'subplan';
 
@@ -68,19 +70,27 @@ const _subplanVersionWithoutMission = 2;
 const _subplanVersionWithMission = 3;
 
 /// Serializes [plan] into a shareable `.subplan` JSON string.
-String planToSubplanJson(domain.DivePlan plan) {
+String planToSubplanJson(
+  domain.DivePlan plan, [
+  PlanEngineConfig? engineConfig,
+]) {
   final map = {
     'format': subplanFormat,
-    'version': plan.mission == null
-        ? _subplanVersionWithoutMission
-        : _subplanVersionWithMission,
-    'plan': _planToMap(plan),
+    'version': engineConfig == null && plan.portableEngine == null
+        ? (plan.mission == null
+              ? _subplanVersionWithoutMission
+              : _subplanVersionWithMission)
+        : subplanVersion,
+    'plan': _planToMap(plan, engineConfig: plan.portableEngine ?? engineConfig),
   };
   return const JsonEncoder.withIndent('  ').convert(map);
 }
 
 /// [plan]'s inputs as a file map.
-Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
+Map<String, dynamic> _planToMap(
+  domain.DivePlan plan, {
+  PlanEngineConfig? engineConfig,
+}) => {
   'name': plan.name,
   'notes': plan.notes,
   if (plan.startDateTime case final start?)
@@ -111,6 +121,10 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'sacBottom': plan.sacBottom,
   'sacDeco': plan.sacDeco,
   'sacStressed': plan.sacStressed,
+  'sacFactor': plan.sacFactor,
+  'problemSolvingMinutes': plan.problemSolvingMinutes,
+  'ppO2Bottom': plan.ppO2Bottom,
+  'ppO2Deco': plan.ppO2Deco,
   // Per-plan deco ppO2 layers (issue #3580) and hypercapnia phase
   // (issue #3743): absent from an older file, which imports as "follow
   // Settings".
@@ -123,6 +137,8 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'hypercapniaAmv': plan.hypercapniaAmv,
   'hypercapniaMinutes': plan.hypercapniaMinutes,
   'hypercapniaExplicitlyOff': plan.hypercapniaExplicitlyOff,
+  'bestMixEndMeters': plan.bestMixEndMeters,
+  'o2Narcotic': plan.o2Narcotic,
   'reservePressure': plan.reservePressure,
   'setpointLow': plan.setpointLow,
   'setpointHigh': plan.setpointHigh,
@@ -138,6 +154,11 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
   'deviationTimeMinutes': plan.deviationTimeMinutes,
   'turnPressureRule': plan.turnPressureRule?.name,
   'turnPressureFraction': plan.turnPressureFraction,
+  'stopMinimums': {
+    for (final entry in plan.stopMinimums.entries)
+      entry.key.toString(): entry.value,
+  },
+  if (engineConfig != null) 'engine': portableEngineMap(engineConfig),
   'tanks': [
     for (final tank in plan.tanks)
       {
@@ -153,6 +174,7 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
         // Issue #5499. Written only when set, so a file from a plan without
         // it reads the same in an app that predates it.
         if (tank.diluentAlsoBailout) 'diluentAlsoBailout': true,
+        'decoSwitchDepth': tank.decoSwitchDepth,
         'order': tank.order,
       },
   ],
@@ -190,18 +212,27 @@ String _wallClockToFile(DateTime wallClockUtc) {
 }
 
 /// Serializes [series] into a shareable `.subplan` JSON string.
-String seriesToSubplanJson(StoredSeries series) {
+String seriesToSubplanJson(
+  StoredSeries series, [
+  PlanEngineConfig? engineConfig,
+]) {
   final map = {
     'format': subplanFormat,
-    'version': subplanVersion,
-    'plan': _planToMap(series.dives.first.plan),
+    'version': engineConfig == null ? 4 : subplanVersion,
+    'plan': _planToMap(
+      series.dives.first.plan,
+      engineConfig: series.dives.first.plan.portableEngine ?? engineConfig,
+    ),
     'series': {
+      if (series.followedDiveId != null || series.startingExposureOmitted)
+        'startingExposureOmitted': true,
       'name': series.name,
       'dives': [
         for (final (index, dive) in series.dives.indexed)
           _seriesDiveToMap(
             dive,
             previous: index == 0 ? null : series.dives[index - 1],
+            engineConfig: dive.plan.portableEngine ?? engineConfig,
           ),
       ],
     },
@@ -212,11 +243,12 @@ String seriesToSubplanJson(StoredSeries series) {
 Map<String, dynamic> _seriesDiveToMap(
   StoredSeriesDive dive, {
   required StoredSeriesDive? previous,
+  PlanEngineConfig? engineConfig,
 }) {
   final tanks = dive.plan.tanks;
   final before = previous?.plan.tanks ?? const <DiveTank>[];
   return {
-    'plan': _planToMap(dive.plan),
+    'plan': _planToMap(dive.plan, engineConfig: engineConfig),
     'diveName': dive.name,
     'surfaceIntervalSeconds': dive.plan.surfaceInterval?.inSeconds,
     if (dive.fixedStart) 'fixedStart': true,
@@ -258,6 +290,10 @@ StoredSeries? seriesFromSubplanJson(String source, {DateTime? now}) {
     for (final item in map['dives'] as List) {
       final dive = item as Map<String, dynamic>;
       final seconds = dive['surfaceIntervalSeconds'] as int?;
+      if ((decoded as Map)['version'] == subplanVersion &&
+          (dive['plan'] as Map)['engine'] == null) {
+        throw const FormatException('Missing series settings');
+      }
       final plan = _planFromMap(dive['plan'] as Map<String, dynamic>, timestamp)
           .copyWith(
             surfaceInterval: seconds == null
@@ -294,6 +330,7 @@ StoredSeries? seriesFromSubplanJson(String source, {DateTime? now}) {
       throw const FormatException('Plan file carries an empty series');
     }
     return StoredSeries(
+      startingExposureOmitted: map['startingExposureOmitted'] as bool? ?? false,
       id: _uuid.v4(),
       name: map['name'] as String,
       dives: dives,
@@ -334,6 +371,9 @@ domain.DivePlan subplanFromJson(String source, {DateTime? now}) {
   }
 
   try {
+    if (version == subplanVersion && plan['engine'] == null) {
+      throw const FormatException('Missing plan settings');
+    }
     return _planFromMap(plan, now ?? DateTime.now());
   } on FormatException {
     rethrow;
@@ -343,6 +383,15 @@ domain.DivePlan subplanFromJson(String source, {DateTime? now}) {
     // crashing on a raw TypeError.
     throw FormatException('Malformed .subplan file: $e');
   }
+}
+
+Map<int, int> _stopMinimums(Object? raw) {
+  if (raw == null) return const {};
+  if (raw is! Map) throw const FormatException('Stop minimums are malformed');
+  return {
+    for (final entry in raw.entries)
+      int.parse(entry.key.toString()): (entry.value as num).toInt(),
+  };
 }
 
 domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
@@ -371,6 +420,7 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
         isTravelGas: tank['isTravelGas'] as bool? ?? false,
         // Anything but a JSON true (missing, null, a foreign type) is off.
         diluentAlsoBailout: tank['diluentAlsoBailout'] == true,
+        decoSwitchDepth: (tank['decoSwitchDepth'] as num?)?.toDouble(),
         order: (tank['order'] as num?)?.toInt() ?? index,
       ),
     );
@@ -495,11 +545,16 @@ domain.DivePlan _importedPlan(
           )
         : null,
     airBreaksExplicitlyOff: plan['airBreaksExplicitlyOff'] as bool? ?? false,
+    stopMinimums: _stopMinimums(plan['stopMinimums']),
     // The pSCR loop divides by the bottom RMV (issue #4660), so like a loop
     // flow it must be positive; the UI and agent writes refuse anything else.
     sacBottom: _positive(plan['sacBottom']),
     sacDeco: _positive(plan['sacDeco']),
     sacStressed: (plan['sacStressed'] as num?)?.toDouble(),
+    sacFactor: (plan['sacFactor'] as num?)?.toDouble(),
+    problemSolvingMinutes: (plan['problemSolvingMinutes'] as num?)?.toInt(),
+    ppO2Bottom: (plan['ppO2Bottom'] as num?)?.toDouble(),
+    ppO2Deco: (plan['ppO2Deco'] as num?)?.toDouble(),
     ppO2DecoBand1: (plan['ppO2DecoBand1'] as num?)?.toDouble(),
     ppO2DecoBand2: (plan['ppO2DecoBand2'] as num?)?.toDouble(),
     ppO2DecoBand3: (plan['ppO2DecoBand3'] as num?)?.toDouble(),
@@ -511,12 +566,17 @@ domain.DivePlan _importedPlan(
     hypercapniaMinutes: (plan['hypercapniaMinutes'] as num?)?.toInt(),
     hypercapniaExplicitlyOff:
         plan['hypercapniaExplicitlyOff'] as bool? ?? false,
+    bestMixEndMeters: (plan['bestMixEndMeters'] as num?)?.toDouble(),
+    o2Narcotic: plan['o2Narcotic'] as bool?,
     reservePressure: (plan['reservePressure'] as num?)?.toDouble(),
     setpointLow: (plan['setpointLow'] as num?)?.toDouble(),
     setpointHigh: (plan['setpointHigh'] as num?)?.toDouble(),
     setpointSwitchDepth: (plan['setpointSwitchDepth'] as num?)?.toDouble(),
     // Tolerant read: anything but a literal true (a hand-edited 1 or
     // "true") is the default, never a failed import.
+    portableEngine: plan.containsKey('engine')
+        ? readPortableEngine(plan['engine'])
+        : null,
     setpointSwitchOff: plan['setpointSwitchOff'] == true,
     // Tolerant read: a malformed entry is dropped, a value that is not a
     // list follows Settings.

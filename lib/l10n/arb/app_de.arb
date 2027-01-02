@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "Geteilte Vorgaben",
+  "plannerCanvas_share_localDefaults": "Meine Vorgaben verwenden",
+  "plannerCanvas_share_checkCalculation": "Neu berechneten Plan vor Verwendung prüfen.",
+  "plannerCanvas_share_legacyDefaults": "Keine geteilten Vorgaben. Deine Einstellungen gelten.",
+  "plannerCanvas_share_priorExposure": "Vorherige geloggte Belastung fehlt. Anfangszustand der Serie prüfen.",
   "divePlanner_field_diluentAlsoBailout": "Auch als Bailout nutzbar",
   "divePlanner_field_diluentAlsoBailoutHint": "Gemeinsame Diluent-/Bailout-Flasche oder Offboard-Diluent. Speist sie auch den Trockentauchanzug, einen tieferen Fülldruck eingeben.",
   "divePlanner_label_bailoutFromDiluent": "Bailout aus der Diluent-Flasche",

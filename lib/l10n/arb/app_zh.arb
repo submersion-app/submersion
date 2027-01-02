@@ -1,4 +1,9 @@
 {
+  "plannerCanvas_share_sharedDefaults": "共享默认值",
+  "plannerCanvas_share_localDefaults": "使用我的默认值",
+  "plannerCanvas_share_checkCalculation": "使用前请检查重新计算的计划。",
+  "plannerCanvas_share_legacyDefaults": "没有共享默认值，将使用你的设置。",
+  "plannerCanvas_share_priorExposure": "不含此前记录的暴露情况。请检查系列的初始状态。",
   "divePlanner_field_diluentAlsoBailout": "也可用作应急气源",
   "divePlanner_field_diluentAlsoBailoutHint": "稀释气与应急气共用气瓶或外接稀释气。如果它还为干衣供气，请输入较低的充气压力。",
   "divePlanner_label_bailoutFromDiluent": "从稀释气瓶应急",
