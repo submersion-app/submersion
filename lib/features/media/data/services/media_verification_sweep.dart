@@ -87,9 +87,10 @@ class MediaVerificationSweep {
         // exclusion list. The two drifting apart is exactly how the sweep
         // would start reporting updates for rows the verifier declined to
         // touch, so both are written as "notFound is the only positive
-        // finding".
+        // finding of absence, and keptAsThumbnail of the opposite".
         if (result != VerifyResult.available &&
-            result != VerifyResult.notFound) {
+            result != VerifyResult.notFound &&
+            result != VerifyResult.keptAsThumbnail) {
           // Nothing was learned, and MediaItemVerifier left the flag alone.
           inconclusive++;
         } else if ((result == VerifyResult.notFound) != item.isOrphaned) {

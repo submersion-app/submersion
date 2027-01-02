@@ -73,7 +73,7 @@ void main() {
     expect(find.text(en.web_unavailable_offer_icloud), findsNothing);
   });
 
-  testWidgets('a browser shows iCloud and Git as unavailable, with reasons', (
+  testWidgets('a browser shows iCloud as unavailable, and offers Git', (
     tester,
   ) async {
     await pump(tester, browser: true);
@@ -82,12 +82,20 @@ void main() {
     expect(icloud.onTap, isNull);
     expect(find.text(en.web_unavailable_offer_icloud), findsOneWidget);
     final git = tileTitled(tester, en.settings_cloudSync_provider_git_title);
-    expect(git.enabled, isFalse);
-    expect(find.text(en.web_unavailable_offer_git), findsOneWidget);
-    // Offered once each, as unavailable: no second, enabled tile.
+    expect(git.enabled, isTrue);
+    expect(git.onTap, isNotNull);
+    expect(
+      find.text(en.settings_cloudSync_provider_git_subtitle_browser),
+      findsOneWidget,
+    );
+    expect(
+      find.text(en.settings_cloudSync_provider_git_subtitle),
+      findsNothing,
+    );
+    // Shown once each: no second tile for the unavailable one.
     expect(find.text(en.settings_cloudSync_provider_icloud), findsOneWidget);
     expect(find.text(en.settings_cloudSync_provider_git_title), findsOneWidget);
-    // The unavailable kinds sit after the ones that can be added.
+    // The unavailable kind sits after the ones that can be added.
     expect(
       tester.getTopLeft(find.text(en.settings_cloudSync_provider_icloud)).dy,
       greaterThan(

@@ -140,6 +140,9 @@ List<Override> _alwaysRenderOverrides(
   buddySignaturesForDiveProvider(
     diveId,
   ).overrideWith((ref) async => <Signature>[]),
+  selfSignaturesForDiveProvider(
+    diveId,
+  ).overrideWith((ref) async => <Signature>[]),
   surfaceIntervalProvider(diveId).overrideWith((ref) async => null),
   tankPressuresProvider(
     diveId,
@@ -688,6 +691,9 @@ void main() {
               dive.id,
             ).overrideWith((ref) async => <Sighting>[]),
             buddySignaturesForDiveProvider(
+              dive.id,
+            ).overrideWith((ref) async => <Signature>[]),
+            selfSignaturesForDiveProvider(
               dive.id,
             ).overrideWith((ref) async => <Signature>[]),
             surfaceIntervalProvider(dive.id).overrideWith((ref) async => null),

@@ -135,7 +135,7 @@ enum DiveDetailSectionId {
       tanks =>
         'Cylinder list, gas mixes, pressures, MOD/MND, per-cylinder consumption',
       buddies => 'Buddy list with roles',
-      signatures => 'Buddy/instructor signature display and capture',
+      signatures => 'Diver, buddy and instructor signatures',
       equipment => 'Equipment used in dive',
       sightings => 'Species spotted, sighting details',
       media => 'Photos/videos gallery',

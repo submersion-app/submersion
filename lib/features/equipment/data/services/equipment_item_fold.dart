@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
@@ -11,8 +12,9 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
-import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 
 /// A child table whose rows carry their own id and name an item in
 /// [column]. [unique] are the other columns of a unique key that includes
@@ -262,7 +264,22 @@ class EquipmentItemFold {
         into.sellerBuddyId == null &&
         into.sellerDiveCenterId == null &&
         (from.sellerBuddyId != null || from.sellerDiveCenterId != null) &&
-        !await _hasRetailer(into.id);
+        !await _hasName(into.id, GearContactRole.seller);
+    // Only two Sold items have a sale to share (issue #6254). The price goes
+    // with its currency and the buyer with its name, each only when the
+    // survivor records none; what is not taken is dropped here, so the
+    // folded buyer's name never moves onto gear that names another, or none.
+    final bothSold = _isSold(into) && _isSold(from);
+    final takeSalePrice =
+        bothSold && into.salePrice == null && from.salePrice != null;
+    final takeBuyer =
+        bothSold &&
+        into.buyerBuddyId == null &&
+        into.buyerDiveCenterId == null &&
+        !await _hasName(into.id, GearContactRole.buyer);
+    if (!takeBuyer) {
+      await clearEquipmentSale(_db, _syncRepository, [from.id]);
+    }
     final notes = _mergedNotes(into.notes, from.notes);
     final fill = EquipmentCompanion(
       brand: blank(into.brand) && !blank(from.brand)
@@ -297,6 +314,16 @@ class EquipmentItemFold {
       sellerDiveCenterId: takeSeller
           ? Value(from.sellerDiveCenterId)
           : const Value.absent(),
+      salePrice: takeSalePrice ? Value(from.salePrice) : const Value.absent(),
+      saleCurrency: takeSalePrice
+          ? Value(from.saleCurrency)
+          : const Value.absent(),
+      buyerBuddyId: takeBuyer && from.buyerBuddyId != null
+          ? Value(from.buyerBuddyId)
+          : const Value.absent(),
+      buyerDiveCenterId: takeBuyer && from.buyerDiveCenterId != null
+          ? Value(from.buyerDiveCenterId)
+          : const Value.absent(),
     );
     if (fill == const EquipmentCompanion()) return;
     await (_db.update(_db.equipment)..where((t) => t.id.equals(into.id))).write(
@@ -309,11 +336,14 @@ class EquipmentItemFold {
     );
   }
 
-  Future<bool> _hasRetailer(String id) async =>
+  static bool _isSold(EquipmentData row) =>
+      row.status == EquipmentStatus.sold.name;
+
+  Future<bool> _hasName(String id, GearContactRole role) async =>
       await (_db.select(_db.equipmentAttributes)..where(
             (t) =>
                 t.equipmentId.equals(id) &
-                t.attrKey.equals(EquipmentAttrKeys.retailer) &
+                t.attrKey.equals(role.attrKey) &
                 t.isCustom.equals(false),
           ))
           .getSingleOrNull() !=

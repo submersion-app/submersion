@@ -34,36 +34,36 @@ static int counting_write(void *userdata, const void *data, size_t size,
     return LIBDC_STATUS_SUCCESS;
 }
 
-static libdc_io_callbacks_t make_callbacks(calls_t *calls) {
-    libdc_io_callbacks_t cbs;
-    memset(&cbs, 0, sizeof(cbs));
-    cbs.read = counting_read;
-    cbs.write = counting_write;
-    cbs.userdata = calls;
-    return cbs;
+static bridge_io_t make_bridge(calls_t *calls) {
+    bridge_io_t io;
+    memset(&io, 0, sizeof(io));
+    io.callbacks.read = counting_read;
+    io.callbacks.write = counting_write;
+    io.callbacks.userdata = calls;
+    return io;
 }
 
 static void test_zero_length_read_skips_the_callback(void) {
     calls_t calls = {0, 0};
-    libdc_io_callbacks_t cbs = make_callbacks(&calls);
+    bridge_io_t io = make_bridge(&calls);
 
     size_t actual = 99;
-    assert(bridge_read(&cbs, NULL, 0, &actual) == DC_STATUS_SUCCESS);
+    assert(bridge_read(&io, NULL, 0, &actual) == DC_STATUS_SUCCESS);
     assert(actual == 0);
     // The caller may also leave out the byte count.
-    assert(bridge_read(&cbs, NULL, 0, NULL) == DC_STATUS_SUCCESS);
+    assert(bridge_read(&io, NULL, 0, NULL) == DC_STATUS_SUCCESS);
     assert(calls.reads == 0);
     printf("PASS: test_zero_length_read_skips_the_callback\n");
 }
 
 static void test_zero_length_write_skips_the_callback(void) {
     calls_t calls = {0, 0};
-    libdc_io_callbacks_t cbs = make_callbacks(&calls);
+    bridge_io_t io = make_bridge(&calls);
 
     size_t actual = 99;
-    assert(bridge_write(&cbs, NULL, 0, &actual) == DC_STATUS_SUCCESS);
+    assert(bridge_write(&io, NULL, 0, &actual) == DC_STATUS_SUCCESS);
     assert(actual == 0);
-    assert(bridge_write(&cbs, NULL, 0, NULL) == DC_STATUS_SUCCESS);
+    assert(bridge_write(&io, NULL, 0, NULL) == DC_STATUS_SUCCESS);
     assert(calls.writes == 0);
     printf("PASS: test_zero_length_write_skips_the_callback\n");
 }
@@ -71,17 +71,17 @@ static void test_zero_length_write_skips_the_callback(void) {
 // A real transfer still reaches the callback with the caller's buffer.
 static void test_non_empty_transfers_reach_the_callback(void) {
     calls_t calls = {0, 0};
-    libdc_io_callbacks_t cbs = make_callbacks(&calls);
+    bridge_io_t io = make_bridge(&calls);
 
     unsigned char buffer[4] = {0};
     size_t actual = 0;
-    assert(bridge_read(&cbs, buffer, sizeof(buffer), &actual) ==
+    assert(bridge_read(&io, buffer, sizeof(buffer), &actual) ==
            DC_STATUS_SUCCESS);
     assert(actual == sizeof(buffer));
     assert(buffer[0] == 0x5A && buffer[3] == 0x5A);
 
     actual = 0;
-    assert(bridge_write(&cbs, buffer, sizeof(buffer), &actual) ==
+    assert(bridge_write(&io, buffer, sizeof(buffer), &actual) ==
            DC_STATUS_SUCCESS);
     assert(actual == sizeof(buffer));
     assert(calls.reads == 1);
@@ -92,11 +92,11 @@ static void test_non_empty_transfers_reach_the_callback(void) {
 // A transport without a read or write callback still reports it as
 // unsupported, empty transfer or not.
 static void test_missing_callbacks_stay_unsupported(void) {
-    libdc_io_callbacks_t cbs;
-    memset(&cbs, 0, sizeof(cbs));
+    bridge_io_t io;
+    memset(&io, 0, sizeof(io));
     size_t actual = 0;
-    assert(bridge_read(&cbs, NULL, 0, &actual) == DC_STATUS_UNSUPPORTED);
-    assert(bridge_write(&cbs, NULL, 0, &actual) == DC_STATUS_UNSUPPORTED);
+    assert(bridge_read(&io, NULL, 0, &actual) == DC_STATUS_UNSUPPORTED);
+    assert(bridge_write(&io, NULL, 0, &actual) == DC_STATUS_UNSUPPORTED);
     printf("PASS: test_missing_callbacks_stay_unsupported\n");
 }
 

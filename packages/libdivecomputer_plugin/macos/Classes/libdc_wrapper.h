@@ -534,6 +534,29 @@ void libdc_describe_resume_point(const unsigned char *fingerprint,
 void libdc_describe_cancelled_dive(int dives_delivered, char *out,
                                    size_t out_size);
 
+// What one download did on the wire (issue #5294), counted by the bridge
+// that every platform's reads, writes and pauses go through. Times are in
+// microseconds.
+typedef struct {
+    unsigned int reads;          // every read, including those that timed out
+    unsigned int read_timeouts;
+    unsigned long long bytes_read;
+    unsigned long long read_us;  // waiting in reads and polls
+    unsigned long long slowest_reply_us;  // longest read that returned data
+    unsigned int writes;
+    unsigned long long bytes_written;
+    unsigned long long write_us;
+    unsigned long long pause_us;  // sleeps the driver asked for, retries' too
+} libdc_transfer_stats_t;
+
+// "Transfer: 2 dives in 253.0 s; ...", the last line of every download. Many
+// reads timed out means lost replies; a slow reply with none timed out means
+// a slow computer or link. Empty when stats is NULL.
+void libdc_describe_transfer(const libdc_transfer_stats_t *stats,
+                             int dives_delivered,
+                             unsigned long long elapsed_us, char *out,
+                             size_t out_size);
+
 // A transferred dive the parser could not read, after dives_delivered dives
 // of this download arrived.
 void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,

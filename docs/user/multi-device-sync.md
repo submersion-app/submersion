@@ -50,7 +50,7 @@ can add:
 | **Google Drive** | Google accounts, on any mix of devices | Sign in with your Google account. Works on iOS, Android and macOS; on Windows and Linux only in builds that include Google sign-in. |
 | **Dropbox** | Dropbox accounts | Sign in with your Dropbox account; files live in `Apps/Submersion`. |
 | **My own server** | Full control over where data lives | An S3-compatible bucket (Cloudflare R2, Amazon S3, Backblaze B2, MinIO, self-hosted) or a WebDAV server. Every platform. You supply the address and the keys or password. |
-| **Git repository** | Divers who already keep things in Git | Any Git host over HTTPS: GitHub, GitLab, Gitea, Forgejo, Bitbucket, self-hosted. Every platform. You supply a repository address, a username and an access token. See [Git repositories](#git-repositories). |
+| **Git repository** | Divers who already keep things in Git | Any Git host over HTTPS: GitHub, GitLab, Gitea, Forgejo, Bitbucket, self-hosted. Every platform; [in a browser](#git-in-a-browser), GitHub, GitLab, Gitea and Forgejo. You supply a repository address, a username and an access token. See [Git repositories](#git-repositories). |
 
 A kind that cannot sign in on your device or build is not offered. Every
 account you add also appears under **Settings > Data > Connected accounts**,
@@ -132,6 +132,11 @@ A photo service's scan choices sync with its account: which Immich albums a
 scan reads, whether partners' photos count, and whether the app checks for
 new photos when it starts. The
 Immich API key does not; each device signs in with its own.
+
+Which copies your cloud account keeps syncs too: the upload quality for photos
+and for videos, and whether photos from Apple Photos, or from an Android
+phone's library, keep [only a thumbnail](media-sync.md#photos-already-in-your-photo-library)
+there.
 
 How you leave each list also syncs, for each diver: its sort, its grouping and
 its view mode (dives, saved plans, trips, courses, buddies, dive centers, dive
@@ -260,6 +265,34 @@ does not answer in time and encryption is turned off, nothing unencrypted is
 uploaded to a public repository: sync stops until encryption is back on or the
 repository is private. Cloud backups to a public repository also need backup
 encryption: an unencrypted backup is refused.
+
+### Git in a Browser
+
+The [web app](web-app.md) syncs with the same repository and branch as your
+other devices. Git hosts refuse Git's own protocol to web pages, so in a
+browser Submersion uses the host's API instead. That changes a few things:
+
+- **Hosts:** GitHub, GitLab, Gitea and Forgejo. Bitbucket and other hosts need
+  the installed app.
+- **GitLab token:** it needs the `api` scope; `write_repository` is not enough
+  in a browser. The other hosts take the same token as the app.
+- **Self-hosted Gitea and Forgejo** must allow the web app's address first. See
+  [Git repositories in the web app guide](web-app.md#git-repositories).
+- **Starting a new repository:** on GitLab, Gitea and Forgejo, start with an
+  empty repository. In one that already has files, set up sync from the
+  installed app first. On GitHub, add a README if Submersion asks for one.
+- **Public GitLab repositories** are refused in a browser, even with
+  encryption on, because GitLab would publish your email address with every
+  change. Make the repository private, or use the installed app.
+- **Resetting the history:** on GitHub the browser does it, as the app does. On
+  GitLab, Gitea and Forgejo only an installed app can. A repository there that
+  is used only from browsers keeps growing, and data you deleted, or uploaded
+  before turning encryption on, stays in its history until an installed app
+  syncs. The **Sync between devices** page says when that is the case.
+- **Force push on GitLab:** in a repository that was empty, Submersion's branch
+  becomes the default one, and GitLab protects it. Under **Settings >
+  Repository > Protected branches**, turn on **Allowed to force push** for
+  `submersion-sync`, so the installed app can reset the history.
 
 ## Troubleshooting
 

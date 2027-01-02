@@ -560,11 +560,17 @@ Open the list's overflow menu (**⋮**) to switch how the list is drawn:
 | View | Shows |
 |------|-------|
 | **Detailed** | A full card per dive: number badge, site and date, two rows of stats, tags, and a mini depth-profile chart. |
-| **Compact** | A two-line card with the essentials. |
+| **Compact** | A two-line card with the essentials: two stats, and up to two more of your choice where the list is wide enough (see below). |
 | **Table** | A spreadsheet with one row per dive and columns you choose (see below). |
 
 Your choice is remembered. **Settings > Appearance > Dives > Dives List View** sets the
 default, and also offers a **Dense** layout with one line per dive.
+
+**More stats on a Compact card.** Under **Settings > Appearance > Dives > Dive List Fields**,
+set **View Mode** to **Compact** and choose a field for **Stat 3** and **Stat 4**, such as
+RMV. Both are empty at first. They only use free width, so the rows stay as low as before:
+on a narrow list stat 4 disappears first, then stat 3, on every row alike. Turning the phone
+or widening the list brings them back.
 
 When a dive's site has a country, its flag shows beside the location line on a
 Detailed card and before the site name on a Compact one.

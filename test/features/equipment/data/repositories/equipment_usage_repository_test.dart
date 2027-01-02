@@ -238,6 +238,30 @@ void main() {
     await tick;
   });
 
+  // A configuration decides which of two items sharing a serial a dive
+  // counts for (#3367).
+  test('watchChanges fires when a configuration changes', () async {
+    Future<void> expectTick(String insert, TableInfo table) async {
+      final tick = expectLater(
+        repository.watchChanges().timeout(const Duration(seconds: 5)),
+        emits(anything),
+      );
+      await db.customInsert(insert, updates: {table});
+      await tick;
+    }
+
+    await expectTick(
+      "INSERT INTO cylinder_configs (id, diver_id, name, created_at, "
+      "updated_at) VALUES ('cfg', 'me', 'Doubles', 1, 1)",
+      db.cylinderConfigs,
+    );
+    await expectTick(
+      'INSERT INTO cylinder_config_items (id, config_id, tank_role, '
+      "created_at, updated_at) VALUES ('i1', 'cfg', 'backGas', 1, 1)",
+      db.cylinderConfigItems,
+    );
+  });
+
   group('getDiveUse (#3326)', () {
     test('counts each dive once and names the last', () async {
       await item('rental');

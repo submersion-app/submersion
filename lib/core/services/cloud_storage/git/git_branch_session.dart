@@ -4,28 +4,24 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_branch_files.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_commit_plan.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_http_transport.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_index_reconcile.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_store.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_objects.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_push_log.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_tree_editor.dart';
 import 'package:submersion/core/services/cloud_storage/git/pack_writer.dart';
 import 'package:submersion/core/services/logger_service.dart';
 
-/// Who a commit says it is from. [messageLabel] goes in the message
-/// (`Sync from <label>`).
-final class GitCommitIdentity {
-  const GitCommitIdentity({required this.name, required this.messageLabel});
-
-  final String name;
-  final String messageLabel;
-}
+export 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 
 /// The branch as this device last saw it.
-final class GitBranchSnapshot {
+final class GitBranchSnapshot implements GitBranchView {
   const GitBranchSnapshot({
     required this.tip,
     required this.rootTree,
@@ -36,9 +32,12 @@ final class GitBranchSnapshot {
     required this.metaBlobSize,
   });
 
+  @override
   final GitObjectId tip;
   final GitObjectId rootTree;
+  @override
   final GitIndex index;
+  @override
   final GitBranchMeta meta;
 
   /// True when the branch is (or is becoming) the repository's default.
@@ -57,43 +56,6 @@ final class GitBranchSnapshot {
   );
 }
 
-/// A file to write, from memory or from disk.
-final class GitPut {
-  GitPut.bytes(Uint8List data) : _data = data, _file = null;
-  GitPut.file(File file) : _data = null, _file = file;
-
-  final Uint8List? _data;
-  final File? _file;
-
-  /// How many bytes there are.
-  Future<int> length() async => _data?.length ?? await _file!.length();
-
-  /// The first [n] bytes, or all of them when there are fewer.
-  Future<Uint8List> head(int n) async {
-    final data = _data;
-    if (data != null) {
-      return Uint8List.sublistView(data, 0, min(n, data.length));
-    }
-    final raf = await _file!.open();
-    try {
-      return await raf.read(n);
-    } finally {
-      await raf.close();
-    }
-  }
-}
-
-/// One commit's worth of change. [deletes] maps each path to the blob id the
-/// device saw when it decided to delete it; a delete whose path now holds a
-/// different blob (a peer rewrote it) is dropped. A null id deletes whatever
-/// the path holds, for a caller that never listed it (backup pruning).
-final class GitChange {
-  GitChange({this.puts = const {}, this.deletes = const {}});
-
-  final Map<String, GitPut> puts;
-  final Map<String, GitObjectId?> deletes;
-}
-
 typedef _PreparedPut = ({GitObjectId id, int size, PackEntrySource source});
 
 /// Turns file operations into commits on one branch Submersion owns.
@@ -101,7 +63,7 @@ typedef _PreparedPut = ({GitObjectId id, int size, PackEntrySource source});
 /// Safety rules: Submersion writes only to a branch it created, recognised
 /// by [kGitMetaPath]. A missing branch is created; any other existing branch
 /// is refused with [GitErrorCode.branchHasOtherContent] and never written.
-class GitBranchSession {
+class GitBranchSession implements GitBranchClient {
   GitBranchSession({
     required this.transport,
     required this.store,
@@ -116,6 +78,7 @@ class GitBranchSession {
 
   final GitHttpTransport transport;
   final GitObjectStore store;
+  @override
   final String branch;
   final Future<GitCommitIdentity> Function() identity;
   final int maxAttempts;
@@ -124,7 +87,26 @@ class GitBranchSession {
   final Duration Function(int attempt) _retryDelay;
 
   GitBranchSnapshot? _current;
+  @override
   GitBranchSnapshot? get current => _current;
+
+  @override
+  bool get canResetHistory => true;
+
+  @override
+  int bytesToSend(int size) => size;
+
+  @override
+  Future<void> checkPushAccess() => transport.checkPushAccess();
+
+  @override
+  Future<bool> checkPubliclyReadable() => transport.checkPubliclyReadable();
+
+  @override
+  Future<bool?> isPubliclyReadable() => transport.isPubliclyReadable();
+
+  @override
+  void close() => transport.close();
 
   /// Looks at the remote tip, numbered in the order they were taken: a read
   /// is numbered before its request goes out, a push once it has landed. A
@@ -213,6 +195,7 @@ class GitBranchSession {
 
   /// Opens the branch: adopts it when it is Submersion's, creates it when it
   /// does not exist, refuses it otherwise.
+  @override
   Future<GitBranchSnapshot> open() async {
     final look = _look();
     final refs = await transport.lsRefs(branch);
@@ -223,15 +206,19 @@ class GitBranchSession {
         look,
       );
     }
+    final pushLog = _pushLog();
     try {
-      final created = await _create(isDefault: refs.isEmpty);
+      final created = await _create(pushLog, isDefault: refs.isEmpty);
       return await _apply(created, _look());
     } on GitException catch (e) {
       // Another device created it first; adopt theirs.
       if (e.code != GitErrorCode.staleTip) rethrow;
       final lookAgain = _look();
       final again = await transport.lsRefs(branch);
-      if (again.branchTip == null) rethrow;
+      if (again.branchTip == null) {
+        pushLog.staleTipStands();
+        rethrow;
+      }
       return _apply(
         await _load(
           again.branchTip!,
@@ -246,6 +233,7 @@ class GitBranchSession {
   /// creating it would make it the repository's default (an empty
   /// repository), and, when it exists, that it is Submersion's. Throws
   /// [GitErrorCode.branchHasOtherContent] for any other branch.
+  @override
   Future<({bool exists, bool willBecomeDefault})> inspect() async {
     final refs = await transport.lsRefs(branch);
     final tip = refs.branchTip;
@@ -257,6 +245,7 @@ class GitBranchSession {
   /// Re-reads the tip; fetches only when it moved. Returns the current
   /// snapshot, which is newer than what this read found when a commit
   /// landed while it ran.
+  @override
   Future<GitBranchSnapshot> refresh() async {
     final known = _current;
     if (known == null) return open();
@@ -314,29 +303,10 @@ class GitBranchSession {
     }
     final metaBytes = await _blob(meta.id, tip);
     final indexEntry = await lookupTreePath(store, commit.tree, kGitIndexPath);
-    // A missing or damaged index is rebuilt from the tree below, so no file
-    // disappears. A newer version's is refused: the next commit would write
-    // it back in this version's format, losing what the newer one adds.
-    var read = GitIndex.empty;
-    var indexBlobSize = 0;
-    if (indexEntry != null && !indexEntry.isTree) {
-      final indexBytes = await _blob(indexEntry.id, tip);
-      indexBlobSize = indexBytes.length;
-      try {
-        read = GitIndex.decode(indexBytes);
-      } on GitIndexTooNew catch (e) {
-        throw GitException(
-          'The file index on the branch $branch is from a newer version.',
-          code: GitErrorCode.indexUnreadable,
-          cause: e,
-        );
-      } on FormatException catch (e) {
-        _log.warning(
-          'Rebuilding the damaged file index on $branch from its tree: $e',
-        );
-        read = GitIndex.empty;
-      }
-    }
+    final indexBytes = indexEntry == null || indexEntry.isTree
+        ? null
+        : await _blob(indexEntry.id, tip);
+    final read = readGitIndex(indexBytes, branch: branch);
     return GitBranchSnapshot(
       tip: tip,
       rootTree: commit.tree,
@@ -348,7 +318,7 @@ class GitBranchSession {
       ),
       meta: GitBranchMeta.decode(metaBytes),
       isDefaultBranch: isDefault,
-      indexBlobSize: indexBlobSize,
+      indexBlobSize: indexBytes?.length ?? 0,
       metaBlobSize: metaBytes.length,
     );
   }
@@ -391,6 +361,7 @@ class GitBranchSession {
     return entry.id;
   }
 
+  @override
   Future<Uint8List> readFile(String path) async {
     final snap = _current ?? await open();
     return _refetchingOnce(snap.tip, () async {
@@ -420,6 +391,7 @@ class GitBranchSession {
 
   /// Writes the file to [destination] whole, or not at all. It is copied
   /// from the store a piece at a time, so it is never held in memory.
+  @override
   Future<void> readFileTo(String path, File destination) async {
     final snap = _current ?? await open();
     final tmp = File('${destination.path}.part');
@@ -453,7 +425,10 @@ class GitBranchSession {
 
   // ---- Writing --------------------------------------------------------------
 
-  Future<GitBranchSnapshot> _create({required bool isDefault}) async {
+  Future<GitBranchSnapshot> _create(
+    GitPushLog pushLog, {
+    required bool isDefault,
+  }) async {
     const meta = GitBranchMeta();
     final metaBytes = meta.encode();
     final indexBytes = GitIndex.empty.encode();
@@ -471,6 +446,7 @@ class GitBranchSession {
     );
     final who = await identity();
     final commitId = await _pushCommit(
+      pushLog: pushLog,
       tree: edit.root,
       parents: const [],
       message: 'Create Submersion sync branch',
@@ -499,7 +475,10 @@ class GitBranchSession {
     return (id: id, source: PackEntrySource.bytes(GitObjectType.blob, body));
   }
 
+  GitPushLog _pushLog() => GitPushLog(_log, transport.remote.host);
+
   Future<GitObjectId> _pushCommit({
+    required GitPushLog pushLog,
     required GitObjectId tree,
     required List<GitObjectId> parents,
     required String message,
@@ -516,15 +495,20 @@ class GitBranchSession {
       message: message,
     ).encode();
     final commitId = hashGitObject(GitObjectType.commit, commit);
-    await transport.push(
-      branch: branch,
-      oldTip: oldTip,
-      newTip: commitId,
-      pack: await preparePack([
-        ...objects,
-        PackEntrySource.bytes(GitObjectType.commit, commit),
-      ]),
-      packBytes: objects.fold(commit.length, (sum, o) => sum + o.size),
+    final pack = await preparePack([
+      ...objects,
+      PackEntrySource.bytes(GitObjectType.commit, commit),
+    ]);
+    final packBytes = objects.fold(commit.length, (sum, o) => sum + o.size);
+    await pushLog.watch(
+      packBytes,
+      () => transport.push(
+        branch: branch,
+        oldTip: oldTip,
+        newTip: commitId,
+        pack: pack,
+        packBytes: packBytes,
+      ),
     );
     await store.put(
       GitStoredObject(id: commitId, type: GitObjectType.commit, body: commit),
@@ -535,14 +519,14 @@ class GitBranchSession {
   Future<Map<String, _PreparedPut>> _prepare(Map<String, GitPut> puts) async {
     final out = <String, _PreparedPut>{};
     for (final MapEntry(:key, :value) in puts.entries) {
-      final data = value._data;
+      final data = value.data;
       if (data != null) {
         // Kept like the branch's own files: a host's thin pack may later send
         // a peer's edit of this file as a delta against it.
         final put = await _bytesPut(data);
         out[key] = (id: put.id, size: data.length, source: put.source!);
       } else {
-        final file = value._file!;
+        final file = value.file!;
         final size = await file.length();
         out[key] = (
           id: await hashFileBlob(file),
@@ -554,63 +538,33 @@ class GitBranchSession {
     return out;
   }
 
-  static bool _landed(
-    GitBranchSnapshot snap,
-    Map<String, _PreparedPut> puts,
-    Set<String> deletes,
-  ) {
-    for (final MapEntry(:key, :value) in puts.entries) {
-      if (snap.index.entries[key]?.blobId != value.id) return false;
-    }
-    for (final path in deletes) {
-      if (snap.index.entries.containsKey(path)) return false;
-    }
-    return true;
-  }
-
   /// Commits [change] on the current tip and pushes it. A stale tip is
   /// refetched and the same change rebuilt on it, up to [maxAttempts]. After
   /// any other push failure the tip is re-read, and a change that already
   /// landed (its reply was lost) counts as done.
+  @override
   Future<GitBranchSnapshot> commit(
     GitChange change, {
     required String messagePrefix,
   }) async {
     final prepared = await _prepare(change.puts);
+    final pushLog = _pushLog();
     for (var attempt = 1; ; attempt++) {
       final snap = _current ?? await open();
-      // A path the change also puts is replaced, not deleted.
-      final deletes = <String>{
-        for (final MapEntry(:key, :value) in change.deletes.entries)
-          if (!prepared.containsKey(key) &&
-              snap.index.entries.containsKey(key) &&
-              (value == null || snap.index.entries[key]!.blobId == value))
-            key,
-      };
-      final changedPuts = {
-        for (final MapEntry(:key, :value) in prepared.entries)
-          if (snap.index.entries[key]?.blobId != value.id) key: value,
-      };
-      if (deletes.isEmpty && changedPuts.isEmpty) return snap;
-
-      final nowMs = _clock().toUtc().millisecondsSinceEpoch;
-      final entries = Map<String, GitIndexEntry>.of(snap.index.entries);
-      var freed = snap.indexBlobSize + snap.metaBlobSize;
-      for (final path in deletes) {
-        freed += entries.remove(path)?.size ?? 0;
-      }
-      for (final MapEntry(:key, :value) in changedPuts.entries) {
-        freed += entries[key]?.size ?? 0;
-        entries[key] = GitIndexEntry(
-          blobId: value.id,
-          size: value.size,
-          modifiedMs: nowMs,
-        );
-      }
-      final index = GitIndex(Map.unmodifiable(entries));
-      final meta = snap.meta.copyWith(
-        deletedBytesSinceReset: snap.meta.deletedBytesSinceReset + freed,
+      final plan = planGitCommit(
+        index: snap.index,
+        meta: snap.meta,
+        bookkeepingBytes: snap.indexBlobSize + snap.metaBlobSize,
+        puts: {
+          for (final MapEntry(:key, :value) in prepared.entries)
+            key: (id: value.id, size: value.size),
+        },
+        deletes: change.deletes,
+        nowMs: _clock().toUtc().millisecondsSinceEpoch,
       );
+      if (plan == null) return snap;
+      final GitCommitPlan(:deletes, :index, :meta) = plan;
+      final changedPuts = {for (final path in plan.puts) path: prepared[path]!};
       final indexBytes = index.encode();
       final metaBytes = meta.encode();
       final treePuts = <String, GitTreePut>{
@@ -626,6 +580,7 @@ class GitBranchSession {
       final who = await identity();
       try {
         final tip = await _pushCommit(
+          pushLog: pushLog,
           tree: edit.root,
           parents: [snap.tip],
           message: '$messagePrefix from ${who.messageLabel}',
@@ -646,23 +601,16 @@ class GitBranchSession {
           _look(),
         );
       } on GitException catch (e) {
-        if (e.code == GitErrorCode.tooLarge && e.sizeBytes == null) {
-          final biggest = changedPuts.values.fold<int>(
-            0,
-            (m, p) => p.size > m ? p.size : m,
-          );
-          throw GitException(
-            e.message,
-            code: e.code,
-            statusCode: e.statusCode,
-            host: e.host,
-            sizeBytes: biggest == 0 ? null : biggest,
-            serverReason: e.serverReason,
-            cause: e.cause,
+        if (e.code == GitErrorCode.tooLarge) {
+          throw e.withSizeBytes(
+            changedPuts.values.fold(0, (most, p) => max(most, p.size)),
           );
         }
         if (e.code == GitErrorCode.staleTip) {
-          if (attempt >= maxAttempts) rethrow;
+          if (attempt >= maxAttempts) {
+            pushLog.staleTipStands();
+            rethrow;
+          }
           await Future<void>.delayed(_retryDelay(attempt));
           await refresh();
           continue;
@@ -673,7 +621,11 @@ class GitBranchSession {
         } on Object {
           throw e;
         }
-        if (_landed(now, changedPuts, deletes)) return now;
+        final landed = gitChangeLanded(now.index, {
+          for (final MapEntry(:key, :value) in changedPuts.entries)
+            key: (id: value.id, size: value.size),
+        }, deletes);
+        if (landed) return now;
         rethrow;
       }
     }
@@ -686,7 +638,9 @@ class GitBranchSession {
   /// diver asked for) is rebuilt on the new tip, up to [maxAttempts], then
   /// throws [GitErrorCode.staleTip]. Throws [GitErrorCode.protectedBranch]
   /// when the host refuses the rewrite itself.
+  @override
   Future<bool> resetHistoryIfDue({bool force = false}) async {
+    final pushLog = _pushLog();
     for (var attempt = 1; ; attempt++) {
       var snap = _current ?? await open();
       if (!force && snap.meta.deletedBytesSinceReset < resetThresholdBytes) {
@@ -717,6 +671,7 @@ class GitBranchSession {
       final who = await identity();
       try {
         final tip = await _pushCommit(
+          pushLog: pushLog,
           tree: edit.root,
           parents: const [],
           message: 'Reset history from ${who.messageLabel}',
@@ -744,6 +699,7 @@ class GitBranchSession {
         // history rewrite itself (receive.denyNonFastForwards, or a branch
         // rule worded as a non-fast-forward).
         if (now.tip == snap.tip) {
+          pushLog.staleTipStands();
           throw GitException(
             'The Git host refused to reset the branch history.',
             code: GitErrorCode.protectedBranch,
@@ -753,6 +709,7 @@ class GitBranchSession {
         }
         if (!force) return false;
         if (attempt >= maxAttempts) {
+          pushLog.staleTipStands();
           throw GitException(
             'Other devices kept changing the branch, so its history was not '
             'reset.',

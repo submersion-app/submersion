@@ -22,6 +22,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/responsive_sec
 import 'package:submersion/features/dive_log/presentation/widgets/surface_gps_section.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/signatures/domain/entities/signature.dart';
 import 'package:submersion/features/tides/domain/entities/tide_record.dart';
 import 'package:submersion/features/tides/presentation/providers/tide_providers.dart';
 
@@ -397,6 +398,68 @@ void main() {
       // Buddies card and the Signatures card, so match one-or-more.
       expect(find.byType(ResponsiveSectionPair), findsOneWidget);
       expect(_pairContaining('Alice'), findsWidgets);
+    });
+
+    testWidgets('pairs on a solo dive the diver signed', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 3000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final dive = Dive(id: 'signed', dateTime: DateTime(2026, 3, 15, 10, 0));
+      await tester.pumpWidget(
+        pairedDetailPage(
+          dive: dive,
+          settings: settingsWithVisibleSections([
+            DiveDetailSectionId.buddies,
+            DiveDetailSectionId.signatures,
+          ]),
+          extraOverrides: pairedRenderOverrides(
+            dive.id,
+            prefs,
+            selfSignatures: [
+              Signature(
+                id: 'self',
+                diveId: dive.id,
+                signerName: 'Marco',
+                signedAt: DateTime(2026, 3, 15),
+                type: SignatureType.self,
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ResponsiveSectionPair), findsOneWidget);
+      expect(_pairContaining('1/1'), findsOneWidget);
+    });
+
+    // The Signatures card draws nothing then, and would leave its half blank.
+    testWidgets('no pairing when the diver\'s signature cannot be read', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 3000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final dive = Dive(id: 'unread', dateTime: DateTime(2026, 3, 15, 10, 0));
+      await tester.pumpWidget(
+        pairedDetailPage(
+          dive: dive,
+          settings: settingsWithVisibleSections([
+            DiveDetailSectionId.buddies,
+            DiveDetailSectionId.signatures,
+          ]),
+          extraOverrides: pairedRenderOverrides(
+            dive.id,
+            prefs,
+            buddies: [pairedBuddy],
+            selfSignaturesFail: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Alice'), findsOneWidget);
+      expect(find.byType(ResponsiveSectionPair), findsNothing);
     });
 
     testWidgets('no pairing for a solo dive (no buddies, no course)', (

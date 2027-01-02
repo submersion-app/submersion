@@ -96,6 +96,15 @@ void main() {
     },
   );
 
+  test('keptAsThumbnail clears the orphan flag', () async {
+    final result = await build(
+      VerifyResult.keptAsThumbnail,
+    ).verify(_item(isOrphaned: true));
+
+    expect(result, VerifyResult.keptAsThumbnail);
+    expect(repository.written.single.isOrphaned, isFalse);
+  });
+
   test('notFound sets the orphan flag and stamps the date', () async {
     final result = await build(VerifyResult.notFound).verify(_item());
 
@@ -208,7 +217,8 @@ void main() {
   test('every inconclusive outcome leaves the row alone', () async {
     for (final outcome in VerifyResult.values) {
       if (outcome == VerifyResult.available ||
-          outcome == VerifyResult.notFound) {
+          outcome == VerifyResult.notFound ||
+          outcome == VerifyResult.keptAsThumbnail) {
         continue;
       }
       repository = _CapturingRepository();

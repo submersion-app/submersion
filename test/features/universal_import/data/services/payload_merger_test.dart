@@ -25,6 +25,68 @@ void main() {
   const merger = PayloadMerger();
 
   group('PayloadMerger', () {
+    test('never pairs one file\'s price with another\'s currency (#6235)', () {
+      Map<String, dynamic> regulator(Map<String, dynamic> price) => {
+        'uddfId': 'g1',
+        'name': 'Regulator',
+        'type': 'regulator',
+        ...price,
+      };
+      Map<String, dynamic> merge(
+        Map<String, dynamic> first,
+        Map<String, dynamic> second,
+      ) => merger
+          .merge([
+            for (final (i, price) in [first, second].indexed)
+              FilePayload(
+                fileId: 'f$i',
+                fileName: '$i.uddf',
+                payload: ImportPayload(
+                  entities: {
+                    ImportEntityType.equipment: [regulator(price)],
+                  },
+                ),
+              ),
+          ])
+          .entitiesOf(ImportEntityType.equipment)
+          .single;
+
+      const gbp = {'purchasePrice': 180.0, 'purchaseCurrency': 'GBP'};
+      final kept = merge({'purchasePrice': 200.0}, gbp);
+      expect(kept['purchasePrice'], 200.0);
+      expect(kept['purchaseCurrency'], isNull);
+
+      // The same amount is the same price, so its currency is known.
+      final agreed = merge({'purchasePrice': 180.0}, gbp);
+      expect(agreed['purchasePrice'], 180.0);
+      expect(agreed['purchaseCurrency'], 'GBP');
+
+      final unreadable = merge({
+        'purchasePrice': 180.0,
+        'purchaseCurrency': r'$',
+      }, gbp);
+      expect(unreadable['purchaseCurrency'], 'GBP');
+
+      final named = merge({
+        'purchasePrice': 180.0,
+        'purchaseCurrency': 'EUR',
+      }, gbp);
+      expect(named['purchaseCurrency'], 'EUR');
+
+      final filled = merge({}, gbp);
+      expect(filled['purchasePrice'], 180.0);
+      expect(filled['purchaseCurrency'], 'GBP');
+
+      const loneEur = {'purchaseCurrency': 'EUR'};
+      final open = merge(loneEur, {'purchasePrice': 200.0});
+      expect(open['purchasePrice'], 200.0);
+      expect(open['purchaseCurrency'], isNull);
+
+      final replaced = merge(loneEur, gbp);
+      expect(replaced['purchasePrice'], 180.0);
+      expect(replaced['purchaseCurrency'], 'GBP');
+    });
+
     test('namespaces colliding uddfIds across files', () {
       final a = payloadWith(
         sites: [

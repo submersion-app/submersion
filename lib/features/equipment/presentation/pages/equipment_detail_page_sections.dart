@@ -208,16 +208,19 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
     );
   }
 
-  /// The Seller row, or null when the item records none. A buddy or dive
+  /// The row naming who sold the item, or who bought it (issue #6254), or
+  /// null when the item records none. A buddy or dive
   /// centre this profile can open is a link to it; a typed name, or a link
   /// to another profile's buddy, is plain text.
-  Widget? _buildSellerRow(
+  Widget? _buildContactRow(
     BuildContext context,
     WidgetRef ref,
     EquipmentItem equipment,
+    GearContactRole role,
   ) {
-    final seller = resolveEquipmentSeller(
+    final contact = resolveEquipmentSeller(
       equipment,
+      role: role,
       buddies: {
         for (final b in ref.watch(allBuddiesProvider).value ?? const [])
           b.id: b,
@@ -227,25 +230,25 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
           c.id: c,
       },
     );
-    if (seller == null) return null;
-    final label = attributeLabel(context.l10n, EquipmentAttrKeys.retailer);
-    final route = switch (seller.kind) {
-      EquipmentSellerKind.buddy => '/buddies/${seller.id}',
-      EquipmentSellerKind.diveCenter => '/dive-centers/${seller.id}',
+    if (contact == null) return null;
+    final label = attributeLabel(context.l10n, role.attrKey);
+    final route = switch (contact.kind) {
+      EquipmentSellerKind.buddy => '/buddies/${contact.id}',
+      EquipmentSellerKind.diveCenter => '/dive-centers/${contact.id}',
       EquipmentSellerKind.typed => null,
     };
-    if (route == null) return _buildDetailRow(context, label, seller.name);
+    if (route == null) return _buildDetailRow(context, label, contact.name);
     final theme = Theme.of(context);
     return DetailRow(
       label: label,
       value: InkWell(
-        key: const ValueKey('equipment-detail-seller-link'),
+        key: ValueKey('equipment-detail-${role.name}-link'),
         onTap: () => context.push(route),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              seller.kind == EquipmentSellerKind.buddy
+              contact.kind == EquipmentSellerKind.buddy
                   ? Icons.person_outline
                   : Icons.storefront_outlined,
               size: 16,
@@ -254,7 +257,7 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                seller.name,
+                contact.name,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.primary,
                 ),

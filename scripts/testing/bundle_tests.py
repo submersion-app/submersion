@@ -48,7 +48,9 @@ _LIBRARY_ANNOTATION = re.compile(
 _GOLDEN = re.compile(r"\bmatchesGoldenFile\s*\(")
 _MAIN = re.compile(r"^\s*(?:[\w<>?]+\s+)?main\s*\(([^)]*)\)\s*(async\b)?", re.M)
 _UNIT_CASE = re.compile(r"^\s*test\s*\(", re.M)
-_WIDGET_CASE = re.compile(r"^\s*testWidgets\s*\(", re.M)
+# testViewer is the media viewer tests' testWidgets
+# (test/features/media/presentation/pages/media_viewer_unlock_harness.dart).
+_WIDGET_CASE = re.compile(r"^\s*test(?:Widgets|Viewer)\s*\(", re.M)
 
 
 def to_posix(path):

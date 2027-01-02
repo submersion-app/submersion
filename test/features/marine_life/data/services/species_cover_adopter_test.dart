@@ -24,6 +24,7 @@ import 'package:submersion/features/media/data/services/photo_picker_service.dar
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../../../media/data/repositories/species_photo_fixtures.dart';
@@ -56,6 +57,7 @@ class _FailingLookups extends MediaRepository {
     String mediaId, {
     String? storeId,
     bool takesOver = true,
+    LibraryThumbnailRule library = LibraryThumbnailRule.off,
   }) => Future.error(StateError('lookup failed'));
 }
 
@@ -137,7 +139,11 @@ void main() {
       tagging: tagging,
       covers: covers,
       enqueueUpload: enqueued.add,
-      storeScope: () async => (storeId: storeId, takesOver: true),
+      storeScope: () async => (
+        storeId: storeId,
+        takesOver: true,
+        library: LibraryThumbnailRule.off,
+      ),
     );
   }
 

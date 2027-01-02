@@ -28,6 +28,7 @@ import 'package:submersion/features/media_store/presentation/providers/media_sto
 import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/in_memory_media_object_store.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../media/data/repositories/species_photo_fixtures.dart';
@@ -92,6 +93,31 @@ class _UnstampedStore implements MediaStoreResolver {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A store that holds only the thumbnail of a photo library item.
+class _ThumbnailStore extends MediaStoreResolver {
+  _ThumbnailStore(this.thumb)
+    : super.inMemory(store: InMemoryMediaObjectStore());
+
+  final Uint8List thumb;
+  int served = 0;
+
+  @override
+  Future<MediaSourceData?> tryResolveRemote(
+    MediaItem item, {
+    required bool thumbnail,
+  }) async {
+    if (!thumbnail) return null;
+    served++;
+    return BytesData(bytes: thumb, isPoster: true);
+  }
+
+  @override
+  Future<MediaSourceData?> tryResolveProbed(
+    MediaItem item, {
+    required bool thumbnail,
+  }) async => null;
+}
+
 /// A photo still downloading when first asked for, and here the next time.
 class _SlowResolver extends FakeLocalFileResolver {
   _SlowResolver(super.arrives);
@@ -150,6 +176,7 @@ void main() {
         mediaSourceResolverRegistryProvider.overrideWithValue(
           MediaSourceResolverRegistry({
             MediaSourceType.localFile: resolver,
+            MediaSourceType.platformGallery: resolver,
             MediaSourceType.networkUrl: resolver,
             MediaSourceType.manifestEntry: resolver,
           }),
@@ -440,6 +467,34 @@ void main() {
     )('alex', _item('p1').copyWith(contentHash: 'abc'));
 
     expect(photo?.bytes, jpeg);
+  });
+
+  // Its crop would be a few dozen pixels, saved and synced (issue #5815).
+  test('a library photo of which only a thumbnail is kept is gone', () async {
+    resolver.data = const UnavailableData(
+      kind: UnavailableKind.fromOtherDevice,
+    );
+    final store = _ThumbnailStore(jpeg);
+    addTearDown(store.dispose);
+    startStore = () async => MediaStoreRuntime(
+      storeId: 's1',
+      store: InMemoryMediaObjectStore(),
+      resolver: store,
+    );
+    final c = await container();
+
+    expect(
+      await c.read(buddyTaggedPhotoReaderProvider)(
+        'alex',
+        _item('p1').copyWith(
+          sourceType: MediaSourceType.platformGallery,
+          contentHash: 'abc',
+          remoteThumbUploadedAt: DateTime(2026),
+        ),
+      ),
+      gone,
+    );
+    expect(store.served, 1);
   });
 
   test('a file that arrives while it is waited for is read', () async {

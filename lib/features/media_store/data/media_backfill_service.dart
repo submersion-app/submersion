@@ -1,5 +1,6 @@
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/media_store_attach_state.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media_store/data/media_stores_repository.dart';
@@ -16,10 +17,12 @@ class MediaBackfillService {
     required MediaTransferQueueRepository queue,
     MediaStoreAttachState? attachState,
     MediaStoresRepository? stores,
+    LibraryThumbnailRuleReader? libraryRule,
   }) : _mediaRepository = mediaRepository,
        _queue = queue,
        _attachState = attachState,
-       _stores = stores;
+       _stores = stores,
+       _libraryRule = libraryRule;
 
   final MediaRepository _mediaRepository;
   final MediaTransferQueueRepository _queue;
@@ -31,6 +34,9 @@ class MediaBackfillService {
   /// Names the store the library announces: only a device attached to it
   /// takes over rows stamped in another store (issue #3569).
   final MediaStoresRepository? _stores;
+
+  /// Names the photo library items that need only a thumbnail.
+  final LibraryThumbnailRuleReader? _libraryRule;
   final _log = LoggerService.forClass(MediaBackfillService);
 
   Future<int> enqueueAll() async {
@@ -39,6 +45,7 @@ class MediaBackfillService {
     final ids = await _mediaRepository.getBackfillCandidateIds(
       storeId: storeId,
       takesOver: takesOverStores(storeId, announced),
+      library: await _libraryRule?.call() ?? LibraryThumbnailRule.off,
     );
     for (final id in ids) {
       await _queue.enqueueUpload(mediaId: id);

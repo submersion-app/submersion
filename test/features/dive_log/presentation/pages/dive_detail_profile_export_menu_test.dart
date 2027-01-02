@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_c
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 
 /// The profile image export lives in the overflow menu's Export sheet, beside
@@ -200,5 +201,26 @@ void main() {
 
     expect(find.text('Profile as Image'), findsNothing);
     expect(find.text('Page as Image'), findsOneWidget);
+  });
+
+  testWidgets('every export stays in reach on a folded iPhone Duo held '
+      'sideways', (tester) async {
+    await pumpDetail(tester, diveWithProfile());
+    useFoldedDuoLandscape(tester);
+    await tester.pumpAndSettle();
+    await openExportSheet(tester);
+
+    await expectCanReach(tester, find.text('Page as Image'));
+    await tester.tap(find.text('Page as Image'));
+    await tester.pumpAndSettle();
+    await expectCanReach(tester, find.byIcon(Icons.share).last);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+
+    await openExportSheet(tester);
+    await expectCanReach(tester, find.text('Profile as Image'));
+    await tester.tap(find.text('Profile as Image'));
+    await tester.pumpAndSettle();
+    await expectCanReach(tester, find.byIcon(Icons.share).last);
   });
 }
