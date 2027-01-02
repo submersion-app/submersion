@@ -45788,12 +45788,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Les plongées nouvelles et modifiées deviennent des entraînements de plongée dans Apple Health et Forme. Aucune énergie dépensée n\'est enregistrée : elles comptent peu pour l\'anneau Bouger.';
+      'Les plongées nouvelles et modifiées deviennent des entraînements de plongée dans Apple Health et Forme. Si un poids est enregistré, l\'énergie active estimée l\'est aussi et compte pour l\'anneau Bouger.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Plongées depuis le $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Autoriser l\'énergie active';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Les plongées sont enregistrées sans calories tant que Submersion ne peut pas enregistrer l\'énergie active.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Autorisez Submersion à enregistrer l\'énergie active dans Réglages > Confidentialité et sécurité > Santé';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -65041,6 +65052,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'Température de l\'eau - mesures de température enregistrées pendant les plongées';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Énergie active - énergie enregistrée avec vos entraînements de plongée';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

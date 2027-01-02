@@ -76,6 +76,10 @@ void main() {
       diverId,
     );
     expect(entries.single.weightKg, 82.5);
+    // The day alone, as a date picked by hand is stored: the weight counts
+    // for a dive made earlier today too.
+    final measuredAt = entries.single.measuredAt;
+    expect(measuredAt, DateUtils.dateOnly(measuredAt));
   });
 
   testWidgets('an unreadable weight keeps the dialog open and says why '

@@ -186,7 +186,9 @@ class _PlanRigEditorState extends ConsumerState<PlanRigEditor> {
             DiverWeightEntry(
               id: '',
               diverId: diverId,
-              measuredAt: now,
+              // The day alone, as the Body weight page stores it, so it
+              // counts for a dive made earlier today.
+              measuredAt: DateUtils.dateOnly(now),
               weightKg: kg,
               heightCm: body.heightCm,
               bodyFatPercent: body.bodyFatPercent,

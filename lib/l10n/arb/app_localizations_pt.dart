@@ -45650,12 +45650,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Mergulhos novos e editados viram treinos de mergulho no Apple Health e no Fitness. Nenhuma energia gasta é salva, então eles contam pouco para o anel Movimento.';
+      'Mergulhos novos e editados viram treinos de mergulho no Apple Health e no Fitness. Com um peso corporal registrado, a energia ativa estimada também é salva e conta para o anel Movimento.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Mergulhos desde $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Permitir energia ativa';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Os mergulhos são salvos sem calorias até que o Submersion possa salvar a energia ativa.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Permita que o Submersion salve a energia ativa em Ajustes > Privacidade e Segurança > Saúde';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -64893,6 +64904,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'Temperatura da água - amostras de temperatura registadas durante os mergulhos';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Energia ativa - energia registrada com os seus treinos de mergulho';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

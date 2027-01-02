@@ -25,6 +25,7 @@ Welcome to the Submersion developer documentation. This section covers architect
 - [Datasets](datasets/README.md): The firmware, site and equipment catalogues and the bathymetry pack: where each is built, how a release reaches divers, and the maintainer runbooks
 - [Species Catalog](species-catalog.md): Maintaining the bundled species catalog
 - [Species Identification](species-identification.md): The on-device marine life model pack: building, serving and turning the feature on
+- [Dive energy](dive-energy.md): Active-energy estimation, provenance, and HealthKit reconciliation
 
 ## Technology Stack
 

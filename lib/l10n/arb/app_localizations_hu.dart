@@ -45424,12 +45424,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Az új és szerkesztett merülések búvárkodás edzésként jelennek meg az Apple Healthben és a Fitneszben. Elégetett energia nem kerül mentésre, így alig számítanak bele a Mozgás körbe.';
+      'Az új és szerkesztett merülések búvárkodás edzésként jelennek meg az Apple Healthben és a Fitneszben. Rögzített testsúly esetén a becsült aktív energia is mentésre kerül, és beleszámít a Mozgás körbe.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Merülések ettől: $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Aktív energia engedélyezése';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'A merülések kalória nélkül kerülnek mentésre, amíg a Submersion nem menthet aktív energiát.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Engedélyezd a Submersionnek az aktív energia mentését: Beállítások > Adatvédelem és biztonság > Egészség';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -64546,6 +64557,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'Vízhőmérséklet - a merülések során rögzített hőmérsékleti adatok';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Aktív energia - a búváredzésekkel rögzített energia';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>

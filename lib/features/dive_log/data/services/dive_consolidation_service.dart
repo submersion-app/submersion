@@ -1126,6 +1126,26 @@ class DiveConsolidationService {
       // Apple Health readings (issue #637) move to the target when it has
       // none, so a watch dive joining a download keeps its heart rate.
       await _moveHealthRecord(secondaryDiveIds, targetDiveId, now);
+      // Keep the original provenance and timestamps. For duplicate keys
+      // (including manual overrides) the target wins. Export receipts belong
+      // to their original workouts and must never follow the candidates.
+      // An estimate stays behind: one is made again when the dive is saved to
+      // Apple Health, and deleting it then must not stop an undo of this.
+      for (final source in secondaryDiveIds) {
+        await _db.customUpdate(
+          '''UPDATE dive_energy_records SET dive_id = ?
+             WHERE dive_id = ? AND provenance <> 'estimated'
+             AND candidate_key NOT IN (
+               SELECT candidate_key FROM dive_energy_records WHERE dive_id = ?
+             )''',
+          variables: [
+            Variable(targetDiveId),
+            Variable(source),
+            Variable(targetDiveId),
+          ],
+          updates: {_db.diveEnergyRecords},
+        );
+      }
       await _moveTideRecord(secondaryDiveIds, targetDiveId, now);
 
       // Delete secondaries through the tombstone-logging path (this is the
@@ -1550,6 +1570,10 @@ class DiveConsolidationService {
           _db.diveHealthRecords,
           (t) => t.diveId.equals(mergedId),
         );
+        batch.deleteWhere(
+          _db.diveEnergyRecords,
+          (t) => t.diveId.equals(mergedId),
+        );
       });
 
       // Re-insert dives with ORIGINAL ids; newer HLC beats the tombstones.
@@ -1619,6 +1643,13 @@ class DiveConsolidationService {
         for (final r in snapshot.healthRows) {
           batch.insert(
             _db.diveHealthRecords,
+            r.toCompanion(false),
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+        for (final r in snapshot.energyRows) {
+          batch.insert(
+            _db.diveEnergyRecords,
             r.toCompanion(false),
             mode: InsertMode.insertOrReplace,
           );

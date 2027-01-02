@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
@@ -658,6 +659,38 @@ void main() {
         db.diveProfileEvents,
       )..where((t) => t.diveId.equals(mergedId))).get();
       expect(events.where((e) => e.eventType == 'surface'), isEmpty);
+    });
+  });
+
+  group('active energy', () {
+    final energy = DiveEnergyRepository();
+
+    test('is added up on the combined dive and goes back on undo', () async {
+      for (final (id, hour, kcal) in [('a', 9, 120.0), ('b', 10, 80.0)]) {
+        await seedDive(id, entry: DateTime.utc(2026, 7, 1, hour));
+        await energy.upsertImported(
+          diveId: id,
+          activeKilocalories: kcal,
+          sourceId: 'com.apple.workout',
+          sourceName: 'Apple Watch',
+        );
+      }
+      final before = await (db.select(
+        db.diveEnergyRecords,
+      )..orderBy([(t) => OrderingTerm.asc(t.diveId)])).get();
+
+      final outcome = await service.apply(['a', 'b']);
+      final merged = await energy.resolvedForDive(outcome.mergedDive.id);
+      expect(merged!.activeKilocalories, 200);
+      expect(merged.provenance.name, 'imported');
+
+      await service.undo(outcome.snapshot);
+      expect(
+        await (db.select(
+          db.diveEnergyRecords,
+        )..orderBy([(t) => OrderingTerm.asc(t.diveId)])).get(),
+        before,
+      );
     });
   });
 

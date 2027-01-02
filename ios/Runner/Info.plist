@@ -224,9 +224,9 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Submersion saves dive photos to your photo library.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Submersion imports your Apple Watch dive data including depth, temperature, and heart rate to create detailed dive logs.</string>
+	<string>Submersion imports your Apple Watch dive data including depth, temperature, heart rate, and active energy to create detailed dive logs.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Submersion saves the dives you choose to Apple Health as Underwater Diving workouts, with their depth, water temperature and heart rate.</string>
+	<string>Submersion saves the dives you choose to Apple Health as Underwater Diving workouts, with depth, water temperature, heart rate and active energy, which may be estimated.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Submersion accesses your photo library to attach images to dive logs.</string>
 	<key>NSSupportsLiveActivities</key>

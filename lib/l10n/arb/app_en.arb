@@ -27371,7 +27371,7 @@
   "settings_appleHealth_metrics_title": "Heart rate, recovery and sleep",
   "settings_appleHealth_metrics_subtitle": "Adds heart rate during and after each dive, overnight HRV and the sleep before it.",
   "settings_appleHealth_export_title": "Save dives to Apple Health",
-  "settings_appleHealth_export_subtitle": "New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.",
+  "settings_appleHealth_export_subtitle": "New and edited dives become Underwater Diving workouts in Apple Health and Fitness. With a body weight logged, estimated active energy is saved too and counts toward the Move ring.",
   "settings_appleHealth_export_since": "Dives from {date}",
   "@settings_appleHealth_export_since": {
     "description": "Under the Save dives to Apple Health switch: the first date saved",
@@ -27381,6 +27381,9 @@
       }
     }
   },
+  "settings_appleHealth_energy_title": "Allow active energy",
+  "settings_appleHealth_energy_subtitle": "Dives are saved without calories until Submersion may save active energy.",
+  "settings_appleHealth_energy_denied": "Allow Submersion to save active energy in Settings > Privacy & Security > Health",
   "settings_appleHealth_backfill_title": "Also save earlier dives",
   "settings_appleHealth_backfill_subtitle": "Choose the first date to save dives from",
   "settings_appleHealth_backfill_progress": "Saving dives to Apple Health: {done} of {total}",
@@ -38480,6 +38483,7 @@
   "diveImport_healthkit_foundNoDivesHint": "No underwater diving workouts in this range. Check that the dates cover the dive, and that Health, Sharing, Apps, Submersion has Workouts and Underwater Depth turned on.",
   "settings_dataSources_appleHealth_dataTypeDepth": "Underwater Depth - depth samples recorded during dives",
   "settings_dataSources_appleHealth_dataTypeWaterTemp": "Water Temperature - water temperature samples recorded during dives",
+  "settings_dataSources_appleHealth_dataTypeActiveEnergy": "Active Energy - energy recorded with your dive workouts",
   "settings_dataSources_appleHealth_permissionManagedInHealth": "HealthKit access is managed in the Health app",
   "settings_dataSources_appleHealth_permissionUnsupported": "HealthKit is not available on this device",
   "@diveImport_healthkit_accessGrantedHint": {

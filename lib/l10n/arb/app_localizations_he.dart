@@ -44597,12 +44597,23 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'צלילות חדשות וערוכות הופכות לאימוני צלילה ב-Apple Health וב-Fitness. אנרגיה שנשרפה אינה נשמרת, ולכן הן תורמות מעט לטבעת התנועה.';
+      'צלילות חדשות וערוכות הופכות לאימוני צלילה ב-Apple Health וב-Fitness. כשנרשם משקל גוף, נשמרת גם אנרגיה פעילה משוערת והיא נספרת בטבעת התנועה.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'צלילות מ-$date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'אישור אנרגיה פעילה';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'צלילות נשמרות ללא קלוריות עד שתינתן ל-Submersion הרשאה לשמור אנרגיה פעילה.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'יש לאפשר ל-Submersion לשמור אנרגיה פעילה בהגדרות > פרטיות ואבטחה > בריאות';
 
   @override
   String get settings_appleHealth_backfill_title => 'שמירה גם של צלילות קודמות';
@@ -63566,6 +63577,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'טמפרטורת מים - דגימות טמפרטורה שנרשמו במהלך צלילות';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'אנרגיה פעילה - אנרגיה שנרשמה עם אימוני הצלילה שלך';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>
