@@ -79959,7 +79959,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get universalImport_label_leaveOutCylindersSubtitle =>
-      'Per un computer di riserva: quando un\'immersione viene unita, le bombole elencate solo da questo computer non vengono aggiunte. Le bombole con pressioni o un cambio gas restano.';
+      'Per un computer di riserva: quando unisci un\'immersione, le bombole elencate solo da questo computer non vengono aggiunte. Le bombole con pressioni o un cambio gas restano.';
 
   @override
   String get changeLog_label_removeBackupCylinders =>
@@ -79971,13 +79971,13 @@ class AppLocalizationsIt extends AppLocalizations {
       cylinders,
       locale: localeName,
       other: '$cylinders bombole',
-      one: '1 bombola',
+      one: '$cylinders bombola',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dives,
       locale: localeName,
       other: '$dives immersioni',
-      one: '1 immersione',
+      one: '$dives immersione',
     );
     return '$_temp0 in $_temp1';
   }

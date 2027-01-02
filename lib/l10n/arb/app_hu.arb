@@ -22610,5 +22610,5 @@
   "universalImport_label_leaveOutCylinders": "Felesleges palackok kihagyása",
   "universalImport_label_leaveOutCylindersSubtitle": "Tartalék komputerhez: egyesítéskor a csak ezen a komputeren szereplő palackok nem kerülnek be. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.",
   "changeLog_label_removeBackupCylinders": "Tartalék komputer felesleges palackjai eltávolítva",
-  "diveComputer_backup_count": "{cylinders, plural, =1{1 palack} other{{cylinders} palack}}, {dives, plural, =1{1 merülésnél} other{{dives} merülésnél}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} palack} other{{cylinders} palack}}, {dives, plural, =1{{dives} merülésnél} other{{dives} merülésnél}}"
 }

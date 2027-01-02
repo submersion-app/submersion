@@ -45781,7 +45781,7 @@
   "universalImport_label_leaveOutCylinders": "Leave out extra cylinders",
   "universalImport_label_leaveOutCylindersSubtitle": "For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.",
   "changeLog_label_removeBackupCylinders": "Removed a backup computer's extra cylinders",
-  "diveComputer_backup_count": "{cylinders, plural, =1{1 cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{1 dive} other{{dives} dives}}",
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{{dives} dive} other{{dives} dives}}",
   "@diveComputer_backup_count": {
     "description": "How many cylinders on how many dives, used inside other texts",
     "placeholders": {

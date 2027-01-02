@@ -80119,13 +80119,13 @@ class AppLocalizationsFr extends AppLocalizations {
       cylinders,
       locale: localeName,
       other: '$cylinders blocs',
-      one: '1 bloc',
+      one: '$cylinders bloc',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dives,
       locale: localeName,
       other: '$dives plongées',
-      one: '1 plongée',
+      one: '$dives plongée',
     );
     return '$_temp0 sur $_temp1';
   }

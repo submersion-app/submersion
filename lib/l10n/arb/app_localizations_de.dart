@@ -79762,7 +79762,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String diveComputer_backup_withReadingsNote(String count) {
-    return '$count. Ihre Messwerte werden ebenfalls entfernt.';
+    return '$count. Deren Messwerte werden ebenfalls entfernt.';
   }
 
   @override
@@ -79814,13 +79814,13 @@ class AppLocalizationsDe extends AppLocalizations {
       cylinders,
       locale: localeName,
       other: '$cylinders Flaschen',
-      one: '1 Flasche',
+      one: '$cylinders Flasche',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dives,
       locale: localeName,
       other: '$dives Tauchgängen',
-      one: '1 Tauchgang',
+      one: '$dives Tauchgang',
     );
     return '$_temp0 bei $_temp1';
   }

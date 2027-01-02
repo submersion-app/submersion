@@ -22610,5 +22610,5 @@
   "universalImport_label_leaveOutCylinders": "Omitir garrafas a mais",
   "universalImport_label_leaveOutCylindersSubtitle": "Para um computador de reserva: ao unir um mergulho, as garrafas que só este computador lista não são adicionadas. As garrafas com pressões ou uma troca de gás são mantidas.",
   "changeLog_label_removeBackupCylinders": "Garrafas a mais de um computador de reserva removidas",
-  "diveComputer_backup_count": "{cylinders, plural, =1{1 garrafa} other{{cylinders} garrafas}} em {dives, plural, =1{1 mergulho} other{{dives} mergulhos}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} garrafa} other{{cylinders} garrafas}} em {dives, plural, =1{{dives} mergulho} other{{dives} mergulhos}}"
 }

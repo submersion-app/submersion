@@ -123370,7 +123370,7 @@ abstract class AppLocalizations {
   /// How many cylinders on how many dives, used inside other texts
   ///
   /// In en, this message translates to:
-  /// **'{cylinders, plural, =1{1 cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{1 dive} other{{dives} dives}}'**
+  /// **'{cylinders, plural, =1{{cylinders} cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{{dives} dive} other{{dives} dives}}'**
   String diveComputer_backup_count(int cylinders, int dives);
 }
 

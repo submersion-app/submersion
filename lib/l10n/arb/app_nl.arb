@@ -22610,5 +22610,5 @@
   "universalImport_label_leaveOutCylinders": "Extra flessen weglaten",
   "universalImport_label_leaveOutCylindersSubtitle": "Voor een reservecomputer: bij het samenvoegen worden flessen die alleen deze computer vermeldt niet toegevoegd. Flessen met drukwaarden of een gaswissel blijven behouden.",
   "changeLog_label_removeBackupCylinders": "Extra flessen van een reservecomputer verwijderd",
-  "diveComputer_backup_count": "{cylinders, plural, =1{1 fles} other{{cylinders} flessen}} bij {dives, plural, =1{1 duik} other{{dives} duiken}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} fles} other{{cylinders} flessen}} bij {dives, plural, =1{{dives} duik} other{{dives} duiken}}"
 }

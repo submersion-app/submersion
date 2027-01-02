@@ -78782,13 +78782,13 @@ class AppLocalizationsEn extends AppLocalizations {
       cylinders,
       locale: localeName,
       other: '$cylinders cylinders',
-      one: '1 cylinder',
+      one: '$cylinders cylinder',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dives,
       locale: localeName,
       other: '$dives dives',
-      one: '1 dive',
+      one: '$dives dive',
     );
     return '$_temp0 on $_temp1';
   }

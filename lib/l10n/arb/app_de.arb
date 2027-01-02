@@ -22723,7 +22723,7 @@
   "diveComputer_backup_removeBody": "Diese Flaschen führt nur dieser Computer auf, bei Tauchgängen mit einem anderen primären Computer.",
   "diveComputer_backup_unused": "Ohne Druckwerte oder Gaswechsel",
   "diveComputer_backup_withReadings": "Auch Flaschen mit Druckwerten oder Gaswechsel entfernen",
-  "diveComputer_backup_withReadingsNote": "{count}. Ihre Messwerte werden ebenfalls entfernt.",
+  "diveComputer_backup_withReadingsNote": "{count}. Deren Messwerte werden ebenfalls entfernt.",
   "diveComputer_backup_remove": "Entfernen",
   "diveComputer_backup_noneFound": "Keine zusätzlichen Flaschen gefunden",
   "diveComputer_backup_removed": "Entfernt: {count}",
@@ -22735,5 +22735,5 @@
   "universalImport_label_leaveOutCylinders": "Zusätzliche Flaschen weglassen",
   "universalImport_label_leaveOutCylindersSubtitle": "Für einen Backup-Computer: Beim Zusammenführen werden Flaschen, die nur dieser Computer aufführt, nicht hinzugefügt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.",
   "changeLog_label_removeBackupCylinders": "Zusätzliche Flaschen eines Backup-Computers entfernt",
-  "diveComputer_backup_count": "{cylinders, plural, =1{1 Flasche} other{{cylinders} Flaschen}} bei {dives, plural, =1{1 Tauchgang} other{{dives} Tauchgängen}}"
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} Flasche} other{{cylinders} Flaschen}} bei {dives, plural, =1{{dives} Tauchgang} other{{dives} Tauchgängen}}"
 }

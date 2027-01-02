@@ -79459,13 +79459,13 @@ class AppLocalizationsHu extends AppLocalizations {
       cylinders,
       locale: localeName,
       other: '$cylinders palack',
-      one: '1 palack',
+      one: '$cylinders palack',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dives,
       locale: localeName,
       other: '$dives merülésnél',
-      one: '1 merülésnél',
+      one: '$dives merülésnél',
     );
     return '$_temp0, $_temp1';
   }
