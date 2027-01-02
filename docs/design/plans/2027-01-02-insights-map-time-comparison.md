@@ -10,6 +10,25 @@
 
 **Spec:** `docs/design/specs/2027-01-02-insights-map-time-comparison-design.md` (program: `2026-12-18-insights-map-design.md`; steps 3 to 5 and their "Settled in review" sections beside it).
 
+## As built
+
+This plan is the record of how the work was laid out, not a description of
+the code. Where the two differ the code and the spec are right; the spec's
+"Settled while building" gives the reasons. What changed from the text
+below:
+
+- **Two named providers per read** (the shown one and a `...Track...` one)
+  over one function that takes the scope, in place of families on
+  `MapReadScope` with the old name kept as a member.
+- **Keyed by the diver,** not stamped: `siteMapAggregatesReadProvider`,
+  `offMapDiveIdsReadProvider`, `mapDiveDaysReadProvider`,
+  `siteMapCompareReadProvider`, `insightsMapViewsReadProvider`. There is no
+  `SiteMapTotals`, `OffMapDives`, `MapDiveDays`, `SiteCompare` or
+  `MapViews`.
+- **Strings:** 46 keys, not 57.
+- **Commits:** Tasks 8 and 9 are one commit, and so are 11 and 12.
+- **The schema rung** is 880.
+
 ## Global Constraints
 
 - **The map filter.** Map code reads `insightsMapFilterProvider` (or `mapScopeFilterProvider(scope)`), never `insightsFilterProvider`, and opens dives through `openMapDives`, never `openChartDives`. `test/features/insights/presentation/map/map_filter_guard_test.dart` holds it.
@@ -39,8 +58,8 @@
 
 **Files:** Create (never committed, deleted in Task 13): `test/_pr_shots/insights_map_time_shots_test.dart`
 
-- [ ] **Step 1:** A throwaway golden test pumps `InsightsMapPage(embedded: true)` with `mapPageOverrides()` under the app's own theme, with Roboto and MaterialIcons loaded from the SDK, at 1400x900 and 390x844 (devicePixelRatio 2), light and dark, named by `--dart-define=STAGE=before|after`. Fixture: 40 sites with dives spread over 2012 to 2026. Two shots per size and theme: the map with the panel open, and the map with the panel closed.
-- [ ] **Step 2:** Run with `--update-goldens --dart-define=STAGE=before`. Copy the eight PNGs (`01-map-panel-before*`, `02-map-before*`) to the scratchpad.
+- [x] **Step 1:** A throwaway golden test pumps `InsightsMapPage(embedded: true)` with `mapPageOverrides()` under the app's own theme, with Roboto and MaterialIcons loaded from the SDK, at 1400x900 and 390x844 (devicePixelRatio 2), light and dark, named by `--dart-define=STAGE=before|after`. Fixture: 40 sites with dives spread over 2012 to 2026. Two shots per size and theme: the map with the panel open, and the map with the panel closed.
+- [x] **Step 2:** Run with `--update-goldens --dart-define=STAGE=before`. Copy the eight PNGs (`01-map-panel-before*`, `02-map-before*`) to the scratchpad.
 
 ---
 
@@ -115,9 +134,9 @@ English strings ("plural" means one and other forms on `count: int`). Reuse, do 
 
 If `insights_map_sitesCount` duplicates an existing "N sites" key (step 5's group card title), reuse that key and drop this one.
 
-- [ ] **Step 1:** Add the keys to `app_en.arb` with their `@` metadata, then to the other 11 files, translated, with every plural form the language has.
-- [ ] **Step 2:** Run `flutter gen-l10n`. Run `flutter test test/l10n` file by file for the l10n guard files that exist there (list with `ls test/l10n`). Expected: PASS.
-- [ ] **Step 3:** Commit `feat(insights): strings for the map's time slider, comparison, grid, totals and views`.
+- [x] **Step 1:** Add the keys to `app_en.arb` with their `@` metadata, then to the other 11 files, translated, with every plural form the language has.
+- [x] **Step 2:** Run `flutter gen-l10n`. Run `flutter test test/l10n` file by file for the l10n guard files that exist there (list with `ls test/l10n`). Expected: PASS.
+- [x] **Step 3:** Commit `feat(insights): strings for the map's time slider, comparison, grid, totals and views`.
 
 ---
 
@@ -175,30 +194,30 @@ Future<void> openMapDives(BuildContext context, WidgetRef ref,
 final mapDiveRecordsProvider = FutureProvider<DiveRecords>(...);
 ```
 
-- [ ] **Step 1: Failing domain tests** in `map_time_range_test.dart`:
+- [x] **Step 1: Failing domain tests** in `map_time_range_test.dart`:
   - `a null range returns the same filter`: `identical(narrowFilter(f, null), f)`.
   - `a range sets both dates on a filter with none`: start 2019-03-01, end 2019-08-31.
   - `a range is cut by the filter's own dates`: filter 2019-06-01 to 2020-12-31, range 2019-01-01 to 2019-12-31 gives 2019-06-01 to 2019-12-31.
   - `a range keeps every other axis`: a filter with `tagIds: ['t']` and a `query` keeps both.
   - `a range outside the filter's dates gives an empty span, not a wider one`: filter ends 2018-12-31, range starts 2019-01-01 gives start 2019-01-01, end 2018-12-31.
-- [ ] **Step 2:** Run `flutter test test/features/insights/domain/map/map_time_range_test.dart`. Expected: FAIL (no such file).
-- [ ] **Step 3:** Implement `MapTimeRange` and `narrowFilter`. Run again. Expected: PASS.
-- [ ] **Step 4: Failing provider tests** in `insights_map_time_providers_test.dart`:
+- [x] **Step 2:** Run `flutter test test/features/insights/domain/map/map_time_range_test.dart`. Expected: FAIL (no such file).
+- [x] **Step 3:** Implement `MapTimeRange` and `narrowFilter`. Run again. Expected: PASS.
+- [x] **Step 4: Failing provider tests** in `insights_map_time_providers_test.dart`:
   - `with no range the map filter is the Insights filter`: `identical` to `insightsFilterProvider`'s value.
   - `a range narrows the shown scope and leaves the ruler scope alone`.
   - `the Insights filter is untouched by a range`.
-- [ ] **Step 5:** Implement the providers. Run. Expected: PASS.
-- [ ] **Step 6: Failing guard test** `map_filter_guard_test.dart`. It reads source files with `dart:io` (paths through `p.join`):
+- [x] **Step 5:** Implement the providers. Run. Expected: PASS.
+- [x] **Step 6: Failing guard test** `map_filter_guard_test.dart`. It reads source files with `dart:io` (paths through `p.join`):
   - Scanned: every `.dart` under `lib/features/insights/presentation/map/`, `lib/features/insights/presentation/providers/insights_map_*_providers.dart`, `site_map_measure_providers.dart`, `pages/insights_map_page.dart`.
   - `no map file names insightsFilterProvider or openChartDives`, outside `_allowed`: a `Map<String, String>` of path to reason, holding `insights_map_time_providers.dart` ("builds the map filter"), `insights_map_page.dart` ("refits when the Insights filter changes"; the test also asserts the page names it only inside `ref.listen(`), `open_map_dives.dart` ("the map's one tap-through").
   - `no map file watches an outside provider that reads the Insights filter`: the test collects every top-level `final <name>Provider =` in `lib/features/insights/presentation/providers/*.dart` outside the scanned set whose declaration body (to the next top-level declaration) contains `insightsFilterProvider` or `_keepAliveWithExpiry(ref)`, and fails when a scanned file names one. `_allowedOutside` holds `awaitInsightsFilterCaches` is a function and is not collected; add `filteredDiveRecordsProvider` to neither list, so the Records layer must stop using it.
   - `the guard can fail`: the same check run on an in-memory string naming `insightsFilterProvider` reports it.
-- [ ] **Step 7:** Run it. Expected: FAIL, listing the 27 watches, the four layer files, the page, the `openChartDives` callers and `filteredDiveRecordsProvider`.
-- [ ] **Step 8:** Convert. In every listed provider, `ref.watch(insightsFilterProvider)` becomes `ref.watch(insightsMapFilterProvider)`; `watchInsightsChanges(filter:)` takes the same value; `awaitInsightsFilterCaches(ref)` stays. The four layer files and the page's chip, empty state and retry read the map filter; the page's `ref.listen(insightsFilterProvider, ...)` stays. Every map `openChartDives(` becomes `openMapDives(`. `mapRecordEntriesProvider` reads `mapDiveRecordsProvider`.
+- [x] **Step 7:** Run it. Expected: FAIL, listing the 27 watches, the four layer files, the page, the `openChartDives` callers and `filteredDiveRecordsProvider`.
+- [x] **Step 8:** Convert. In every listed provider, `ref.watch(insightsFilterProvider)` becomes `ref.watch(insightsMapFilterProvider)`; `watchInsightsChanges(filter:)` takes the same value; `awaitInsightsFilterCaches(ref)` stays. The four layer files and the page's chip, empty state and retry read the map filter; the page's `ref.listen(insightsFilterProvider, ...)` stays. Every map `openChartDives(` becomes `openMapDives(`. `mapRecordEntriesProvider` reads `mapDiveRecordsProvider`.
   **Pickers' lists stay on the whole track:** `siteMapGearItemsProvider`, `siteMapCustomFieldKeysProvider`, the buddies list the picker offers and the species list the picker offers read `mapScopeFilterProvider(MapReadScope.ruler)`, and `siteMapCurrenciesProvider` is worked out from ruler reads. Where the list and the drawn values come from one read today (buddies, sightings), split it into a family on `MapReadScope` and keep the old name as the `shown` member, so existing overrides still compile; the picker resolves against the ruler member.
-- [ ] **Step 9: Records test** (add to `records_layer_test.dart`): `the seven records follow the map filter`: with dives in 2019 and 2023 and a range of 2019, the deepest flag is 2019's deepest dive; with no range it equals `filteredDiveRecordsProvider`'s.
-- [ ] **Step 10:** Run the guard test, the two new test files, `records_layer_test.dart`, and each existing test file under `test/features/insights/presentation/map/`, `.../providers/insights_map_*` and `.../pages/insights_map_page*_test.dart`, one path per run. Expected: PASS.
-- [ ] **Step 11:** `dart format .`, then commit `feat(insights): one map filter that every map read takes`.
+- [x] **Step 9: Records test** (add to `records_layer_test.dart`): `the seven records follow the map filter`: with dives in 2019 and 2023 and a range of 2019, the deepest flag is 2019's deepest dive; with no range it equals `filteredDiveRecordsProvider`'s.
+- [x] **Step 10:** Run the guard test, the two new test files, `records_layer_test.dart`, and each existing test file under `test/features/insights/presentation/map/`, `.../providers/insights_map_*` and `.../pages/insights_map_page*_test.dart`, one path per run. Expected: PASS.
+- [x] **Step 11:** `dart format .`, then commit `feat(insights): one map filter that every map read takes`.
 
 ---
 
@@ -238,12 +257,12 @@ Override siteTotalsOverride(
 Override offMapOverride(FutureOr<List<String>> Function(Ref ref) read);
 ```
 
-- [ ] **Step 1: Failing tests.** In `insights_map_providers_test.dart` add `runDiverGuardCases` for `(siteMapTotalsFamily(MapReadScope.shown), siteMapAggregatesFamily(MapReadScope.shown) mapped to SiteMapTotals)` and for the off-map pair. (`runDiverGuardCases` takes a `Provider<AsyncValue<T>>` of the stamped type: add a private shown provider of `SiteMapTotals` for the test's use, or widen the helper with a `shownAs` mapper; pick whichever keeps the helper's three cases unchanged.)
-- [ ] **Step 2:** Run. Expected: FAIL (`siteMapTotalsFamily` undefined).
-- [ ] **Step 3:** Implement. Readers of `.future` (`siteMapCurrenciesProvider`) await `siteMapTotalsFamily(scope).future`; the page invalidates `siteMapTotalsFamily` and `offMapDivesRawProvider` on Retry.
-- [ ] **Step 4:** Replace every test override of the two providers with `siteTotalsOverride` and `offMapOverride`.
-- [ ] **Step 5:** Run the provider test and each touched test file by path. Expected: PASS.
-- [ ] **Step 6:** `dart format .`, commit `fix(insights): show the map's site totals only to the diver they were read for`.
+- [x] **Step 1: Failing tests.** In `insights_map_providers_test.dart` add `runDiverGuardCases` for `(siteMapTotalsFamily(MapReadScope.shown), siteMapAggregatesFamily(MapReadScope.shown) mapped to SiteMapTotals)` and for the off-map pair. (`runDiverGuardCases` takes a `Provider<AsyncValue<T>>` of the stamped type: add a private shown provider of `SiteMapTotals` for the test's use, or widen the helper with a `shownAs` mapper; pick whichever keeps the helper's three cases unchanged.)
+- [x] **Step 2:** Run. Expected: FAIL (`siteMapTotalsFamily` undefined).
+- [x] **Step 3:** Implement. Readers of `.future` (`siteMapCurrenciesProvider`) await `siteMapTotalsFamily(scope).future`; the page invalidates `siteMapTotalsFamily` and `offMapDivesRawProvider` on Retry.
+- [x] **Step 4:** Replace every test override of the two providers with `siteTotalsOverride` and `offMapOverride`.
+- [x] **Step 5:** Run the provider test and each touched test file by path. Expected: PASS.
+- [x] **Step 6:** `dart format .`, commit `fix(insights): show the map's site totals only to the diver they were read for`.
 
 ---
 
@@ -304,7 +323,7 @@ final mapTimeTrackProvider = Provider<AsyncValue<MapTimeTrack>>(...);
 // track loads.
 ```
 
-- [ ] **Step 1: Failing domain tests** (`MapTimeTrack`):
+- [x] **Step 1: Failing domain tests** (`MapTimeTrack`):
   - `no days is an empty track`; `one day is one step, by day`.
   - `three weeks step by day`: 2024-03-01 to 2024-03-21 gives 21 steps.
   - `two years step by month`: 2023-01-15 to 2024-12-20 gives 24 steps, first step starts 2023-01-01, last ends 2024-12-31.
@@ -314,16 +333,16 @@ final mapTimeTrackProvider = Provider<AsyncValue<MapTimeTrack>>(...);
   - `stepsOf a range wholly inside`; `stepsOf the whole track is null`; `stepsOf a range outside the track is null`; `stepsOf snaps a mid-month range outward to whole steps`.
   - `rangeOf the whole track is null`; `rangeOf(1, 1)` is that step's first to last day.
   - `divesIn adds the steps`.
-- [ ] **Step 2:** Run. Expected: FAIL. Implement. Run. Expected: PASS.
-- [ ] **Step 3: Failing repository tests** (in-memory database, `MapTestSeed`):
+- [x] **Step 2:** Run. Expected: FAIL. Implement. Run. Expected: PASS.
+- [x] **Step 3: Failing repository tests** (in-memory database, `MapTestSeed`):
   - `one row per day with a dive, ascending`.
   - `counts follow the diver, the filter and the statistics scope` (a planned dive and an excluded dive add nothing).
   - `a dive with no site, or a site off the map, counts in dives and not in onMap`.
   - `a dive at 23:30 and one at 00:10 the next day are two days`.
   - `15,000 dives read in under a second` (in the existing scale-test style for step 4's reads).
-- [ ] **Step 4:** Run. Expected: FAIL. Implement the read (one `GROUP BY` on the day expression, with `SUM(CASE WHEN <site on map> THEN 1 ELSE 0 END)` over a `LEFT JOIN dive_sites`). Run. Expected: PASS. Run `test/core/database/dive_stats_scope_census_test.dart`. Expected: PASS.
-- [ ] **Step 5: Provider tests:** `runDiverGuardCases` for the day counts (map `sitesOf` to the set of day strings); `the shown range snaps to the track`; `a range outside the track shows as All time and stays asked`; `a new dive keeps the asked range and snaps it to the new steps`.
-- [ ] **Step 6:** Implement, run, expected PASS. `dart format .`, commit `feat(insights): the map's time track and its day counts`.
+- [x] **Step 4:** Run. Expected: FAIL. Implement the read (one `GROUP BY` on the day expression, with `SUM(CASE WHEN <site on map> THEN 1 ELSE 0 END)` over a `LEFT JOIN dive_sites`). Run. Expected: PASS. Run `test/core/database/dive_stats_scope_census_test.dart`. Expected: PASS.
+- [x] **Step 5: Provider tests:** `runDiverGuardCases` for the day counts (map `sitesOf` to the set of day strings); `the shown range snaps to the track`; `a range outside the track shows as All time and stays asked`; `a new dive keeps the asked range and snaps it to the new steps`.
+- [x] **Step 6:** Implement, run, expected PASS. `dart format .`, commit `feat(insights): the map's time track and its day counts`.
 
 ---
 
@@ -361,7 +380,7 @@ String mapTimeLabel(DateTime day, MapTimeStepSize size, String locale);
 
 Keys: `insights_map_time_button`, `insights_map_time_strip`, `insights_map_time_play`, `insights_map_time_allTime`, `insights_map_time_slider`, `insights_map_time_readout`, `insights_map_time_bars`.
 
-- [ ] **Step 1: Failing strip tests** (pump `MapTimeStrip` alone with `mapDiveDaysProvider` overridden):
+- [x] **Step 1: Failing strip tests** (pump `MapTimeStrip` alone with `mapDiveDaysProvider` overridden):
   - `shows All time and the total with no range`.
   - `labels follow the step size`: `mapTimeLabel` gives `2019` for a year step, `Mar 2019` for a month step and `Mar 4, 2019` for a day step in `en`.
   - `dragging the right handle shows the pending range at once and sets the range after the pause`: after the gesture the readout changes immediately; `insightsMapTimeRangeProvider` changes only after `kMapTimeDragPause`.
@@ -372,8 +391,8 @@ Keys: `insights_map_time_button`, `insights_map_time_strip`, `insights_map_time_
   - `Play with the left handle at the start builds up from the first step`; `Play with the left handle moved slides the window at its length`; `Play at the end starts over`; `Play stops at the end, on a drag, on All time and on dispose`.
   - `a step waits for the sites read`: with a sites read that completes after 2 s, the next step does not come at 700 ms.
   - `at twice the text size nothing overflows at 360 px`; `right to left mirrors the handles`.
-- [ ] **Step 2:** Run. Expected: FAIL. Implement the three files (the platform `RangeSlider` with `divisions: stepCount - 1`). Run. Expected: PASS.
-- [ ] **Step 3: Failing page tests** (`insights_map_page_time_test.dart`):
+- [x] **Step 2:** Run. Expected: FAIL. Implement the three files (the platform `RangeSlider` with `divisions: stepCount - 1`). Run. Expected: PASS.
+- [x] **Step 3: Failing page tests** (`insights_map_page_time_test.dart`):
   - `the clock button opens and closes the strip`, `and shows a dot while narrowed and closed`.
   - `closing the strip keeps the range`.
   - `on a narrow page opening the strip closes the bottom panel, and opening the panel closes the strip`; `on a wide page both are open`.
@@ -384,8 +403,8 @@ Keys: `insights_map_time_button`, `insights_map_time_strip`, `insights_map_time_
   - `a change of the Insights filter or of the diver resets the range and stops Play`.
   - `chambers, wish list and sites not dived say Not affected by the filter while narrowed`.
   - `on a map under kLowMapHeight the strip has no bars`.
-- [ ] **Step 4:** Run. Expected: FAIL. Wire the page: `moreButton` for the clock, the strip under the map stack, `bottomInset` grown by the strip's height, the empty state gated on `mapShownTimeRangeProvider == null`, the reset listeners. Run. Expected: PASS.
-- [ ] **Step 5:** `dart format .`, commit `feat(insights): a time slider under the map`.
+- [x] **Step 4:** Run. Expected: FAIL. Wire the page: `moreButton` for the clock, the strip under the map stack, `bottomInset` grown by the strip's height, the empty state gated on `mapShownTimeRangeProvider == null`, the reset listeners. Run. Expected: PASS.
+- [x] **Step 5:** `dart format .`, commit `feat(insights): a time slider under the map`.
 
 ---
 
@@ -425,19 +444,19 @@ factory SiteMapPaint.of(
 // sites' counts.
 ```
 
-- [ ] **Step 1: Failing paint tests:**
+- [x] **Step 1: Failing paint tests:**
   - `with a ruler the radius is measured against the ruler's largest site`: shown site of 3 dives, ruler largest 60 gives `bubbleRadius(3, 60)`.
   - `a measure's class comes from the ruler's breaks`.
   - `category colours rank by the ruler's counts, and a site's key by its own shown counts`.
   - `with no ruler the paint is as before` (the existing expectations).
-- [ ] **Step 2:** Run. Expected: FAIL. Implement. Run. Expected: PASS.
-- [ ] **Step 3: Failing provider and page tests:**
+- [x] **Step 2:** Run. Expected: FAIL. Implement. Run. Expected: PASS.
+- [x] **Step 3: Failing provider and page tests:**
   - `with no range the ruler makes no second read` (a counting override of `siteMapTotalsFamily` sees one call, scope shown).
   - `with a range the ruler reads once and not again when the range moves`.
   - `the Sites legend does not change when the range moves`.
   - `a bubble grows as the range widens` (radius at 2012 to 2014 is smaller than at All time for the same site).
-- [ ] **Step 4:** Implement the families and `siteMapPaintProvider`'s ruler inputs. Run the paint test, `sites_layer_test.dart`, `sites_options_test.dart`, the page time test. Expected: PASS.
-- [ ] **Step 5:** `dart format .`, commit `feat(insights): sizes and colour classes hold still while the time range is narrowed`.
+- [x] **Step 4:** Implement the families and `siteMapPaintProvider`'s ruler inputs. Run the paint test, `sites_layer_test.dart`, `sites_options_test.dart`, the page time test. Expected: PASS.
+- [x] **Step 5:** `dart format .`, commit `feat(insights): sizes and colour classes hold still while the time range is narrowed`.
 
 ---
 
@@ -492,29 +511,29 @@ final siteMapCompareOffMapProvider = FutureProvider<int>(...);
 
 The second group's filter under a scope is `narrowFilter(group.filter, range)` for shown and `group.filter` for ruler. Its reads wait on `awaitQueryCachesIfRead(ref, diveFilterTablesTouched(second))` and tick on `repository.watchInsightsChanges(filter: second)` and on saved queries.
 
-- [ ] **Step 1: Failing domain tests:**
+- [x] **Step 1: Failing domain tests:**
   - `either leaves out dives counted twice`: `(5, 4, 2).either == 7`.
   - `balance`: `(3, 1, 0)` is -0.5; `(0, 4, 0)` is 1; `(0, 0, 0)` is null.
   - `classes at each break`: -1 is 0, -0.6 is 1, -0.2 is 2, 0 is 2, 0.2 is 2, 0.6 is 3, 0.61 is 4.
   - `merging adds the three counts and the class is worked out again`.
-- [ ] **Step 2:** Run, FAIL, implement, PASS.
-- [ ] **Step 3: Failing repository tests:**
+- [x] **Step 2:** Run, FAIL, implement, PASS.
+- [x] **Step 3: Failing repository tests:**
   - `a site only the second group has dived is returned with first 0`.
   - `a dive in both groups counts in first, second and both`.
   - `a planned dive, an excluded dive and a site with a bad position are left out`.
   - `with the first filter empty, first counts every dive in scope`.
   - `the diver clause applies to both groups`.
   - `15,000 dives read in under a second`.
-- [ ] **Step 4:** Run, FAIL. Implement: one select over `dives d JOIN dive_sites s` with `SUM(CASE WHEN d.id IN (<first>) ...)`, the three counts, and `WHERE ... AND (inFirst OR inSecond)`, where an empty view filter stands for every dive. Bind parameters in text order. PASS. Census test PASS.
-- [ ] **Step 5: Failing provider tests:**
+- [x] **Step 4:** Run, FAIL. Implement: one select over `dives d JOIN dive_sites s` with `SUM(CASE WHEN d.id IN (<first>) ...)`, the three counts, and `WHERE ... AND (inFirst OR inSecond)`, where an empty view filter stands for every dive. Bind parameters in text order. PASS. Census test PASS.
+- [x] **Step 5: Failing provider tests:**
   - `the first group is not offered` (the active saved group; All dives when the filter is empty).
   - `a deleted pick falls back to the first offered`; `with none offered the group is null`.
   - `only applicable groups are offered`.
   - `runDiverGuardCases` for the compare pair.
   - `while comparing the site list is the union`, with a second-only site carrying `diveCount 0` and its `compare` counts.
   - `the second group is narrowed by the range and not by the Insights filter`.
-- [ ] **Step 6:** Implement the providers and `siteMapSitesFamily`'s union (first group's sites with `compare` set, then second-only sites in the read's order).
-- [ ] **Step 7: Failing paint, options, legend and card tests:**
+- [x] **Step 6:** Implement the providers and `siteMapSitesFamily`'s union (first group's sites with `compare` set, then second-only sites in the read's order).
+- [x] **Step 7: Failing paint, options, legend and card tests:**
   - `while comparing, size is either, measured against the ruler's largest either`.
   - `colour is MapDataColors.diverging[compareClass(balance)]`; `with no group every bubble is the no-data colour`.
   - `Color by lists Compare with one entry`; `it is disabled with insights_map_reason_noGroup when nothing is offered`; `choosing it shows the Group row and disables Size by reading Dives in either group`; `leaving it restores Size by`.
@@ -523,8 +542,8 @@ The second group's filter under a scope is `narrowFilter(group.filter, range)` f
   - `fit-all frames the union while comparing`.
   - In `site_anchored_layer_test.dart`: `while comparing, rings still merge with the bubbles and a second-only site has none`.
   - `a long group name is cut in the Group row and in the legend at 360 px`.
-- [ ] **Step 8:** Implement. Run every test file this task names. Expected: PASS.
-- [ ] **Step 9:** `dart format .`, commit `feat(insights): colour sites by which of two groups leads`.
+- [x] **Step 8:** Implement. Run every test file this task names. Expected: PASS.
+- [x] **Step 9:** `dart format .`, commit `feat(insights): colour sites by which of two groups leads`.
 
 ---
 
@@ -565,15 +584,15 @@ final mapGridBreaksProvider = Provider<AsyncValue<List<double>>>(...);  // quant
 
 Layer: id `grid`, `InsightsMapLayerGroup.yourDives`, off by default, draw order 16. Fill opacity 0.78 (as `kMapGridFillOpacity`). Keys: `insights_map_grid_cell_<z/x/y>`, `insights_map_grid_show`.
 
-- [ ] **Step 1: Failing domain tests:**
+- [x] **Step 1: Failing domain tests:**
   - `level`: zoom 3.0 gives 5, 3.9 gives 5, 4.0 gives 6, -1 gives 0.
   - `cell of (0, 0) at level 1 is x 1, y 1`; `(85.5, 10)` and `(89.9, 10)` fall in row 0; `(-89, 10)` in the last row; `longitude 180 and -180 are the same column`.
   - `bounds of a cell contain its own points and not its neighbour's`; a cell at the east edge ends at 180.
   - `binning adds each cell's sites by SiteMapValues.combine`, and the cells' dives add up to the sites' dives.
   - `a site with no dives adds no cell` (a second-only compare site).
   - `ids round-trip`; `a malformed id parses to null`.
-- [ ] **Step 2:** Run, FAIL, implement, PASS.
-- [ ] **Step 3: Failing layer tests** (`pumpMapLayer(tester, const GridLayer(), ...)`):
+- [x] **Step 2:** Run, FAIL, implement, PASS.
+- [x] **Step 3: Failing layer tests** (`pumpMapLayer(tester, const GridLayer(), ...)`):
   - `draws one cell per occupied tile at zoom 11 and fewer at zoom 6`.
   - `a cell shows its figure in short form (12K)` and `hides it when the cell is too small at 2x text`.
   - `Show switches the figure to time and to sites`.
@@ -586,8 +605,8 @@ Layer: id `grid`, `InsightsMapLayerGroup.yourDives`, off by default, draw order 
   - `each cell is a button labelled insights_map_grid_cell`.
   - `a grid drawn for another diver's sites shows nothing` (through the guarded site totals).
   - `2,000 sites bin and draw at zoom 2 and zoom 12`.
-- [ ] **Step 4:** Implement. The map widget reports `gridLevelForZoom(camera.zoom)` to `mapGridLevelProvider` after the frame, and recomputes cells only when the level or the data changes. Run. Expected: PASS. Run the catalogue test. Expected: PASS.
-- [ ] **Step 5:** `dart format .`, commit `feat(insights): a grid layer of dives per cell`.
+- [x] **Step 4:** Implement. The map widget reports `gridLevelForZoom(camera.zoom)` to `mapGridLevelProvider` after the frame, and recomputes cells only when the level or the data changes. Run. Expected: PASS. Run the catalogue test. Expected: PASS.
+- [x] **Step 5:** `dart format .`, commit `feat(insights): a grid layer of dives per cell`.
 
 ---
 
@@ -617,9 +636,9 @@ AreaTotals areaTotalsOf(Iterable<SiteMapAggregate> inView);
 
 Layer: id `areaTotals`, `InsightsMapLayerGroup.yourDives`, off by default, draw order 90 (its box is above every mark), no frame points. The box is a map child aligned top start, below the off-map chip's row (`Spacing.s16 + 48 + Spacing.s8` from the top) and ending short of the corner controls. It recounts on `MapEventMoveEnd`, `MapEventRotateEnd` and `MapEventFlingAnimationEnd`, and at most every 150 ms while the map moves. A site is in view when `isInView` holds for its screen offset in any of `worldCopyCameras(camera)`.
 
-- [ ] **Step 1: Failing domain tests:** `a point inside is in view`; `a point under the covered band is not`; `a point on the edge is in view`; `totals combine the sites and count them`; `no site gives zero dives`.
-- [ ] **Step 2:** Run, FAIL, implement, PASS.
-- [ ] **Step 3: Failing layer tests:**
+- [x] **Step 1: Failing domain tests:** `a point inside is in view`; `a point under the covered band is not`; `a point on the edge is in view`; `totals combine the sites and count them`; `no site gives zero dives`.
+- [x] **Step 2:** Run, FAIL, implement, PASS.
+- [x] **Step 3: Failing layer tests:**
   - `with every site in view the box equals the Sites totals`.
   - `panning a site out of view removes its dives`.
   - `a site under the bottom panel is left out` (`coveredBottom` 200).
@@ -629,8 +648,8 @@ Layer: id `areaTotals`, `InsightsMapLayerGroup.yourDives`, off by default, draw 
   - `it says insights_map_area_none with no site in view`, `shows a progress line while the sites load`, `shows the off-map sentence when the chip's count is not zero`, and `shows the error with Retry on a failed read`.
   - `the legend is one line`.
   - `at 360 px and 2x text the box does not overlap the corner controls`.
-- [ ] **Step 4:** Implement; the page passes `coveredBottom: () => _bottomInset` to `InsightsMapFrame`. Run the layer test, the catalogue test and the page time test. Expected: PASS.
-- [ ] **Step 5:** `dart format .`, commit `feat(insights): area totals for the sites in view`.
+- [x] **Step 4:** Implement; the page passes `coveredBottom: () => _bottomInset` to `InsightsMapFrame`. Run the layer test, the catalogue test and the page time test. Expected: PASS.
+- [x] **Step 5:** `dart format .`, commit `feat(insights): area totals for the sites in view`.
 
 ---
 
@@ -698,21 +717,21 @@ Sync entity `insightsMapViews`, table `insights_map_views`, an ordinary entity w
 15. Run `dart run tool/generate_sql_column_notes.dart`; commit its output if it changed.
 16. Run `dart run build_runner build --delete-conflicting-outputs` (unfiltered, in the background) for `database.g.dart`.
 
-- [ ] **Step 1: Pick the rung.** `git fetch origin`. Read `currentSchemaVersion` on `origin/main`, and grep the diffs of open pull requests for `from < [0-9]+` claims (`gh pr list --state open --json number` then `gh pr diff <n>` for those touching `lib/core/database/`). Take a number about 20 above the highest, and say in the rung's comment why it is that number.
-- [ ] **Step 2: Failing migration test**, on the shape of `test/core/database/migration_v620_chart_presets_test.dart`: the rung is in the ladder and is not the compatibility floor; a fresh database has the columns in order; an upgrade from the rung before creates the table (`NativeDatabase.memory(setup:)` with `PRAGMA user_version` and a minimal `divers` table); `beforeOpen` creates it on a current-version database that lacks it; a database with no `divers` table opens without it; deleting a diver removes their views.
-- [ ] **Step 3:** Run it. Expected: FAIL. Add the table, the helper, the rung, the backstop, items 1 to 5 and 16. Run. Expected: PASS.
-- [ ] **Step 4: Failing repository test:**
+- [x] **Step 1: Pick the rung.** `git fetch origin`. Read `currentSchemaVersion` on `origin/main`, and grep the diffs of open pull requests for `from < [0-9]+` claims (`gh pr list --state open --json number` then `gh pr diff <n>` for those touching `lib/core/database/`). Take a number about 20 above the highest, and say in the rung's comment why it is that number.
+- [x] **Step 2: Failing migration test**, on the shape of `test/core/database/migration_v620_chart_presets_test.dart`: the rung is in the ladder and is not the compatibility floor; a fresh database has the columns in order; an upgrade from the rung before creates the table (`NativeDatabase.memory(setup:)` with `PRAGMA user_version` and a minimal `divers` table); `beforeOpen` creates it on a current-version database that lacks it; a database with no `divers` table opens without it; deleting a diver removes their views.
+- [x] **Step 3:** Run it. Expected: FAIL. Add the table, the helper, the rung, the backstop, items 1 to 5 and 16. Run. Expected: PASS.
+- [x] **Step 4: Failing repository test:**
   - `create writes the row and marks it pending`; `getAll returns a diver's views by name, ignoring case, and no other diver's`.
   - `rename leaves config untouched` (byte for byte) and marks the row pending.
   - `replaceConfig keeps the id and the name`.
   - `delete removes the row and logs a deletion`.
   - `a write that changes no row marks nothing pending`.
   - `the tick fires on a write`.
-- [ ] **Step 5:** Run, FAIL, implement the repository and items 11 and 14, run, PASS.
-- [ ] **Step 6: Failing sync test**, on the shape of `chart_presets_sync_round_trip_test.dart`: single upsert, fetch, update and delete; batch upsert and fetch; a full export carries the rows; the registration asserts (`entityHasUpdatedAt`, `SyncData().toJson().keys`, `SyncRepository.hlcTargets`, `syncTableFor`); an older payload without the key reads as empty; a remote edit applied through `SyncService.debugApplyPayload` wins over an older local row and loses to a newer one.
-- [ ] **Step 7:** Run, FAIL, do items 6 to 9, 12, 13 and 15, run, PASS.
-- [ ] **Step 8:** Run, one path per run, every guard a new synced table answers to: `test/core/services/sync/sync_parent_refs_completeness_test.dart`, `sync_data_serializer_batch_coverage_test.dart`, `base_publish_streaming_parity_test.dart`, `sync_base_streaming_parity_test.dart`, `sync_hlc_target_registration_test.dart`, `media_clock_guard_test.dart`, `pending_child_export_test.dart`; `test/features/settings/presentation/conflicts/conflict_field_catalogue_coverage_test.dart`; `test/features/agent_access/data/records/record_catalog_guard_test.dart`; `test/features/agent_access/data/resources/schema_resource_test.dart`; `test/architecture/agent_write_coverage_test.dart`, `repository_tick_stream_test.dart`; `test/tool/demo_data/coverage_test.dart`, `coverage_check_test.dart`; `test/core/database/change_log/change_log_policy_test.dart`, `change_log_every_table_test.dart`; `test/core/database/open_check/expected_structure_test.dart`, `fresh_schema_declared_columns_test.dart`, `migration_column_names_test.dart`, `database_table_libraries_test.dart`; `test/features/divers/data/repositories/diver_delete_owned_tables_test.dart`; `test/features/change_log/presentation/change_log_labels_test.dart`; `test/l10n` guards. Expected: PASS. (These are the tests the skipped hook and CI would run for this change; they are named here because no by-path run reaches them otherwise.)
-- [ ] **Step 9:** `dart format .`, commit `feat(insights): a synced table for saved map views`.
+- [x] **Step 5:** Run, FAIL, implement the repository and items 11 and 14, run, PASS.
+- [x] **Step 6: Failing sync test**, on the shape of `chart_presets_sync_round_trip_test.dart`: single upsert, fetch, update and delete; batch upsert and fetch; a full export carries the rows; the registration asserts (`entityHasUpdatedAt`, `SyncData().toJson().keys`, `SyncRepository.hlcTargets`, `syncTableFor`); an older payload without the key reads as empty; a remote edit applied through `SyncService.debugApplyPayload` wins over an older local row and loses to a newer one.
+- [x] **Step 7:** Run, FAIL, do items 6 to 9, 12, 13 and 15, run, PASS.
+- [x] **Step 8:** Run, one path per run, every guard a new synced table answers to: `test/core/services/sync/sync_parent_refs_completeness_test.dart`, `sync_data_serializer_batch_coverage_test.dart`, `base_publish_streaming_parity_test.dart`, `sync_base_streaming_parity_test.dart`, `sync_hlc_target_registration_test.dart`, `media_clock_guard_test.dart`, `pending_child_export_test.dart`; `test/features/settings/presentation/conflicts/conflict_field_catalogue_coverage_test.dart`; `test/features/agent_access/data/records/record_catalog_guard_test.dart`; `test/features/agent_access/data/resources/schema_resource_test.dart`; `test/architecture/agent_write_coverage_test.dart`, `repository_tick_stream_test.dart`; `test/tool/demo_data/coverage_test.dart`, `coverage_check_test.dart`; `test/core/database/change_log/change_log_policy_test.dart`, `change_log_every_table_test.dart`; `test/core/database/open_check/expected_structure_test.dart`, `fresh_schema_declared_columns_test.dart`, `migration_column_names_test.dart`, `database_table_libraries_test.dart`; `test/features/divers/data/repositories/diver_delete_owned_tables_test.dart`; `test/features/change_log/presentation/change_log_labels_test.dart`; `test/l10n` guards. Expected: PASS. (These are the tests the skipped hook and CI would run for this change; they are named here because no by-path run reaches them otherwise.)
+- [x] **Step 9:** `dart format .`, commit `feat(insights): a synced table for saved map views`.
 
 ---
 
@@ -780,25 +799,25 @@ Options declared (key, provider, stored as):
 
 (Use each layer's real id from its `id` getter for the layer key.)
 
-- [ ] **Step 1: Failing domain tests:**
+- [x] **Step 1: Failing domain tests:**
   - `a setup round-trips through the config`, with and without a camera and a range.
   - `unknown top-level keys, unknown layers and unknown options are kept in raw and skipped in the setup`.
   - `a config that is not an object decodes to nothing`; `a setup with a malformed range decodes with no range`.
   - `setups are equal whatever the order of layers and keys`; `the camera takes no part in a setup's equality`.
   - `name problems`: empty or spaces is needed; 61 characters is tooLong; `Reef` against `reef` is inUse; a fine name is null.
-- [ ] **Step 2:** Run, FAIL, implement, PASS.
-- [ ] **Step 3: Failing catalogue tests:**
+- [x] **Step 2:** Run, FAIL, implement, PASS.
+- [x] **Step 3: Failing catalogue tests:**
   - `every layer's saved options round-trip their defaults`: for each layer and option, `decode(encode(default)) == default`.
   - `option keys are unique within a layer`.
   - `every StateProvider an InsightsMapLayer's option rows write is declared`: the test lists the twelve providers above and asserts each is in some layer's `savedOptions`, so a new option cannot be left out of views unnoticed.
   - `an unreadable value leaves the option at its default` (`colorBy: 'measure:noSuchMeasure'`).
-- [ ] **Step 4: Failing provider tests:**
+- [x] **Step 4: Failing provider tests:**
   - `the current setup follows the layers, an option and the asked range`.
   - `applying a setup turns its layers on and every other off, sets its options and resets the rest to their defaults`.
   - `applying a setup with a range outside the track keeps the asked range and shows All time`.
   - `the default setup equals the current setup when the map opens`.
-- [ ] **Step 5:** Implement. Run the three test files. Expected: PASS.
-- [ ] **Step 6:** `dart format .`, commit `feat(insights): a map view's setup, and layers that declare their options`.
+- [x] **Step 5:** Implement. Run the three test files. Expected: PASS.
+- [x] **Step 6:** `dart format .`, commit `feat(insights): a map view's setup, and layers that declare their options`.
 
 ---
 
@@ -830,33 +849,33 @@ class InsightsMapPanel extends ConsumerWidget {
 
 Keys: `insights_map_view_menu`, `insights_map_view_saveName`, `insights_map_view_rememberPlace`, `insights_map_view_saveButton`, `insights_map_view_row_<id>`.
 
-- [ ] **Step 1: Failing menu tests:**
+- [x] **Step 1: Failing menu tests:**
   - `reads Default on the opening setup, a view's name on its setup, Custom otherwise`; `moving the map does not change the name`.
   - `lists Default, then the views by name, then Save and Manage`; `Manage is absent with no view`; `in a view-only browser Save and Manage are absent and a view still applies`.
   - `picking a view applies its setup and, with a place, calls moveCamera`; `picking Default applies the opening setup and does not move the camera`; `picking closes an open card`.
   - `after a diver switch the menu lists none of the previous diver's views` (pending, then failed).
   - `a view that cannot be read is not listed and not deleted` (a row whose `config` is not a JSON object).
   - `a long view name is cut in the row at 360 px`.
-- [ ] **Step 2:** Run, FAIL, implement, PASS.
-- [ ] **Step 3: Failing dialog tests:**
+- [x] **Step 2:** Run, FAIL, implement, PASS.
+- [x] **Step 3: Failing dialog tests:**
   - `Save with an empty name shows insights_map_view_nameNeeded and writes nothing`; `61 characters shows nameTooLong`.
   - `Save writes the current setup, with the camera when the switch is on and without it when off`.
   - `a name in use, ignoring case, asks before replacing, and Replace writes that view's config and keeps its id`.
   - `a failed write shows insights_map_view_saveFailed and keeps the dialog open`.
   - `Rename to a name in use is refused with nameInUse`; `Rename writes the name only`.
   - `Delete asks first, then removes the view`.
-- [ ] **Step 4:** Run, FAIL, implement, PASS.
-- [ ] **Step 5: Failing page tests:** `the View row is at the top of the panel, above Your dives`; `a saved place eases the camera there`; `saving reads the camera's centre, zoom and rotation`.
-- [ ] **Step 6:** Implement the page's two callbacks (`MapCameraAnimator`). Run. Expected: PASS.
-- [ ] **Step 7:** `dart format .`, commit `feat(insights): save, apply and manage map views`.
+- [x] **Step 4:** Run, FAIL, implement, PASS.
+- [x] **Step 5: Failing page tests:** `the View row is at the top of the panel, above Your dives`; `a saved place eases the camera there`; `saving reads the camera's centre, zoom and rotation`.
+- [x] **Step 6:** Implement the page's two callbacks (`MapCameraAnimator`). Run. Expected: PASS.
+- [x] **Step 7:** `dart format .`, commit `feat(insights): save, apply and manage map views`.
 
 ---
 
 ### Task 13: Ends of the range, screenshots, pull request
 
-- [ ] **Step 1:** Add to `insights_map_page_time_test.dart` and `insights_map_page_views_test.dart`: a 5-dive, 2-site fixture and a 15,000-dive, 2,000-site fixture each render the strip, a comparison, the grid and the totals box at 360x740 and 1400x900 without overflow; the same at 2x text and in Arabic.
-- [ ] **Step 2:** `flutter analyze` (whole repo). Expected: no issues. Run every test file this plan created or changed, one path per run.
-- [ ] **Step 3: After screenshots.** Extend the shots test: the strip open at All time and narrowed, mid-Play build-up, a comparison with its legend and card, the grid at two zooms with a card, the totals box, the View menu open, the save dialog; desktop and phone, light and dark. Run with `--dart-define=STAGE=after`, copy the PNGs to the scratchpad, then delete `test/_pr_shots/`.
-- [ ] **Step 4:** Add "Settled while building" to the spec for anything that differed, and "As built" to this plan. Commit `docs(insights): what was settled while building the map's time and comparison step`.
-- [ ] **Step 5:** `git fetch origin`; rebase as Global Constraints say; re-check the schema rung against main and the open pull requests. `git push --no-verify -u origin insights-map-step-6-time-comparison`.
-- [ ] **Step 6:** Open the pull request from the template: `Closes #6431`, `Part of #5870`, the spec and plan linked, Follow-ups listing Task 3, the screenshots attached through the project's secret gist (re-list the gists first; `pngquant` the images).
+- [x] **Step 1:** Add to `insights_map_page_time_test.dart` and `insights_map_page_views_test.dart`: a 5-dive, 2-site fixture and a 15,000-dive, 2,000-site fixture each render the strip, a comparison, the grid and the totals box at 360x740 and 1400x900 without overflow; the same at 2x text and in Arabic.
+- [x] **Step 2:** `flutter analyze` (whole repo). Expected: no issues. Run every test file this plan created or changed, one path per run.
+- [x] **Step 3: After screenshots.** Extend the shots test: the strip open at All time and narrowed, mid-Play build-up, a comparison with its legend and card, the grid at two zooms with a card, the totals box, the View menu open, the save dialog; desktop and phone, light and dark. Run with `--dart-define=STAGE=after`, copy the PNGs to the scratchpad, then delete `test/_pr_shots/`.
+- [x] **Step 4:** Add "Settled while building" to the spec for anything that differed, and "As built" to this plan. Commit `docs(insights): what was settled while building the map's time and comparison step`.
+- [x] **Step 5:** `git fetch origin`; rebase as Global Constraints say; re-check the schema rung against main and the open pull requests. `git push --no-verify -u origin insights-map-step-6-time-comparison`.
+- [x] **Step 6:** Open the pull request from the template: `Closes #6431`, `Part of #5870`, the spec and plan linked, Follow-ups listing Task 3, the screenshots attached through the project's secret gist (re-list the gists first; `pngquant` the images).

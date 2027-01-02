@@ -806,3 +806,42 @@ Tests are written first.
 - The time range is held as the dates asked for; the shown range is
   derived from the track.
 - The second group's reads wait for their own filter's caches.
+
+## Settled while building
+
+Where this list and the text above differ, this list and the code are
+right.
+
+- **Reads are keyed by their diver, not stamped with it.** Each read this
+  step adds, and the site totals and off-map ids it ties to their diver, is
+  a provider family whose key holds the diver. A new diver is then a
+  provider that never held the last one's dives, and a reload for the same
+  diver keeps the map drawn. Stamping needs the value unwrapped, which
+  drops the held value while it reloads: the map went blank on every
+  filter change.
+- **A picker's list is the whole track's, and so is what hangs on it.**
+  While the range is narrowed, Buddies takes its list of buddies from the
+  whole track, so the ring colors and the legend's names hold still too.
+- **The strip is laid out under the map,** not over it, so the legend, a
+  card and every framing need not know of it. Under a map less than 320 px
+  high the corner buttons lie in a row.
+- **The arrow keys** move the focused handle a step; the platform's
+  two-handled slider takes focus and no keys of its own.
+- **Dates on the strip** are in the diver's own date format. A strip that
+  cannot read the dives says so, with a retry.
+- **The No data row** is the one part of the Sites legend that can change
+  while the range moves: a site drawn grey is always explained.
+- **"Only Sites compares"** shows only while another layer is on.
+- **The grid's figures** are white with a dark edge, and a cell is 72%
+  opaque; the legend's swatches show the shade as it looks on the map.
+- **The totals box keeps its place under the chip's row** while the range
+  is narrowed, when the chip comes and goes.
+- **The view the diver last picked or saved settles a tie.** Two views can
+  have one setup and differ only in where they look, and one can be the
+  opening setup somewhere else; without it the menu read "Default" right
+  after "Red Sea wrecks" was picked.
+- **A view is read as this build would have written it:** unknown layers
+  and options dropped, missing ones at their start, so a view from any
+  build reads as itself once applied. A view that cannot be read at all is
+  not listed and never deleted.
+- **Strings:** 46 new keys; the rest are the app's own.
