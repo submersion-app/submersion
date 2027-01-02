@@ -53,6 +53,9 @@ class _Service extends Fake implements SiteWeatherService {
   final replaced = <List<String>>[];
   final positions = <GeoPoint>[];
 
+  /// The dives a run does not reach, one set per run; none once used up.
+  final unreached = <Set<String>>[];
+
   @override
   Future<List<SiteWeatherDive>> divesAt(
     String siteId, {
@@ -74,7 +77,17 @@ class _Service extends Fake implements SiteWeatherService {
   }) async {
     replaced.add([for (final dive in dives) dive.id]);
     positions.add(position);
-    return _done(dives.length);
+    if (unreached.isEmpty) return _done(dives.length);
+    final missed = unreached.removeAt(0);
+    return BulkConditionsResult(
+      filled: dives.length - missed.length,
+      unavailable: 0,
+      unreached: missed.length,
+      unchanged: 0,
+      total: dives.length,
+      cancelled: false,
+      retryIds: missed,
+    );
   }
 }
 
@@ -241,6 +254,35 @@ void main() {
       find.text(l.diveLog_fetchConditions_summaryFilled(2)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Retry replaces the dives the run did not reach, at the same '
+      'position', (tester) async {
+    service
+      ..dives = [for (final id in 'abc'.split('')) _dive(id, fetched: true)]
+      ..unreached.add({'a', 'c'});
+    await pump(tester);
+
+    await save(tester, located, moved);
+    await tester.tap(find.text(l.diveLog_edit_siteWeatherReplace_replace));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(l.diveLog_fetchConditions_summaryUnreached(2)),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(l.common_action_retry));
+    await tester.pumpAndSettle();
+
+    expect(service.replaced, [
+      ['a', 'b', 'c'],
+      ['a', 'c'],
+    ]);
+    expect(service.positions, [moved.location, moved.location]);
+    expect(
+      find.text(l.diveLog_fetchConditions_summaryFilled(2)),
+      findsOneWidget,
+    );
+    expect(find.text(l.common_action_retry), findsNothing);
   });
 
   testWidgets('Keep, and dismissing the question, replace nothing', (

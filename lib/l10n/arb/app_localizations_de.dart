@@ -10381,6 +10381,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Keine Antwort vom Wetterdienst für $count Tauchgänge',
+      one: 'Keine Antwort vom Wetterdienst für 1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -75975,7 +75986,7 @@ class AppLocalizationsDe extends AppLocalizations {
       one:
           '1 Tauchgang bei $site hat Wetterdaten, die für die alte Position abgerufen wurden.',
     );
-    return '$_temp0 Durch das Wetter an der neuen Position ersetzen? Eigene Änderungen an diesen Wetterdaten werden mit ersetzt. Lufttemperatur und Oberflächendruck bleiben erhalten.';
+    return '$_temp0 Durch das Wetter an der neuen Position ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
   }
 
   @override

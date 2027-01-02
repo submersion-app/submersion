@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -338,6 +339,101 @@ void main() {
     expect((await stored('d1')).windSpeed, 3);
   });
 
+  // What the editor leaves when a description is typed on fetched weather:
+  // the source turns manual, the values and the fetch time stay.
+  const described = DivesCompanion(
+    windSpeed: Value(1),
+    weatherSource: Value('manual'),
+    weatherFetchedAt: Value(1718445600),
+    weatherDescription: Value('Flat calm'),
+  );
+
+  test('weather the diver described is still fetched weather, and their '
+      'words keep showing after a replace', () async {
+    await insertDive('d1', extra: described);
+    final sut = service(answering(_payload()));
+    final dives = await sut.divesAt('s1');
+    expect(dives.single.isFetched, isTrue);
+
+    final result = await sut.replace('s1', dives, position: here);
+
+    expect(result.filled, 1);
+    final dive = await stored('d1');
+    expect(dive.windSpeed, closeTo(5, 0.01));
+    expect(dive.weatherDescription, 'Flat calm');
+    // The read card shows stored words only beside a source that is not
+    // Open-Meteo.
+    expect(dive.weatherSource, 'manual');
+    expect(dive.weatherFetchedAt, greaterThan(1718445600));
+  });
+
+  test('without words to keep, a replaced dive is Open-Meteo\'s', () async {
+    await insertDive(
+      'd1',
+      extra: described.copyWith(weatherDescription: const Value('  ')),
+    );
+    final sut = service(answering(_payload()));
+
+    await sut.replace('s1', await sut.divesAt('s1'), position: here);
+
+    expect((await stored('d1')).weatherSource, 'openMeteo');
+  });
+
+  for (final (what, respond) in <(String, Future<http.Response> Function())>[
+    ('there is no connection', () async => throw http.ClientException('off')),
+    ('the server is down', () async => http.Response('', 503)),
+    ('the server limits requests', () async => http.Response('', 429)),
+    ('no answer comes in time', () => Completer<http.Response>().future),
+  ]) {
+    test('when $what, the dives can be run again', () async {
+      await insertDive('d1', day: 15, extra: fetched);
+      await insertDive('same-day', day: 15, extra: fetched);
+      await insertDive('d2', day: 14, extra: fetched);
+      var requests = 0;
+      var online = false;
+      final sut = service(
+        MockClient((_) async {
+          requests++;
+          return online ? http.Response(_payload(), 200) : respond();
+        }),
+      );
+      final dives = await sut.divesAt('s1');
+      var done = 0;
+
+      final result = await sut.replace(
+        's1',
+        dives,
+        position: here,
+        onProgress: (p) => done = p.completed,
+      );
+
+      expect((result.unreached, result.unavailable, result.filled), (3, 0, 0));
+      expect((result.processed, done, result.cancelled), (3, 3, false));
+      expect(result.retryIds, {'d1', 'same-day', 'd2'});
+      // A day that failed is not asked for again by its next dive.
+      expect(requests, 2);
+
+      online = true;
+      final again = await sut.replace('s1', dives, position: here);
+      expect((again.filled, again.unreached), (3, 0));
+      expect(again.retryIds, isEmpty);
+    });
+  }
+
+  test('a day the archive does not reach is not worth another run', () async {
+    await insertDive('d1', extra: fetched);
+    final sut = service(MockClient((_) async => http.Response('', 400)));
+
+    final result = await sut.replace(
+      's1',
+      await sut.divesAt('s1'),
+      position: here,
+    );
+
+    expect((result.unavailable, result.unreached), (1, 0));
+    expect(result.retryIds, isEmpty);
+  });
+
   test('a cancelled run keeps the rest', () async {
     await insertDive('d1', day: 15, extra: fetched);
     await insertDive('d2', day: 14, extra: fetched);
@@ -354,6 +450,7 @@ void main() {
 
     expect(result.cancelled, isTrue);
     expect((result.filled, result.processed, result.total), (1, 1, 2));
+    expect(result.retryIds, {'d2'});
     expect((await stored('d2')).windSpeed, 1);
   });
 }

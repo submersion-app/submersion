@@ -9995,6 +9995,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブは天気サービスから応答がありませんでした',
+      one: '1本のダイブは天気サービスから応答がありませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72920,7 +72931,7 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$siteのダイブ$count本に、以前の位置で取得した天気があります。',
       one: '$siteのダイブ1本に、以前の位置で取得した天気があります。',
     );
-    return '$_temp0新しい位置の天気に置き換えますか？この天気に加えた変更も置き換えられます。気温と地表気圧はそのまま残ります。';
+    return '$_temp0新しい位置の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
   }
 
   @override

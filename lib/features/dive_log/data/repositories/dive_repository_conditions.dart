@@ -36,7 +36,9 @@ typedef SiteWeatherDive = ({
 
   /// It holds weather of which at least a part was fetched. The source is
   /// kept for the dive as a whole, so values the diver changed or added
-  /// beside fetched ones cannot be told apart.
+  /// beside fetched ones cannot be told apart. A description the diver typed
+  /// turns the source to manual and leaves the fetched values and the time
+  /// they were fetched, so that time counts as well.
   bool isFetched,
 
   /// Its weather now, for [DiveRepository.replaceDiveConditions].
@@ -77,7 +79,8 @@ extension DiveConditionsQueries on DiveRepository {
               row.airTemp == null ||
               row.surfacePressure == null,
           isFetched:
-              row.weatherSource == WeatherSource.openMeteo.name &&
+              (row.weatherSource == WeatherSource.openMeteo.name ||
+                  row.weatherFetchedAt != null) &&
               (row.windSpeed != null ||
                   row.windDirection != null ||
                   row.cloudCover != null ||

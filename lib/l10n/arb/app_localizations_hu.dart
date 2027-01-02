@@ -10370,6 +10370,18 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count merüléshez nem érkezett válasz az időjárás-szolgáltatástól',
+      one: '1 merüléshez nem érkezett válasz az időjárás-szolgáltatástól',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -75643,7 +75655,7 @@ class AppLocalizationsHu extends AppLocalizations {
           '$count merülés időjárása itt: $site a régi helyzethez lett lekérve.',
       one: '1 merülés időjárása itt: $site a régi helyzethez lett lekérve.',
     );
-    return '$_temp0 Lecseréled az új helyzet időjárására? Az ezeken végzett saját módosításaid is lecserélődnek. A levegő hőmérséklete és a felszíni légnyomás megmarad.';
+    return '$_temp0 Lecseréled az új helyzet időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
   }
 
   @override

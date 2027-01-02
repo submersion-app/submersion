@@ -10238,6 +10238,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No answer from the weather service for $count dives',
+      one: 'No answer from the weather service for 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -74992,7 +75003,7 @@ class AppLocalizationsEn extends AppLocalizations {
           '$count dives at $site have weather that was fetched for the old position.',
       one: '1 dive at $site has weather that was fetched for the old position.',
     );
-    return '$_temp0 Replace it with the weather at the new position? Changes you made to that weather are replaced too. Air temperature and surface pressure are kept.';
+    return '$_temp0 Replace it with the weather at the new position? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
   }
 
   @override

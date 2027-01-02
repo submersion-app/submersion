@@ -144,10 +144,14 @@ typedef ConditionsRun =
 /// Shows [run]'s progress over [total] dives, with Cancel, then its summary.
 /// An error is said in a snackbar. The system's Back is Cancel: the run is
 /// still writing, so the dialog stays until it has stopped.
+///
+/// With [retry], the summary offers Retry while the result names dives worth
+/// another run; it gets their ids and gives the run over them.
 Future<BulkActionOutcome> showConditionsRun({
   required BuildContext context,
   required int total,
   required ConditionsRun run,
+  ConditionsRun Function(Set<String> diveIds)? retry,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final controller = FetchConditionsProgressController(total: total);
@@ -191,10 +195,20 @@ Future<BulkActionOutcome> showConditionsRun({
   }
   if (!context.mounted) return BulkActionOutcome.completed;
 
-  await showDialog<void>(
+  final retryIds = retry == null ? const <String>{} : result!.retryIds;
+  final again = await showDialog<bool>(
     context: context,
-    builder: (ctx) => _SummaryDialog(result: result!),
+    builder: (ctx) =>
+        _SummaryDialog(result: result!, canRetry: retryIds.isNotEmpty),
   );
+  if (again == true && retry != null && context.mounted) {
+    await showConditionsRun(
+      context: context,
+      total: retryIds.length,
+      run: retry(retryIds),
+      retry: retry,
+    );
+  }
   return BulkActionOutcome.completed;
 }
 
@@ -282,9 +296,10 @@ class _ProgressDialog extends StatelessWidget {
 }
 
 class _SummaryDialog extends StatelessWidget {
-  const _SummaryDialog({required this.result});
+  const _SummaryDialog({required this.result, required this.canRetry});
 
   final BulkConditionsResult result;
+  final bool canRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -294,6 +309,8 @@ class _SummaryDialog extends StatelessWidget {
         l10n.diveLog_fetchConditions_summaryFilled(result.filled),
       if (result.unavailable > 0)
         l10n.diveLog_fetchConditions_summaryUnavailable(result.unavailable),
+      if (result.unreached > 0)
+        l10n.diveLog_fetchConditions_summaryUnreached(result.unreached),
       if (result.unchanged > 0)
         l10n.diveLog_fetchConditions_summaryUnchanged(result.unchanged),
       if (result.changedMeanwhile > 0)
@@ -313,9 +330,14 @@ class _SummaryDialog extends StatelessWidget {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.common_action_ok),
         ),
+        if (canRetry)
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.common_action_retry),
+          ),
       ],
     );
   }

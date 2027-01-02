@@ -17,25 +17,32 @@ class BulkConditionsProgress {
 /// What a bulk conditions run did.
 ///
 /// Every candidate dive lands in exactly one bucket, so
-/// `filled + unavailable + unchanged + changedMeanwhile` is the number of
-/// dives processed. A cancelled run processes fewer dives than it had
+/// `filled + unavailable + unreached + unchanged + changedMeanwhile` is the
+/// number of dives processed. A cancelled run processes fewer dives than it had
 /// candidates.
 class BulkConditionsResult {
   const BulkConditionsResult({
     required this.filled,
     required this.unavailable,
+    this.unreached = 0,
     required this.unchanged,
     this.changedMeanwhile = 0,
     required this.total,
     required this.cancelled,
+    this.retryIds = const {},
   });
 
   /// Dives that received at least one value.
   final int filled;
 
   /// Dives whose place and date the archive had nothing for, or never
-  /// answered about.
+  /// answered about when the run does not count those as [unreached].
   final int unavailable;
+
+  /// Dives whose request failed: no connection, no answer in time, or a
+  /// server that was busy. [BulkConditionsService.run] counts them as
+  /// [unavailable]: their gaps stay, and the next run asks again.
+  final int unreached;
 
   /// Dives the archive answered for, but with nothing that fit a gap.
   final int unchanged;
@@ -51,7 +58,12 @@ class BulkConditionsResult {
 
   final bool cancelled;
 
-  int get processed => filled + unavailable + unchanged + changedMeanwhile;
+  /// The dives worth another run: the [unreached] ones, and after a cancel
+  /// those it did not come to. Empty for a run that does not track them.
+  final Set<String> retryIds;
+
+  int get processed =>
+      filled + unavailable + unreached + unchanged + changedMeanwhile;
 }
 
 /// Key for the one-response-per-place-per-day cache.
@@ -241,7 +253,11 @@ class BulkConditionsService {
   /// archive request still unanswered after it is cancelled, so one stalled
   /// connection cannot hold the whole run or stay open behind it: the dives at that place and day
   /// are not handed on at all, which tells a stall (worth asking again) from
-  /// a day the archive has nothing for. Returns whether the run was cancelled
+  /// a day the archive has nothing for.
+  ///
+  /// With [onUnreached], the dives of a stalled request are handed to it, and
+  /// so are those of one that failed, which [onEach] otherwise gets as null.
+  /// Returns whether the run was cancelled
   /// before every dive was reached.
   Future<bool> fetchEach(
     List<ConditionsCandidate> candidates, {
@@ -250,6 +266,7 @@ class BulkConditionsService {
       WeatherData? weather,
     )
     onEach,
+    void Function(ConditionsCandidate candidate)? onUnreached,
     bool Function()? isCancelled,
     Duration? requestTimeout,
   }) async {
@@ -258,25 +275,34 @@ class BulkConditionsService {
     // The raw hourly block is cached, not a mapped result, so each dive still
     // reads the sample for its own entry hour.
     final cache = <_FetchKey, Map<String, dynamic>?>{};
-    // Places and days whose request stalled: not cached as "nothing", so a
-    // later call asks again, and not asked twice here, so each costs one
-    // timeout however many dives share it.
-    final stalled = <_FetchKey>{};
+    // Places and days whose request stalled, or failed for a caller that
+    // wants to know: not cached as "nothing", so a later call asks again, and
+    // not asked twice here, so each costs one timeout however many dives
+    // share it.
+    final unanswered = <_FetchKey>{};
 
     for (final candidate in candidates) {
       if (isCancelled?.call() ?? false) return true;
 
       final key = _keyFor(candidate);
-      if (stalled.contains(key)) continue;
+      if (unanswered.contains(key)) {
+        onUnreached?.call(candidate);
+        continue;
+      }
       final Map<String, dynamic>? hourly;
       if (cache.containsKey(key)) {
         hourly = cache[key];
       } else {
         var timedOut = false;
+        var failed = false;
         // Completed on a timeout so the stalled request is cancelled, not
         // left holding a connection while the run moves on.
         final abort = requestTimeout == null ? null : Completer<void>();
-        final request = _fetch(candidate, abortTrigger: abort?.future);
+        final request = _fetch(
+          candidate,
+          abortTrigger: abort?.future,
+          onFailed: () => failed = true,
+        );
         final answer = await (requestTimeout == null
             ? request
             : request.timeout(
@@ -293,8 +319,9 @@ class BulkConditionsService {
         if (requestDelay > Duration.zero && !(isCancelled?.call() ?? false)) {
           await Future<void>.delayed(requestDelay);
         }
-        if (timedOut) {
-          stalled.add(key);
+        if (timedOut || (failed && onUnreached != null)) {
+          unanswered.add(key);
+          onUnreached?.call(candidate);
           continue;
         }
         cache[key] = answer;
@@ -323,12 +350,14 @@ class BulkConditionsService {
   /// One place-and-day fetch. A failure here is per-day, not per-run:
   /// [WeatherService] already degrades every network and parse failure to
   /// null and logs it, so the archive being unhelpful about one place and date
-  /// is reported as unavailable rather than stranding the rest of the logbook.
+  /// is reported as unavailable, or through [onFailed] as worth another try,
+  /// rather than stranding the rest of the logbook.
   /// No second catch here: it would be unreachable, and swallowing a genuinely
   /// unexpected error would only hide it.
   Future<Map<String, dynamic>?> _fetch(
     ConditionsCandidate candidate, {
     Future<void>? abortTrigger,
+    void Function()? onFailed,
   }) {
     final wallClock = candidate.dateTime;
     return _weatherService.fetchHourly(
@@ -336,6 +365,7 @@ class BulkConditionsService {
       longitude: candidate.longitude,
       date: DateTime(wallClock.year, wallClock.month, wallClock.day),
       abortTrigger: abortTrigger,
+      onFailed: onFailed,
     );
   }
 }

@@ -10166,6 +10166,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'אין תשובה משירות מזג האוויר עבור $count צלילות',
+      one: 'אין תשובה משירות מזג האוויר עבור צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -74585,7 +74596,7 @@ class AppLocalizationsHe extends AppLocalizations {
       other: 'ל-$count צלילות ב-$site יש מזג אוויר שאוחזר עבור המיקום הישן.',
       one: 'לצלילה אחת ב-$site יש מזג אוויר שאוחזר עבור המיקום הישן.',
     );
-    return '$_temp0 להחליף אותו במזג האוויר במיקום החדש? גם שינויים שביצעת במזג האוויר הזה יוחלפו. טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+    return '$_temp0 להחליף אותו במזג האוויר במיקום החדש? גם ערכי מזג אוויר שהזנת בעצמך לצידו יוחלפו. תיאור מזג האוויר שלך, טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
   }
 
   @override

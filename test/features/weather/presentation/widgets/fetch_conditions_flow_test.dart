@@ -910,4 +910,39 @@ void main() {
       expect(outcomes, [BulkActionOutcome.failed, BulkActionOutcome.failed]);
     });
   });
+
+  testWidgets('without a way to run them again, unreached dives get no '
+      'Retry', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
+        home: Scaffold(body: Text('page')),
+      ),
+    );
+    unawaited(
+      showConditionsRun(
+        context: tester.element(find.text('page')),
+        total: 1,
+        run: ({required onProgress, required isCancelled}) async =>
+            const BulkConditionsResult(
+              filled: 0,
+              unavailable: 0,
+              unreached: 1,
+              unchanged: 0,
+              total: 1,
+              cancelled: false,
+              retryIds: {'d1'},
+            ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('No answer from the weather service for 1 dive'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsNothing);
+  });
 }

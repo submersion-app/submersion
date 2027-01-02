@@ -16,7 +16,7 @@ class SiteWeatherService {
   final DiveRepository _dives;
   final BulkConditionsService _conditions;
 
-  /// How long one request may take before its dives count as unavailable.
+  /// How long one request may take before its dives count as unreached.
   final Duration requestTimeout;
 
   /// The logged dives of [diverId] at [siteId].
@@ -28,6 +28,11 @@ class SiteWeatherService {
   /// nothing for keeps what it has, as does one whose place, time or weather
   /// changed since [dives] was read. So do all of them when the site is no
   /// longer at [position]: a dive's own GPS fix does not stand in for it.
+  ///
+  /// The result names the dives worth another run, those whose request failed
+  /// and after a cancel those not come to: [dives] narrowed to them can be
+  /// handed back in. Nothing else asks about them again, since the site is
+  /// where it was moved to by then.
   Future<BulkConditionsResult> replace(
     String siteId,
     List<SiteWeatherDive> dives, {
@@ -54,12 +59,25 @@ class SiteWeatherService {
     final elsewhere = total - candidates.length;
     var filled = 0;
     var unavailable = 0;
+    var unreached = 0;
     var changedMeanwhile = elsewhere;
+    final retryIds = {for (final dive in candidates) dive.id};
+    void report() => onProgress?.call(
+      BulkConditionsProgress(
+        completed: filled + unavailable + unreached + changedMeanwhile,
+        total: total,
+      ),
+    );
     final cancelled = await _conditions.fetchEach(
       candidates,
       isCancelled: isCancelled,
       requestTimeout: requestTimeout,
+      onUnreached: (_) {
+        unreached++;
+        report();
+      },
       onEach: (candidate, weather) async {
+        retryIds.remove(candidate.id);
         final replacing = weatherById[candidate.id];
         if (weather == null || !weather.hasReplacingValues) {
           unavailable++;
@@ -69,6 +87,7 @@ class SiteWeatherService {
               fetchedFor: (siteId: siteId, entryTime: candidate.dateTime),
               place: place,
               replacing: replacing,
+              keepOwnDescription: true,
               windSpeed: weather.windSpeed,
               windDirection: weather.windDirection,
               cloudCover: weather.cloudCover,
@@ -84,25 +103,18 @@ class SiteWeatherService {
         } else {
           changedMeanwhile++;
         }
-        onProgress?.call(
-          BulkConditionsProgress(
-            completed: filled + unavailable + changedMeanwhile,
-            total: total,
-          ),
-        );
+        report();
       },
     );
-    // Dives of a stalled request are not handed on.
-    if (!cancelled) {
-      unavailable = total - filled - changedMeanwhile;
-    }
     return BulkConditionsResult(
       filled: filled,
       unavailable: unavailable,
+      unreached: unreached,
       unchanged: 0,
       changedMeanwhile: changedMeanwhile,
       total: total,
       cancelled: cancelled,
+      retryIds: retryIds,
     );
   }
 }

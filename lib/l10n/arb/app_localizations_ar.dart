@@ -10571,6 +10571,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      many: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      few: 'لم ترد خدمة الطقس بشأن $count غطسات',
+      two: 'لم ترد خدمة الطقس بشأن غطستين',
+      one: 'لم ترد خدمة الطقس بشأن غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -77446,7 +77460,7 @@ class AppLocalizationsAr extends AppLocalizations {
       two: 'غطستان في $site لديهما طقس تم جلبه للموقع القديم.',
       one: 'غطسة واحدة في $site لديها طقس تم جلبه للموقع القديم.',
     );
-    return '$_temp0 هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال ما غيّرته في هذا الطقس. يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.';
+    return '$_temp0 هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
   }
 
   @override

@@ -33,10 +33,14 @@ includes it: once a site has coordinates, a fetch takes them before the fix.
 2. **The outer radius of "Auto site matching" is what counts as far** (500 m,
    1,000 m, 2,000 m). Rejected: the inner radius, which would ask after a
    correction of 101 m; and a setting of its own.
-3. **Only dives with Open-Meteo as their weather source are replaced.** The
-   source is one value for the whole dive, and an edit of the wind or the sky
-   leaves it, so values changed by hand beside fetched ones cannot be told
-   apart. The question says that they are replaced too. Rejected: turning the
+3. **Only dives with fetched weather are replaced**: Open-Meteo as the source,
+   or a time of fetching. A description the diver types turns the source to
+   manual and leaves the fetched values and that time. Such a dive stays
+   manual when it is replaced, since the read card shows the diver's words
+   only then. The source is one value for the whole dive, and an edit of the
+   wind or the sky leaves it, as does a fetch that fills the gaps beside
+   values typed before, so values entered by hand beside fetched ones cannot
+   be told apart. The question says that they are replaced too. Rejected: turning the
    source to manual on every edit, which changes how the read card describes
    the weather.
 4. **After the save, not before it.** The site is saved whatever the diver
@@ -49,5 +53,10 @@ includes it: once a site has coordinates, a fetch takes them before the fix.
 7. **Coordinates removed and set again** look like a site gaining some. A dive
    without a fix that holds fetched weather can only have it from an earlier
    position, so the question is asked for those first.
-8. **Not covered:** coordinates that arrive through sync, bulk edit, a merge
+8. **What the run did not reach can be retried from its summary**: dives whose
+   request failed, and after a cancel those it did not come to. They are
+   counted apart from dives the archive has nothing for, where asking again
+   does not help. Once the summary is closed they are not offered again:
+   nothing stores which position a dive's weather is from.
+9. **Not covered:** coordinates that arrive through sync, bulk edit, a merge
    of sites, or the site match review.

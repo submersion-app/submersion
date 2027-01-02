@@ -10423,6 +10423,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aucune réponse du service météo pour $count plongées',
+      one: 'Aucune réponse du service météo pour $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -76282,7 +76293,7 @@ class AppLocalizationsFr extends AppLocalizations {
       one:
           '$count plongée à $site a une météo récupérée pour l\'ancienne position.',
     );
-    return '$_temp0 La remplacer par la météo à la nouvelle position ? Les modifications que vous y avez apportées sont aussi remplacées. La température de l\'air et la pression en surface sont conservées.';
+    return '$_temp0 La remplacer par la météo à la nouvelle position ? Les valeurs météo que vous avez saisies à côté sont aussi remplacées. Votre description de la météo, la température de l\'air et la pression en surface sont conservées.';
   }
 
   @override

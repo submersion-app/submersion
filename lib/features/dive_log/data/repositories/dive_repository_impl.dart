@@ -1789,12 +1789,16 @@ class DiveRepository {
   /// [place] is given and no longer the location a fetch would use, or when
   /// its weather is no longer [replacing], the weather it held when the fetch
   /// started: a weather edit saved meanwhile is the diver's newer word.
+  ///
+  /// With [keepOwnDescription], manual weather the diver described stays
+  /// manual: the read card shows their words only then (issue #6273).
   /// Returns whether it wrote.
   Future<bool> replaceDiveConditions(
     String diveId, {
     required WeatherFetchedFor fetchedFor,
     ConditionsPlace? place,
     required ReplacedWeather replacing,
+    bool keepOwnDescription = false,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1823,6 +1827,10 @@ class DiveRepository {
             ? Value(incoming)
             : const Value.absent();
 
+        final keepManual =
+            keepOwnDescription &&
+            row.weatherSource == WeatherSource.manual.name &&
+            (row.weatherDescription ?? '').trim().isNotEmpty;
         final now = DateTime.now().millisecondsSinceEpoch;
         await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
           DivesCompanion(
@@ -1844,7 +1852,9 @@ class DiveRepository {
             ),
             airTemp: fill(row.airTemp, airTemp),
             surfacePressure: fill(row.surfacePressure, surfacePressure),
-            weatherSource: Value(source.name),
+            weatherSource: keepManual
+                ? const Value.absent()
+                : Value(source.name),
             weatherFetchedAt: Value(weatherStamp(fetchedAt)),
             updatedAt: Value(now),
           ),

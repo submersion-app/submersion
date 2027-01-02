@@ -93,16 +93,24 @@ class SiteMoveWeatherFollowUp {
     if (position == null || fetched.isEmpty || !_navigator.mounted) return;
     if (!await _askToReplace(site, fetched.length)) return;
     if (!_navigator.mounted) return;
+    ConditionsRun replacing(List<SiteWeatherDive> dives) =>
+        ({required onProgress, required isCancelled}) => _service.replace(
+          site.id,
+          dives,
+          position: position,
+          onProgress: onProgress,
+          isCancelled: isCancelled,
+        );
     await showConditionsRun(
       context: _navigator.context,
       total: fetched.length,
-      run: ({required onProgress, required isCancelled}) => _service.replace(
-        site.id,
-        fetched,
-        position: position,
-        onProgress: onProgress,
-        isCancelled: isCancelled,
-      ),
+      run: replacing(fetched),
+      // The question is asked at this save only, so what the run did not
+      // reach is offered again here.
+      retry: (ids) => replacing([
+        for (final dive in fetched)
+          if (ids.contains(dive.id)) dive,
+      ]),
     );
   }
 
