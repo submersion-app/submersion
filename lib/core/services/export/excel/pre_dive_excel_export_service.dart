@@ -185,6 +185,7 @@ class PreDiveExcelExportService {
       'Reconfirmed At',
       'Recheck Failed At',
       'Required',
+      'Value Optional',
     ]);
 
     // Rows follow the session order so a filtered export reads top-to-bottom
@@ -223,6 +224,7 @@ class PreDiveExcelExportService {
           _dateTime(item.validReconfirmedAt, dateFormat),
           _dateTime(item.recheckFailedAt, dateFormat),
           item.isRequired ? 'Yes' : 'No',
+          item.valueOptional ? 'Yes' : 'No',
         ]);
       }
     }

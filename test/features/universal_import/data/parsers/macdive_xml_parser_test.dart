@@ -51,6 +51,21 @@ void main() {
       expect(dive['diveTypeIds'], containsAll(['shore', 'aquarium']));
     });
 
+    test('keeps types named in another script apart (#6232)', () async {
+      final xml = utf8
+          .decode(bytes)
+          .replaceFirst('Shore', 'ボート 釣り')
+          .replaceFirst('Aquarium', '講習 ダイブ');
+      final payload = await const MacDiveXmlParser().parse(
+        Uint8List.fromList(utf8.encode(xml)),
+      );
+
+      final types = payload.entitiesOf(ImportEntityType.diveTypes);
+      expect(types.map((t) => t['name']), containsAll(['ボート 釣り', '講習 ダイブ']));
+      final dive = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(dive['diveTypeIds'], [for (final t in types) t['id']]);
+    });
+
     // #912: the operator was written to a free-text column and never became
     // a dive center.
     test('maps <diveOperator> onto a dive center and a per-dive ref', () async {

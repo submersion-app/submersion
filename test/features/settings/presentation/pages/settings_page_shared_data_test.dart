@@ -160,6 +160,9 @@ class _FakeAppSettingsRepository implements AppSettingsRepository {
   Future<String?> getRawSetting(String key) async => null;
 
   @override
+  Future<DateTime?> getSettingChangedAt(String key) async => null;
+
+  @override
   Future<void> setRawSetting(String key, String value) async {}
   @override
   Future<BlenderPreferences?> getBlenderPreferences() async => null;
@@ -534,6 +537,16 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     ppO2DecoBand3: band3,
     maxO2DepthEnabled: maxO2DepthEnabled,
     maxO2DepthMeters: maxO2DepthMeters,
+  );
+  @override
+  Future<void> setPlannerBailoutGradientFactors({
+    required bool enabled,
+    required int low,
+    required int high,
+  }) async => state = state.copyWith(
+    plannerBailoutGfEnabled: enabled,
+    plannerBailoutGfLow: low,
+    plannerBailoutGfHigh: high,
   );
   @override
   Future<void> setPlannerHypercapniaConfig({

@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:submersion/core/utils/time_weighted_mean.dart';
+import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart';
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 
@@ -30,6 +33,26 @@ int? sourceBottomTimeSeconds(
     for (final sample in chosen.samples)
       (timestamp: sample.timestamp, depth: sample.depth),
   ], totalDurationSeconds: runtimeSeconds);
+}
+
+/// The deepest sample of one data source's own profile, chosen as for
+/// [sourceBottomTimeSeconds]; null when there is none or it has no samples.
+double? sourceMaxDepth(
+  Iterable<ProfileSeries> series, {
+  required String sourceId,
+  required String? computerId,
+}) {
+  final depths = [
+    for (final sample
+        in _sourceSeries(
+              series,
+              sourceId: sourceId,
+              computerId: computerId,
+            )?.samples ??
+            const <ProfileSample>[])
+      sample.depth,
+  ];
+  return depths.isEmpty ? null : depths.reduce(max);
 }
 
 /// The average depth one data source's own profile yields: the

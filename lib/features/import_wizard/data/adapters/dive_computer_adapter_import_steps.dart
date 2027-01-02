@@ -65,6 +65,9 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
   ///   deleted via [DiveRepository.bulkDeleteDives] (tombstone-honoring)
   ///   instead of being left as a bare, unconsolidated duplicate.
   ///
+  /// [placementSeconds] is where a download matched by depth profile belongs
+  /// on the target's timeline, whatever its clock says (issue #6392).
+  ///
   /// Returns a [_ConsolidateResult] describing what happened so the caller
   /// can adjust the import summary's counters instead of aborting the loop.
   Future<_ConsolidateResult> _consolidateDive(
@@ -72,6 +75,7 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
     String targetDiveId,
     DiveComputer comp, {
     required bool retainSourceDiveNumber,
+    int? placementSeconds,
   }) async {
     final targetComputerId = await _diveRepository.getComputerIdForDive(
       targetDiveId,
@@ -95,6 +99,7 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
       await _consolidationService.apply(
         targetDiveId: targetDiveId,
         secondaryDiveIds: [newDiveId],
+        placements: {newDiveId: ?placementSeconds},
       );
       return (outcome: _ConsolidateOutcome.consolidated, diveId: newDiveId);
     } on UnreadableSeriesException catch (e) {

@@ -202,6 +202,11 @@ class PreDiveSessionItem extends Equatable {
   final double? valueMin;
   final double? valueMax;
   final bool isRequired;
+
+  /// Whether this step may be done without its reading although it is
+  /// required (issue #6271). Means something only on a required item that
+  /// records a number.
+  final bool valueOptional;
   final PreDiveItemState state;
   final double? valueNumber;
   final String? valueText;
@@ -256,6 +261,7 @@ class PreDiveSessionItem extends Equatable {
     this.valueMin,
     this.valueMax,
     this.isRequired = false,
+    this.valueOptional = false,
     this.state = PreDiveItemState.pending,
     this.valueNumber,
     this.valueText,
@@ -274,6 +280,13 @@ class PreDiveSessionItem extends Equatable {
   bool get isResolved => state != PreDiveItemState.pending;
 
   bool get isCellLinearity => itemType == PreDiveItemType.cellLinearity;
+
+  /// Whether this step records a number.
+  bool get recordsValue => itemType == PreDiveItemType.value || isCellLinearity;
+
+  /// Whether the step can only be done with a reading. A required step asks
+  /// for one unless its template says the value is optional (issue #6271).
+  bool get requiresValue => recordsValue && isRequired && !valueOptional;
 
   /// [reconfirmedAt] when it confirms the current tick, otherwise null: the
   /// item must be done and the re-confirmation no older than [completedAt].
@@ -342,6 +355,7 @@ class PreDiveSessionItem extends Equatable {
     Object? valueMin = _undefined,
     Object? valueMax = _undefined,
     bool? isRequired,
+    bool? valueOptional,
     PreDiveItemState? state,
     Object? valueNumber = _undefined,
     Object? valueText = _undefined,
@@ -375,6 +389,7 @@ class PreDiveSessionItem extends Equatable {
       valueMin: valueMin == _undefined ? this.valueMin : valueMin as double?,
       valueMax: valueMax == _undefined ? this.valueMax : valueMax as double?,
       isRequired: isRequired ?? this.isRequired,
+      valueOptional: valueOptional ?? this.valueOptional,
       state: state ?? this.state,
       valueNumber: valueNumber == _undefined
           ? this.valueNumber
@@ -423,6 +438,7 @@ class PreDiveSessionItem extends Equatable {
     valueMin,
     valueMax,
     isRequired,
+    valueOptional,
     state,
     valueNumber,
     valueText,

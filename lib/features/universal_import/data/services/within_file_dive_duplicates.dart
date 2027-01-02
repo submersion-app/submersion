@@ -146,6 +146,7 @@ abstract final class WithinFileDiveDuplicates {
     'site',
     'buddyRefs',
     'diveGuideRefs',
+    'buddyRoleRefs',
     'notes',
     'equipmentRefs',
     'diveTypeIds',

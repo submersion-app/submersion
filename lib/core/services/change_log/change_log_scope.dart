@@ -71,8 +71,15 @@ abstract final class ChangeLogLabels {
   static const libraryRestored = 'library_restored';
   static const tableEditor = 'table_editor';
   static const removeSource = 'remove_source';
+
+  /// The dive list's Set primary source on several dives (issue #6318).
+  static const setPrimarySource = 'set_primary_source';
   static const removeDuplicateCylinders = 'remove_duplicate_cylinders';
   static const updatePlannedDives = 'update_planned_dives';
+
+  /// Needless lines a Diving Log import wrote taken out of the notes (issue
+  /// #6332).
+  static const cleanImportNotes = 'clean_import_notes';
 
   /// A computer's dives made sidemount pairs by its stand-in setting (issue
   /// #5484).

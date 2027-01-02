@@ -37,9 +37,7 @@ class DiveComputerHostApiImpl(
     private val messenger: BinaryMessenger
 ) : DiveComputerHostApi {
 
-    private val flutterApi = DiveComputerFlutterApi(messenger).also {
-        NativeLogger.setFlutterApi(it)
-    }
+    private val flutterApi = DiveComputerFlutterApi(messenger)
     private val executor = Executors.newSingleThreadExecutor()
 
     // Re-parsing archived raw bytes runs here rather than on [executor], which

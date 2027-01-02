@@ -5587,6 +5587,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get preDive_item_required => '必須';
 
   @override
+  String get preDive_item_valueOptional => '値の入力は不要';
+
+  @override
   String get preDive_item_type_check => 'チェックボックス';
 
   @override
@@ -5765,6 +5768,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => '読み取り値を入力してください';
+
+  @override
+  String get preDive_runner_valueOptional => '任意';
+
+  @override
+  String get preDive_runner_noValueRecorded => '値の記録なし';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -8244,6 +8253,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => '平均水深';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温\n(最高/最低/平均)';
+
+  @override
   String get diveLog_detail_label_buddy => 'バディ';
 
   @override
@@ -10002,6 +10014,28 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$count本のダイブは入力する項目がありませんでした',
       one: '1本のダイブは入力する項目がありませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブは天気サービスから応答がありませんでした',
+      one: '1本のダイブは天気サービスから応答がありませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブは途中で変更されたため、そのままにしました',
+      one: '1本のダイブは途中で変更されたため、そのままにしました',
     );
     return '$_temp0';
   }
@@ -12293,6 +12327,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF High';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'ベイルアウトGF High';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'ベイルアウトGF Low';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Low';
 
   @override
@@ -12329,13 +12369,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '共有ガス要件に使用するバディ／チーム倍率。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'ストレス時RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'このプランで使う緊急時の呼吸量です。プランナーのデフォルトに従うには「ストレス時RMV係数」を選びます。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'ストレス時RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'ストレス時RMVが入力されていない場合に使用する倍率。ボトムRMV × この倍率 = ストレス時RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '「プランナーのデフォルト」で変更';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '浮上を始める前に、水深にとどまって問題に対処する時間（分）です。その間に消費するガスは緊急用のガス量に加算されます。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '酸素濃度が低い、中程度、高いガスごとに分けた減圧時のppO2上限です。オンにすると、単一の減圧時ppO2上限に代わって使われます。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'オープンサーキットへのベイルアウト開始時に、二酸化炭素の蓄積で高くなる呼吸量です。設定した継続時間が過ぎると、プランはストレス時RMVを使います。';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '問題対処時間';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'ガス切り替え時の最短停止時間（秒）です。0 にすると追加の停止はありません。';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'ガス切り替え停止';
@@ -13123,6 +13193,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '場所の検索に失敗しました。接続を確認して、もう一度お試しください。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '候補: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'サイトの位置と種類に基づきます。タップして使用します。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => 'この座標から取得';
 
   @override
@@ -13517,8 +13596,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '座標のあるサイト$count件で、国、地域、町、水域のいずれかが空欄です。',
-      one: '座標のあるサイト1件で、国、地域、町、水域のいずれかが空欄です。',
+      other: '座標のあるサイト$count件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
+      one: '座標のあるサイト1件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -23919,6 +23998,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_bailout_insufficient => '最悪の場合に対してベイルアウトガスが不足しています';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high で計算';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => '最悪の場合のスケジュール';
 
   @override
@@ -23969,6 +24053,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'ベイルアウト（オープンサーキット）';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return '最初の停止 $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => '減圧停止なし';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return '$depthまで: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return '水面まで: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return '停止表は比較用です。ガスの確認と警告は GF $low/$high のままです。';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -24316,6 +24423,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerSeries_scope_applyAll => 'すべてのダイブに適用';
+
+  @override
+  String get plannerSeries_openCircuitOnly => 'オープンサーキットのダイブでのみ使用されます';
 
   @override
   String plannerSeries_fill(String tank) {
@@ -24757,8 +24867,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_card_divePlanner_title => 'ダイブプランナー';
 
   @override
-  String get planning_card_gasCalculators_subtitle =>
-      '水深の限界、混合ガス、ガス使用量、ブレンディング';
+  String get planning_card_gasCalculators_subtitle => '水深の限界、混合ガス、ガス使用量';
 
   @override
   String get planning_card_gasCalculators_title => 'ガス計算';
@@ -32280,6 +32389,34 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => 'ベイルアウトのGF';
+
+  @override
+  String get settings_decompression_bailoutGf_same => '通常のGFと同じ';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'ベイルアウト専用のGF';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return '通常のGF Low（$low）を下回ることはありません。';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'ベイルアウト用GFを $fromLow/$fromHigh から $low/$high に引き上げました。通常のGF Lowを下回ることはできません。';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'CCR、SCR、pSCRプランのオープンサーキット・ベイルアウトに使います。GFを高くすると緊急浮上は短くなりますが、減圧症に対する余裕は小さくなります。ループでのダイビングは元のGFのままです。';
+
+  @override
   String get settings_decompression_header_gradientFactors => 'グラディエントファクター';
 
   @override
@@ -35091,6 +35228,350 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_map_legend_photoDensityHigh => '写真が多い';
+
+  @override
+  String get insights_map_group_places => '場所';
+
+  @override
+  String get insights_map_layer_incidents => 'ヒヤリハット';
+
+  @override
+  String get insights_map_layer_findings => '安全上の所見';
+
+  @override
+  String get insights_map_layer_diveCentres => 'ダイブセンター';
+
+  @override
+  String get insights_map_layer_chambers => '緊急用チャンバー';
+
+  @override
+  String get insights_map_layer_wishList => '潜りたいリスト';
+
+  @override
+  String get insights_map_layer_undived => '未潜水のサイト';
+
+  @override
+  String get insights_map_layer_landmarks => '目印';
+
+  @override
+  String get insights_map_legend_notFiltered => 'フィルターの影響を受けません';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => '情報レベルを含める';
+
+  @override
+  String get insights_map_legend_findingsOff => '安全レビューはオフです';
+
+  @override
+  String get insights_map_centreSize_dives => 'ダイブ数';
+
+  @override
+  String get insights_map_centreSize_fills => 'ガス充填';
+
+  @override
+  String get insights_map_centreSize_same => '同じ大きさ';
+
+  @override
+  String get insights_map_legend_centreSizeDives => 'マークが大きいほどダイブ数が多い';
+
+  @override
+  String get insights_map_legend_centreSizeFills => 'マークが大きいほどガス充填が多い';
+
+  @override
+  String get insights_map_legend_passportFills => 'タンク自体の履歴にある充填は場所がないため数えません';
+
+  @override
+  String get insights_map_card_openCentre => 'センターを開く';
+
+  @override
+  String get insights_map_option_rings => '距離リング';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed => '潜水事故への対応は未確認';
+
+  @override
+  String get insights_map_legend_straightLine => '直線距離であり、移動時間ではありません。';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'この一覧は完全ではありません。リングのない場所にもチャンバーがある場合があります。';
+
+  @override
+  String get insights_map_legend_chambersNoSites => '距離を測る基準になるサイトがまだありません';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'チャンバー一覧';
+
+  @override
+  String get insights_map_card_notDivedYet => 'まだ潜っていません';
+
+  @override
+  String get insights_map_card_onWishList => '潜りたいリストにあります';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives、$years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from〜$to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '空気 $count';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return 'ナイトロックス $count';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '酸素 $count';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return 'トライミックス $count';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return 'ヘリオックス $count';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '混合ガス未記録 $count';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return '$near、$mid、$farのリング';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return '最寄りのサイト: $site（$distance）';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return '確認日: $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return '深度: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return '方位: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ヒヤリハット$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ヒヤリハット$count件は地図上に配置できません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この表示のダイブ$count本は未レビューです',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'サイトのないダイブ$count本の所見は地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '所見$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ダイブ$count本で$findings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ダイブセンター$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ダイブセンター$countか所に位置情報がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ガス充填$count件にダイブセンターの記載がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ガス充填$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'チャンバー$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'チャンバー$countか所に位置情報がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'サイト$countか所は、ここに載っているチャンバーから$distance以上離れています',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '潜りたいサイト$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '潜りたいサイト$countか所に位置情報がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '未潜水のサイト$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '未潜水のサイト$countか所に位置情報がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '拡大すると目印$countか所が表示されます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '目印$countか所は地図上に配置できません',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
@@ -40870,6 +41351,19 @@ class AppLocalizationsJa extends AppLocalizations {
       'この形式にはまだ対応していません。UDDFまたはCSVでエクスポートしてください。';
 
   @override
+  String get universalImport_profileMatch_sameClock => '記録済みのダイブと同じ深度プロファイルです。';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return '記録済みのダイブと同じ深度プロファイルです。時計が$duration遅れています。';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return '記録済みのダイブと同じ深度プロファイルです。時計が$duration進んでいます。';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -43328,12 +43822,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      '新規・編集したダイビングは、Apple Healthとフィットネスで水中ダイビングのワークアウトになります。消費エネルギーは保存しないため、ムーブリングへの寄与はわずかです。';
+      '新規・編集したダイビングは、Apple Healthとフィットネスで水中ダイビングのワークアウトになります。体重を記録していると、推定アクティブエネルギーも保存され、ムーブリングに加算されます。';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return '$date以降のダイビング';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'アクティブエネルギーを許可';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Submersion にアクティブエネルギーの保存を許可するまで、ダイビングはカロリーなしで保存されます。';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      '設定 > プライバシーとセキュリティ > ヘルスケアで Submersion にアクティブエネルギーの保存を許可してください';
 
   @override
   String get settings_appleHealth_backfill_title => '以前のダイビングも保存';
@@ -44015,6 +44520,55 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'メインソースを設定';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'これらのダイブで最初に表示するデータのコンピュータを選んでください。メモ、評価、その他の入力した値はそのまま残ります。';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      '各ダイブに表示されるダイブコンピューターは、別のものを入力していた場合も、選択したものになります。';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      '以前のバージョンのアプリで変更した保守性とボトムタイムは置き換えられることがあります。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '切り替え対象: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'スキップ（すでにメイン）: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'スキップ（データなし）: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '選択したダイブには、切り替え可能な別のコンピュータがありません。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'メインソースを設定しました。切り替えたダイブ: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '切り替えできなかったダイブ: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'メインソースを元に戻しました';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'メインソースを設定';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions => 'コンディションを取得';
@@ -49232,6 +49786,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return '同じ深度プロファイル、時計の差は$duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock => '別のダイブと同じ深度プロファイル';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return '同じコンピューターが$minutes分の水面休息時間の後に再開しました';
   }
@@ -49809,7 +50371,102 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String dataQuality_profileMerge_button(int count) {
+    return '同じプロファイルのダイブを統合（$count）';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title => '同じプロファイルのダイブを統合';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'これらのダイブは、それぞれ2台のコンピューターで記録されています。先に記録したダイブが日付、時刻、入力内容とともに残り、もう一方の記録は2台目のコンピューターとして追加されます。残すダイブは入れ替えできます。';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      'リストを開いている間に、一部のダイブが変更されました。変更された組は更新して選択を外し、一致しなくなった組は除きました。';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '$total件中$count件を選択';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return '追加: $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'もう一方のダイブを残す';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return '時計の差 $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => '時計は一致';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '平均深度差 $depth';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブを統合',
+      one: '1件のダイブを統合',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブを統合しました',
+      one: '1件のダイブを統合しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dataQuality_redundantSources_button => '重複したファイルソースを削除';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving Logのメモを整理 ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブのメモを整理しますか？',
+      one: '1件のダイブのメモを整理しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Diving Logのインポートが書き込んだ不要な行を削除します。対象は、ガス名だけの行、最も低い標高範囲、およびウェットスーツまたはドライスーツがダイブに登録されている場合のスーツの行です。その他のテキストは残ります。元に戻すと行が復元されます。';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブのメモを整理しました',
+      one: '1件のダイブのメモを整理しました',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -57345,6 +58002,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get columnConfig_slot_stat2 => '統計2';
 
   @override
+  String get columnConfig_slot_stat3 => '統計3（任意）';
+
+  @override
+  String get columnConfig_slot_stat4 => '統計4（任意）';
+
+  @override
+  String get columnConfig_slot_empty => '空';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      '任意の統計は、リストの幅が十分なときだけ表示されます。統計4は最後に表示されます。行の高さは変わりません。';
+
+  @override
   String get columnConfig_slot_subtitle => 'サブタイトル';
 
   @override
@@ -61859,6 +62529,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       '水温：ダイブ中に記録された水温のサンプル';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'アクティブエネルギー：ダイビングのワークアウトとともに記録されたエネルギー';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>
@@ -67223,6 +67897,249 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_photos_quality => 'アップロード品質';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple => 'Apple「写真」の項目はサムネイルのみ保存';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      '元の写真とビデオは写真ライブラリに残ります。お使いの他のAppleデバイスはそこから見つけます。その他のデバイスとWebアプリにはサムネイルが表示されます。';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'このスマートフォンのライブラリの写真はサムネイルのみ保存';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      '元の写真とビデオはこのスマートフォンに残ります。Googleフォトが空き容量を増やすと、Submersionではサムネイルしか表示できなくなります。';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return '今は何もアップロードされません。元のコピーが必要な場合は「$action」を使ってください。';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'この設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return '$accountから元のコピーを削除しますか？';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed => '元のコピーを削除しますか？';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最大$countString件の写真とビデオ、約$size。それぞれのサムネイルは残り、写真ライブラリからは何も削除されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '最大$countString件の写真とビデオ、約$size。それぞれのサムネイルは残り、このスマートフォンからは何も削除されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'このデバイスのライブラリで見つかった項目のコピーのみが削除されます。';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'このスマートフォンのライブラリで見つかった項目のコピーのみが削除されます。';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'SubmersionではiCloud写真がオンかどうかを確認できません。オフの場合、元のコピーはこのデバイスにしかありません。';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'SubmersionではGoogleフォトがこれらをバックアップ済みかどうかを確認できません。';
+
+  @override
+  String get settings_photos_fullCopies_keep => '残す';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'コピーを削除';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => '元のコピーを削除';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最大$countString件、約$size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '残り$countString件';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。このデバイスのライブラリで見つかりませんでした。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。このスマートフォンのライブラリで見つかりませんでした。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。Submersionはこのデバイスの写真ライブラリ全体にアクセスできません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。アップロード後に写真が変更されています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'コピーの削除を開始できませんでした。もう一度お試しください。';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '元のコピーを削除中、残り$countString件';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      '元のコピーを削除中';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      '元のコピーを削除済み';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      '元のコピーを保持：このデバイスのライブラリで見つかりません';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      '元のコピーを保持：写真ライブラリ全体へのアクセス権がありません';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      '元のコピーを保持：アップロード後に写真が変更されています';
+
+  @override
+  String get media_info_backupThumbnailKept => 'サムネイルのみ';
+
+  @override
+  String get media_info_checkThumbnailKept => 'このスマートフォンにはありません。サムネイルは保持されます。';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept => 'このスマートフォンにありません';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは$deviceの写真ライブラリにあります。',
+      'other': 'サムネイルのみ。元の写真は$deviceの写真ライブラリにあります。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは追加元の写真ライブラリにあります。',
+      'other': 'サムネイルのみ。元の写真は追加元の写真ライブラリにあります。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオはこのスマートフォンにありません。Googleフォトで探してください。',
+      'other': 'サムネイルのみ。元の写真はこのスマートフォンにありません。Googleフォトで探してください。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは写真ライブラリにもうありません。',
+      'other': 'サムネイルのみ。元の写真は写真ライブラリにもうありません。',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => '添付済みのものをすべてアップロード';
 
   @override
@@ -68795,6 +69712,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'インポートしたメモを整理';
 
   @override
   String get changeLog_label_autoSiteLink => 'ダウンロードしたダイブを最寄りのサイトに関連付け';
@@ -70801,6 +71721,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '緊急時プランでどれだけ深く・長くするかを設定し、ターンのルールと割合を選びます。';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary => '緊急時プランの範囲です。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      '緊急時プランでどれだけ深く・長くするかを設定します。';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'ミッションプランの前提となるチーム、スクーター、条件です。';
 
@@ -71003,6 +71930,180 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'プロファイルで浮上を色分けし、浮上速度のイベントを記録する速度です。';
+
+  @override
+  String get planning_card_gasBlender_title => 'ガスブレンダー';
+
+  @override
+  String get planning_card_gasBlender_subtitle => 'タンクのブレンドと充填';
+
+  @override
+  String get navShortcut_short_nitrox => 'ナイトロックス';
+
+  @override
+  String get gasBlender_start => '開始';
+
+  @override
+  String get gasBlender_end => '終了';
+
+  @override
+  String get gasBlender_addOxygen => '酸素を追加';
+
+  @override
+  String get gasBlender_addAir => '空気を追加';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gasを$pressureまで';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'ナイトロックスブレンダー';
+
+  @override
+  String get gasBlender_nitrox_desc => '目標のナイトロックスに必要な酸素と空気';
+
+  @override
+  String get gasBlender_topUp_title => 'トップアップ';
+
+  @override
+  String get gasBlender_topUp_desc => 'タンクに補充した後の混合ガス';
+
+  @override
+  String get gasBlender_transfill_title => '移充填';
+
+  @override
+  String get gasBlender_transfill_desc => '貯蔵タンクから充填した後の圧力と混合ガス';
+
+  @override
+  String get gasBlender_topUpGas => '補充ガス';
+
+  @override
+  String get gasBlender_result => '結果';
+
+  @override
+  String get gasBlender_finishedMix => '完成した混合ガス';
+
+  @override
+  String get gasBlender_settingsShared => '共通設定：ここでの変更はガスブレンダーのすべての計算機に適用されます。';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return '充填時の温度を使用しない計算機：$calculator。';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return '$calculator専用';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'ppO₂ $ppO2でのMOD：$depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return '$temperatureでの充填終了圧力';
+  }
+
+  @override
+  String get gasBlender_storage => '貯蔵タンク';
+
+  @override
+  String get gasBlender_receiver => '充填するタンク';
+
+  @override
+  String get gasBlender_equalize => '均圧';
+
+  @override
+  String get gasBlender_increase => '圧力の上昇量';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      '貯蔵圧力が低く、そこまで上げられません。これが到達できる最高圧力です。';
+
+  @override
+  String get gasBlender_carryOver => '貯蔵圧力を引き継ぐ';
+
+  @override
+  String get gasBlender_error_increaseRequired => '圧力の上昇量を入力してください。';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      '貯蔵タンクの圧力は、充填するタンクの圧力より高くしてください。';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      '両方に同じタンクが選ばれています。別々のタンクを選んでください。';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressureは$nameの常用圧力（$workingPressure）を超えています。';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressureは充填するタンクの常用圧力（$workingPressure）を超えています。';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'この混合ガスは水面では呼吸できません。水面でのppO₂が$limitを下回ります。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'このタンクにはO₂ $o2のガスが入ります。完成した混合ガスにかかわらず、タンクとバルブは酸素クリーンでなければなりません。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return '完成した混合ガスのO₂は$o2です。タンクとバルブは酸素クリーンでなければなりません。';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      '補充ガスに酸素もヘリウムも含まれておらず、純窒素になります。混合比を確認してください。';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      '分圧法によるナイトロックスで、最初に加える酸素の量と、その後に加える空気の量を示します。';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'ガスモデルと温度はトライミックスブレンダーと共通で、その設定で変更します。';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      '開始時と終了時の圧力と酸素濃度を入力します。結果には、追加する酸素と空気の量が表示されます。すべてのブレンドの最後の手順は、できあがった混合ガスの分析です。';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'トライミックスの残りに空気を足す場合など、1種類のガスで補充した後のタンク内の混合ガスを示します。';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'タンク内のガス、補充ガス、終了圧力を入力します。完成した混合ガスを分析してください。';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      '貯蔵タンクからガスを移した後の両タンクの圧力と、充填したタンクの混合ガスを示します。';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'ガスは圧力の高い方から低い方へだけ流れるため、貯蔵タンクの混合ガスは変わりません。圧力は両タンクの温度が落ち着いた後の値です。充填直後のタンクは温かく、より高い値を示します。';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      '両タンクのサイズ、圧力、混合ガスを入力します。均圧にするか、決まった量だけ圧力を上げます。次のタンクを充填するときは、貯蔵圧力を引き継ぎます。';
 
   @override
   String get gasCalculators_blender_analyseNote => '完成した混合ガスは、潜る前に必ず分析してください。';
@@ -73170,6 +74271,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => '置き換え';
 
   @override
+  String get diveSites_moveWeather_title => '天気を更新しますか？';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$siteのダイブ$count本に、以前の位置で取得した天気があります。',
+      one: '$siteのダイブ1本に、以前の位置で取得した天気があります。',
+    );
+    return '$_temp0新しい位置の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'リンク';
 
   @override
@@ -74383,6 +75498,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance（水底沿い $bed）';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return '方位: $heading（真北基準）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '方位は真北基準';
 
   @override
   String get lakeMap_sources_title => 'データソース';

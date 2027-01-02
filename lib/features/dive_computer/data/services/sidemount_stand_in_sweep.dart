@@ -5,10 +5,10 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
-import 'package:submersion/features/dive_computer/data/services/parsed_tank_resolver.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/domain/services/open_circuit_gas_role.dart';
 import 'package:submersion/features/dive_log/domain/services/sidemount_stand_in.dart';
 import 'package:submersion/features/rules/data/services/rule_applier_support.dart';
 

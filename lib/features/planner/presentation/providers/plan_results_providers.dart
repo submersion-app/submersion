@@ -261,6 +261,57 @@ final planShownBailoutProvider = Provider<PlanResultView<BailoutOutcome?>>((
   return PlanResultView(value: base.value, status: PlanResultStatus.updating);
 });
 
+/// The gradient factors of the bailout ascent shown for comparison (issue
+/// #5924): plain Buhlmann, the fastest ascent its limits allow.
+const comparisonBailoutGf = (low: 100, high: 100);
+
+/// Whether the Bailout section shows the stop table at [comparisonBailoutGf]
+/// in place of the planned bailout's. Off again for another plan, a reopened
+/// one or another mode: its first table must be the planned one.
+final showComparisonBailoutProvider = StateProvider<bool>((ref) {
+  final editor = ref.watch(divePlanNotifierProvider.notifier);
+  ref.watch(
+    divePlanNotifierProvider.select((s) => (s.id, s.mode, editor.loadCount)),
+  );
+  return false;
+});
+
+/// The plan the comparison ascent solves from: the dive on screen, previewed
+/// deviation included, at [comparisonBailoutGf]. Null while it is not shown.
+final _comparisonBailoutPlanProvider = Provider<domain.DivePlan?>((ref) {
+  if (!ref.watch(showComparisonBailoutProvider)) return null;
+  if (!ref.watch(planMayHaveBailoutProvider)) return null;
+  final plan =
+      ref.watch(planBailoutDeviationProvider) ??
+      ref.watch(_planResultInputsProvider).plan;
+  // Its id names the variant, as a deviation's does.
+  return plan.copyWith(
+    id: '${plan.id}+gf100',
+    bailoutGfLow: comparisonBailoutGf.low,
+    bailoutGfHigh: comparisonBailoutGf.high,
+  );
+});
+
+final _comparisonBailoutResultProvider =
+    FutureProvider<PlanBackgroundResult<BailoutOutcome?>>((ref) {
+      final plan = ref.watch(_comparisonBailoutPlanProvider);
+      if (plan == null) return _nothingToCompute(ref, null);
+      return _settledOn(ref, computeBailout, plan);
+    }, retry: (_, _) => null);
+
+/// The worst-case bailout at [comparisonBailoutGf], for its stop table alone:
+/// gas check, warnings, chart and slate stay with the planned bailout. Null
+/// while it is not shown.
+final comparisonBailoutProvider = Provider<PlanResultView<BailoutOutcome?>?>((
+  ref,
+) {
+  final id = ref.watch(
+    _comparisonBailoutPlanProvider.select((plan) => plan?.id),
+  );
+  if (id == null) return null;
+  return planResultView(ref.watch(_comparisonBailoutResultProvider), id);
+});
+
 /// Whether the chart is in Bailout view: the Bailout chip is on and still
 /// offered. The contingency toggles are not in effect then (#5018): the
 /// bailout picture is no variant of them, and their ghost over it would mix

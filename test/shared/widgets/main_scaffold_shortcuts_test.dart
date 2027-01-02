@@ -46,7 +46,7 @@ Future<Widget> _buildHarness(
           page('/dives', 'Dives page'),
           page('/sites', 'Sites page'),
           page('/planning', 'Planning page'),
-          page('/planning/gas-calculators/blender', 'Blender page'),
+          page('/planning/gas-blender/trimix', 'Blender page'),
           page('/shortcut/gas-blender', 'Blender alias'),
           page('/shortcut/dive-planner', 'Planner alias'),
           page('/saved-plan', 'Saved plan page'),
@@ -86,7 +86,7 @@ void main() {
       await tester.pumpWidget(
         await _buildHarness(
           repo,
-          initialLocation: '/planning/gas-calculators/blender',
+          initialLocation: '/planning/gas-blender/trimix',
         ),
       );
       await tester.pumpAndSettle();
@@ -127,7 +127,7 @@ void main() {
       await tester.pumpWidget(
         await _buildHarness(
           repo,
-          initialLocation: '/planning/gas-calculators/blender',
+          initialLocation: '/planning/gas-blender/trimix',
         ),
       );
       await tester.pumpAndSettle();
@@ -158,7 +158,7 @@ void main() {
       await tester.pumpWidget(
         await _buildHarness(
           repo,
-          initialLocation: '/planning/gas-calculators/blender',
+          initialLocation: '/planning/gas-blender/trimix',
         ),
       );
       await tester.pumpAndSettle();

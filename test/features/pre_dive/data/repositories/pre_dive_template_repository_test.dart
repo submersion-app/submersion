@@ -99,6 +99,7 @@ void main() {
         valueMin: 8.5,
         valueMax: 13.0,
         isRequired: true,
+        valueOptional: true,
       ),
     ]);
     final items = await repository.getItemsForTemplate(tpl.id);
@@ -106,6 +107,13 @@ void main() {
     expect(items[1].itemType, domain.PreDiveItemType.value);
     expect(items[1].valueMin, 8.5);
     expect(items[1].isRequired, isTrue);
+    expect(items[1].valueOptional, isTrue);
+    expect(items[0].valueOptional, isFalse);
+
+    // A duplicate keeps the choice (issue #6271).
+    final copy = await repository.cloneTemplate(tpl.id, newName: 'Copy');
+    final copied = await repository.getItemsForTemplate(copy.id);
+    expect(copied[1].valueOptional, isTrue);
   });
 
   test('saveItems round-trips the remembered equipment link', () async {

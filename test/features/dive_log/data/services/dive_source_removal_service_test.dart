@@ -5,6 +5,8 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/dive_source_removal_service.dart';
@@ -532,6 +534,87 @@ void main() {
       expect(removal.operationId, isNot(outer));
     },
   );
+
+  group('active energy', () {
+    final energy = DiveEnergyRepository();
+
+    Future<List<String>> provenances() async => [
+      for (final r in await energy.candidatesForDive('dive-1'))
+        r.provenance.name,
+    ];
+
+    setUp(() async {
+      await twoComputerDive();
+      await (db.update(
+        db.diveComputers,
+      )..where((c) => c.id.equals('dc-b'))).write(
+        const DiveComputersCompanion(
+          manufacturer: Value('Apple'),
+          model: Value('Apple Watch'),
+        ),
+      );
+      await energy.setManualOverride(diveId: 'dive-1', activeKilocalories: 90);
+      await energy.upsertImported(
+        diveId: 'dive-1',
+        activeKilocalories: 150,
+        sourceId: 'workout-1',
+        sourceName: 'Apple Watch',
+      );
+    });
+
+    test('goes with the Apple Watch recording it came from, and comes back '
+        'on undo', () async {
+      final removal = await service.remove(diveId: 'dive-1', sourceId: 'src-b');
+      expect(await provenances(), ['manual']);
+
+      expect(
+        await undoChangeLogOperation(
+          removal.operationId,
+          revert: ChangeLogRevertService(afterDiveWrites: (_) {}),
+        ),
+        isTrue,
+      );
+      expect(await provenances(), ['manual', 'imported']);
+    });
+
+    test('does not stop the undo when it was imported again since', () async {
+      final removal = await service.remove(diveId: 'dive-1', sourceId: 'src-b');
+      await energy.upsertImported(
+        diveId: 'dive-1',
+        activeKilocalories: 160,
+        sourceId: 'workout-1',
+        sourceName: 'Apple Watch',
+      );
+
+      expect(
+        await undoChangeLogOperation(
+          removal.operationId,
+          revert: ChangeLogRevertService(afterDiveWrites: (_) {}),
+        ),
+        isTrue,
+      );
+      expect(await ids(db.diveDataSources), {'src-a', 'src-b'});
+      final imported = (await energy.candidatesForDive('dive-1')).last;
+      expect(imported.activeKilocalories, 160);
+    });
+
+    test(
+      'goes too when the Apple Watch was deleted from the computers first',
+      () async {
+        await DiveComputerRepository().deleteComputer('dc-b');
+
+        await service.remove(diveId: 'dive-1', sourceId: 'src-b');
+
+        expect(await provenances(), ['manual']);
+      },
+    );
+
+    test('stays when another source is removed', () async {
+      await service.remove(diveId: 'dive-1', sourceId: 'src-a');
+
+      expect(await provenances(), ['manual', 'imported']);
+    });
+  });
 
   test('reverting the operation brings the dive back as it was', () async {
     final rows = await twoComputerDive(offsetB: 120);

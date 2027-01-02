@@ -62,6 +62,9 @@ Map<String, Object?> divePlanDocument(
   'surface_interval_s': p.surfaceInterval?.inSeconds,
   'gf_low': p.gfLow,
   'gf_high': p.gfHigh,
+  // The open-circuit bailout's own; null follows the diver's Settings (#5924).
+  'bailout_gf_low': p.bailoutGfLow,
+  'bailout_gf_high': p.bailoutGfHigh,
   'descent_rate_m_min': p.descentRate,
   'ascent_rate_m_min': p.ascentRate,
   'intermediate_ascent_rate_m_min': p.intermediateAscentRate,
