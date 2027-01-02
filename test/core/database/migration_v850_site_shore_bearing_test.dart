@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v800 (issue #5686): a dive site's bearing to shore. Nullable and
+/// Schema v850 (issue #5686): a dive site's bearing to shore. Nullable and
 /// never backfilled.
 void main() {
   const column = 'shore_bearing_deg';
@@ -28,10 +28,10 @@ void main() {
           .map((row) => row.read<String>('name'))
           .toList();
 
-  test('v800 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(800));
-    expect(AppDatabase.migrationVersions, contains(800));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(800));
+  test('v850 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(850));
+    expect(AppDatabase.migrationVersions, contains(850));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(850));
   });
 
   test('upgrading adds the column and leaves existing rows empty', () async {

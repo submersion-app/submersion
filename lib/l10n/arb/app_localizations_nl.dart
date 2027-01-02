@@ -8523,6 +8523,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Gem. diepte';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Watertemp.\n(max/min/gem.)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Buddy';
 
   @override
@@ -10343,6 +10347,28 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: 'Bij $count duiken viel niets in te vullen',
       one: 'Bij 1 duik viel niets in te vullen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Geen antwoord van de weerdienst voor $count duiken',
+      one: 'Geen antwoord van de weerdienst voor 1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken zijn intussen gewijzigd en bleven zoals ze waren',
+      one: '1 duik is intussen gewijzigd en bleef zoals die was',
     );
     return '$_temp0';
   }
@@ -12696,6 +12722,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF hoog';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout GF hoog';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout GF laag';
+
+  @override
   String get divePlanner_label_gfLow => 'GF laag';
 
   @override
@@ -12732,14 +12764,46 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV-factor';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Buddy-/teamfactor voor de berekening van gedeeld gas.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV onder stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Ademfrequentie in noodgevallen voor dit plan. Kies ‘Gestreste RMV-factor’ om in plaats daarvan de standaardwaarden van de planner te volgen.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'Gestreste RMV-factor';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Gebruikt als geen stress-RMV is ingevoerd: bodem-RMV × deze factor = stress-RMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Wijzigen in ‘Standaardwaarden planner’';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minuten op diepte om een probleem op te lossen voordat de opstijging begint. Het gas dat je in die tijd ademt, komt bij het noodgas.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Aparte deco-ppO2-limieten voor gassen met een laag, gemiddeld en hoog zuurstofgehalte. Als ze aan staan, vervangen ze de enkele deco-ppO2-limiet.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Een hogere ademfrequentie aan het begin van een bailout op open circuit, door ophoping van koolstofdioxide. Na de ingestelde duur gebruikt het plan de RMV onder stress.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Tijd voor probleemoplossing';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Minimale stoptijd in seconden bij elke gaswissel. Met 0 schakel je de extra stop uit.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13564,6 +13628,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Locatie opzoeken mislukt. Controleer je verbinding en probeer het opnieuw.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Suggestie: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Op basis van de positie en het type van de duikstek. Tik om te gebruiken.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Gevonden voor deze coördinaten';
 
@@ -13975,9 +14048,9 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count duikstekken met coördinaten hebben geen land, regio, plaats of water.',
+          '$count duikstekken met coördinaten hebben geen land, regio, plaats, water of watertype.',
       one:
-          '1 duikstek met coördinaten heeft geen land, regio, plaats of water.',
+          '1 duikstek met coördinaten heeft geen land, regio, plaats, water of watertype.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -24716,6 +24789,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bailoutgas onvoldoende voor het slechtste geval';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Berekend met GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Plan vanaf het ergste geval';
 
   @override
@@ -24768,6 +24846,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (open circuit)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Eerste stop $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Geen decompressiestop';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Tot $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'Tot de oppervlakte: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'Stoptabel alleen ter vergelijking. De gascontrole en waarschuwingen blijven op GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -25583,7 +25684,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Dieptelimieten, mengsels, gasverbruik en vullen';
+      'Dieptelimieten, mengsels en gasverbruik';
 
   @override
   String get planning_card_gasCalculators_title => 'Gascalculators';
@@ -33560,6 +33661,35 @@ class AppLocalizationsNl extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF voor bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same =>
+      'Gelijk aan de normale GF';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Eigen GF voor bailout';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Nooit lager dan je normale GF laag ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'GF voor bailout verhoogd van $fromLow/$fromHigh naar $low/$high: die mag niet lager zijn dan de normale GF laag.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'Voor de open-circuit bailout van CCR-, SCR- en pSCR-plannen. Een hogere GF verkort de noodopstijging, maar laat minder marge tegen decompressieziekte. De duik op de loop houdt zijn eigen GF.';
 
   @override
   String get settings_decompression_header_gradientFactors =>
@@ -46154,6 +46284,57 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get reparseBatch_noneWithRawData =>
       'Geen van de geselecteerde duiken heeft opgeslagen ruwe data om opnieuw te verwerken.';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Primaire bron instellen';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Kies de computer waarvan deze duiken de gegevens als eerste tonen. Notities, beoordeling en andere waarden die je hebt ingevoerd blijven zoals ze zijn.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'De duikcomputer die bij elke duik wordt getoond, wordt de gekozen computer, ook als je een andere had ingevuld.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Conservatisme en bodemtijd die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Wordt omgezet: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Overgeslagen, al primair: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Overgeslagen, geen gegevens ervan: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Geen van de geselecteerde duiken heeft een andere computer om naar over te schakelen.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Primaire bron ingesteld. Omgezette duiken: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Duiken die niet konden worden omgezet: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Primaire bron teruggezet';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Primaire bron ingesteld';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions =>
@@ -74422,6 +74603,185 @@ class AppLocalizationsNl extends AppLocalizations {
       'De snelheden waarbij het profiel de opstijging kleurt en gebeurtenissen voor opstijgsnelheid vastlegt.';
 
   @override
+  String get planning_card_gasBlender_title => 'Gasmenger';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Flessen mengen, aanvullen en overhevelen';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_start => 'Start';
+
+  @override
+  String get gasBlender_end => 'Einde';
+
+  @override
+  String get gasBlender_addOxygen => 'Zuurstof toevoegen';
+
+  @override
+  String get gasBlender_addAir => 'Lucht toevoegen';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas tot $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'Nitrox-menger';
+
+  @override
+  String get gasBlender_nitrox_desc => 'Zuurstof en lucht voor een doelnitrox';
+
+  @override
+  String get gasBlender_topUp_title => 'Aanvullen';
+
+  @override
+  String get gasBlender_topUp_desc =>
+      'Het mengsel na het aanvullen van een fles';
+
+  @override
+  String get gasBlender_transfill_title => 'Overhevelen';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Drukken en mengsel na het vullen uit een opslagfles';
+
+  @override
+  String get gasBlender_topUpGas => 'Aanvulgas';
+
+  @override
+  String get gasBlender_result => 'Resultaat';
+
+  @override
+  String get gasBlender_finishedMix => 'Eindmengsel';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'Gedeelde instellingen: een wijziging geldt voor alle calculators in de gasmenger.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'De vultemperatuur wordt niet gebruikt bij: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Alleen voor: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD bij ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Vullen tot, bij $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Opslagfles';
+
+  @override
+  String get gasBlender_receiver => 'Te vullen fles';
+
+  @override
+  String get gasBlender_equalize => 'Gelijkmaken';
+
+  @override
+  String get gasBlender_increase => 'Druk verhogen met';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'De opslagdruk is te laag voor die verhoging. Dit is de hoogste druk die je kunt bereiken.';
+
+  @override
+  String get gasBlender_carryOver => 'Opslagdruk overnemen';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Vul in hoeveel de druk moet stijgen.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'De druk van de opslagfles moet hoger zijn dan die van de te vullen fles.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'Aan beide kanten is dezelfde fles gekozen. Kies twee verschillende flessen.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure ligt boven de werkdruk van $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure ligt boven de werkdruk van de te vullen fles ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Dit mengsel is aan de oppervlakte niet ademhaalbaar: de ppO₂ is daar lager dan $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Er gaat gas met $o2 O₂ in deze fles. De fles en de kraan moeten zuurstofschoon zijn, ongeacht het eindmengsel.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'Het eindmengsel bevat $o2 O₂. De fles en de kraan moeten zuurstofschoon zijn.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'Het aanvulgas bevat geen zuurstof en geen helium, dat zou zuivere stikstof zijn. Controleer het mengsel.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox via partiële drukken: hoeveel zuurstof er eerst in gaat en hoeveel lucht daarna.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'Het gasmodel en de temperaturen zijn die van de trimix-menger en stel je in bij de instellingen daarvan.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Vul druk en zuurstofgehalte in aan het begin en aan het einde. Het resultaat is hoeveel zuurstof en hoeveel lucht je toevoegt. De laatste stap van elke menging is het analyseren van het eindmengsel.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Welk mengsel er in de fles zit na aanvullen met één gas, bijvoorbeeld lucht op een rest trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Vul in wat er in de fles zit, het aanvulgas en de einddruk. Analyseer het eindmengsel.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Welke druk beide flessen aangeven en welk mengsel in de gevulde fles zit nadat gas uit een opslagfles is overgeheveld.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'Gas stroomt alleen van de hogere naar de lagere druk, dus de opslagfles houdt haar mengsel. De drukken gelden nadat beide flessen zijn gestabiliseerd; direct na het vullen is de gevulde fles warm en geeft ze meer aan.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Vul grootte, druk en mengsel van beide flessen in. Laat ze gelijk worden of verhoog de druk met een vaste waarde. Neem voor de volgende fles de opslagdruk over.';
+
+  @override
   String get gasCalculators_blender_analyseNote =>
       'Analyseer het uiteindelijke mengsel altijd voordat je ermee duikt.';
 
@@ -76714,6 +77074,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Vervangen';
 
   @override
+  String get diveSites_moveWeather_title => 'Weer bijwerken?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count duiken bij $site hebben weer dat voor de oude positie is opgehaald.',
+      one: '1 duik bij $site heeft weer dat voor de oude positie is opgehaald.',
+    );
+    return '$_temp0 Vervangen door het weer op de nieuwe positie? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Gekoppeld';
 
   @override
@@ -77979,6 +78354,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed langs de bodem)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Koers: $heading (geografisch noorden)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Koersen vanaf het geografische noorden';
 
   @override
   String get lakeMap_sources_title => 'Gegevensbronnen';

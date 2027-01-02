@@ -57,6 +57,27 @@ void main() {
     expect(segment['target_depth_m'], 30.0);
   });
 
+  test('a bailout GF of the plan\'s own is read and written back (#5924)', () {
+    final saved = plan().copyWith(
+      mode: PlanMode.ccr,
+      bailoutGfLow: 90,
+      bailoutGfHigh: 95,
+    );
+    final inputs = planInputsOf(saved, withStart: false);
+    expect([inputs['bailout_gf_low'], inputs['bailout_gf_high']], [90, 95]);
+
+    final written = applyPlanValues(plan(), {
+      'bailout_gf_low': inputs['bailout_gf_low'],
+      'bailout_gf_high': inputs['bailout_gf_high'],
+    });
+    expect([written.bailoutGfLow, written.bailoutGfHigh], [90, 95]);
+    final cleared = applyPlanValues(saved, const {
+      'bailout_gf_low': null,
+      'bailout_gf_high': null,
+    });
+    expect([cleared.bailoutGfLow, cleared.bailoutGfHigh], [null, null]);
+  });
+
   test('a start is left out when the dive is timed by its interval', () {
     final inputs = planInputsOf(plan(start: at), withStart: false);
     expect(inputs.containsKey('start_date_time'), isFalse);

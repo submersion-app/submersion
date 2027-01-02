@@ -8391,6 +8391,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'עומק ממוצע';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'טמפ\' מים\n(מרבית/מזערית/ממוצעת)';
+
+  @override
   String get diveLog_detail_label_buddy => 'שותף';
 
   @override
@@ -10173,6 +10177,28 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other: 'ב-$count צלילות לא היה מה למלא',
       one: 'בצלילה אחת לא היה מה למלא',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'אין תשובה משירות מזג האוויר עבור $count צלילות',
+      one: 'אין תשובה משירות מזג האוויר עבור צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות השתנו בינתיים ונשארו כפי שהיו',
+      one: 'צלילה אחת השתנתה בינתיים ונשארה כפי שהייתה',
     );
     return '$_temp0';
   }
@@ -12493,6 +12519,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF גבוה';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF גבוה לחילוץ';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF נמוך לחילוץ';
+
+  @override
   String get divePlanner_label_gfLow => 'GF נמוך';
 
   @override
@@ -12529,13 +12561,45 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'מקדם RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'מכפיל בן זוג/צוות לחישוב דרישות גז משותפות.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV בלחץ';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'קצב הנשימה לחירום בתוכנית הזו. בחרו \"מקדם RMV בלחץ\" כדי להשתמש במקום זאת בברירות המחדל של המתכנן.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'מקדם RMV בלחץ';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'משמש כשלא הוזן RMV במצב לחץ: RMV תחתית × המקדם הזה = RMV במצב לחץ.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'שינוי תחת \"ברירות מחדל למתכנן\"';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'הדקות שעוברות בעומק בטיפול בתקלה לפני תחילת העלייה. הגז שנושמים בזמן הזה מתווסף לגז החירום.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'מגבלות ppO2 נפרדות לדקומפרסיה עבור גזים עם תכולת חמצן נמוכה, בינונית וגבוהה. כשהן פעילות, הן מחליפות את מגבלת ה-ppO2 היחידה לדקומפרסיה.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'קצב נשימה גבוה יותר בתחילת יציאת חירום OC, עקב הצטברות פחמן דו-חמצני. בתום משך הזמן שנקבע, התוכנית משתמשת ב-RMV בלחץ.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => 'זמן לפתרון תקלה';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'משך העצירה המזערי בשניות בכל החלפת גז. ערך של 0 מבטל את העצירה הנוספת.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'עצירת החלפת גז';
@@ -13350,6 +13414,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'חיפוש המיקום נכשל. בדקו את החיבור ונסו שוב.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'הצעה: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'על סמך מיקום האתר וסוגו. יש להקיש כדי להשתמש.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'נמצא עבור הקואורדינטות האלה';
 
@@ -13754,8 +13827,10 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ל-$count אתרים עם קואורדינטות חסרים מדינה, אזור, עיר או גוף מים.',
-      one: 'לאתר אחד עם קואורדינטות חסרים מדינה, אזור, עיר או גוף מים.',
+      other:
+          'ל-$count אתרים עם קואורדינטות חסרים מדינה, אזור, עיר, גוף מים או סוג מים.',
+      one:
+          'לאתר אחד עם קואורדינטות חסרים מדינה, אזור, עיר, גוף מים או סוג מים.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -24324,6 +24399,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'גז חילוץ אינו מספיק למקרה הגרוע ביותר';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'מחושב לפי GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'לוח זמנים מהמקרה הגרוע ביותר';
 
   @override
@@ -24376,6 +24456,29 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'חילוץ (מעגל פתוח)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'עצירה ראשונה $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'ללא עצירת דקומפרסיה';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'עד $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'עד פני המים: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'טבלת העצירות להשוואה בלבד. בדיקת הגז והאזהרות נשארות לפי GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -25183,7 +25286,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'מגבלות עומק, תערובות, צריכת גז ומילוי';
+      'מגבלות עומק, תערובות וצריכת גז';
 
   @override
   String get planning_card_gasCalculators_title => 'מחשבוני גז';
@@ -32949,6 +33052,34 @@ class AppLocalizationsHe extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF לחילוץ';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'זהה ל-GF הרגיל';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'GF נפרד לחילוץ';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'לעולם לא מתחת ל-GF הנמוך הרגיל שלך ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'ה-GF לחילוץ הועלה מ-$fromLow/$fromHigh ל-$low/$high: הוא לא יכול להיות נמוך מה-GF הנמוך הרגיל.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'לעליית חילוץ במעגל פתוח בתוכניות CCR, SCR ו-pSCR. GF גבוה יותר מקצר את עליית החירום אך משאיר פחות מרווח מפני מחלת הדקומפרסיה. הצלילה על הלולאה שומרת על ה-GF שלה.';
 
   @override
   String get settings_decompression_header_gradientFactors => 'גורמי שיפוע';
@@ -45357,6 +45488,56 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get reparseBatch_noneWithRawData =>
       'לאף אחת מהצלילות שנבחרו אין נתונים גולמיים שמורים לניתוח מחדש.';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'הגדרת מקור ראשי';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'בחר את המחשב שנתוניו יוצגו ראשונים בצלילות אלה. הערות, דירוג וערכים אחרים שהזנת יישארו כפי שהם.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'מחשב הצלילה שמוצג בכל צלילה יהפוך למחשב שנבחר, גם אם הזנת מחשב אחר.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'ייתכן שהשמרנות וזמן התחתית ששינית בגרסה ישנה יותר של האפליקציה יוחלפו.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'יוחלפו: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'דולגו, כבר ראשי: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'דולגו, אין נתונים ממנו: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'לאף אחת מהצלילות שנבחרו אין מחשב אחר לעבור אליו.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'המקור הראשי הוגדר. צלילות שהוחלפו: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'צלילות שלא ניתן היה להחליף: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'המקור הראשי הוחזר';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'המקור הראשי הוגדר';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions => 'אחזור תנאים';
@@ -73344,6 +73525,182 @@ class AppLocalizationsHe extends AppLocalizations {
       'המהירויות שבהן הפרופיל צובע את העלייה ורושם אירועי קצב עלייה.';
 
   @override
+  String get planning_card_gasBlender_title => 'ערבוב גזים';
+
+  @override
+  String get planning_card_gasBlender_subtitle => 'ערבוב ומילוי של בלוני צלילה';
+
+  @override
+  String get navShortcut_short_nitrox => 'ניטרוקס';
+
+  @override
+  String get gasBlender_start => 'התחלה';
+
+  @override
+  String get gasBlender_end => 'סוף';
+
+  @override
+  String get gasBlender_addOxygen => 'הוספת חמצן';
+
+  @override
+  String get gasBlender_addAir => 'הוספת אוויר';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas עד $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'מערבל ניטרוקס';
+
+  @override
+  String get gasBlender_nitrox_desc => 'חמצן ואוויר לניטרוקס היעד';
+
+  @override
+  String get gasBlender_topUp_title => 'השלמה';
+
+  @override
+  String get gasBlender_topUp_desc => 'התערובת לאחר השלמת מילוי של בלון';
+
+  @override
+  String get gasBlender_transfill_title => 'העברת גז';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'לחצים ותערובת לאחר מילוי מבלון אחסון';
+
+  @override
+  String get gasBlender_topUpGas => 'גז השלמה';
+
+  @override
+  String get gasBlender_result => 'תוצאה';
+
+  @override
+  String get gasBlender_finishedMix => 'תערובת סופית';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'הגדרות משותפות: שינוי כאן חל על כל המחשבונים בערבוב הגזים.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'טמפרטורת המילוי אינה בשימוש ב: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'רק עבור: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD ב-ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'מלאו עד, ב-$temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'בלון אחסון';
+
+  @override
+  String get gasBlender_receiver => 'הבלון המתמלא';
+
+  @override
+  String get gasBlender_equalize => 'השוואת לחצים';
+
+  @override
+  String get gasBlender_increase => 'העלאת הלחץ ב-';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'לחץ האחסון נמוך מדי לעלייה הזו. זה הלחץ הגבוה ביותר שאפשר להגיע אליו.';
+
+  @override
+  String get gasBlender_carryOver => 'שימוש בלחץ האחסון שנותר';
+
+  @override
+  String get gasBlender_error_increaseRequired => 'הזינו בכמה להעלות את הלחץ.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'לחץ בלון האחסון חייב להיות גבוה מלחץ הבלון המתמלא.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'אותו בלון נבחר בשני הצדדים. יש לבחור שני בלונים שונים.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure גבוה מלחץ העבודה של $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure גבוה מלחץ העבודה של הבלון המתמלא ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'אי אפשר לנשום את התערובת הזו על פני המים: ה-ppO₂ שלה שם נמוך מ-$limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'לבלון הזה נכנס גז עם $o2 O₂. הבלון והברז חייבים להיות נקיים לחמצן, בלי קשר לתערובת הסופית.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'התערובת הסופית מכילה $o2 O₂. הבלון והברז חייבים להיות נקיים לחמצן.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'גז ההשלמה אינו מכיל חמצן או הליום, כלומר חנקן טהור. בדקו את התערובת שלו.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'ניטרוקס בלחצים חלקיים: כמה חמצן להוסיף תחילה, וכמה אוויר אחריו.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'מודל הגז והטמפרטורות זהים לאלה של מערבל הטרימיקס, ונקבעים בהגדרות שלו.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'הזינו את הלחץ ואת תכולת החמצן בהתחלה ובסוף. התוצאה מראה כמה חמצן וכמה אוויר להוסיף. השלב האחרון בכל ערבול הוא ניתוח התערובת המוגמרת.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'איזו תערובת נמצאת בבלון לאחר השלמה בגז אחד, למשל אוויר על שארית טרימיקס.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'הזינו מה נמצא בבלון, את גז ההשלמה ואת הלחץ הסופי. נתחו את התערובת המוגמרת.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'מה הלחץ בשני הבלונים ואיזו תערובת נמצאת בבלון שמולא, לאחר שגז עבר מבלון אחסון.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'גז זורם רק מהלחץ הגבוה אל הנמוך, ולכן התערובת בבלון האחסון אינה משתנה. הלחצים הם לאחר ששני הבלונים התייצבו; מיד אחרי המילוי הבלון שמולא חם ומראה לחץ גבוה יותר.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'הזינו את הגודל, הלחץ והתערובת של שני הבלונים. אפשרו להם להשתוות, או העלו את הלחץ בערך קבוע. למילוי הבלון הבא, השתמשו בלחץ האחסון שנותר.';
+
+  @override
   String get gasCalculators_blender_analyseNote =>
       'תמיד נתח את התערובת הסופית לפני צלילה איתה.';
 
@@ -75600,6 +75957,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'החלף';
 
   @override
+  String get diveSites_moveWeather_title => 'לעדכן את מזג האוויר?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count צלילות ב-$site יש מזג אוויר שאוחזר עבור המיקום הישן.',
+      one: 'לצלילה אחת ב-$site יש מזג אוויר שאוחזר עבור המיקום הישן.',
+    );
+    return '$_temp0 להחליף אותו במזג האוויר במיקום החדש? גם ערכי מזג אוויר שהזנת בעצמך לצידו יוחלפו. תיאור מזג האוויר שלך, טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'מקושר';
 
   @override
@@ -76842,6 +77213,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed לאורך הקרקעית)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'כיוון: $heading (צפון גאוגרפי)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => 'כיוונים ביחס לצפון הגאוגרפי';
 
   @override
   String get lakeMap_sources_title => 'מקורות הנתונים';

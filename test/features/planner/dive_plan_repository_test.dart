@@ -166,6 +166,20 @@ void main() {
       },
     );
 
+    test('bailout gradient factors round-trip, and clear (#5924)', () async {
+      await repository.savePlan(
+        _fullPlan().copyWith(bailoutGfLow: 90, bailoutGfHigh: 95),
+      );
+      var loaded = (await repository.getPlan('plan-1'))!;
+      expect((loaded.bailoutGfLow, loaded.bailoutGfHigh), (90, 95));
+
+      await repository.savePlan(
+        loaded.copyWith(clearBailoutGfLow: true, clearBailoutGfHigh: true),
+      );
+      loaded = (await repository.getPlan('plan-1'))!;
+      expect((loaded.bailoutGfLow, loaded.bailoutGfHigh), (null, null));
+    });
+
     test(
       'ascent setpoint stages round-trip: own, Off and Settings (#5923)',
       () async {

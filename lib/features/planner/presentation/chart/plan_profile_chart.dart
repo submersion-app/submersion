@@ -17,6 +17,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_geomet
 import 'package:submersion/features/planner/presentation/chart/plan_chart_keyboard.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_overlay_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_chart_scrub_region.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_series_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_top_readouts.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_waypoint_actions.dart';
@@ -598,8 +599,8 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
         return Focus(
           focusNode: _focusNode,
           onKeyEvent: (_, event) => _onKey(event, geometry),
-          child: MouseRegion(
-            onExit: (_) {
+          child: PlanChartScrubRegion(
+            onExit: () {
               if (_hoverVertex != null ||
                   _hoverMarker != null ||
                   _hoverWorstCase) {

@@ -29,6 +29,13 @@ seconds:
 Everything else (gas, conditions, buddies, photos) is optional and can be added
 now or later. The dive number is filled in for you automatically.
 
+## Stepping from dive to dive
+
+The arrows at the top of a dive's page, and the Left and Right keys, take you to
+the dives beside it in your list. Sorted by date or dive number, left is always
+the older dive and right the newer one, whichever way the list is sorted. With
+any other sort they follow the list: left goes up, right goes down.
+
 ## Editing a dive
 
 A dive's page is where you read the dive and where you change it. It opens
@@ -399,6 +406,17 @@ menu.
 | **Surface Conditions** | The sea state in your own words, such as Calm or Choppy. Values you have used before are suggested as you type. |
 | **Entry Method** / **Exit Method** | How you got in and out: Shore Entry, Boat Entry, Back Roll, Front Roll, Giant Stride, Seated Entry, Ladder, Platform, Jetty/Dock, or Other. |
 
+When the dive's profile contains temperatures, the card also shows the highest, the
+lowest and the average water temperature on one line under **Dive Conditions**, as
+**Water Temp (max/min/avg)**. Submersion works them out from the readings taken
+underwater, so there is nothing to fill in. The first five minutes underwater are left
+out, because a computer needs that long to adjust from the temperature on deck; a dive
+too short for that uses all its readings. The average is weighted by time: a short
+drop in temperature at the end of a dive hardly changes it. On a dive recorded by
+several computers, the values follow the computer you are viewing. **Min Temp** in the
+header is the water temperature stored with the dive, or else the coldest reading of
+the whole profile, so it can differ from the minimum here.
+
 ## Altitude Dive
 
 For a dive above sea level, tap **Altitude** in the **Add** strip to add the
@@ -430,7 +448,7 @@ role** to record your own role on the dive.
 | Card | What it holds |
 |------|---------------|
 | **Species** | The species you saw, with a count and notes per sighting. Tap **Add** to record one. Sightings link to the species catalogue (see [Marine Life & Photos](marine-life-and-photos.md)). |
-| **Notes** | Free-text notes about the dive. |
+| **Notes** | Free-text notes about the dive. Blank lines between paragraphs show as you type them. |
 | **Tags** | Free-form labels (for example `shore`, `training`, `photography`) you can later filter and search by. See [Tags and dive types](#tags-and-dive-types). |
 
 Photos and videos are linked on the **Photos & Video** card; see
@@ -664,6 +682,7 @@ mode, then tap dives to select them (or choose a whole date range with
 | **Delete** | Removes the selected dives, with an **Undo** option for a few seconds. |
 | **Export Selected** | Saves them as a **PDF Logbook**, **CSV** spreadsheet, or **UDDF** (Universal Dive Data Format) file. See [Import / Export](import-export.md). |
 | **Edit Selected** | Opens one page for all of them at once, titled **Edit N dives**. Each field has a switch: turn on the ones to change, and only those are written. Lists such as tags, gear and cylinders can be added to, removed from, or replaced; notes can be set or appended. **Save** asks you to confirm. |
+| **Set primary source** | Makes one computer's data the primary source of every selected dive that has some, for example after downloading dives you had imported from a file. A dialog shows how many dives each computer would switch and how many are skipped, and **Undo** puts them back. Notes, rating and values you typed over stay as they are; if one of them is a gradient factor, the algorithm or the conservatism, the dive keeps all four. The dive computer named on each dive becomes the chosen one, and a conservatism or bottom time you changed in an older version of the app may be replaced. A dive made with **Combine** shows every part the chosen computer recorded. |
 | **Combine** | Merges dives that are really one dive recorded by different computers. See [Dive Computers](dive-computer.md). |
 
 ### Customising the table columns

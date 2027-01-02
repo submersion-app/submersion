@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -198,6 +199,21 @@ void main() {
       },
     );
 
+    testWidgets('a type left out of an import is shown with its name', (
+      tester,
+    ) async {
+      const name = 'ボート釣り';
+      await seedDive('d1');
+      await repository.bulkAddDiveTypes(['d1'], [diveTypeNameKey(name)]);
+
+      await pump(tester, ['d1']);
+
+      expect(
+        find.descendant(of: editorFor('Dive Types'), matching: find.text(name)),
+        findsOneWidget,
+      );
+    });
+
     testWidgets("the existing dive types follow the diver's order", (
       tester,
     ) async {
@@ -261,8 +277,8 @@ void main() {
       double top(String label) => tester
           .getTopLeft(find.descendant(of: editor, matching: find.text(label)))
           .dy;
-      expect(top('Wreck'), lessThan(top('alpha')));
-      expect(top('alpha'), lessThan(top('zeta')));
+      expect(top('Wreck'), lessThan(top('Alpha')));
+      expect(top('Alpha'), lessThan(top('Zeta')));
     });
 
     testWidgets("a bulk-added dive type takes its place in the diver's order", (

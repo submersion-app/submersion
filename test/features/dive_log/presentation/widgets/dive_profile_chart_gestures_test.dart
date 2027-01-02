@@ -51,6 +51,7 @@ List<DiveProfilePoint> _makeProfile({
 Widget _buildChart({
   void Function(int? index)? onPointSelected,
   bool temperature = false,
+  TooltipPresentation tooltipPresentation = TooltipPresentation.inChart,
 }) {
   return ProviderScope(
     overrides: [
@@ -66,6 +67,7 @@ Widget _buildChart({
           child: DiveProfileChart(
             profile: _makeProfile(temperature: temperature),
             onPointSelected: onPointSelected,
+            tooltipPresentation: tooltipPresentation,
           ),
         ),
       ),
@@ -365,6 +367,83 @@ void main() {
     await p1.up(timeStamp: const Duration(milliseconds: 200));
     await p2.up(timeStamp: const Duration(milliseconds: 200));
     await tester.pump();
+  });
+
+  for (final presentation in [
+    TooltipPresentation.inChart,
+    TooltipPresentation.nativeBubble,
+  ]) {
+    testWidgets('lifting one finger of a pinch does not jump the plot by the '
+        'distance between the fingers (${presentation.name})', (tester) async {
+      _ignoreOverflowErrors();
+      await tester.pumpWidget(_buildChart(tooltipPresentation: presentation));
+      await tester.pumpAndSettle();
+      await _wheelZoomIn(tester);
+
+      final topLeft = tester.getTopLeft(find.byType(LineChart).first);
+      final p1 = await tester.createGesture();
+      final p2 = await tester.createGesture();
+      await p1.down(topLeft + const Offset(120, 150), timeStamp: Duration.zero);
+      await p2.down(topLeft + const Offset(250, 150), timeStamp: Duration.zero);
+      await tester.pump();
+      const moved = Duration(milliseconds: 50);
+      await p1.moveBy(const Offset(-10, 0), timeStamp: moved);
+      await p2.moveBy(const Offset(10, 0), timeStamp: moved);
+      await tester.pump();
+
+      // The finger that moved last lifts; the other still rests on the plot.
+      await p2.up(timeStamp: const Duration(milliseconds: 100));
+      await tester.pump();
+      final before = _chartData(tester);
+      await p1.moveBy(
+        const Offset(2, 0),
+        timeStamp: const Duration(milliseconds: 120),
+      );
+      await tester.pump();
+
+      final after = _chartData(tester);
+      final span = before.maxX - before.minX;
+      expect(after.minX, closeTo(before.minX, span * 0.02));
+      await p1.up(timeStamp: const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 500));
+    });
+  }
+
+  testWidgets('a new touch does not highlight the line near the last one', (
+    tester,
+  ) async {
+    _ignoreOverflowErrors();
+    await tester.pumpWidget(
+      _buildChart(
+        temperature: true,
+        tooltipPresentation: TooltipPresentation.nativeBubble,
+      ),
+    );
+    await tester.pumpAndSettle();
+    List<double> widths() => [
+      for (final bar in _chartData(tester).lineBarsData) bar.barWidth,
+    ];
+    final idle = widths();
+    final center = tester.getCenter(find.byType(LineChart).first);
+
+    final first = await tester.createGesture();
+    await first.down(center, timeStamp: Duration.zero);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump();
+    expect(widths(), isNot(idle), reason: 'the held touch highlights a line');
+    await first.up(timeStamp: const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(widths(), idle);
+
+    final second = await tester.createGesture();
+    await second.down(
+      center + const Offset(0, 60),
+      timeStamp: const Duration(seconds: 2),
+    );
+    await tester.pump();
+    expect(widths(), idle);
+    await second.up(timeStamp: const Duration(milliseconds: 2050));
+    await tester.pump(const Duration(milliseconds: 500));
   });
 
   testWidgets('two-finger parallel drag pans the zoomed viewport without '

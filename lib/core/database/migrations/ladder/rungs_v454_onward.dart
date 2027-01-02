@@ -247,12 +247,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 791) await _assertDiveEnergyTables();
     if (from < 791) await reportProgress();
 
-    // v800 (issue #5686): dive_sites.shore_bearing_deg, the compass
+    // v820 (issue #5924): the gradient factors of a loop plan's open-circuit
+    // bailout, on diver_settings and dive_plans. Off by default, no
+    // backfill, re-asserted in beforeOpen. The floor does not move.
+    // Numbered 820: main holds 791, and open PRs claim up to 810.
+    if (from < 820) await _assertBailoutGradientFactorColumns();
+    if (from < 820) await reportProgress();
+
+    // v850 (issue #5686): dive_sites.shore_bearing_deg, the compass
     // bearing from the water back to shore. Nullable, no backfill,
     // re-asserted in beforeOpen. The floor does not move. Renumbered from
-    // 470, 480 and then 760 as main passed them: a database past a rung
-    // never runs it.
-    if (from < 800) await _assertSiteShoreBearingColumn();
-    if (from < 800) await reportProgress();
+    // 470, 480, 760 and then 800 as main passed them: a database past a
+    // rung never runs it.
+    if (from < 850) await _assertSiteShoreBearingColumn();
+    if (from < 850) await reportProgress();
   }
 }

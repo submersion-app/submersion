@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 800;
+  static const int currentSchemaVersion = 850;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2383,16 +2383,21 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Numbered 790: main holds 700, and
     // open PRs claim 701 to 780.
     790,
-
     // v791: Local dive energy candidates and export receipts.
     // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
     791,
-    // v800: dive_sites.shore_bearing_deg, a site's bearing to shore
+    // v820: diver_settings.planner_bailout_gf_enabled/low/high and
+    // dive_plans.bailout_gf_low/high, the gradient factors of a loop plan's
+    // open-circuit bailout (issue #5924). Off by default, no backfill; the
+    // floor does not move. Numbered 820: main holds 791, and open
+    // PRs claim up to 810.
+    820,
+    // v850: dive_sites.shore_bearing_deg, a site's bearing to shore
     // (issue #5686). A nullable column an older peer omits, so the
-    // floor does not move. Renumbered from 470, 480 and then 760 as main
-    // passed them: a database past a rung never runs it. Numbered 800:
-    // main holds 791.
-    800,
+    // floor does not move. Renumbered from 470, 480, 760 and then 800 as
+    // main passed them: a database past a rung never runs it. Numbered
+    // 850: main holds 820, and open #6274 claims 830.
+    850,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

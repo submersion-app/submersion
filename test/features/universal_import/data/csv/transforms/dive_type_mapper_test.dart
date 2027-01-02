@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
 
 void main() {
@@ -32,6 +33,19 @@ void main() {
     test('preserves an unrecognised value as its slug', () {
       expect(mapDiveType('Cenote'), 'cenote');
       expect(mapDiveType('Sidemount'), 'sidemount');
+    });
+
+    // A slug drops these letters, which recorded every such dive as
+    // recreational before the review could match the name (#6232).
+    test('keys a name in another script instead of dropping it', () {
+      for (final name in ['ナイト', ' ボート釣り ', 'ночное погружение', 'لیلي']) {
+        expect(mapDiveType(name), diveTypeNameKey(name));
+      }
+      expect(mapCsvDiveType('ナイト'), diveTypeNameKey('ナイト'));
+    });
+
+    test('still finds a keyword beside another script', () {
+      expect(mapDiveType('Night ナイト'), 'night');
     });
 
     test('maps the overhead terms that have a correct built-in', () {

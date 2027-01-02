@@ -225,10 +225,27 @@ Map<String, Object?> effectiveSettings(DivePlan plan, PlanEngineConfig config) {
     'value': value,
     'source': 'settings',
   };
+  String bailoutSource(int? planPair, int? settingsPair, int? planGf) =>
+      planPair != null || (settingsPair == null && planGf != null)
+      ? 'plan'
+      : 'settings';
   // The deco layers a plan of its own never sets here, as Settings have
   // them once merged, and the air breaks that add schedule rows.
   final resolved = config.resolvedFor(plan);
   final breaks = config.airBreaksFor(plan);
+  final bailoutGf = resolved.bailoutGf;
+  // A side held to another value (heldBailoutGf) has that value's source.
+  final normalLowSource = plan.gfLow == null ? 'settings' : 'plan';
+  final askedLow = resolved.bailoutGfLow ?? resolved.gfLow;
+  final askedHigh = resolved.bailoutGfHigh ?? resolved.gfHigh;
+  final bailoutHighSource = bailoutGf.high > askedHigh
+      ? normalLowSource
+      : bailoutSource(plan.bailoutGfHigh, config.bailoutGfHigh, plan.gfHigh);
+  final bailoutLowSource = switch (askedLow.compareTo(bailoutGf.low)) {
+    > 0 => bailoutHighSource,
+    < 0 => normalLowSource,
+    _ => bailoutSource(plan.bailoutGfLow, config.bailoutGfLow, plan.gfLow),
+  };
   return {
     'gf_low': own(plan.gfLow, config.gfLow),
     'gf_high': own(plan.gfHigh, config.gfHigh),
@@ -296,6 +313,13 @@ Map<String, Object?> effectiveSettings(DivePlan plan, PlanEngineConfig config) {
     // The single-day OTU cap otuHigh issues check; a run of days is also held
     // to the REPEX total for its length. No Setting holds it.
     'otu_limit': {'value': config.otuLimit, 'source': 'default'},
+    // The pair a loop plan's open-circuit bailout is calculated with, as the
+    // solver uses it: a field left unset follows Settings, which may follow
+    // the plan's own GF in turn (issue #5924).
+    if (plan.mode != PlanMode.oc) ...{
+      'bailout_gf_low': {'value': bailoutGf.low, 'source': bailoutLowSource},
+      'bailout_gf_high': {'value': bailoutGf.high, 'source': bailoutHighSource},
+    },
     // A loop's own: the setpoints it breathes, and a pSCR's bypass ratio.
     if (plan.mode == PlanMode.ccr) ...{
       'setpoint_low_bar': {
