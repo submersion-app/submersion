@@ -8,6 +8,7 @@ import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart'
     hide DiscoveredDevice;
 
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
+import 'package:submersion/features/dive_computer/domain/services/first_sync_cutoff.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_step_widget.dart';
@@ -244,26 +245,6 @@ void main() {
       expect(find.text('Download new dives'), findsNothing);
     });
 
-    testWidgets('auto-starts when forceFullDownload is set', (tester) async {
-      await _pump(
-        tester,
-        container,
-        computer: _computerWithoutFingerprint,
-        firstSyncCutoffDefault: DateTime.utc(2026, 6, 12),
-        forceFullDownload: true,
-      );
-      await tester.pump();
-
-      verify(
-        mockService.startDownload(
-          any,
-          fingerprint: anyNamed('fingerprint'),
-          cutoff: anyNamed('cutoff'),
-        ),
-      ).called(1);
-      expect(find.text('Download new dives'), findsNothing);
-    });
-
     testWidgets('"Download new dives" starts with the cutoff set', (
       tester,
     ) async {
@@ -385,5 +366,129 @@ void main() {
         expect(find.byType(DatePickerDialog), findsOneWidget);
       },
     );
+  });
+
+  // Issue #6420: "Re-import all dives" offers the date choice too.
+  group('DownloadStepWidget re-import prompt', () {
+    List<Object?> sentCutoffs() => verify(
+      mockService.startDownload(
+        any,
+        fingerprint: anyNamed('fingerprint'),
+        cutoff: captureAnyNamed('cutoff'),
+      ),
+    ).captured;
+
+    testWidgets('asks before the download, whatever the log holds', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        container,
+        computer: _computerWithFingerprint,
+        forceFullDownload: true,
+      );
+      await tester.pump();
+
+      expect(find.text('Re-import all dives'), findsOneWidget);
+      expect(find.text('First download from this computer'), findsNothing);
+      expect(find.text('Download new dives'), findsNothing);
+      verifyNever(
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
+      );
+    });
+
+    testWidgets('"Download all dives" is the main action and sends no date', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        container,
+        computer: _computerWithFingerprint,
+        forceFullDownload: true,
+      );
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Download all dives'));
+      await tester.pump();
+
+      expect(sentCutoffs(), [null]);
+      expect(container.read(downloadNotifierProvider).newDivesOnly, isFalse);
+    });
+
+    testWidgets('the date starts three months back, not at the newest dive', (
+      tester,
+    ) async {
+      final expected = reimportCutoffDefault(DateTime.now());
+      await _pump(
+        tester,
+        container,
+        computer: _computerWithFingerprint,
+        // The newest logged dive would leave nothing to import again.
+        firstSyncCutoffDefault: DateTime.utc(2026, 6, 12),
+        forceFullDownload: true,
+      );
+      await tester.pump();
+
+      await tester.tap(
+        find.widgetWithText(OutlinedButton, 'Download dives from this date on'),
+      );
+      await tester.pump();
+
+      // Just before midnight: the download keeps what starts after the cutoff,
+      // and a dive at 00:00:00 is still a dive from that date on.
+      expect(sentCutoffs(), [expected.subtract(const Duration(seconds: 1))]);
+      expect(container.read(downloadNotifierProvider).newDivesOnly, isFalse);
+    });
+
+    testWidgets('sends the date the diver picked', (tester) async {
+      await _pump(
+        tester,
+        container,
+        computer: _computerWithFingerprint,
+        forceFullDownload: true,
+      );
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('cutoff-date-row')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('15').first);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      // A picked date makes its download the main action.
+      expect(
+        find.widgetWithText(OutlinedButton, 'Download all dives'),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Download dives from this date on'),
+      );
+      await tester.pump();
+
+      final sent = sentCutoffs().single! as DateTime;
+      expect(sent.add(const Duration(seconds: 1)).day, 15);
+      expect(sent.isUtc, isTrue);
+    });
+
+    testWidgets('fits a small phone with large text', (tester) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await _pump(
+        tester,
+        container,
+        computer: _computerWithFingerprint,
+        forceFullDownload: true,
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

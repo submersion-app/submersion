@@ -226,6 +226,21 @@ class DownloadState {
     this.reportedModel,
   });
 
+  /// The downloaded dives to import: all of them, or on a re-import from a
+  /// date only those since then (issue #6420).
+  ///
+  /// A newest-first computer sends a dive or two from before the date. A
+  /// first sync lists them as already logged; on a re-import they may have
+  /// been deleted from the log, and the diver did not ask for them.
+  List<DownloadedDive> get divesToImport {
+    final cutoff = newDivesOnly ? null : sinceCutoff;
+    if (cutoff == null) return downloadedDives;
+    return [
+      for (final dive in downloadedDives)
+        if (dive.startTime.isAfter(cutoff)) dive,
+    ];
+  }
+
   DownloadState copyWith({
     DownloadPhase? phase,
     DownloadProgress? progress,
@@ -341,8 +356,9 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
     state = state.copyWith(newDivesOnly: value);
   }
 
-  /// Set the first-sync cutoff. Dives at or before this time are excluded
-  /// from the download for backends that support the timestamp floor.
+  /// Set the cutoff of a first sync or a re-import (issue #6420). Dives at
+  /// or before this time are excluded from the download for backends that
+  /// support the timestamp floor.
   /// Cleared by [reset]; must be set after reset and before [startDownload],
   /// like the forceFullDownload flag.
   void setSinceCutoff(DateTime? value) {

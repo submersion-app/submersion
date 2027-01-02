@@ -44928,6 +44928,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveComputer_downloadStep_downloadFailed => 'فشل التنزيل';
 
   @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'تنزيل الغطسات بدءًا من هذا التاريخ';
+
+  @override
   String get diveComputer_downloadStep_downloadNew => 'تنزيل الغطسات الجديدة';
 
   @override
@@ -44974,6 +44978,15 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return 'تقدم التنزيل: $status$percent';
   }
+
+  @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'الغطسات بدءًا من $date فقط';
+  }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'نزّل جميع الغطسات الموجودة على الكمبيوتر مرة أخرى، أو الغطسات بدءًا من تاريخ محدد فقط. تُميَّز الغطسات الموجودة بالفعل في سجلك كمكررة.';
 
   @override
   String get diveComputer_downloadStep_retry => 'إعادة المحاولة';
@@ -63701,6 +63714,15 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return 'أبلغ جهاز $model الذي استجاب عن الرقم التسلسلي $reported، وليس $stored، لذا فهو كمبيوتر آخر ولم يتم استيراد غوصاته. أوقف Bluetooth في ذلك الكمبيوتر، وقرّب $name من هذا الجهاز، ثم نزّل مجدداً.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'لا توجد غطسات بدءًا من $date';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'لإعادة استيراد غطسات أقدم، اختر تاريخًا أسبق.';
 
   @override
   String get importWizard_dc_noNewDives => 'لا توجد غوصات جديدة للتنزيل';

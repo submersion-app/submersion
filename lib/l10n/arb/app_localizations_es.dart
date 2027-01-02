@@ -44126,6 +44126,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveComputer_downloadStep_downloadFailed => 'La descarga falló';
 
   @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'Descargar inmersiones desde esta fecha';
+
+  @override
   String get diveComputer_downloadStep_downloadNew =>
       'Descargar inmersiones nuevas';
 
@@ -44174,6 +44178,15 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return 'Progreso de descarga: $status$percent';
   }
+
+  @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'Solo inmersiones desde el $date';
+  }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Descarga de nuevo todas las inmersiones del ordenador o solo las realizadas desde una fecha. Las inmersiones que ya están en tu bitácora se marcan como duplicadas.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Reintentar';
@@ -62609,6 +62622,15 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return 'El $model que respondió indicó el número de serie $reported, no $stored, así que es otro ordenador y sus inmersiones no se importaron. Desactive el Bluetooth de ese ordenador, acerque $name a este dispositivo y vuelva a descargar.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'No hay inmersiones desde el $date';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'Para volver a importar inmersiones anteriores, elige una fecha anterior.';
 
   @override
   String get importWizard_dc_noNewDives =>

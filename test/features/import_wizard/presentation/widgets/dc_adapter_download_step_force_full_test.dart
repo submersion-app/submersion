@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_step_widget.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_adapter.dart';
+import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/dc_adapter_steps.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -24,6 +26,7 @@ DiveComputer _computerWithAddress() => DiveComputer.create(
 ).copyWith(bluetoothAddress: 'AA:BB:CC:DD:EE:FF');
 
 Widget _buildDownloadStep({
+  Key? key,
   required DiveComputerAdapter adapter,
   required FakeImportAdapterDeps deps,
   required DiveComputer knownComputer,
@@ -48,6 +51,7 @@ Widget _buildDownloadStep({
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: DcAdapterDownloadStep(
+          key: key,
           adapter: adapter,
           knownComputer: knownComputer,
         ),
@@ -97,7 +101,7 @@ void main() {
       await tester.pump(_pastScanTimeout);
       // Only one async gate applies here: deviceDescriptorsProvider
       // (synthesizing a device from the known computer). With
-      // forceFullDownload=true, `promptCouldApply` in DcAdapterDownloadStep
+      // forceFullDownload=true, `needsLogDefault` in DcAdapterDownloadStep
       // is false, so firstSyncCutoffDefaultProvider is never watched and
       // has no gate to settle. The extra pump is harmless -- it just covers
       // a frame with nothing left to resolve.
@@ -110,6 +114,116 @@ void main() {
       expect(step.forceFullDownload, isTrue);
     },
   );
+
+  // Issue #6420: a newest-first computer sends a dive or two from before the
+  // date.
+  group('a re-import from a date', () {
+    DownloadedDive diveAt(DateTime start) => DownloadedDive(
+      startTime: start,
+      durationSeconds: 3000,
+      maxDepth: 20,
+      profile: const [],
+    );
+
+    /// Opens the step and returns its container, on the date prompt.
+    Future<ProviderContainer> open(
+      WidgetTester tester,
+      DiveComputerAdapter adapter,
+      FakeImportAdapterDeps deps,
+    ) async {
+      await tester.pumpWidget(
+        _buildDownloadStep(
+          adapter: adapter,
+          deps: deps,
+          knownComputer: _computerWithAddress(),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(DcAdapterDownloadStep)),
+      );
+      await tester.pump();
+      await tester.pump(_pastScanTimeout);
+      await tester.pump();
+      await tester.pump();
+      return container;
+    }
+
+    DiveComputerAdapter reimport(FakeImportAdapterDeps deps) =>
+        DiveComputerAdapter(
+          importService: deps.importService,
+          computerRepository: deps.computerRepo,
+          diveRepository: deps.diveRepo,
+          consolidationService: deps.consolidationService,
+          diverId: 'diver-1',
+          forceFullDownload: true,
+        );
+
+    DownloadState finished(List<DownloadedDive> dives) => DownloadState(
+      phase: DownloadPhase.complete,
+      newDivesOnly: false,
+      sinceCutoff: DateTime.utc(2026, 9, 30, 23, 59, 59),
+      downloadedDives: dives,
+    );
+
+    // Finding only those is an empty re-import, and not proof that the log
+    // holds them.
+    testWidgets('is empty when every dive is older', (tester) async {
+      final deps = FakeImportAdapterDeps();
+      final container = await open(tester, reimport(deps), deps);
+      container.read(downloadNotifierProvider.notifier).state = finished([
+        diveAt(DateTime.utc(2026, 9, 28, 10)),
+      ]);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(DcNoNewDivesView), findsOneWidget);
+      // Names the date the diver picked, not the cutoff just before it.
+      expect(find.textContaining(RegExp(r'No dives from .*Oct')), findsOne);
+    });
+
+    testWidgets('keeps the dives on and after it', (tester) async {
+      final deps = FakeImportAdapterDeps();
+      final adapter = reimport(deps);
+      final container = await open(tester, adapter, deps);
+      final later = DateTime.utc(2026, 10, 3, 9);
+      final midnight = DateTime.utc(2026, 10, 1);
+      container.read(downloadNotifierProvider.notifier).state = finished([
+        diveAt(later),
+        diveAt(midnight),
+        diveAt(DateTime.utc(2026, 9, 28, 10)),
+      ]);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(DcNoNewDivesView), findsNothing);
+      final bundle = await tester.runAsync(adapter.buildBundle);
+      final dives = bundle!.groups[ImportEntityType.dives]!;
+      expect(dives.items, hasLength(2));
+      expect(dives.autoSkipIndices ?? const <int>{}, isEmpty);
+    });
+
+    // Back from Review shows the prompt again. Next must not lead to the
+    // dives of the earlier download once another date can be picked.
+    testWidgets('blocks Next again when the prompt comes back', (tester) async {
+      final deps = FakeImportAdapterDeps();
+      final adapter = reimport(deps);
+      final container = await open(tester, adapter, deps);
+      container.read(dcAdapterDownloadCanAdvanceProvider.notifier).state = true;
+
+      await tester.pumpWidget(
+        _buildDownloadStep(
+          key: const Key('reopened'),
+          adapter: adapter,
+          deps: deps,
+          knownComputer: _computerWithAddress(),
+        ),
+      );
+      await tester.pump();
+
+      expect(container.read(dcAdapterDownloadCanAdvanceProvider), isFalse);
+      await tester.pump(_pastScanTimeout);
+    });
+  });
 
   testWidgets(
     'adapter forceFullDownload=false (default) propagates to DownloadStepWidget',

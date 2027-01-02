@@ -155,11 +155,19 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
 
     await _computerRepository.updateLastDownload(comp.id);
 
-    final resumeFingerprint = selectResumeFingerprint(
-      importedDives,
-      downloadComplete: !_downloadInterrupted,
-      deliversOldestFirst: _deliversOldestFirst,
-    );
+    // A re-import limited to a date leaves the saved marker alone (issue
+    // #6420): its dives can all be older than the marker, or start after
+    // dives newer than the marker that were never downloaded. At worst the
+    // next download offers some of them again, as duplicates.
+    final keepsMarker =
+        _forceFullDownload && _sinceCutoff != null && comp.resumeMarker != null;
+    final resumeFingerprint = keepsMarker
+        ? null
+        : selectResumeFingerprint(
+            importedDives,
+            downloadComplete: !_downloadInterrupted,
+            deliversOldestFirst: _deliversOldestFirst,
+          );
     // Say what the next download will resume from (issue #5820).
     if (resumeFingerprint != null) {
       await _computerRepository.updateLastFingerprint(
@@ -173,7 +181,9 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
     } else {
       // importedDives is every downloaded dive, or after a cancelled import
       // only those processed before the cancel.
-      final reason = _downloadInterrupted && !_deliversOldestFirst
+      final reason = keepsMarker
+          ? 'a re-import from a date leaves it alone'
+          : _downloadInterrupted && !_deliversOldestFirst
           ? 'the download was interrupted before older dives arrived'
           : importedDives.isEmpty
           ? 'no dives were processed to take one from'

@@ -43070,6 +43070,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveComputer_downloadStep_downloadFailed => 'ההורדה נכשלה';
 
   @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'הורדת צלילות מתאריך זה ואילך';
+
+  @override
   String get diveComputer_downloadStep_downloadNew => 'הורדת צלילות חדשות';
 
   @override
@@ -43116,6 +43120,15 @@ class AppLocalizationsHe extends AppLocalizations {
   ) {
     return 'התקדמות הורדה: $status$percent';
   }
+
+  @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'רק צלילות מ-$date ואילך';
+  }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'אפשר להוריד שוב את כל הצלילות שבמחשב הצלילה, או רק את הצלילות מתאריך מסוים ואילך. צלילות שכבר נמצאות ביומן שלך מסומנות ככפולות.';
 
   @override
   String get diveComputer_downloadStep_retry => 'נסה שוב';
@@ -61302,6 +61315,15 @@ class AppLocalizationsHe extends AppLocalizations {
   ) {
     return 'ה-$model שענה דיווח על מספר סידורי $reported, לא $stored, כך שזה מחשב אחר והצלילות שלו לא יובאו. כבה את ה-Bluetooth במחשב ההוא, קרב את $name למכשיר הזה והורד שוב.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'אין צלילות מ-$date ואילך';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'כדי לייבא שוב צלילות ישנות יותר, יש לבחור תאריך מוקדם יותר.';
 
   @override
   String get importWizard_dc_noNewDives => 'אין צלילות חדשות להורדה';

@@ -44018,6 +44018,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Download fehlgeschlagen';
 
   @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'Tauchgänge ab diesem Datum herunterladen';
+
+  @override
   String get diveComputer_downloadStep_downloadNew =>
       'Neue Tauchgänge herunterladen';
 
@@ -44067,6 +44071,15 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return 'Download-Fortschritt: $status$percent';
   }
+
+  @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'Nur Tauchgänge ab dem $date';
+  }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Lade alle Tauchgänge auf dem Tauchcomputer erneut herunter oder nur die Tauchgänge ab einem Datum. Tauchgänge, die bereits in deinem Logbuch sind, werden als Duplikate markiert.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Erneut versuchen';
@@ -62427,6 +62440,15 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return 'Der antwortende $model meldete die Seriennummer $reported, nicht $stored. Es ist also ein anderer Computer, und seine Tauchgänge wurden nicht importiert. Schalte Bluetooth an diesem Computer aus, halte $name nah an dieses Gerät und lade erneut herunter.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'Keine Tauchgänge ab dem $date';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'Wähle ein früheres Datum, um ältere Tauchgänge erneut zu importieren.';
 
   @override
   String get importWizard_dc_noNewDives =>

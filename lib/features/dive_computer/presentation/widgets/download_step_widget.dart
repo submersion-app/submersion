@@ -4,7 +4,9 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_computer/domain/entities/clock_sync.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_computer/domain/services/first_sync_cutoff.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
+import 'package:submersion/features/dive_computer/presentation/widgets/download_cutoff_prompt.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
@@ -33,7 +35,8 @@ class DownloadStepWidget extends ConsumerStatefulWidget {
 
   /// When true, `newDivesOnly` is set to false after the notifier reset,
   /// causing the download to bypass the stored fingerprint and fetch every
-  /// dive on the device. Used by the "Re-import all dives" flow.
+  /// dive on the device, or those from a date on that the widget asks for first
+  /// (issue #6420). Used by the "Re-import all dives" flow.
   final bool forceFullDownload;
 
   /// Default first-sync cutoff date, computed from the newest dive already
@@ -65,26 +68,29 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
   bool _hasCalledComplete = false;
   bool _hasCalledError = false;
 
-  // First-sync cutoff prompt state. _cutoff seeds from the widget's default
-  // and can be edited via the date picker before the prompt is resolved.
+  // Cutoff prompt state. _cutoff seeds from the widget's default, or from
+  // reimportCutoffDefault on a re-import, and can be edited via the date
+  // picker before the prompt is resolved.
   DateTime? _cutoff;
+  bool _cutoffPicked = false;
   bool _promptResolved = false;
   bool _useCutoff = false;
 
-  /// Whether the first-sync cutoff prompt should be shown instead of
-  /// auto-starting the download. True only for a genuinely first-ever
-  /// download of a computer with no stored fingerprint, when a default
-  /// cutoff (the newest existing dive) is available, and the caller has not
-  /// forced a full re-download.
+  /// Whether the cutoff prompt should be shown instead of auto-starting the
+  /// download: on every re-import (issue #6420), and on a download of a
+  /// computer with no stored fingerprint when a default cutoff (the newest
+  /// existing dive) is available.
   bool get _promptApplies =>
-      widget.firstSyncCutoffDefault != null &&
-      widget.computer?.resumeMarker == null &&
-      !widget.forceFullDownload;
+      widget.forceFullDownload ||
+      (widget.firstSyncCutoffDefault != null &&
+          widget.computer?.resumeMarker == null);
 
   @override
   void initState() {
     super.initState();
-    _cutoff = widget.firstSyncCutoffDefault;
+    _cutoff = widget.forceFullDownload
+        ? reimportCutoffDefault(DateTime.now())
+        : widget.firstSyncCutoffDefault;
     if (!_promptApplies) {
       // Start download when widget is shown.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -114,12 +120,15 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
       notifier.setNewDivesOnly(false);
     }
 
-    // Likewise, the first-sync cutoff must be set after reset() and before
-    // startDownload() reads state.sinceCutoff. Only "Download new dives"
-    // sets _useCutoff; "Download all dives" and the auto-start path leave
-    // it false so the download proceeds without a cutoff.
+    // Likewise, the cutoff must be set after reset() and before
+    // startDownload() reads state.sinceCutoff. Only "Download new dives" and
+    // "Download dives from this date on" set _useCutoff; "Download all dives"
+    // and the auto-start path leave it false so the download proceeds
+    // without a cutoff.
     if (_useCutoff && _cutoff != null) {
-      notifier.setSinceCutoff(_cutoff);
+      notifier.setSinceCutoff(
+        widget.forceFullDownload ? reimportCutoff(_cutoff!) : _cutoff,
+      );
     }
 
     // Pass computer so the notifier can persist device info when done.
@@ -150,6 +159,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
         // Start-of-day so the picked day's dives are included in the
         // download rather than excluded by a mid-day floor.
         _cutoff = DateTime.utc(picked.year, picked.month, picked.day);
+        _cutoffPicked = true;
       });
     }
   }
@@ -288,7 +298,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    if (downloadState.downloadedDives.isNotEmpty)
+                    if (downloadState.divesToImport.isNotEmpty)
                       _buildDivesList(context, downloadState),
                   ],
                 ),
@@ -354,10 +364,6 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
     );
   }
 
-  /// Prompt shown before a genuinely first-ever download of a computer,
-  /// when the diver's log already has dives. Lets them skip re-downloading
-  /// dives they already logged by hand or from another source, instead of
-  /// silently pulling the device's full history.
   /// One line about the clock sync that ran after the download (issue
   /// #1216), or null when none was requested so the layout reserves no
   /// space for it.
@@ -373,64 +379,50 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
     };
   }
 
+  /// The prompt shown before the first download of a computer when the
+  /// diver's log already has dives, and before every re-import (issue #6420).
   Widget _buildCutoffPrompt(BuildContext context) {
-    final theme = Theme.of(context);
-    final cutoff = _cutoff!;
-    final dateLabel = ref.watch(unitFormatterProvider).formatDate(cutoff);
+    final l10n = context.l10n;
+    final date = ref.watch(unitFormatterProvider).formatDate(_cutoff!);
+    void pickDate() => _pickCutoffDate(context);
+    void withCutoff() => _resolvePrompt(useCutoff: true);
+    void withoutCutoff() => _resolvePrompt(useCutoff: false);
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    // A computer that has downloaded before but holds no
-                    // marker sees this prompt again (issue #5820); only a
-                    // first download is called one.
-                    widget.computer?.lastDownload == null
-                        ? context.l10n.diveComputer_downloadStep_firstSyncTitle
-                        : context.l10n.diveComputer_download_title,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n.diveComputer_downloadStep_firstSyncBody,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  ListTile(
-                    key: const Key('cutoff-date-row'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.calendar_today),
-                    title: Text(
-                      context.l10n.diveComputer_downloadStep_onlyAfterDate(
-                        dateLabel,
-                      ),
-                    ),
-                    onTap: () => _pickCutoffDate(context),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => _resolvePrompt(useCutoff: true),
-            child: Text(context.l10n.diveComputer_downloadStep_downloadNew),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => _resolvePrompt(useCutoff: false),
-            child: Text(context.l10n.diveComputer_downloadStep_downloadAll),
-          ),
-        ],
+    if (widget.forceFullDownload) {
+      // All dives, until the diver picks a date.
+      final all = (
+        label: l10n.diveComputer_downloadStep_downloadAll,
+        onPressed: withoutCutoff,
+      );
+      final fromDate = (
+        label: l10n.diveComputer_downloadStep_downloadFromDate,
+        onPressed: withCutoff,
+      );
+      return DownloadCutoffPrompt(
+        title: l10n.diveComputer_detail_reimportAllButton,
+        body: l10n.diveComputer_downloadStep_reimportBody,
+        dateText: l10n.diveComputer_downloadStep_onlyFromDate(date),
+        onPickDate: pickDate,
+        primary: _cutoffPicked ? fromDate : all,
+        secondary: _cutoffPicked ? all : fromDate,
+      );
+    }
+    return DownloadCutoffPrompt(
+      // A computer that has downloaded before but holds no marker sees this
+      // prompt again (issue #5820); only a first download is called one.
+      title: widget.computer?.lastDownload == null
+          ? l10n.diveComputer_downloadStep_firstSyncTitle
+          : l10n.diveComputer_download_title,
+      body: l10n.diveComputer_downloadStep_firstSyncBody,
+      dateText: l10n.diveComputer_downloadStep_onlyAfterDate(date),
+      onPickDate: pickDate,
+      primary: (
+        label: l10n.diveComputer_downloadStep_downloadNew,
+        onPressed: withCutoff,
+      ),
+      secondary: (
+        label: l10n.diveComputer_downloadStep_downloadAll,
+        onPressed: withoutCutoff,
       ),
     );
   }
@@ -458,8 +450,8 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
       label: Text(context.l10n.diveComputer_downloadStep_retry),
     );
 
-    final canImportPartial =
-        widget.onImportPartial != null && state.downloadedDives.isNotEmpty;
+    final importCount = state.divesToImport.length;
+    final canImportPartial = widget.onImportPartial != null && importCount > 0;
     if (!canImportPartial) {
       // No partial dives to keep: retry is the only, and therefore primary,
       // action.
@@ -485,7 +477,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
         icon: const Icon(Icons.download_done),
         label: Text(
           context.l10n.diveComputer_downloadStep_importPartialCount(
-            state.downloadedDives.length,
+            importCount,
           ),
         ),
       ),
@@ -586,6 +578,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
   }
 
   Widget _buildDivesList(BuildContext context, DownloadState state) {
+    final dives = state.divesToImport;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -606,7 +599,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
                 ),
                 const Spacer(),
                 Text(
-                  '${state.downloadedDives.length}',
+                  '${dives.length}',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary,
@@ -618,11 +611,10 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: state.downloadedDives.length,
+              itemCount: dives.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
-                final dive = state.downloadedDives[index];
-                return _buildDiveRow(context, dive, theme, colorScheme);
+                return _buildDiveRow(context, dives[index], theme, colorScheme);
               },
             ),
           ],

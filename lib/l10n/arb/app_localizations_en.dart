@@ -43401,6 +43401,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveComputer_downloadStep_downloadFailed => 'Download failed';
 
   @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'Download dives from this date on';
+
+  @override
   String get diveComputer_downloadStep_downloadNew => 'Download new dives';
 
   @override
@@ -43447,6 +43451,15 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Download progress: $status$percent';
   }
+
+  @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'Only dives from $date on';
+  }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Download every dive on the computer again, or only the dives from a date on. Dives already in your log are marked as duplicates.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Retry';
@@ -61647,6 +61660,15 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'The $model that answered reported serial number $reported, not $stored, so it is another computer and its dives were not imported. Turn off that computer\'s Bluetooth, keep $name close to this device and download again.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'No dives from $date on';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'To import older dives again, choose an earlier date.';
 
   @override
   String get importWizard_dc_noNewDives => 'No new dives to download';

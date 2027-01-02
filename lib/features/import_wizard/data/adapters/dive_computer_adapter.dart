@@ -235,7 +235,8 @@ class DiveComputerAdapter
   final String _displayName;
 
   /// Whether this import session should bypass the fingerprint and download
-  /// every dive on the device.
+  /// every dive on the device, or every dive from the date the diver picks
+  /// (issue #6420).
   ///
   /// Set by the route builder when the user triggers "Re-import all dives"
   /// from the DC detail page (via `?forceFull=true` query parameter).
@@ -311,7 +312,8 @@ class DiveComputerAdapter
     _deliversOldestFirst = deliversOldestFirst;
   }
 
-  /// Set the first-sync cutoff captured from the download state.
+  /// Set the cutoff of a first sync or a re-import captured from the
+  /// download state.
   ///
   /// Dives at or before it default to skip in the review step (tier-1
   /// filter for backends that transferred them anyway). Pass null to clear

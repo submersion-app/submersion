@@ -162,13 +162,30 @@ void main() {
       expect(captured, isNull);
     });
 
-    test('no synthesis when newDivesOnly is off', () async {
+    // Issue #6420: "Re-import all dives" can be limited to a date. The saved
+    // marker stays out of it: it would skip the dives to import again.
+    test('a re-import from a date sends the date, not the marker', () async {
+      final cutoff = DateTime.utc(2026, 6, 12);
       notifier.setNewDivesOnly(false);
-      notifier.setSinceCutoff(DateTime.utc(2026, 6, 12));
-      await notifier.startDownload(
-        shearwaterDevice,
-        computer: computerWithoutFp,
-      );
+      notifier.setSinceCutoff(cutoff);
+      await notifier.startDownload(shearwaterDevice, computer: computerWithFp);
+
+      final captured =
+          verify(
+                mockService.startDownload(
+                  any,
+                  fingerprint: captureAnyNamed('fingerprint'),
+                  cutoff: anyNamed('cutoff'),
+                ),
+              ).captured.single
+              as String?;
+
+      expect(captured, synthesizeShearwaterFingerprint(cutoff));
+    });
+
+    test('a re-import without a date sends no fingerprint', () async {
+      notifier.setNewDivesOnly(false);
+      await notifier.startDownload(shearwaterDevice, computer: computerWithFp);
 
       final captured =
           verify(
@@ -242,10 +259,18 @@ void main() {
       expect(await capturedCutoff(), isNull);
     });
 
-    test('no cutoff when newDivesOnly is off', () async {
+    test('a re-import sends its cutoff despite a saved marker', () async {
+      final cutoff = DateTime.utc(2026, 6, 12);
       notifier.setNewDivesOnly(false);
-      notifier.setSinceCutoff(DateTime.utc(2026, 6, 12));
-      await notifier.startDownload(ostcDevice, computer: computerWithoutFp);
+      notifier.setSinceCutoff(cutoff);
+      await notifier.startDownload(ostcDevice, computer: computerWithFp);
+
+      expect(await capturedCutoff(), cutoff);
+    });
+
+    test('a re-import without a date sends no cutoff', () async {
+      notifier.setNewDivesOnly(false);
+      await notifier.startDownload(ostcDevice, computer: computerWithFp);
 
       expect(await capturedCutoff(), isNull);
     });
@@ -442,6 +467,29 @@ void main() {
       expect(lines, [
         'Fingerprint: computer b48670d3 has 1a0c010e27 saved; '
             'sending none, a full download was asked for',
+      ]);
+    });
+
+    test('says when a re-import from a date was asked for', () async {
+      final lines = captureFingerprintLines();
+      notifier.setNewDivesOnly(false);
+      notifier.setSinceCutoff(DateTime.utc(2026, 6, 12));
+      await notifier.startDownload(
+        device,
+        computer: DiveComputer(
+          id: 'b48670d3',
+          name: 'OSTC Sport',
+          lastDiveFingerprint: '1a0c010e27',
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(lines, [
+        'Fingerprint: computer b48670d3 has 1a0c010e27 saved; '
+            'sending none, a re-import from a date was asked for, '
+            'cutoff 2026-06-12T00:00:00.000Z',
       ]);
     });
 

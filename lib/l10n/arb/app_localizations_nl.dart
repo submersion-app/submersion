@@ -43827,6 +43827,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveComputer_downloadStep_downloadFailed => 'Download mislukt';
 
   @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'Duiken vanaf deze datum downloaden';
+
+  @override
   String get diveComputer_downloadStep_downloadNew =>
       'Nieuwe duiken downloaden';
 
@@ -43875,6 +43879,15 @@ class AppLocalizationsNl extends AppLocalizations {
   ) {
     return 'Downloadvoortgang: $status$percent';
   }
+
+  @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'Alleen duiken vanaf $date';
+  }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Download alle duiken op de computer opnieuw, of alleen de duiken vanaf een datum. Duiken die al in je logboek staan, worden als duplicaat gemarkeerd.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Opnieuw proberen';
@@ -62194,6 +62207,15 @@ class AppLocalizationsNl extends AppLocalizations {
   ) {
     return 'De $model die antwoordde meldde serienummer $reported, niet $stored. Het is dus een andere computer en de duiken zijn niet geïmporteerd. Zet Bluetooth op die computer uit, houd $name dicht bij dit apparaat en download opnieuw.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'Geen duiken vanaf $date';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'Kies een eerdere datum om oudere duiken opnieuw te importeren.';
 
   @override
   String get importWizard_dc_noNewDives =>

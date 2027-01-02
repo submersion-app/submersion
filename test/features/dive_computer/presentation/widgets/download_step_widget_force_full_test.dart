@@ -65,11 +65,12 @@ void main() {
         ),
       );
 
-      // initState schedules _startDownload as a post-frame callback.
-      // A single pump lets the callback fire; the async body runs up to
+      // A re-import asks for a date first (issue #6420); "Download all
+      // dives" starts it. The async body runs up to
       // the startDownload await point which resolves immediately against
       // the fake service's no-op. newDivesOnly is set between reset() and
       // startDownload() in that body, so by this point it must be false.
+      await tester.tap(find.text('Download all dives'));
       await tester.pump();
 
       expect(

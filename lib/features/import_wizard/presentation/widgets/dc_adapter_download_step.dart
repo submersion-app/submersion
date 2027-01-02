@@ -6,9 +6,11 @@ import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_computer/data/services/fingerprint_utils.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_computer/domain/services/first_sync_cutoff.dart';
 import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
@@ -69,6 +71,9 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
   bool _searchingForKnownDevice = false;
   bool _noDives = false;
 
+  /// The date the finished re-import was limited to, if any (issue #6420).
+  DateTime? _reimportedFrom;
+
   /// Whether a search by make and model for a saved Bluetooth computer with
   /// no address on this device found no device, or several (issue #3710).
   bool _notFoundNearby = false;
@@ -112,6 +117,14 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
   @override
   void initState() {
     super.initState();
+    if (widget.adapter.forceFullDownload) {
+      // Back from Review asks for the date again (issue #6420): Next must
+      // wait for that download, not lead to the dives of the earlier one.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(dcAdapterDownloadCanAdvanceProvider.notifier).state = false;
+      });
+    }
     final computer = widget.knownComputer;
     if (computer == null) {
       // In discovery mode, check if the device matches a known computer
@@ -382,7 +395,13 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
 
     // No new dives to import — show a terminal message.
     if (_noDives) {
-      return DcNoNewDivesView(onDone: () => context.pop());
+      final from = _reimportedFrom;
+      return DcNoNewDivesView(
+        fromDate: from == null
+            ? null
+            : ref.watch(unitFormatterProvider).formatDate(from),
+        onDone: () => context.pop(),
+      );
     }
 
     // Wait for computer resolution before creating the download widget.
@@ -481,9 +500,9 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
       );
     }
 
-    // The first-sync cutoff prompt only ever applies when this computer has
-    // no stored fingerprint yet and the caller isn't forcing a full
-    // re-download -- in every other case the default's value is irrelevant.
+    // The default taken from the log only matters for a first sync: this
+    // computer has no stored fingerprint yet and the caller isn't forcing a
+    // full re-download, whose prompt brings its own date (issue #6420).
     // Only wait on the provider when it could matter: firstSyncCutoffDefault
     // is a FutureProvider backed by a real Drift query, so the very first
     // watch always yields AsyncLoading (valueOrNull == null) synchronously.
@@ -496,10 +515,10 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     // Gating here -- the same pattern already used above for
     // _computerResolved and deviceDescriptorsProvider -- ensures
     // DownloadStepWidget only ever sees the final, settled value.
-    final promptCouldApply =
+    final needsLogDefault =
         computer?.resumeMarker == null && !widget.adapter.forceFullDownload;
     DateTime? cutoffDefault;
-    if (promptCouldApply) {
+    if (needsLogDefault) {
       // The default comes from the log the download will go to, which
       // may be the computer owner's (issue #2050); work that out first.
       if (_targetResolved != true && widget.adapter.mayBelongToAnotherProfile) {
@@ -613,9 +632,21 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
       if (mounted) setState(() => _anotherUnitSerial = reported);
       return;
     }
+    final cutoff = state.newDivesOnly ? null : state.sinceCutoff;
+    _reimportedFrom = cutoff == null ? null : reimportDate(cutoff);
+    final dives = state.divesToImport;
+    final dropped = state.downloadedDives.length - dives.length;
+    if (dropped > 0) {
+      // Also where a dive ends up whose computer had its clock reset.
+      _log.info(
+        'Re-import from a date: left out $dropped of '
+        '${state.downloadedDives.length} downloaded dives, which the computer '
+        'dates earlier',
+      );
+    }
     widget.adapter.setSinceCutoff(state.sinceCutoff);
     widget.adapter.setDownloadedDives(
-      state.downloadedDives,
+      dives,
       interrupted: interrupted,
       deliversOldestFirst: deliversOldestFirst,
     );
@@ -626,7 +657,7 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     // exactly what makes it worth remembering for next time. Returning early
     // here used to strand a working computer as unknown whenever the diver's
     // first download had nothing new on it (issue #865).
-    final hasDives = state.downloadedDives.isNotEmpty;
+    final hasDives = dives.isNotEmpty;
     if (!hasDives && mounted) {
       setState(() => _noDives = true);
     }

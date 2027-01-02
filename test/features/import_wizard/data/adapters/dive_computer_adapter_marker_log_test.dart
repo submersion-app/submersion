@@ -64,13 +64,15 @@ void main() {
     when(computers.updateLastFingerprint(any, any)).thenAnswer((_) async {});
   });
 
-  DiveComputerAdapter adapter() => DiveComputerAdapter(
-    importService: importService,
-    computerRepository: computers,
-    diveRepository: MockDiveRepository(),
-    consolidationService: MockDiveConsolidationService(),
-    diverId: 'diver-1',
-  );
+  DiveComputerAdapter adapter({bool forceFullDownload = false}) =>
+      DiveComputerAdapter(
+        forceFullDownload: forceFullDownload,
+        importService: importService,
+        computerRepository: computers,
+        diveRepository: MockDiveRepository(),
+        consolidationService: MockDiveConsolidationService(),
+        diverId: 'diver-1',
+      );
 
   List<String> captureFingerprintLines() {
     final lines = <String>[];
@@ -166,6 +168,59 @@ void main() {
           '1a0c010e27); the download was interrupted before older dives '
           'arrived',
     ]);
+  });
+
+  // Issue #6420: a re-import can be limited to a date.
+  group('a re-import from a date', () {
+    test('leaves the saved marker alone', () async {
+      final lines = captureFingerprintLines();
+      final a = adapter(forceFullDownload: true)
+        ..setComputer(computer.copyWith(lastDiveFingerprint: '1a0c020a28'))
+        ..setSinceCutoff(DateTime.utc(2026, 11, 1))
+        ..setDownloadedDives(dives);
+
+      await importSkippingAll(a);
+
+      verifyNever(computers.updateLastFingerprint(any, any));
+      expect(lines, [
+        'Fingerprint: no new marker saved on computer b48670d3 (it holds '
+            '1a0c020a28); a re-import from a date leaves it alone',
+      ]);
+    });
+
+    test('saves the newest when there is no marker yet', () async {
+      final a = adapter(forceFullDownload: true)
+        ..setComputer(computer)
+        ..setSinceCutoff(DateTime.utc(2026, 12, 1))
+        ..setDownloadedDives(dives);
+
+      await importSkippingAll(a);
+
+      verify(computers.updateLastFingerprint('b48670d3', '1a0c101131'));
+    });
+  });
+
+  test('a re-import of all dives moves the marker to the newest', () async {
+    final a = adapter(forceFullDownload: true)
+      ..setComputer(computer.copyWith(lastDiveFingerprint: '1a0c020a28'))
+      ..setDownloadedDives(dives);
+
+    await importSkippingAll(a);
+
+    verify(computers.updateLastFingerprint('b48670d3', '1a0c101131'));
+  });
+
+  // The computer can be recognised by its serial only after a first sync
+  // that used a cutoff; that is no re-import.
+  test('a first sync with a cutoff moves the marker', () async {
+    final a = adapter()
+      ..setComputer(computer.copyWith(lastDiveFingerprint: '1a0c010e27'))
+      ..setSinceCutoff(DateTime.utc(2026, 12, 1))
+      ..setDownloadedDives(dives);
+
+    await importSkippingAll(a);
+
+    verify(computers.updateLastFingerprint('b48670d3', '1a0c101131'));
   });
 
   test('names an empty saved marker', () async {
