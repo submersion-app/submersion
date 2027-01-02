@@ -133,7 +133,11 @@ ends as incomplete.
 
 ## 6. Post
 
-1. Build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file> --repo <REPO>`.
+1. Read the head commit of the PR: `gh api repos/<REPO>/pulls/<n> --jq .head.sha`.
+   If it differs from `head` in the result file: do not post and do not offer
+   the text for pasting; say so, offer a new review, go to step 7. If it cannot
+   be read, say that with the text in 5.
+   Then build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file> --repo <REPO>`.
    It reads the PR's diff and puts findings outside it into the review text,
    because GitHub refuses a review with a single comment outside the diff.
    It never includes pre-existing findings. Points already raised are only
@@ -147,9 +151,7 @@ ends as incomplete.
 2. It reports a PROBLEM (personal data, tool attribution, no full head SHA):
    do not send, and do not offer the text for pasting either. Show the
    problem; the user decides whether the finding is reworded or left out.
-3. Directly before sending, read the head commit again
-   (`gh api repos/<REPO>/pulls/<n> --jq .head.sha`). If it differs from `head` in
-   the result file: do not post, offer a new review, go to step 7. A review
+3. Directly before sending, compare the head commit once more as in 1. A review
    pinned to an old commit lands on code that has changed since.
 4. Send:
    `gh api repos/<REPO>/pulls/<n>/reviews --method POST --input <result_file without .json>.payload.json`

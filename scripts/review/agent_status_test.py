@@ -222,7 +222,9 @@ class ParseLogTest(unittest.TestCase):
         ):
             with self.subTest(command=command):
                 calls = self._then(command, output, error, "     1\t" + PATCH)
-                self.assertEqual(calls, ["Bash " + command, "READ A PATCH: Read x.diff"])
+                self.assertRegex(calls[0], r"^READ FROM A FILE \(.*\): Bash ")
+                self.assertTrue(status.fetched_diff(calls[0]))
+                self.assertEqual(calls[1], "READ A PATCH: Read x.diff")
                 self.assertTrue(status.fetched_diff(calls[0]))
                 for unread in ("", "could not find pull request diff: HTTP 406"):
                     calls = self._then(command, output, error, unread)
@@ -248,13 +250,30 @@ class ParseLogTest(unittest.TestCase):
             "gh pr diff 12 | tee --append x.diff",
         ):
             with self.subTest(command=command):
-                self.assertEqual(self._then(command, "", False, PATCH)[0], "Bash " + command)
+                self.assertEqual(self._then(command, "", False, PATCH)[0], "READ FROM A FILE (?): Bash " + command)
                 self.assertEqual(self._then(command, "", False, "")[0], "ONLY IN A FILE (?): Bash " + command)
 
     def test_a_saved_diff_beside_another_large_output(self):
         large = "<persisted-output>\nOutput too large (60KB). Full output saved to: /t/abc.txt\n\nPreview:\nint a;"
         command = "gh pr diff 12 > x.diff; cat lib/big.dart"
-        self.assertEqual(self._then(command, large, False, PATCH)[0], "Bash " + command)
+        self.assertEqual(self._then(command, large, False, PATCH)[0], "READ FROM A FILE (abc.txt, x.diff): Bash " + command)
+
+    def test_a_saved_diff_shown_only_as_a_preview(self):
+        large = "<persisted-output>\nOutput too large (60KB). Full output saved to: /t/abc.txt\n\nPreview:\n" + PATCH
+        steps = [("gh pr diff 12 > x.diff", ""), ("cat x.diff", large), ("cat /t/abc.txt", PATCH)]
+        for count, read in ((2, False), (3, True)):
+            with self.subTest(count=count):
+                entries = []
+                for number, (command, output) in enumerate(steps[:count]):
+                    call = assistant([("Bash", {"command": command})])
+                    call["message"]["content"][0]["id"] = "t%d" % number
+                    answer = {"type": "tool_result", "tool_use_id": "t%d" % number, "content": output}
+                    entries += [call, {"type": "user", "message": {"content": [answer]}}]
+                calls = status.parse_log(self._log(entries))[0]
+                self.assertEqual(status.diff_was_read([{"calls": calls}]), read)
+                # The same when another agent had saved the diff.
+                parent = [{"calls": ["ONLY IN A FILE (x.diff): Bash gh pr diff 12 > x.diff"]}]
+                self.assertEqual(status.diff_was_read([{"calls": calls[1:]}], parent), read)
 
     def test_a_search_is_recorded_with_its_path(self):
         path = self._log([assistant([("Grep", {"pattern": "^@@", "path": "/t/x.diff"})])])
@@ -425,6 +444,7 @@ class TreeTest(unittest.TestCase):
             "Bash git diff-tree -p a b",
             "Bash git show --format=format:%H abc123",
             "Bash git -P diff a...b",
+            'Bash git -C "$ROOT"/sub diff a...b',
             "Bash git format-patch --stdout a..b",
             "Bash git diff-index -p HEAD",
             "Bash gh pr -R o/n diff 5",
@@ -452,6 +472,12 @@ class TreeTest(unittest.TestCase):
         self.agents[4]["calls"] = ["READ A PATCH: Read x.diff"]
         self.assertTrue(status.tree(self.agents, "PR review 12")["diff_read"])
         self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
+        # Also when the review agent had looked into it, but not for a name
+        # the command does not tell.
+        self.agents[0]["calls"] = ["READ FROM A FILE (x.diff): Bash gh pr diff 12 > x.diff"]
+        self.assertTrue(status.tree(self.agents, "PR review 12")["diff_read"])
+        self.agents[0]["calls"] = ["ONLY IN A FILE (?): Bash gh pr diff 12 > $T/x-$N.diff"]
+        self.assertFalse(status.tree(self.agents, "PR review 12")["diff_read"])
         # What the review agent read itself says nothing about its reviewers.
         self.agents[0]["calls"], self.agents[4]["calls"] = ["Bash gh pr diff 12"], ["Bash ls"]
         self.assertFalse(status.tree(self.agents, "PR review 12")["diff_read"])
@@ -460,6 +486,8 @@ class TreeTest(unittest.TestCase):
         start = time.perf_counter()
         status.fetched_diff("Bash git" + ' -C "a"' * 2000 + " status")
         status.fetched_diff("Bash git" + ' -C ""' * 2000 + " -c -c")
+        status.fetched_diff("Bash git" + " -C a''b" * 2000 + " status")
+        status.fetched_diff("Bash git -C " + "a''" * 2000)
         self.assertLess(time.perf_counter() - start, 2)
 
     def test_newest_child_without_a_diff(self):

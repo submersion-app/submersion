@@ -46,7 +46,7 @@ ACTIVE_SECONDS = 120
 # Commands that print a patch. Global git options may come first (`git -C
 # <dir> diff`, `git --no-pager diff`); `git show-ref` is another command.
 GIT_COMMAND = re.compile(
-    r"\bgit(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"']\S*)|-c\s+[^\s-]\S*|--no-pager|-P|--git-dir=\S+|--work-tree=\S+))*"
+    r"\bgit(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"'])+|-c\s+[^\s-]\S*|--no-pager|-P|--git-dir=\S+|--work-tree=\S+))*"
     r"\s+(diff-tree|diff-index|diff|show|log|format-patch)(?![\w-])([^|\n]*)"
 )
 GH_DIFF = re.compile(r"\bgh\s+pr\s+(?:(?:-R|--repo)[\s=]\s*\S+\s+)*diff\b(?![^|\n]*--name-only)")
@@ -96,6 +96,9 @@ NO_PATCH = "NO PATCH: "
 NO_ANSWER = "NO ANSWER: "
 IN_FILE = "ONLY IN A FILE (%s): "
 SAVED = re.compile(r"^ONLY IN A FILE \((.*?)\): ")
+# The same, once a later call showed the patch from that file.
+READ_FILE = "READ FROM A FILE (%s): "
+HELD = re.compile(r"^(?:ONLY IN|READ FROM) A FILE \((.*?)\): ")
 # Another call whose output shows a patch, such as a Read of a saved diff.
 READ_PATCH = "READ A PATCH: "
 # The tool an agent calls to hand its result back; after it, the agent is done.
@@ -205,28 +208,40 @@ def saved_files(text, call):
     return names
 
 
-def opens(call, saved):
-    """Whether a call names a file of a call marked as saved."""
+def opens(call, saved, unclear=True):
+    """Whether a call names a file of a call marked as saved. A file whose name
+    is not known takes any call, unless `unclear` is off."""
     return any(
-        name == ANY_FILE or re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(name), call)
-        for name in SAVED.match(saved).group(1).split(", ")
+        unclear if name == ANY_FILE else re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(name), call)
+        for name in HELD.match(saved).group(1).split(", ")
     )
+
+
+def mark_opened(calls, opener):
+    """Mark the saved diffs as read that a call showed. One of them may itself
+    have opened another (`cat x.diff`, too large and saved again)."""
+    for index, call in enumerate(calls):
+        if SAVED.match(calls[index]) and opens(opener, call):
+            calls[index] = READ_FILE % SAVED.match(call).group(1) + SAVED.sub("", call)
+            mark_opened(calls, calls[index])
 
 
 def mark_of(text, is_error, call):
     """The mark an answered call gets, or "" when nothing speaks against it."""
     wanted = diff_commands(call)
+    shows_patch = bool(PATCH.search(text))
     # Of a large output the log shows only the start; the rest is in a file.
-    if wanted and PATCH.search(text) and not SHORTENED.search(text):
-        return ""
-    names = saved_files(text, call) if wanted else []
+    shortened = bool(SHORTENED.search(text))
+    names = saved_files(text, call) if wanted or (shortened and shows_patch) else []
+    if wanted and shows_patch and not shortened:
+        return READ_FILE % ", ".join(names) if names else ""
     if names:
         return IN_FILE % ", ".join(names)
     if is_error:
         return FAILED
     if wanted:
         return NO_PATCH
-    return READ_PATCH if PATCH.search(text) else ""
+    return READ_PATCH if shows_patch else ""
 
 
 def fetched_diff(call):
@@ -277,11 +292,8 @@ def parse_log(path):
                     index = call_by_id.pop(block.get("tool_use_id"), None)
                     if index is not None:
                         text = result_text(block.get("content"))
-                        if PATCH.search(text):  # a diff saved before is read now
-                            opened = calls[index]
-                            calls = [
-                                SAVED.sub("", c) if SAVED.match(c) and opens(opened, c) else c for c in calls
-                            ]
+                        if PATCH.search(text) and not SHORTENED.search(text):
+                            mark_opened(calls, calls[index])  # a diff saved before is read now
                         calls[index] = mark_of(text, block.get("is_error"), calls[index]) + calls[index]
             if entry.get("type") != "assistant" or not isinstance(content, list):
                 continue
@@ -419,11 +431,21 @@ def subtree(agents, root):
 def diff_was_read(agents, saved_by=()):
     """Whether one of the agents saw the diff. One may save it and leave the
     reading to its sub-agents, so a saved diff counts when any of them opened
-    it. `saved_by` are agents that only saved one, such as the review agent."""
+    it. `saved_by` are agents that only saved one, such as the review agent;
+    their files count by name only, or any patch would pass for the diff."""
+
+    def held(group):
+        return [call for a in group for call in a["calls"] if HELD.match(call) and diff_commands(call)]
+
     calls = [call for a in agents for call in a["calls"]]
-    saved = [call for a in list(agents) + list(saved_by) for call in a["calls"] if SAVED.match(call)]
+    own, others = held(agents), held(saved_by)
     return any(
-        fetched_diff(call) or (call.startswith(READ_PATCH) and any(opens(call, s) for s in saved)) for call in calls
+        fetched_diff(call)
+        or (
+            (call.startswith(READ_PATCH) or (HELD.match(call) and not SAVED.match(call)))
+            and (any(opens(call, s) for s in own) or any(opens(call, s, unclear=False) for s in others))
+        )
+        for call in calls
     )
 
 

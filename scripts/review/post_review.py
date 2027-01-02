@@ -70,14 +70,15 @@ FORBIDDEN_NAMES = re.compile(
 # `file:///home/x`), in either slash style and without anything after the
 # name, except CI's /home/runner/. Windows network paths (`\\server\share\x`)
 # cover a checkout inside WSL. An image for a pixel density (`icon@2x.png`) and
-# a Git remote (`git@host:x`) are no address. After a placeholder or a glob
+# a Git remote (`git@host:x`) are no address. An address is one even after
+# defuse_mentions() has put its second half into a code span. After a placeholder or a glob
 # (`<feature>/data/models`, `**/data/models`) a path is a relative one; only a
 # home folder counts even there.
 FORBIDDEN_PERSONAL = re.compile(
-    r"((?<![\w])[A-Za-z]:(?:/|\\(?![dwsbDWSB](?![\w-])))[^\s`]*|"
+    r"((?<![\w])[A-Za-z]:(?:/|\\(?![dwsbDWSB](?![\w\\/-])))[^\s`]*|"
     r"(?<![\w.~-])(?:/mnt|/cygdrive)?(?:/[A-Za-z])?[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
     r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
-    r"\b(?!git@)[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
+    r"\b(?!git@)[\w.+-]+`?@(?!\d(?:\.\d)?x\.)[\w-]+`?\.[A-Za-z]{2,}\b)"
 )
 FORBIDDEN_FOLDER = re.compile(
     r"(?:(?<![\w.:/~}*-])|(?<=file://)|(?<=\w:))/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)"
@@ -86,7 +87,8 @@ FORBIDDEN_FOLDER = re.compile(
 PLACEHOLDER = re.compile(r"<(?!(?:b|i|a|p|em|strong|code|pre|kbd|li|td|th|sub|sup|summary|details|br|div|span)>)[\w -]+>(?=/)")
 # A bare @name would notify a GitHub user; Dart annotations look the same.
 # Wrapping it in a code span keeps the text and notifies nobody. The
-# lookbehind leaves e-mail addresses alone (`+@x` in a diff is a mention), the lookahead a pixel density (@2x).
+# lookbehind leaves e-mail addresses alone (`+@x` in a diff is a mention),
+# the lookahead a pixel density (@2x).
 MENTION = re.compile(r"(?<!\w)@(?!\d(?:\.\d)?x\b)([A-Za-z0-9][\w-]*)")
 # A fenced block, or an inline span between two equally long runs of backticks.
 # An inline span ends with its block, so a stray backtick protects nothing
@@ -285,7 +287,8 @@ def problems(texts):
         checks = [(FORBIDDEN_NAMES, text), (FORBIDDEN_PERSONAL, text), (FORBIDDEN_FOLDER, relative)]
         decoded = urllib.parse.unquote(text)  # file:///c%3A/Users/...
         if decoded != text:
-            checks += [(FORBIDDEN_NAMES, decoded), (FORBIDDEN_PERSONAL, decoded)]
+            relative = PLACEHOLDER.sub("{}", decoded)
+            checks += [(FORBIDDEN_NAMES, decoded), (FORBIDDEN_PERSONAL, decoded), (FORBIDDEN_FOLDER, relative)]
         for pattern, checked in checks:
             for match in pattern.finditer(checked):
                 found.append("forbidden text %r in: %s" % (match.group(0), text[:60]))

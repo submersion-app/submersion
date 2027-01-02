@@ -178,7 +178,7 @@ otherwise its evidence is the main run's and does not count. What counts:
 
 - `diff_read: true`: the diff was fetched there (`gh pr diff`, `git diff`, ...)
   and its text shows up in the log, printed at once or read from a file later, also by one of its sub-agents
-  (`READ A PATCH:`).
+  (`READ A PATCH:`, `READ FROM A FILE (<name>):`).
   A call marked `FAILED:` brought an error, `NO PATCH:` printed no diff,
   `NO ANSWER:` never finished and `ONLY IN A FILE (<name>):` saved a diff nobody opened;
   none of them counts.
