@@ -2652,6 +2652,7 @@
   "buoyancy_minDitchable": "Min. abwerfbares Blei",
   "trim_card_caption": "Für den Check am Sicherheitsstopp, mit dem dann verbleibenden Gas. Die Neigung zeigt den Zug, keinen Winkel.",
   "trim_card_openCalculator": "Trimm prüfen",
+  "trim_card_leadNote": "Blei: {note}",
   "trim_calculator_changeDive": "Tauchgang wechseln",
   "trim_calculator_pickDive": "Tauchgang wählen",
   "trim_calculator_searchDives": "Tauchgänge suchen",

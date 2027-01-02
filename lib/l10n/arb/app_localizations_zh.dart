@@ -25137,6 +25137,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_card_openCalculator => '检查纵倾';
 
   @override
+  String trim_card_leadNote(String note) {
+    return '配重：$note';
+  }
+
+  @override
   String get trim_calculator_changeDive => '更换潜水';
 
   @override

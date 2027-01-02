@@ -41341,6 +41341,12 @@ abstract class AppLocalizations {
   /// **'Check trim'**
   String get trim_card_openCalculator;
 
+  /// On a dive's trim tile, what the log lacks about its lead; note is trim_chip_note or buoyancy_leadNotRecorded
+  ///
+  /// In en, this message translates to:
+  /// **'Lead: {note}'**
+  String trim_card_leadNote(String note);
+
   /// No description provided for @trim_calculator_changeDive.
   ///
   /// In en, this message translates to:

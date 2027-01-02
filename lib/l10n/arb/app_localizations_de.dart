@@ -26500,6 +26500,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_card_openCalculator => 'Trimm prüfen';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'Blei: $note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'Tauchgang wechseln';
 
   @override

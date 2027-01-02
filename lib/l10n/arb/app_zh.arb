@@ -2690,6 +2690,7 @@
   "buoyancy_minDitchable": "最小可抛弃配重",
   "trim_card_caption": "用于安全停留时的检查，按当时剩余的气体计算。倾斜表示受力，而非角度。",
   "trim_card_openCalculator": "检查纵倾",
+  "trim_card_leadNote": "配重：{note}",
   "trim_calculator_changeDive": "更换潜水",
   "trim_calculator_pickDive": "选择一次潜水",
   "trim_calculator_searchDives": "搜索潜水",

@@ -12274,6 +12274,7 @@
   "buoyancy_minDitchable": "Min. ledobható ólom",
   "trim_card_caption": "A biztonsági megállónál végzett ellenőrzéshez, az akkor megmaradt gázzal. A dőlés a húzóerőt szemlélteti, nem egy szöget.",
   "trim_card_openCalculator": "Trimm ellenőrzése",
+  "trim_card_leadNote": "Ólom: {note}",
   "trim_calculator_changeDive": "Merülés váltása",
   "trim_calculator_pickDive": "Válassz merülést",
   "trim_calculator_searchDives": "Merülések keresése",

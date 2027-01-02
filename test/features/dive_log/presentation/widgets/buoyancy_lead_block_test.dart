@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/presentation/providers/buoyancy_his
 import 'package:submersion/features/dive_log/presentation/widgets/buoyancy_lead_block.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
 
 import 'buoyancy_outcome_fixture.dart';
 
@@ -33,6 +34,8 @@ Future<void> _pump(
   List<BuoyancyHistoryEntry> history = const [],
   double width = 800,
   AppSettings settings = const AppSettings(),
+  Locale locale = const Locale('en'),
+  double textScale = 1,
 }) async {
   await tester.binding.setSurfaceSize(Size(width, 800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -42,9 +45,15 @@ Future<void> _pump(
         buoyancyHistoryProvider('d1').overrideWith((ref) async => history),
       ],
       child: MaterialApp(
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: Scaffold(
           body: SingleChildScrollView(
             child: BuoyancyLeadBlock(
@@ -148,5 +157,26 @@ void main() {
   testWidgets('a narrow card does not overflow', (tester) async {
     await _pump(tester, buoyancyOutcome(), history: _history, width: 300);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the verdict chip goes under the title when the row is too '
+      'narrow for both (#5976)', (tester) async {
+    // The width of the dive card's content on a 320 px phone, with large
+    // text, in German, whose title and chip are both long.
+    await _pump(
+      tester,
+      buoyancyOutcome(verdictNet: 1.8),
+      width: 248,
+      locale: const Locale('de'),
+      textScale: 2,
+    );
+
+    expect(tester.takeException(), isNull);
+    final de = AppLocalizationsDe();
+    final title = tester.getRect(find.text(de.buoyancy_leadTitle));
+    final chip = tester.getRect(
+      find.text(de.diveLog_edit_weightFeedback_under),
+    );
+    expect(chip.top, greaterThanOrEqualTo(title.bottom));
   });
 }

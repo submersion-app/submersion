@@ -27025,6 +27025,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_card_openCalculator => 'تحقق من التوازن';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'الرصاص: $note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'تغيير الغطسة';
 
   @override

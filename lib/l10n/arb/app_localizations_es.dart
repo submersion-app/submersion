@@ -26526,6 +26526,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_card_openCalculator => 'Comprobar trimado';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'Lastre: $note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'Cambiar inmersión';
 
   @override

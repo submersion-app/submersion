@@ -7449,6 +7449,7 @@
   "buoyancy_minDitchable": "משקל מזערי הניתן להשלכה",
   "trim_card_caption": "לבדיקה בעצירת הבטיחות, עם הגז שנותר אז. ההטיה ממחישה את המשיכה, לא זווית.",
   "trim_card_openCalculator": "בדוק איזון",
+  "trim_card_leadNote": "משקולות: {note}",
   "trim_calculator_changeDive": "החלף צלילה",
   "trim_calculator_pickDive": "בחר צלילה",
   "trim_calculator_searchDives": "חפש צלילות",

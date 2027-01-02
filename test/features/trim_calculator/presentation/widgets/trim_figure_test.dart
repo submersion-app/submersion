@@ -78,6 +78,7 @@ void main() {
     UnitFormatter units = metric,
     TrimPose pose = TrimPose.standard,
     bool showAllChips = false,
+    bool showChips = true,
     double width = 400,
     Brightness brightness = Brightness.light,
   }) async {
@@ -96,6 +97,7 @@ void main() {
               result: s.trimIn(pose),
               units: units,
               showAllChips: showAllChips,
+              showChips: showChips,
             ),
           ),
         ),
@@ -122,6 +124,21 @@ void main() {
     final texts = chipTexts(tester);
     expect(texts, contains('Integrated Weights 4.0 kg L'));
     expect(texts, contains('Top pocket 2.0 kg'));
+  });
+
+  testWidgets('without chips, no lead is labelled and nothing is reserved '
+      'above or below the figure (#5976)', (tester) async {
+    final s = scene([
+      lead('a', 4, TrimSpot.hipPockets, type: WeightType.integrated),
+      lead('b', 2, TrimSpot.trimPockets, label: 'Top pocket'),
+    ]);
+    await pump(tester, s, showChips: false);
+
+    expect(painterOf(tester).chips, isEmpty);
+    expect(
+      tester.getSize(find.byType(TrimFigure)).height,
+      closeTo(400 / TrimFigureGeometry.aspect, 0.01),
+    );
   });
 
   testWidgets('a weightless element never reads as minus zero', (tester) async {

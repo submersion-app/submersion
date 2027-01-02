@@ -7601,6 +7601,7 @@
   "buoyancy_minDitchable": "最小投棄可能ウェイト",
   "trim_card_caption": "安全停止でのチェック用で、その時点の残りガスでの状態です。傾きは引く力を表すもので、角度ではありません。",
   "trim_card_openCalculator": "トリムを確認",
+  "trim_card_leadNote": "ウェイト：{note}",
   "trim_calculator_changeDive": "ダイブを変更",
   "trim_calculator_pickDive": "ダイブを選択",
   "trim_calculator_searchDives": "ダイブを検索",

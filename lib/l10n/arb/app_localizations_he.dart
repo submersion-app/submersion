@@ -25969,6 +25969,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_card_openCalculator => 'בדוק איזון';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'משקולות: $note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'החלף צלילה';
 
   @override

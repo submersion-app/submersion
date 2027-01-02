@@ -26426,6 +26426,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_card_openCalculator => 'Trimm ellenőrzése';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'Ólom: $note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'Merülés váltása';
 
   @override
