@@ -24750,13 +24750,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String safetyReview_rapidAscent_title(String rate, String duration) {
-    return '上升速度超过 $rate,持续 $duration';
+  String safetyReview_rapidAscent_title(
+    String rate,
+    String limit,
+    String duration,
+  ) {
+    return '上升速度最高达 $rate,超过 $limit 的时间持续 $duration';
   }
 
   @override
   String safetyReview_missedDecoStop_title(String excess, String duration) {
-    return '深度高于所需停留天花板 $excess,持续 $duration';
+    return '深度高于所需停留天花板最多 $excess,持续 $duration';
   }
 
   @override

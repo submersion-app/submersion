@@ -13917,10 +13917,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "上升速度超过 {rate},持续 {duration}",
+  "safetyReview_rapidAscent_title": "上升速度最高达 {rate},超过 {limit} 的时间持续 {duration}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -13928,7 +13931,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "深度高于所需停留天花板 {excess},持续 {duration}",
+  "safetyReview_missedDecoStop_title": "深度高于所需停留天花板最多 {excess},持续 {duration}",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

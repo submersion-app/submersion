@@ -25108,13 +25108,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String safetyReview_rapidAscent_title(String rate, String duration) {
-    return '浮上速度が$durationにわたり$rateを超えました';
+  String safetyReview_rapidAscent_title(
+    String rate,
+    String limit,
+    String duration,
+  ) {
+    return '浮上速度は最大$rateに達し、$durationにわたり$limitを超えました';
   }
 
   @override
   String safetyReview_missedDecoStop_title(String excess, String duration) {
-    return '$durationにわたり、必要な停止シーリングより$excess浅い水深にいました';
+    return '$durationにわたり、必要な停止シーリングより最大$excess浅い水深にいました';
   }
 
   @override

@@ -13917,10 +13917,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "העלייה חרגה מ-{rate} למשך {duration}",
+  "safetyReview_rapidAscent_title": "העלייה הגיעה לשיא של {rate} וחרגה מ-{limit} למשך {duration}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -13928,7 +13931,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "העומק היה {excess} מעל תקרת העצירה הנדרשת למשך {duration}",
+  "safetyReview_missedDecoStop_title": "העומק היה עד {excess} מעל תקרת העצירה הנדרשת למשך {duration}",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

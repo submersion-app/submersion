@@ -40768,13 +40768,17 @@ abstract class AppLocalizations {
   /// No description provided for @safetyReview_rapidAscent_title.
   ///
   /// In en, this message translates to:
-  /// **'Ascent exceeded {rate} for {duration}'**
-  String safetyReview_rapidAscent_title(String rate, String duration);
+  /// **'Ascent peaked at {rate} and stayed above {limit} for {duration}'**
+  String safetyReview_rapidAscent_title(
+    String rate,
+    String limit,
+    String duration,
+  );
 
   /// No description provided for @safetyReview_missedDecoStop_title.
   ///
   /// In en, this message translates to:
-  /// **'Depth was {excess} above the required stop ceiling for {duration}'**
+  /// **'Depth was up to {excess} above the required stop ceiling for {duration}'**
   String safetyReview_missedDecoStop_title(String excess, String duration);
 
   /// No description provided for @safetyReview_omittedSafetyStop_title.

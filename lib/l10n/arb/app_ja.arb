@@ -7358,10 +7358,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "浮上速度が{duration}にわたり{rate}を超えました",
+  "safetyReview_rapidAscent_title": "浮上速度は最大{rate}に達し、{duration}にわたり{limit}を超えました",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -7369,7 +7372,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "{duration}にわたり、必要な停止シーリングより{excess}浅い水深にいました",
+  "safetyReview_missedDecoStop_title": "{duration}にわたり、必要な停止シーリングより最大{excess}浅い水深にいました",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

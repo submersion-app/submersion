@@ -58,7 +58,7 @@ void main() {
 
   testWidgets('renders a rapid ascent finding', (tester) async {
     await pump(tester, reviewWith([rapidAscent()]));
-    expect(find.textContaining('Ascent exceeded'), findsOneWidget);
+    expect(find.textContaining('Ascent peaked'), findsOneWidget);
   });
 
   testWidgets('renders a neutral placeholder when value is null', (
@@ -82,8 +82,8 @@ void main() {
     );
     // A missing number must not read as a fabricated "0"; it shows "--" while
     // still preserving the known duration.
-    expect(find.textContaining('Ascent exceeded --'), findsOneWidget);
-    expect(find.textContaining('exceeded 0'), findsNothing);
+    expect(find.textContaining('Ascent peaked at --'), findsOneWidget);
+    expect(find.textContaining('peaked at 0'), findsNothing);
   });
 
   testWidgets('renders nothing when there are no findings', (tester) async {
@@ -93,7 +93,7 @@ void main() {
 
   testWidgets('dismissed findings are hidden behind a toggle', (tester) async {
     await pump(tester, reviewWith([rapidAscent(dismissedAt: now)]));
-    expect(find.textContaining('Ascent exceeded'), findsNothing);
+    expect(find.textContaining('Ascent peaked'), findsNothing);
     expect(find.textContaining('dismissed'), findsOneWidget);
   });
 
@@ -177,7 +177,7 @@ void main() {
       ]),
     );
     // Active finding shows; dismissed one hidden behind the toggle.
-    expect(find.textContaining('Ascent exceeded'), findsOneWidget);
+    expect(find.textContaining('Ascent peaked'), findsOneWidget);
     expect(find.byType(ListTile), findsOneWidget);
 
     await tester.tap(find.textContaining('dismissed'));
@@ -341,10 +341,10 @@ void main() {
       await pumpSelectable(tester, reviewWith([rapidAscent()]));
 
       await tester.scrollUntilVisible(
-        find.textContaining('Ascent exceeded'),
+        find.textContaining('Ascent peaked'),
         400,
       );
-      await tester.tap(find.textContaining('Ascent exceeded'));
+      await tester.tap(find.textContaining('Ascent peaked'));
       await tester.pumpAndSettle();
 
       final selected = containerOf(
@@ -363,10 +363,10 @@ void main() {
       ).read(selectedProfileSpeciesProvider('dive-1').notifier).state = 'shark';
 
       await tester.scrollUntilVisible(
-        find.textContaining('Ascent exceeded'),
+        find.textContaining('Ascent peaked'),
         400,
       );
-      await tester.tap(find.textContaining('Ascent exceeded'));
+      await tester.tap(find.textContaining('Ascent peaked'));
       await tester.pumpAndSettle();
 
       expect(
@@ -381,18 +381,18 @@ void main() {
       await pumpSelectable(tester, reviewWith([rapidAscent()]));
 
       await tester.scrollUntilVisible(
-        find.textContaining('Ascent exceeded'),
+        find.textContaining('Ascent peaked'),
         400,
       );
-      await tester.tap(find.textContaining('Ascent exceeded'));
+      await tester.tap(find.textContaining('Ascent peaked'));
       await tester.pumpAndSettle();
       // Selecting scrolled the view back to the top; scroll down again to
       // reach the tile for the second tap.
       await tester.scrollUntilVisible(
-        find.textContaining('Ascent exceeded'),
+        find.textContaining('Ascent peaked'),
         400,
       );
-      await tester.tap(find.textContaining('Ascent exceeded'));
+      await tester.tap(find.textContaining('Ascent peaked'));
       await tester.pumpAndSettle();
 
       expect(
@@ -410,10 +410,10 @@ void main() {
       );
 
       await tester.scrollUntilVisible(
-        find.textContaining('Ascent exceeded'),
+        find.textContaining('Ascent peaked'),
         400,
       );
-      await tester.tap(find.textContaining('Ascent exceeded'));
+      await tester.tap(find.textContaining('Ascent peaked'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.textContaining('ceiling'), 400);
       await tester.tap(find.textContaining('ceiling'));
@@ -438,7 +438,7 @@ void main() {
 
       controller.jumpTo(controller.position.maxScrollExtent);
       await tester.pump();
-      await tester.tap(find.textContaining('Ascent exceeded'));
+      await tester.tap(find.textContaining('Ascent peaked'));
       await tester.pumpAndSettle();
 
       expect(controller.offset, 0);
@@ -450,10 +450,10 @@ void main() {
       await pumpSelectable(tester, reviewWith([rapidAscent()]));
 
       await tester.scrollUntilVisible(
-        find.textContaining('Ascent exceeded'),
+        find.textContaining('Ascent peaked'),
         400,
       );
-      await tester.tap(find.textContaining('Ascent exceeded'));
+      await tester.tap(find.textContaining('Ascent peaked'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.byIcon(Icons.close), 400);
       await tester.tap(find.byIcon(Icons.close));
@@ -606,7 +606,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.textContaining('Ascent exceeded'));
+      await tester.tap(find.textContaining('Ascent peaked'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SafetyReviewSection)),

@@ -26014,13 +26014,17 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String safetyReview_rapidAscent_title(String rate, String duration) {
-    return 'A felemelkedés $duration ideig meghaladta a(z) $rate értéket';
+  String safetyReview_rapidAscent_title(
+    String rate,
+    String limit,
+    String duration,
+  ) {
+    return 'A felemelkedés csúcsértéke $rate volt, és $duration ideig meghaladta a(z) $limit értéket';
   }
 
   @override
   String safetyReview_missedDecoStop_title(String excess, String duration) {
-    return 'A mélység $duration ideig $excess értékkel az előírt megállási plafon felett volt';
+    return 'A mélység $duration ideig legfeljebb $excess értékkel az előírt megállási plafon felett volt';
   }
 
   @override

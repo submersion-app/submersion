@@ -13917,10 +13917,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "A felemelkedés {duration} ideig meghaladta a(z) {rate} értéket",
+  "safetyReview_rapidAscent_title": "A felemelkedés csúcsértéke {rate} volt, és {duration} ideig meghaladta a(z) {limit} értéket",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -13928,7 +13931,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "A mélység {duration} ideig {excess} értékkel az előírt megállási plafon felett volt",
+  "safetyReview_missedDecoStop_title": "A mélység {duration} ideig legfeljebb {excess} értékkel az előírt megállási plafon felett volt",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

@@ -82,7 +82,7 @@ void main() {
 
   testWidgets('locked: no dismiss, no restore, no Dismiss all', (tester) async {
     await pump(tester);
-    expect(find.textContaining('Ascent exceeded'), findsOneWidget);
+    expect(find.textContaining('Ascent peaked'), findsOneWidget);
     expect(find.byTooltip('Dismiss'), findsNothing);
     expect(find.text('Dismiss all'), findsNothing);
   });
@@ -96,7 +96,7 @@ void main() {
 
     expect(c2.session!.changedCardIds, {'safetyReview'});
     expect(sittingDismissals(c2.session!), {'f1': true});
-    expect(find.textContaining('Ascent exceeded'), findsNothing);
+    expect(find.textContaining('Ascent peaked'), findsNothing);
   });
 
   testWidgets("closed in a sitting: read only, with the sitting's "
@@ -105,7 +105,7 @@ void main() {
     setFindingDismissed(c.session!, rapid, dismissed: true);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Ascent exceeded'), findsNothing);
+    expect(find.textContaining('Ascent peaked'), findsNothing);
     expect(find.text('Dismiss all'), findsNothing);
     expect(find.text('Restore all'), findsNothing);
   });
@@ -119,7 +119,7 @@ void main() {
     await tester.tap(find.text('Show 1 dismissed'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Ascent exceeded'), findsOneWidget);
+    expect(find.textContaining('Ascent peaked'), findsOneWidget);
     expect(find.byTooltip('Restore'), findsNothing);
   });
 }

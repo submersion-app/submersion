@@ -13917,10 +13917,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "La remontée a dépassé {rate} pendant {duration}",
+  "safetyReview_rapidAscent_title": "La remontée a culminé à {rate} et a dépassé {limit} pendant {duration}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -13928,7 +13931,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "La profondeur est restée {excess} au-dessus du plafond de palier requis pendant {duration}",
+  "safetyReview_missedDecoStop_title": "La profondeur s'est trouvée jusqu'à {excess} au-dessus du plafond de palier requis pendant {duration}",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

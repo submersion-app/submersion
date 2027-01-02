@@ -14094,10 +14094,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "Aufstieg überschritt {rate} für {duration}",
+  "safetyReview_rapidAscent_title": "Aufstieg erreichte in der Spitze {rate} und lag {duration} über {limit}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -14105,7 +14108,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "Tiefe lag für {duration} {excess} über dem erforderlichen Deko-Ceiling",
+  "safetyReview_missedDecoStop_title": "Tiefe lag für {duration} bis zu {excess} über dem erforderlichen Deko-Ceiling",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {
