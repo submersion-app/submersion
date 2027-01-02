@@ -51,6 +51,7 @@ void runDiverGuardCases<T>(
   required T Function(String diverId) fixture,
   required Set<String> Function(T data) sitesOf,
   Future<String> Function(MapTestSeed seed, String diver, double? depth)? add,
+  List<Object> overrides = const [],
 }) {
   group(name, () {
     late MapTestSeed seed;
@@ -76,7 +77,7 @@ void runDiverGuardCases<T>(
       final deep = await diveFor(me, depth: 30);
       final shallow = await diveFor(me, depth: 10);
       await diveFor(other, depth: 30);
-      final container = await ringContainer(me);
+      final container = await ringContainer(me, overrides);
       final sub = container.listen(shown, (_, _) {});
       addTearDown(sub.close);
       String sites() {
@@ -98,7 +99,7 @@ void runDiverGuardCases<T>(
       final b = await seed.diver(name: 'B');
       final siteA = await diveFor(a);
       final siteB = await diveFor(b);
-      final container = await ringContainer(a);
+      final container = await ringContainer(a, overrides);
       final sub = container.listen(shown, (_, _) {});
       addTearDown(sub.close);
       String? sites() {
@@ -128,6 +129,7 @@ void runDiverGuardCases<T>(
       }
 
       final container = await ringContainer(a, [
+        ...overrides,
         if (raw != null)
           raw.overrideWith((ref) => read(ref.watch(currentDiverIdProvider)))
         else

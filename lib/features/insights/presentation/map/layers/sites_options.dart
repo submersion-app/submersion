@@ -5,6 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_option_rows.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_compare_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -29,6 +30,8 @@ class SitesOptions extends ConsumerWidget {
     bool empty(AsyncValue<List<Object?>> list) => list.value?.isEmpty ?? false;
     final noGear = empty(ref.watch(siteMapGearItemsProvider));
     final noFields = empty(ref.watch(siteMapCustomFieldKeysProvider));
+    final noGroups = empty(ref.watch(siteMapCompareGroupsProvider));
+    final comparing = color is SiteMapColorCompare;
     // An existence check, not the money itself: the options panel is open
     // on every desktop map, whatever the diver colors by.
     final noMoney = ref.watch(siteMapHasMoneyProvider).value == false;
@@ -44,6 +47,7 @@ class SitesOptions extends ConsumerWidget {
       SiteMapColorCategory(category: SiteMapCategory.customField)
           when noFields =>
         l10n.insights_map_reason_noFields,
+      SiteMapColorCompare() when noGroups => l10n.insights_map_reason_noGroup,
       _ => null,
     };
 
@@ -58,6 +62,8 @@ class SitesOptions extends ConsumerWidget {
       (null, l10n.insights_map_color_categories),
       for (final c in SiteMapCategory.values)
         (SiteMapColorCategory(c), siteMapCategoryLabel(c, l10n)),
+      (null, l10n.insights_map_color_compareHeading),
+      (const SiteMapColorCompare(), l10n.insights_map_color_compare),
     ];
 
     return Padding(
@@ -81,7 +87,10 @@ class SitesOptions extends ConsumerWidget {
               // reason on a second line.
               itemHeight: null,
               style: textTheme.bodyMedium,
-              value: size,
+              // Two groups compared are sized by the dives of either, so the
+              // choice waits, shown as what the bubbles are, until then.
+              value: comparing ? null : size,
+              disabledHint: _closed(l10n.insights_map_size_eitherGroup),
               selectedItemBuilder: (context) => [
                 for (final (_, label) in sizes) _closed(label),
               ],
@@ -89,10 +98,12 @@ class SitesOptions extends ConsumerWidget {
                 for (final (s, label) in sizes)
                   _item(s, label, sizeReason(s), theme),
               ],
-              onChanged: (s) {
-                if (s == null) return;
-                ref.read(siteMapSizeByProvider.notifier).state = s;
-              },
+              onChanged: comparing
+                  ? null
+                  : (s) {
+                      if (s == null) return;
+                      ref.read(siteMapSizeByProvider.notifier).state = s;
+                    },
             ),
           ),
           sitesOptionField(

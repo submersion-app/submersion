@@ -4,10 +4,12 @@ import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
+import 'package:submersion/features/insights/domain/map/map_compare.dart';
 import 'package:submersion/features/insights/domain/map/site_map_money.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/providers/dive_spending_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_compare_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
@@ -282,10 +284,11 @@ AsyncValue<List<SiteMapAggregate>> _sitesWithExtras(
   final base = ref.watch(
     pick(siteMapAggregatesProvider, siteMapTrackAggregatesProvider),
   );
-  final needs = _needs(
-    ref.watch(siteMapSizeByProvider),
-    ref.watch(siteMapColorByProvider),
-  );
+  final color = ref.watch(siteMapColorByProvider);
+  if (color is SiteMapColorCompare) {
+    return _comparedSites(base, ref.watch(siteMapCompareProvider(scope)));
+  }
+  final needs = _needs(ref.watch(siteMapSizeByProvider), color);
   final species = needs.species
       ? ref.watch(pick(siteMapSpeciesProvider, siteMapTrackSpeciesProvider))
       : null;
@@ -360,5 +363,51 @@ AsyncValue<List<SiteMapAggregate>> _sitesWithExtras(
               : yearsBySite[s.siteId]?.prior ?? 0,
         ),
       ),
+  ]);
+}
+
+/// The sites of both groups compared: the first group's with their values,
+/// then those only the second has dived, which have no dives of the first.
+/// With no group to compare with, the first group's alone, uncompared.
+AsyncValue<List<SiteMapAggregate>> _comparedSites(
+  AsyncValue<List<SiteMapAggregate>> base,
+  AsyncValue<List<SiteCompareRow>?> compare,
+) {
+  for (final part in <AsyncValue<Object?>>[base, compare]) {
+    if (part case AsyncError(
+      :final error,
+      :final stackTrace,
+    ) when !part.hasValue) {
+      return AsyncError(error, stackTrace);
+    }
+  }
+  if (!base.hasValue || !compare.hasValue) return const AsyncLoading();
+  final sites = base.requireValue;
+  final rows = compare.requireValue;
+  if (rows == null) return AsyncData(sites);
+  final counts = {for (final r in rows) r.siteId: r.counts};
+  final first = {for (final s in sites) s.siteId};
+  return AsyncData([
+    for (final s in sites)
+      SiteMapAggregate(
+        siteId: s.siteId,
+        name: s.name,
+        latitude: s.latitude,
+        longitude: s.longitude,
+        values: s.values.copyWith(compare: counts[s.siteId]),
+      ),
+    for (final r in rows)
+      if (!first.contains(r.siteId))
+        SiteMapAggregate(
+          siteId: r.siteId,
+          name: r.name,
+          latitude: r.latitude,
+          longitude: r.longitude,
+          values: SiteMapValues(
+            diveCount: 0,
+            runtimeSeconds: 0,
+            compare: r.counts,
+          ),
+        ),
   ]);
 }

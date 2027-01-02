@@ -107,3 +107,15 @@ final class SiteMapColorCategory extends SiteMapColorBy {
   @override
   int get hashCode => Object.hash(SiteMapColorCategory, category);
 }
+
+/// Bubbles sized by the dives of either of two groups and colored by which
+/// one leads at the site (issue #6431).
+final class SiteMapColorCompare extends SiteMapColorBy {
+  const SiteMapColorCompare();
+
+  @override
+  bool operator ==(Object other) => other is SiteMapColorCompare;
+
+  @override
+  int get hashCode => (SiteMapColorCompare).hashCode;
+}

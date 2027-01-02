@@ -47,4 +47,75 @@ extension InsightsRepositoryMapTime on InsightsRepository {
       rethrow;
     }
   }
+
+  /// Every site the map can draw that a dive of [first] or [second] is at,
+  /// with each group's dives there and those in both. The groups are views
+  /// of the same logbook: the diver and the statistics scope hold for both.
+  Future<List<SiteCompareRow>> getSiteMapCompare({
+    String? diverId,
+    required DiveFilterState first,
+    required DiveFilterState second,
+  }) async {
+    try {
+      final scope = _diveFilter(const DiveFilterState(), alias: 'd');
+      // A group with no filter is every dive.
+      ({String sql, List<Object?> params}) member(DiveFilterState filter) {
+        final ids = buildFilteredDiveIdSubquery(filter);
+        return ids.subquery.isEmpty
+            ? (sql: '1', params: const [])
+            : (sql: 'd.id IN (${ids.subquery})', params: ids.params);
+      }
+
+      final a = member(first);
+      final b = member(second);
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final rows = await _db
+          .customSelect(
+            '''
+        SELECT s.id AS site_id, s.name AS name,
+          s.latitude AS lat, s.longitude AS lon,
+          SUM(x.a) AS first, SUM(x.b) AS second, SUM(x.a AND x.b) AS both
+        FROM (
+          SELECT d.site_id AS site_id, (${a.sql}) AS a, (${b.sql}) AS b
+          FROM dives d
+          WHERE d.site_id IS NOT NULL $diverFilter ${scope.clause}
+        ) x
+        JOIN dive_sites s ON s.id = x.site_id
+        WHERE (x.a OR x.b) AND ${_siteOnMapSql('s')}
+        GROUP BY s.id
+        ''',
+            variables: [
+              for (final p in [
+                ...a.params,
+                ...b.params,
+                ?diverId,
+                ...scope.params,
+              ])
+                Variable(p),
+            ],
+          )
+          .get();
+      return [
+        for (final r in rows)
+          SiteCompareRow(
+            siteId: r.read<String>('site_id'),
+            name: r.read<String>('name'),
+            latitude: r.read<double>('lat'),
+            longitude: r.read<double>('lon'),
+            counts: SiteCompareCounts(
+              r.read<int>('first'),
+              r.read<int>('second'),
+              r.read<int>('both'),
+            ),
+          ),
+      ];
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to compare two groups by site',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
 }

@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/map_data_colors.dart';
+import 'package:submersion/features/insights/domain/map/map_compare.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
@@ -52,7 +53,7 @@ class SiteMapPaint {
   }) {
     final ruler = rulerSites ?? sites;
     final rulerKeys = rulerCounts ?? counts;
-    final sizes = [for (final s in ruler) s.values.size(sizeBy)];
+    final sizes = [for (final s in ruler) _sizeOf(s.values, sizeBy, colorBy)];
     var breaks = const <double>[];
     double? lo;
     double? hi;
@@ -65,6 +66,8 @@ class SiteMapPaint {
     switch (colorBy) {
       case SiteMapColorNone():
         break;
+      case SiteMapColorCompare():
+        hasNoData = sites.any((s) => s.values.compare?.balance == null);
       case SiteMapColorMeasure(:final measure):
         final values = <double>[];
         for (final s in ruler) {
@@ -169,12 +172,27 @@ class SiteMapPaint {
 
   int get classCount => breaks.length + 1;
 
-  double radiusOf(SiteMapValues values) => sizeBy == SiteMapSizeBy.same
+  /// Whether the bubbles are two groups against each other.
+  bool get comparing => colorBy is SiteMapColorCompare;
+
+  /// What a bubble's area stands for. Two groups compared are always sized
+  /// by the dives of either: a site only the second has dived has no time,
+  /// species or money of the first to be sized by.
+  static double _sizeOf(
+    SiteMapValues values,
+    SiteMapSizeBy sizeBy,
+    SiteMapColorBy colorBy,
+  ) => colorBy is SiteMapColorCompare
+      ? (values.compare?.either ?? values.diveCount).toDouble()
+      : values.size(sizeBy);
+
+  double radiusOf(SiteMapValues values) =>
+      sizeBy == SiteMapSizeBy.same && !comparing
       ? kSiteBubbleSameRadius
-      : bubbleRadius(values.size(sizeBy), maxSize);
+      : bubbleRadius(_sizeOf(values, sizeBy, colorBy), maxSize);
 
   /// The radius of the largest single bubble.
-  double get largestRadius => sizeBy == SiteMapSizeBy.same
+  double get largestRadius => sizeBy == SiteMapSizeBy.same && !comparing
       ? kSiteBubbleSameRadius
       : bubbleRadius(maxSize, maxSize);
 
@@ -189,6 +207,11 @@ class SiteMapPaint {
     switch (colorBy) {
       case SiteMapColorNone():
         return MapDataColors.single;
+      case SiteMapColorCompare():
+        final balance = values.compare?.balance;
+        return balance == null
+            ? MapDataColors.noData
+            : MapDataColors.diverging[compareClass(balance)];
       case SiteMapColorMeasure(:final measure):
         final v = values.measure(measure);
         if (v == null) return MapDataColors.noData;

@@ -9,6 +9,7 @@ import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_format_of.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_compare_parts.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
@@ -30,9 +31,10 @@ class SiteMapCard extends ConsumerWidget {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final format = watchSiteMapFormat(ref, context);
-    final textTheme = Theme.of(context).textTheme;
     final colorBy = ref.watch(siteMapColorByProvider);
     final values = site.values;
+    final compare = colorBy is SiteMapColorCompare ? values.compare : null;
+    if (compare != null) return SiteCompareCard(site: site, counts: compare);
 
     final facts = <String>[
       l10n.insights_map_card_dives(values.diveCount),
@@ -46,7 +48,7 @@ class SiteMapCard extends ConsumerWidget {
 
     final detail = <(String, String)>[];
     switch (colorBy) {
-      case SiteMapColorNone():
+      case SiteMapColorNone() || SiteMapColorCompare():
         break;
       case SiteMapColorMeasure(:final measure):
         final v = values.measure(measure);
@@ -83,30 +85,7 @@ class SiteMapCard extends ConsumerWidget {
       titleKey: const ValueKey('site_map_card_title'),
       title: site.name,
       facts: facts,
-      body: detail.isEmpty
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (i, (label, value)) in detail.indexed)
-                  Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : Spacing.s4),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            label,
-                            style: textTheme.bodyMedium,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: Spacing.s8),
-                        Text(value, style: textTheme.labelLarge),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+      body: detail.isEmpty ? null : SiteCardDetail(rows: detail),
       actions: [
         TextButton(
           onPressed: () => context.push('/sites/${site.siteId}'),
@@ -126,6 +105,40 @@ class SiteMapCard extends ConsumerWidget {
           ),
           child: Text(l10n.insights_chart_viewDives),
         ),
+      ],
+    );
+  }
+}
+
+/// A site card's values, one a line: what each is and its value.
+class SiteCardDetail extends StatelessWidget {
+  const SiteCardDetail({super.key, required this.rows});
+
+  final List<(String label, String value)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, (label, value)) in rows.indexed)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : Spacing.s4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: textTheme.bodyMedium,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: Spacing.s8),
+                Text(value, style: textTheme.labelLarge),
+              ],
+            ),
+          ),
       ],
     );
   }

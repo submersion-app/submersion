@@ -4,6 +4,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
@@ -61,7 +62,14 @@ class SitesLayer extends InsightsMapLayer {
       _SiteCardFor(siteId: key);
 
   @override
-  List<LatLng>? watchFramePoints(WidgetRef ref) => watchSiteFramePoints(ref);
+  List<LatLng>? watchFramePoints(WidgetRef ref) =>
+      ref.watch(siteMapColorByProvider) is SiteMapColorCompare
+      // Both groups' sites, as it draws both.
+      ? framePointsOf(
+          ref.watch(siteMapSitesProvider),
+          (sites) => sites.map((s) => LatLng(s.latitude, s.longitude)),
+        )
+      : watchSiteFramePoints(ref);
 }
 
 /// The positions of the sites in scope: what the Sites, Dive density and
@@ -171,6 +179,10 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
     );
   }
 
+  /// The dives a bubble stands for: of either group, while two are compared.
+  static int _dives(SiteMapValues values) =>
+      values.compare?.either ?? values.diveCount;
+
   /// One marker per site, each holding its own selectable bubble.
   List<Marker> _buildMarkers(
     List<SiteMapAggregate> sites,
@@ -192,7 +204,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
           color: paint.colorOf(site.values, paint.counts[site.siteId]),
           semanticsLabel: l10n.insights_map_semantics_site(
             site.name,
-            l10n.insights_map_card_dives(site.values.diveCount),
+            l10n.insights_map_card_dives(_dives(site.values)),
           ),
         ),
       ),
@@ -254,7 +266,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
           siteCount: members.length,
           semanticsLabel: l10n.insights_map_semantics_site(
             l10n.insights_map_cluster_sites(members.length),
-            l10n.insights_map_card_dives(m.values.diveCount),
+            l10n.insights_map_card_dives(_dives(m.values)),
           ),
         );
         // Further out a tap anywhere in the box zooms to the sites, as one

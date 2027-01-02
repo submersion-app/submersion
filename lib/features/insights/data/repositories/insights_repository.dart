@@ -62,6 +62,7 @@ import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
 import 'package:submersion/features/insights/domain/calendar_day_matrix.dart';
 import 'package:submersion/features/insights/domain/ccr_gas_use_trend.dart';
 import 'package:submersion/features/insights/domain/map/map_arrow_records.dart';
+import 'package:submersion/features/insights/domain/map/map_compare.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
 import 'package:submersion/features/insights/domain/map/map_place_records.dart';

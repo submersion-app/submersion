@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
+import 'package:submersion/features/insights/domain/map/map_compare.dart';
 import 'package:submersion/features/insights/domain/map/map_time_range.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -101,6 +102,85 @@ void main() {
       final nowhere = await seed.site(lat: null, lon: null);
       await seed.dive(siteId: nowhere, at: at(2023, 1, 1));
       expect((await repository.getMapDiveDayCounts()).single.dives, 2);
+    });
+  });
+
+  group('two groups by site', () {
+    const deep = DiveFilterState(minDepth: 30);
+    const shallow = DiveFilterState(maxDepth: 15);
+
+    Future<Map<String, SiteCompareCounts>> compare(
+      DiveFilterState first,
+      DiveFilterState second, {
+      String? diverId,
+    }) async => {
+      for (final r in await repository.getSiteMapCompare(
+        diverId: diverId,
+        first: first,
+        second: second,
+      ))
+        r.siteId: r.counts,
+    };
+
+    test('a site of either group is there, with what each has dived', () async {
+      final wall = await seed.site(name: 'Wall', lat: 12.5, lon: -68.5);
+      final reef = await seed.site();
+      final middle = await seed.site();
+      await seed.dive(siteId: wall, maxDepth: 40);
+      await seed.dive(siteId: wall, maxDepth: 35);
+      await seed.dive(siteId: wall, maxDepth: 10);
+      await seed.dive(siteId: reef, maxDepth: 8);
+      await seed.dive(siteId: middle, maxDepth: 20);
+      expect(await compare(deep, shallow), {
+        wall: const SiteCompareCounts(2, 1, 0),
+        reef: const SiteCompareCounts(0, 1, 0),
+      });
+      final row = (await repository.getSiteMapCompare(
+        first: deep,
+        second: shallow,
+      )).firstWhere((r) => r.siteId == wall);
+      expect((row.name, row.latitude, row.longitude), ('Wall', 12.5, -68.5));
+    });
+
+    test('a dive in both groups counts for both', () async {
+      final site = await seed.site();
+      await seed.dive(siteId: site, maxDepth: 40);
+      await seed.dive(siteId: site, maxDepth: 25);
+      expect(await compare(deep, const DiveFilterState(minDepth: 20)), {
+        site: const SiteCompareCounts(1, 2, 1),
+      });
+    });
+
+    test('a group with no filter is every dive in scope', () async {
+      final site = await seed.site();
+      await seed.dive(siteId: site, maxDepth: 40);
+      await seed.dive(siteId: site, maxDepth: 10);
+      await seed.dive(siteId: site, maxDepth: 45, planned: true);
+      await seed.dive(siteId: site, maxDepth: 45, excluded: true);
+      expect(await compare(const DiveFilterState(), deep), {
+        site: const SiteCompareCounts(2, 1, 1),
+      });
+      expect(await compare(deep, const DiveFilterState()), {
+        site: const SiteCompareCounts(1, 2, 1),
+      });
+    });
+
+    test('both groups are the active diver\'s, at sites the map can '
+        'draw', () async {
+      final me = await seed.diver();
+      final other = await seed.diver(name: 'Other');
+      final site = await seed.site();
+      final nowhere = await seed.site(lat: null, lon: null);
+      final offGlobe = await seed.site(lat: 95, lon: 10);
+      await seed.dive(siteId: site, diverId: me, maxDepth: 40);
+      await seed.dive(siteId: site, diverId: other, maxDepth: 40);
+      await seed.dive(siteId: site, diverId: other, maxDepth: 10);
+      for (final at in [nowhere, offGlobe, null]) {
+        await seed.dive(siteId: at, diverId: me, maxDepth: 40);
+      }
+      expect(await compare(deep, shallow, diverId: me), {
+        site: const SiteCompareCounts(1, 0, 0),
+      });
     });
   });
 }
