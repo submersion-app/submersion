@@ -376,20 +376,27 @@ void main() {
         expect(line(result, 'stage'), [(0, 200.0), (3000, 50.0)]);
       });
 
-      test('a cylinder that feeds a loop keeps the whole dive', () {
+      test('a dive with a loop cylinder keeps the whole dive', () {
         // A rebreather dive saved as open circuit: the role still says what
-        // the cylinder fed.
+        // the cylinder fed, and the gas breathed from it came off the loop.
         for (final role in [TankRole.diluent, TankRole.oxygenSupply]) {
           final result = synthesizeEstimatedTankPressures(
             existing: const {},
             tanks: [
-              _tank(id: 'back', start: 200, end: 100, gasMix: ean50),
+              _tank(id: 'spare', start: 200, end: 100),
               _tank(id: 'loop', start: 200, end: 150, order: 1, role: role),
               _tank(
                 id: 'bailout',
                 start: 200,
                 end: 120,
                 order: 2,
+                role: TankRole.bailout,
+              ),
+              _tank(
+                id: 'spare2',
+                start: 200,
+                end: 100,
+                order: 3,
                 role: TankRole.bailout,
               ),
             ],
@@ -399,6 +406,7 @@ void main() {
           );
 
           expect(line(result, 'loop'), [(0, 200.0), (6000, 150.0)]);
+          expect(line(result, 'spare2'), [(0, 200.0), (6000, 100.0)]);
         }
       });
 

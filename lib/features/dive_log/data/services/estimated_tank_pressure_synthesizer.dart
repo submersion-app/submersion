@@ -34,7 +34,8 @@ class EstimatedTankPressures extends Equatable {
 /// off the loop, where a diluent tag does not take the start. On the loop a
 /// tank without a window always drops across the whole dive: a constant mass
 /// flow can keep feeding oxygen during a bailout, which no switch records.
-/// So does a diluent or oxygen cylinder whatever the dive was saved as.
+/// A dive that holds a diluent or oxygen cylinder counts as on the loop here,
+/// whatever it was saved as.
 EstimatedTankPressures synthesizeEstimatedTankPressures({
   required Map<String, List<TankPressurePoint>> existing,
   required List<DiveTank> tanks,
@@ -61,6 +62,8 @@ EstimatedTankPressures synthesizeEstimatedTankPressures({
   // it is matched the way every reader matches it, so such a tank is not
   // given an estimate beside its own transmitter line (#4291).
   final measured = resolveTankPressureSeries(tanks, existing);
+  final feedsLoop =
+      onLoop || tanks.any((t) => rebreatherRoles.contains(t.role));
   for (final tank in tanks) {
     if (measured[tank.id]?.isNotEmpty ?? false) continue;
     // A suit inflation bottle is not breathed (issue #4243): an estimated
@@ -74,7 +77,7 @@ EstimatedTankPressures synthesizeEstimatedTankPressures({
 
     final windows =
         intervals[tank.id] ??
-        (onLoop || rebreatherRoles.contains(tank.role)
+        (feedsLoop
             ? const <({int start, int end})>[]
             : _windowsOfSameGas(
                 tank,
@@ -104,7 +107,8 @@ EstimatedTankPressures synthesizeEstimatedTankPressures({
 /// not recorded, so each of them counts.
 ///
 /// A window over by [startWindowEnd] is left out: a computer can log the
-/// start gas that late, and until then the gas is only guessed.
+/// start gas that late, so a switch until then corrects the start gas and
+/// what came before it was not breathed for the dive.
 List<({int start, int end})> _windowsOfSameGas(
   DiveTank tank,
   List<DiveTank> tanks,
@@ -113,7 +117,8 @@ List<({int start, int end})> _windowsOfSameGas(
 }) => [
   for (final other in tanks)
     if (sameCylinderGas(other.gasMix, tank.gasMix))
-      for (final window in intervals[other.id] ?? const [])
+      for (final window
+          in intervals[other.id] ?? const <({int start, int end})>[])
         if (window.end > startWindowEnd) window,
 ];
 
