@@ -211,7 +211,10 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
 
     return MarkerClusterLayerOptions(
       markers: _markers!,
-      maxClusterRadius: siteClusterRadius(on),
+      maxClusterRadius: siteClusterRadius(
+        on,
+        largestBubble: paint?.largestRadius ?? kSiteBubbleMinRadius,
+      ),
       size: Size.square(
         siteBands(bubbleRadius: kSiteBubbleMaxRadius, on: on).extent,
       ),

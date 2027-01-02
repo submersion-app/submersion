@@ -96,10 +96,11 @@ and changes nothing about the page, the panel or the legend structure.
     legend is headed by its layer's name, and the two marks are never the
     same shape.
 13. **Sites merge sooner while two or more of these layers are on**, at
-    80 px instead of 36. Chosen from renders of the built layers: with
-    one layer on, neighbouring sites read well at 36 px; with all four,
-    their bands were drawn over each other. The site bubbles merge at the
-    same distance, so a ring stays on its bubble.
+    80 px instead of 36, and further apart still when arrows are among
+    them (see "Settled while building"). Chosen from renders of the built
+    layers: with one layer on, neighbouring sites read well at 36 px;
+    with all four, their bands were drawn over each other. The site
+    bubbles merge at the same distance, so a ring stays on its bubble.
 
 Proposed by the designer and not objected to:
 
@@ -254,8 +255,8 @@ The four layers share one cluster layer, built by the helper and drawn
 once, by whichever of the four is lowest in draw order among those that
 are on; the other three's `buildMapLayer` draw nothing. It holds one
 marker for every site the Sites layer draws, in the same order and with
-the Sites layer's merge distance (36 px, or 80 px for both while two or
-more of the four are on), whatever there is to draw there. A site
+the Sites layer's merge distance (36 px, or 80 px and more for both while
+two or more of the four are on), whatever there is to draw there. A site
 with nothing to draw gets an empty marker. So these layers and the Sites
 layer merge the same sites at every zoom, and a merged ring is centred on
 its merged bubble. One cluster layer instead of four also means one merge
@@ -637,12 +638,20 @@ Tests are written first.
 - **The merge distance depends on how many of the four are on.** See
   decision 13. `siteClusterRadius` holds the rule for the Sites layer and
   for these, so the two cannot drift apart.
+- **With arrows in a stack, it is the width of the largest mark**, and 80 px
+  at least: 136 px with all four on, 118 with one ring and one arrow layer,
+  100 with Current and Wind. At 80 px an arrow of one site could lie
+  exactly under an arrow of the next (all four on, bubbles of 28 px, sites
+  112 px apart), and its card could not be opened at that zoom. Overlapping
+  rings keep parts that can be tapped, so two rings alone stay at 80. With
+  bubbles of the same size, or the Sites layer off, marks are smaller and
+  sites stay apart longer.
 - **The closest zoom follows the merge distance.** A tap on merged sites
-  zooms in as far as 14, or 16 while sites merge at 80 px, and only from
+  zooms in as far as 14, or 16 while sites merge sooner, and only from
   there opens them together (`siteClosestZoom`). At 14 alone, two sites
   500 m apart would have stayed merged however often they were tapped.
 - **A tap on merged sites always comes in by a zoom level at least**,
-  until the closest zoom. Sites merged at 80 px can span more than the room
+  until the closest zoom. Sites merged sooner can span more than the room
   the fit keeps on a short map (a phone on its side), where the fit alone
   would not zoom in and the tap did nothing.
 - **These layers do not depend on the Sites layer's measure.** When what

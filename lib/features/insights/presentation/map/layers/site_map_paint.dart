@@ -155,6 +155,11 @@ class SiteMapPaint {
       ? kSiteBubbleSameRadius
       : bubbleRadius(values.size(sizeBy), maxSize);
 
+  /// The radius of the largest single bubble.
+  double get largestRadius => sizeBy == SiteMapSizeBy.same
+      ? kSiteBubbleSameRadius
+      : bubbleRadius(maxSize, maxSize);
+
   /// A merged bubble's radius: as [radiusOf], but never so small that its
   /// count badge hides it.
   double radiusOfMerged(SiteMapValues values) =>

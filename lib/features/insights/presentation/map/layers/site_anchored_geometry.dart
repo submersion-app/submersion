@@ -50,27 +50,37 @@ const double kSiteCentreDotRadius = 3;
 /// regional zoom.
 const int _clusterRadius = 36;
 
-/// The same while two or more layers are drawn around each site: their
-/// bands reach further out, and at the usual distance neighbors would be
-/// drawn over each other.
+/// The least of the same while two or more layers are drawn around each
+/// site: their bands reach further out, and at the usual distance neighbors
+/// would be drawn over each other.
 const int _stackedClusterRadius = 80;
 
-/// How close two sites get before they merge, with the layers in [on] on.
-/// The Sites layer and the marks around its bubbles both ask this, so they
-/// always merge the same sites and a ring stays on its bubble.
-int siteClusterRadius(Set<String> on) =>
-    kSiteAnchoredLayerIds.where(on.contains).length > 1
-    ? _stackedClusterRadius
-    : _clusterRadius;
+bool _isStacked(Set<String> on) =>
+    kSiteAnchoredLayerIds.where(on.contains).length > 1;
+
+/// How close two sites get before they merge, with the layers in [on] on
+/// and [largestBubble] the radius of the largest single bubble. The Sites
+/// layer and the marks around its bubbles both ask this, so they always
+/// merge the same sites and a ring stays on its bubble.
+///
+/// Two rings that overlap can each still be tapped elsewhere. An arrow is
+/// small enough to lie wholly under a neighbor's, out of sight and out of
+/// reach, so with arrows in a stack two sites merge once the marks of two
+/// of the largest would meet. The cluster plugin knows one distance for
+/// every pair, so it has to be the largest's.
+int siteClusterRadius(Set<String> on, {required double largestBubble}) {
+  if (!_isStacked(on)) return _clusterRadius;
+  final hasArrows = on.contains(kCurrentLayerId) || on.contains(kWindLayerId);
+  if (!hasArrows) return _stackedClusterRadius;
+  final mark = siteBands(bubbleRadius: largestBubble, on: on).extent;
+  return math.max(_stackedClusterRadius, mark.ceil());
+}
 
 /// The closest a tap on merged sites zooms, with the layers in [on] on, and
-/// so where a tap starts opening them together instead. It follows the
-/// merge distance: with sites merging sooner, a tap has to come closer to
-/// part the same two.
+/// so where a tap starts opening them together instead. With sites merging
+/// sooner, a tap has to come closer to part the same two.
 double siteClosestZoom(Set<String> on) =>
-    siteClusterRadius(on) == _clusterRadius
-    ? kInsightsClusterMaxZoom
-    : kInsightsClusterMaxZoom + 2;
+    _isStacked(on) ? kInsightsClusterMaxZoom + 2 : kInsightsClusterMaxZoom;
 
 typedef SiteBand = ({double inner, double outer});
 

@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/domain/map/map_arrow_records.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_anchor
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_ring_painters.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 
@@ -166,6 +168,36 @@ void main() {
       expect(bubbles, hasLength(marks), reason: '$on');
       if (on.length > 1) expect(centres(ringMarks), bubbles, reason: '$on');
     }
+  });
+
+  testWidgets('sites whose arrows could meet are one mark, and how near that '
+      'is follows the size of the bubbles', (tester) async {
+    final container = await pumpMapLayer(
+      tester,
+      sitesLayer,
+      overrides: ringOverrides(
+        // About 112 px apart, both with the largest bubble: an arrow east
+        // from one and west from the other would share the room between.
+        sites: [
+          ringSite('a'),
+          ringSite('b', at: const LatLng(12.1, -68.2031)),
+        ],
+        on: {'sites', 'seasons', 'current'},
+        months: {'a': july, 'b': july},
+        currents: const MapArrows(
+          diverId: null,
+          bySite: {'a': MapArrowTally(none: 1), 'b': MapArrowTally(none: 1)},
+        ),
+      ),
+      alsoDrawn: const [layer, CurrentLayer()],
+    );
+    expect(find.byType(SiteBubble), findsOneWidget);
+    expect(ringMarks, findsOneWidget);
+
+    container.read(siteMapSizeByProvider.notifier).state = SiteMapSizeBy.same;
+    await settleMap(tester);
+    expect(find.byType(SiteBubble), findsNWidgets(2));
+    expect(ringMarks, findsNWidgets(2));
   });
 
   testWidgets('with Sites off the ring draws round a centre dot at the '

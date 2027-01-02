@@ -120,10 +120,14 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
-    // Both follow from the same layers, so they always change together.
+    // The closest zoom never changes without the merge distance, which
+    // rebuilds the options below.
     final (clusterRadius, closestZoom) = ref.watch(
       enabledInsightsMapLayersProvider.select(
-        (on) => (siteClusterRadius(on), siteClosestZoom(on)),
+        (on) => (
+          siteClusterRadius(on, largestBubble: paint.largestRadius),
+          siteClosestZoom(on),
+        ),
       ),
     );
     // Below the zoom a tapped cluster frames to, a tap always zooms in, so

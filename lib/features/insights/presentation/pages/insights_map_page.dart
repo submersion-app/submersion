@@ -125,8 +125,8 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
   /// Nearer than that it comes in by a whole zoom level at least, as the
   /// plugin regroups once a level. On a short map the fit may not zoom in
   /// at all: sites merged at a wide distance can span more than the room it
-  /// keeps, which is half the map's, so one level more still shows nearly
-  /// all of them.
+  /// keeps, which is half the map's. One level more still shows most of
+  /// them.
   void _zoomToCluster(
     LatLngBounds bounds, {
     double maxZoom = kInsightsClusterMaxZoom,
