@@ -524,6 +524,31 @@ void main() {
       expect(dive.windSpeed, isNull);
     });
 
+    test('leaves a dive alone whose entry time changed while its weather was '
+        'fetched', () async {
+      await insertSite('s1', 20.5, -87.4);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+
+      final result = await BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((request) async {
+            await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+              DivesCompanion(
+                diveDateTime: Value(
+                  DateTime.utc(2024, 6, 15, 14).millisecondsSinceEpoch,
+                ),
+              ),
+            );
+            return http.Response(_payload(), 200);
+          }),
+        ),
+      ).run();
+
+      expect((result.filled, result.unchanged), (0, 1));
+    });
+
     test('leaves a dive alone whose site got other coordinates while its '
         'weather was fetched', () async {
       await insertSite('s1', 20.5, -87.4);
