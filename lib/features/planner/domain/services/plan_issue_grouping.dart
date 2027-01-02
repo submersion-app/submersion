@@ -3,6 +3,11 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 /// What identifies one warning row: the type and severity it groups by.
 typedef PlanIssueKey = (PlanIssueType, PlanIssueSeverity);
 
+/// The identity used when a warning is selected from the chart or list.
+/// Ordinary warnings retain [PlanIssueKey] compatibility; cylinder-specific
+/// bailout warnings use their cylinder-aware string identity.
+typedef PlanIssueSelectionKey = Object;
+
 /// One warning row standing in for every [PlanIssue] of the same type and
 /// severity. [issue] is the representative the row is rendered from and
 /// [count] how many raw issues it covers.
@@ -13,6 +18,14 @@ class GroupedPlanIssue {
   final int count;
 
   PlanIssueKey get key => (issue.type, issue.severity);
+
+  PlanIssueSelectionKey get selectionKey =>
+      _isCylinderSpecific(issue) ? identity : key;
+
+  /// Bailout warnings are cylinder-specific even when their type and
+  /// severity match. Other engine warnings retain the historical grouping.
+  String get identity =>
+      '${issue.type.name}:${issue.severity.name}:${_isCylinderSpecific(issue) ? issue.tankId : ''}';
 }
 
 /// Collapses issues the engine raised once per segment (gas density, END,
@@ -22,11 +35,12 @@ class GroupedPlanIssue {
 /// the hard limit, 4 legs" once instead of scrolling past the same line four
 /// times.
 List<GroupedPlanIssue> groupPlanIssues(List<PlanIssue> issues) {
-  final order = <(PlanIssueType, PlanIssueSeverity)>[];
-  final groups = <(PlanIssueType, PlanIssueSeverity), GroupedPlanIssue>{};
+  final order = <String>[];
+  final groups = <String, GroupedPlanIssue>{};
 
   for (final issue in issues) {
-    final key = (issue.type, issue.severity);
+    final key =
+        '${issue.type.name}:${issue.severity.name}:${_isCylinderSpecific(issue) ? issue.tankId : ''}';
     final existing = groups[key];
     if (existing == null) {
       order.add(key);
@@ -39,6 +53,10 @@ List<GroupedPlanIssue> groupPlanIssues(List<PlanIssue> issues) {
 
   return [for (final key in order) groups[key]!];
 }
+
+bool _isCylinderSpecific(PlanIssue issue) =>
+    issue.type == PlanIssueType.bailoutReserveViolation ||
+    issue.type == PlanIssueType.bailoutGasOut;
 
 bool _isWorse(PlanIssue candidate, PlanIssue current) {
   if (candidate.type.ranksByThreshold) {

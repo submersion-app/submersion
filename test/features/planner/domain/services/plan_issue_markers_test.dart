@@ -7,12 +7,14 @@ PlanIssue _issue(
   PlanIssueSeverity severity, {
   int? at,
   double? value,
+  String? tankId,
 }) => PlanIssue(
   type: type,
   severity: severity,
   message: '$type',
   atRuntime: at,
   value: value,
+  tankId: tankId,
 );
 
 void main() {
@@ -79,5 +81,30 @@ void main() {
       _issue(PlanIssueType.ppO2High, PlanIssueSeverity.warning, at: 100),
     ]).single;
     expect(marker.keys, {(PlanIssueType.ppO2High, PlanIssueSeverity.warning)});
+  });
+
+  test('bailout cylinder markers remain distinct', () {
+    final markers = planIssueMarkers([
+      _issue(
+        PlanIssueType.bailoutReserveViolation,
+        PlanIssueSeverity.alert,
+        at: 600,
+        tankId: 'deep',
+      ),
+      _issue(
+        PlanIssueType.bailoutReserveViolation,
+        PlanIssueSeverity.alert,
+        at: 120,
+        tankId: 'deco',
+      ),
+    ]);
+
+    expect(markers, hasLength(2));
+    expect(markers.map((marker) => marker.runtimeSeconds), [120, 600]);
+    expect(markers[0].keys, isNot(markers[1].keys));
+    expect(markers.map((marker) => marker.groups.single.issue.tankId), [
+      'deco',
+      'deep',
+    ]);
   });
 }

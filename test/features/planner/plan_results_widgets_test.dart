@@ -704,4 +704,73 @@ void main() {
       );
     });
   });
+
+  group('planIssueMessage for a bailout cylinder limit', () {
+    const issue = PlanIssue(
+      type: PlanIssueType.bailoutReserveViolation,
+      severity: PlanIssueSeverity.alert,
+      message: 'Bailout cylinder ends below reserve',
+      atRuntime: 3720,
+      atDepth: 18,
+      tankId: 'deep',
+      tankName: 'Deep bailout',
+      value: 42,
+      threshold: 50,
+    );
+
+    testWidgets('names the cylinder and limiting failure sample', (
+      tester,
+    ) async {
+      late String message;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) {
+              message = planIssueMessage(
+                context,
+                issue,
+                const UnitFormatter(AppSettings()),
+              );
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      expect(
+        message,
+        'Bailout cylinder below 50 bar reserve in the worst case\n'
+        'Deep bailout · Remaining: 42 bar · 18m · 1:02',
+      );
+    });
+
+    testWidgets('converts the limiting pressure and depth', (tester) async {
+      late String message;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) {
+              message = planIssueMessage(
+                context,
+                issue,
+                const UnitFormatter(
+                  AppSettings(
+                    depthUnit: DepthUnit.feet,
+                    pressureUnit: PressureUnit.psi,
+                  ),
+                ),
+              );
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      expect(message, contains('609 psi'));
+      expect(message, contains('59ft'));
+      expect(message, contains('Deep bailout'));
+    });
+  });
 }

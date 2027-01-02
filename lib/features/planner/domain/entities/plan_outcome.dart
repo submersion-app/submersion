@@ -205,6 +205,9 @@ class PlanIssue extends Equatable {
   /// The cylinder a gas issue is about.
   final String? tankId;
 
+  /// A display label for [tankId], when the issue can provide one.
+  final String? tankName;
+
   /// The gas in [tankId], where the warning must name it to be acted on:
   /// the supply an SCR flow issue is about (#4660).
   final GasMix? gasMix;
@@ -223,6 +226,7 @@ class PlanIssue extends Equatable {
     this.atDepth,
     this.segmentId,
     this.tankId,
+    this.tankName,
     this.gasMix,
     this.value,
     this.threshold,
@@ -238,6 +242,7 @@ class PlanIssue extends Equatable {
     atDepth,
     segmentId,
     tankId,
+    tankName,
     gasMix,
     value,
     threshold,

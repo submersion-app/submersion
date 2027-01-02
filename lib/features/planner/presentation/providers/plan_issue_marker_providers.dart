@@ -21,10 +21,12 @@ final planIssueMarkersProvider = Provider<List<PlanIssueMarker>>((ref) {
 /// The warnings-list rows picked out on the chart and in the list: a
 /// marker tapped on the chart or a row tapped in the list. Empty when
 /// nothing is picked. Opening another plan clears it.
-final highlightedPlanIssuesProvider = StateProvider<Set<PlanIssueKey>>((ref) {
-  ref.watch(divePlanNotifierProvider.select((s) => s.id));
-  return const {};
-});
+final highlightedPlanIssuesProvider = StateProvider<Set<PlanIssueSelectionKey>>(
+  (ref) {
+    ref.watch(divePlanNotifierProvider.select((s) => s.id));
+    return const {};
+  },
+);
 
 /// Bumped when a marker tapped on the chart picks out its warnings, so the
 /// warnings list scrolls them into view. A row picked in the list is
