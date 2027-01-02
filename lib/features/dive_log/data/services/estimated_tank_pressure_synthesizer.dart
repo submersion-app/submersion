@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:submersion/features/dive_log/data/services/gas_usage_segments_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_lookup.dart';
 
 /// Real per-tank pressures augmented with in-memory linear estimates, plus the
@@ -23,8 +24,14 @@ class EstimatedTankPressures extends Equatable {
 /// holds flat during gaps, and ends flat at endPressure. The total drop is
 /// distributed across active windows in proportion to their duration.
 ///
+/// A tank no switch names has no window of its own. Off the loop it drops in
+/// the windows in which its gas is breathed from other cylinders (issue
+/// #6419); with no such window either, across the whole dive.
+///
 /// [onLoop] is as in [buildActiveTankIntervals]: false on a dive known to be
-/// off the loop, where a diluent tag does not take the start.
+/// off the loop, where a diluent tag does not take the start. On the loop a
+/// tank without a window always drops across the whole dive: a constant mass
+/// flow can keep feeding oxygen during a bailout, which no switch records.
 EstimatedTankPressures synthesizeEstimatedTankPressures({
   required Map<String, List<TankPressurePoint>> existing,
   required List<DiveTank> tanks,
@@ -62,13 +69,17 @@ EstimatedTankPressures synthesizeEstimatedTankPressures({
     final end = tank.endPressure;
     if (start == null || end == null || start <= end) continue;
 
-    final windows = intervals[tank.id] ?? const <({int start, int end})>[];
+    final windows =
+        intervals[tank.id] ??
+        (onLoop
+            ? const <({int start, int end})>[]
+            : _windowsOfSameGas(tank, tanks, intervals));
     final points = _buildFlatDropFlat(
       tankId: tank.id,
       startPressure: start,
       endPressure: end,
-      // Fallback: a tank with start/end but no gas-switch evidence gets a
-      // single full-dive window (a plain straight line).
+      // Fallback: a tank with start/end but no evidence of when its gas was
+      // breathed gets a single full-dive window (a plain straight line).
       windows: windows.isEmpty
           ? [(start: 0, end: diveDurationSeconds)]
           : windows,
@@ -79,6 +90,18 @@ EstimatedTankPressures synthesizeEstimatedTankPressures({
   }
   return EstimatedTankPressures(pressures, estimated);
 }
+
+/// The windows of [intervals] in which the gas of [tank] is breathed from
+/// another of [tanks]. Which of two cylinders on the same gas was breathed is
+/// not recorded, so each of them counts.
+List<({int start, int end})> _windowsOfSameGas(
+  DiveTank tank,
+  List<DiveTank> tanks,
+  Map<String, List<({int start, int end})>> intervals,
+) => [
+  for (final other in tanks)
+    if (sameCylinderGas(other.gasMix, tank.gasMix)) ...?intervals[other.id],
+];
 
 List<TankPressurePoint> _buildFlatDropFlat({
   required String tankId,

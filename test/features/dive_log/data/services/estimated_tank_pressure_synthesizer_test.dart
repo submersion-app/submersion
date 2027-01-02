@@ -10,9 +10,10 @@ DiveTank _tank({
   double? end,
   int order = 0,
   TankRole role = TankRole.backGas,
+  GasMix gasMix = const GasMix(o2: 21),
 }) => DiveTank(
   id: id,
-  gasMix: const GasMix(o2: 21),
+  gasMix: gasMix,
   order: order,
   role: role,
   startPressure: start,
@@ -199,6 +200,178 @@ void main() {
         diveDurationSeconds: 0,
       );
       expect(result.estimatedTankIds, isEmpty);
+    });
+
+    group('a cylinder without a switch of its own (issue #6419)', () {
+      const ean50 = GasMix(o2: 50);
+
+      List<(int, double)> line(
+        EstimatedTankPressures result,
+        String tankId,
+      ) => [
+        for (final p in result.pressures[tankId]!) (p.timestamp, p.pressure),
+      ];
+
+      // 100 minutes on doubles and a bottom stage with air, EAN50 from
+      // minute 60.
+      EstimatedTankPressures bottomStage({
+        required bool onLoop,
+        GasMix stageMix = const GasMix(o2: 21),
+      }) => synthesizeEstimatedTankPressures(
+        existing: const {},
+        tanks: [
+          _tank(id: 'doubles', start: 200, end: 100),
+          _tank(
+            id: 'stage',
+            start: 200,
+            end: 50,
+            order: 1,
+            role: TankRole.stage,
+            gasMix: stageMix,
+          ),
+          _tank(
+            id: 'deco',
+            start: 200,
+            end: 120,
+            order: 2,
+            role: TankRole.deco,
+            gasMix: ean50,
+          ),
+        ],
+        gasSwitches: [_switch(tankId: 'deco', timestamp: 3600)],
+        diveDurationSeconds: 6000,
+        onLoop: onLoop,
+      );
+
+      test('a bottom stage holds while the deco gas is breathed', () {
+        final result = bottomStage(onLoop: false);
+
+        expect(line(result, 'stage'), [(0, 200.0), (3600, 50.0), (6000, 50.0)]);
+        // The cylinders with windows of their own draw as before.
+        expect(line(result, 'doubles'), [
+          (0, 200.0),
+          (3600, 100.0),
+          (6000, 100.0),
+        ]);
+        expect(line(result, 'deco'), [
+          (0, 200.0),
+          (3600, 200.0),
+          (6000, 120.0),
+        ]);
+      });
+
+      test('a mix within the same-gas tolerance counts as the same gas', () {
+        final result = bottomStage(
+          onLoop: false,
+          stageMix: const GasMix(o2: 20.9),
+        );
+
+        expect(line(result, 'stage'), [(0, 200.0), (3600, 50.0), (6000, 50.0)]);
+      });
+
+      test('a gas that is never breathed keeps the whole dive', () {
+        final result = bottomStage(
+          onLoop: false,
+          stageMix: const GasMix(o2: 18, he: 45),
+        );
+
+        expect(line(result, 'stage'), [(0, 200.0), (6000, 50.0)]);
+      });
+
+      test('a rebreather dive keeps the whole dive', () {
+        final result = bottomStage(onLoop: true);
+
+        expect(line(result, 'stage'), [(0, 200.0), (6000, 50.0)]);
+      });
+
+      test('a second deco cylinder falls only in the windows of its gas', () {
+        final result = synthesizeEstimatedTankPressures(
+          existing: const {},
+          tanks: [
+            _tank(id: 'back', start: 200, end: 100),
+            _tank(
+              id: 'deco1',
+              start: 200,
+              end: 120,
+              order: 1,
+              role: TankRole.deco,
+              gasMix: ean50,
+            ),
+            _tank(
+              id: 'deco2',
+              start: 200,
+              end: 140,
+              order: 2,
+              role: TankRole.deco,
+              gasMix: ean50,
+            ),
+          ],
+          gasSwitches: [
+            _switch(tankId: 'deco1', timestamp: 1200),
+            _switch(tankId: 'back', timestamp: 1800),
+            _switch(tankId: 'deco1', timestamp: 2400),
+          ],
+          diveDurationSeconds: 3000,
+          onLoop: false,
+        );
+
+        // Two windows of 600 s share the drop of 60 bar.
+        expect(line(result, 'deco2'), [
+          (0, 200.0),
+          (1200, 200.0),
+          (1800, 170.0),
+          (2400, 170.0),
+          (3000, 140.0),
+        ]);
+      });
+
+      test('the windows of several cylinders on its gas add up', () {
+        final result = synthesizeEstimatedTankPressures(
+          existing: const {},
+          tanks: [
+            _tank(id: 'left', start: 200, end: 100),
+            _tank(id: 'right', start: 200, end: 100, order: 1),
+            _tank(id: 'stage', start: 200, end: 80, order: 2),
+            _tank(
+              id: 'deco',
+              start: 200,
+              end: 150,
+              order: 3,
+              role: TankRole.deco,
+              gasMix: ean50,
+            ),
+          ],
+          gasSwitches: [
+            _switch(tankId: 'left', timestamp: 0),
+            _switch(tankId: 'deco', timestamp: 600),
+            _switch(tankId: 'right', timestamp: 1200),
+          ],
+          diveDurationSeconds: 1800,
+          onLoop: false,
+        );
+
+        expect(line(result, 'stage'), [
+          (0, 200.0),
+          (600, 140.0),
+          (1200, 140.0),
+          (1800, 80.0),
+        ]);
+      });
+
+      test('a switch to a cylinder the dive does not hold is no evidence', () {
+        final result = synthesizeEstimatedTankPressures(
+          existing: const {},
+          tanks: [
+            _tank(id: 'back', start: 200, end: 100),
+            _tank(id: 'stage', start: 200, end: 50, order: 1, gasMix: ean50),
+          ],
+          gasSwitches: [_switch(tankId: 'gone', timestamp: 600)],
+          diveDurationSeconds: 1200,
+          onLoop: false,
+        );
+
+        expect(line(result, 'stage'), [(0, 200.0), (1200, 50.0)]);
+      });
     });
   });
 }
