@@ -26978,6 +26978,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get equipment_hiddenSections_message => 'Some sections are hidden';
+
+  @override
+  String get equipment_hiddenSections_show => 'Show';
+
+  @override
+  String get equipment_hiddenSections_customise => 'Customise';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Shown because of an active finding';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Active findings that need attention still show';
+
+  @override
   String get settings_equipmentTypeSections_title => 'Exceptions by Type';
 
   @override

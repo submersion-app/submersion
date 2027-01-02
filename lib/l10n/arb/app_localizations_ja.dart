@@ -26296,6 +26296,21 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get equipment_hiddenSections_message => '一部のセクションが非表示です';
+
+  @override
+  String get equipment_hiddenSections_show => '表示';
+
+  @override
+  String get equipment_hiddenSections_customise => 'カスタマイズ';
+
+  @override
+  String get equipment_hiddenSections_findingShown => '有効な所見があるため表示しています';
+
+  @override
+  String get equipment_typeSections_conditionHint => '注意が必要な有効な所見は引き続き表示されます';
+
+  @override
   String get settings_equipmentTypeSections_title => '種類ごとの例外';
 
   @override

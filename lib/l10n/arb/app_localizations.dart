@@ -42673,6 +42673,36 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Applied to 1 type} other{Applied to {count} types}}'**
   String equipment_typeSections_applied(int count);
 
+  /// No description provided for @equipment_hiddenSections_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Some sections are hidden'**
+  String get equipment_hiddenSections_message;
+
+  /// No description provided for @equipment_hiddenSections_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get equipment_hiddenSections_show;
+
+  /// No description provided for @equipment_hiddenSections_customise.
+  ///
+  /// In en, this message translates to:
+  /// **'Customise'**
+  String get equipment_hiddenSections_customise;
+
+  /// No description provided for @equipment_hiddenSections_findingShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown because of an active finding'**
+  String get equipment_hiddenSections_findingShown;
+
+  /// No description provided for @equipment_typeSections_conditionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Active findings that need attention still show'**
+  String get equipment_typeSections_conditionHint;
+
   /// No description provided for @settings_equipmentTypeSections_title.
   ///
   /// In en, this message translates to:

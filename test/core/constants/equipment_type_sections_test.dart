@@ -73,7 +73,6 @@ void main() {
     );
     expect(back, EquipmentTypeSections.none);
     expect(back.toJson(), isNull);
-    expect(back.types, isEmpty);
   });
 
   test('without clears one type only', () {
@@ -83,7 +82,10 @@ void main() {
       visible: false,
       shared: true,
     );
-    expect(two.without(_mask).types, [EquipmentType.snorkel]);
+    expect(two.without(_mask).sectionsOf(_mask), isEmpty);
+    expect(two.without(_mask).sectionsOf(EquipmentType.snorkel), {
+      _components: false,
+    });
   });
 
   test('copied replaces the targets and leaves the source', () {
@@ -122,6 +124,45 @@ void main() {
     });
   });
 
+  test('a target that can take over nothing is left as it is', () {
+    const twinSet = EquipmentDetailSectionId.twinSet;
+    final start = EquipmentTypeSections.fromJson(
+      '{"tank":{"${twinSet.name}":false},"mask":{"serviceClocks":false}}',
+    );
+    bool applies(EquipmentDetailSectionId id, EquipmentType type) =>
+        id != twinSet || type == EquipmentType.tank;
+    expect(
+      start.canCopy(
+        source: EquipmentType.tank,
+        target: _mask,
+        applies: applies,
+      ),
+      isFalse,
+    );
+    expect(
+      start.copied(
+        source: EquipmentType.tank,
+        targets: [_mask],
+        applies: applies,
+      ),
+      start,
+    );
+  });
+
+  test('a choice the shared one comes to match is no difference now', () {
+    Map<EquipmentDetailSectionId, bool> differences(
+      Set<EquipmentDetailSectionId> sharedHidden, {
+      bool offered = true,
+    }) => hidden.differencesOf(
+      _mask,
+      _shared(sharedHidden),
+      offered: (_, _) => offered,
+    );
+    expect(differences({}), {_clocks: false});
+    expect(differences({_clocks}), isEmpty);
+    expect(differences({}, offered: false), isEmpty);
+  });
+
   group('stored form', () {
     test('round-trips', () {
       expect(hidden.toJson(), '{"mask":{"serviceClocks":false}}');
@@ -153,7 +194,7 @@ void main() {
       final read = EquipmentTypeSections.fromJson(
         '{"jetpack":{"details":false},"mask":{"hologram":false}}',
       );
-      expect(read.types, isEmpty);
+      expect(read.sectionsOf(_mask), isEmpty);
       final changed = read.withVisibility(
         _mask,
         _clocks,

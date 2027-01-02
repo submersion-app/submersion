@@ -16,6 +16,12 @@ mixin _EquipmentDetailPageCreating
   /// What a clone copies, once read.
   GearCloneSource? _clone;
 
+  /// The type of the catalogue model the item is started from, once read.
+  EquipmentType? _catalogueType;
+
+  /// What the opener asked for is on the sitting.
+  bool _prefilled = false;
+
   @override
   bool get isCreating => widget.newItem != null;
 
@@ -44,6 +50,14 @@ mixin _EquipmentDetailPageCreating
     } catch (_) {
       // The defaults stand; the notifier has logged the failed load.
     }
+    if (widget.newItem?.catalogueId case final catalogueId?) {
+      try {
+        final catalogue = await read(equipmentCatalogueProvider.future);
+        _catalogueType = catalogue.byId(catalogueId)?.type;
+      } catch (_) {
+        // No catalogue: the item starts as any other.
+      }
+    }
     return newGearItemSeed(read, id: id);
   }
 
@@ -52,8 +66,18 @@ mixin _EquipmentDetailPageCreating
   /// all the same. It waits on the add strip instead.
   @override
   List<String> newRecordLaidOut(EquipmentItem seed) => newGearItemLaidOutFor(
-    ref.read(equipmentDetailSectionsForTypeProvider(seed.type)),
+    ref.read(
+      equipmentDetailSectionsForTypeProvider(
+        _prefilled ? seed.type : _openingType(seed),
+      ),
+    ),
   );
+
+  /// The type the item opens as. The seed is a regulator until the prefill
+  /// has put on what the opener asked for, and a card once laid out stays
+  /// open, so until then the cards go by the type that is about to be set.
+  EquipmentType _openingType(EquipmentItem seed) =>
+      _clone?.copy.type ?? _catalogueType ?? widget.newItem?.type ?? seed.type;
 
   @override
   Future<void> applyNewRecordPrefill(EditSession<EquipmentItem> session) async {
@@ -75,6 +99,7 @@ mixin _EquipmentDetailPageCreating
       record: record,
       cloneService: ref.read(equipmentCloneServiceProvider),
     );
+    _prefilled = true;
     if (record == null) return;
     // Its review, once, after the page has drawn; not tracked, so Save
     // never waits on the diver reading it.

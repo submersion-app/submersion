@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_detail_section_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_sections_sheet.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/view_only_lock.dart';
 
@@ -33,10 +31,8 @@ class EquipmentTypeSectionsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final byType = ref.watch(
-      settingsProvider.select((s) => s.equipmentTypeSections),
-    );
-    final types = byType.types.sortedByLocalizedName(l10n);
+    final differences = ref.watch(equipmentTypeSectionDifferencesProvider);
+    final types = differences.keys.sortedByLocalizedName(l10n);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings_equipmentTypeSections_title)),
@@ -52,12 +48,14 @@ class EquipmentTypeSectionsPage extends ConsumerWidget {
               ),
             ),
           ),
+          if (types.isEmpty)
+            ListTile(title: Text(l10n.settings_equipmentTypeSections_none)),
           for (final type in types)
             ViewOnlyLock(
               key: ValueKey(type),
               child: ListTile(
                 title: Text(type.localizedName(l10n)),
-                subtitle: Text(_summary(context, byType, type)),
+                subtitle: Text(_summary(context, differences[type]!.values)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => showEquipmentTypeSections(context, type),
               ),
@@ -74,14 +72,9 @@ class EquipmentTypeSectionsPage extends ConsumerWidget {
     );
   }
 
-  /// What [type] sets for itself: "3 hidden", "1 shown" or both.
-  String _summary(
-    BuildContext context,
-    EquipmentTypeSections byType,
-    EquipmentType type,
-  ) {
+  /// What a type does differently: "3 hidden", "1 shown" or both.
+  String _summary(BuildContext context, Iterable<bool> own) {
     final l10n = context.l10n;
-    final own = byType.sectionsOf(type).values;
     final hidden = own.where((visible) => !visible).length;
     final shown = own.length - hidden;
     return [

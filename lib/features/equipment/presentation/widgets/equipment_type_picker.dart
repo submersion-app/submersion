@@ -291,28 +291,29 @@ class _EquipmentTypePickerState extends State<_EquipmentTypePicker> {
           selected: widget.selected == null,
           onTap: () => _pick(null),
         ),
-      for (final group in EquipmentTypeGroup.values) ...[
-        Semantics(
-          header: true,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              Spacing.s16,
-              Spacing.s16,
-              Spacing.s16,
-              Spacing.s4,
-            ),
-            child: Text(
-              group.localizedName(l10n),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.primary,
+      for (final group in EquipmentTypeGroup.values)
+        if (typesInGroup(group).any((t) => !widget.hidden.contains(t))) ...[
+          Semantics(
+            header: true,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                Spacing.s16,
+                Spacing.s16,
+                Spacing.s16,
+                Spacing.s4,
+              ),
+              child: Text(
+                group.localizedName(l10n),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
               ),
             ),
           ),
-        ),
-        for (final type in typesInGroup(group).sortedByLocalizedName(l10n))
-          if (!widget.hidden.contains(type))
-            _typeRow(context, type, withGroup: false),
-      ],
+          for (final type in typesInGroup(group).sortedByLocalizedName(l10n))
+            if (!widget.hidden.contains(type))
+              _typeRow(context, type, withGroup: false),
+        ],
     ];
   }
 

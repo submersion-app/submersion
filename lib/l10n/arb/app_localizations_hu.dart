@@ -27256,6 +27256,23 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get equipment_hiddenSections_message => 'Néhány szakasz rejtett';
+
+  @override
+  String get equipment_hiddenSections_show => 'Megjelenítés';
+
+  @override
+  String get equipment_hiddenSections_customise => 'Testreszabás';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Aktív megállapítás miatt látható';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'A figyelmet igénylő aktív megállapítások láthatók maradnak';
+
+  @override
   String get settings_equipmentTypeSections_title => 'Kivételek típusonként';
 
   @override

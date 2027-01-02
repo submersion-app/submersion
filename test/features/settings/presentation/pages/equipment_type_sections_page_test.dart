@@ -23,10 +23,17 @@ void main() {
   Future<MockSettingsNotifier> pump(
     WidgetTester tester, {
     EquipmentTypeSections byType = EquipmentTypeSections.none,
+    EquipmentDetailSectionId? hiddenForAll,
     String at = '/settings/equipment-detail-sections',
   }) async {
     final notifier = MockSettingsNotifier(
-      AppSettings(equipmentTypeSections: byType),
+      AppSettings(
+        equipmentTypeSections: byType,
+        equipmentDetailSections: [
+          for (final s in EquipmentDetailSectionConfig.defaultSections)
+            s.copyWith(visible: s.id != hiddenForAll),
+        ],
+      ),
     );
     final overrides = await getBaseOverrides(settingsNotifier: notifier);
     await tester.pumpWidget(
@@ -74,6 +81,7 @@ void main() {
   ) async {
     await pump(
       tester,
+      hiddenForAll: EquipmentDetailSectionId.exposure,
       byType: EquipmentTypeSections.fromJson(
         '{"snorkel":{"components":false},'
         '"mask":{"components":false,"serviceClocks":false,"exposure":true}}',
@@ -139,5 +147,35 @@ void main() {
     await tester.tap(find.text('Snorkel').last);
     await tester.pumpAndSettle();
     expect(find.text('Sections for Snorkel'), findsOneWidget);
+  });
+
+  testWidgets('without exceptions the page says so', (tester) async {
+    await pump(tester, at: types);
+    expect(find.text('No exceptions'), findsOneWidget);
+  });
+
+  testWidgets('a type the shared choice has caught up with is not listed', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      at: types,
+      byType: EquipmentTypeSections.fromJson('{"mask":{"details":true}}'),
+    );
+    expect(find.text('Mask'), findsNothing);
+    expect(find.text('No exceptions'), findsOneWidget);
+  });
+
+  testWidgets('the sharing history counts only with several profiles', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      at: types,
+      byType: EquipmentTypeSections.fromJson(
+        '{"mask":{"details":false,"sharingHistory":false}}',
+      ),
+    );
+    expect(find.text('1 hidden'), findsOneWidget);
   });
 }

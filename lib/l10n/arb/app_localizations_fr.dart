@@ -27422,10 +27422,28 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Appliqué à $count types',
-      one: 'Appliqué à 1 type',
+      one: 'Appliqué à $count type',
     );
     return '$_temp0';
   }
+
+  @override
+  String get equipment_hiddenSections_message =>
+      'Certaines sections sont masquées';
+
+  @override
+  String get equipment_hiddenSections_show => 'Afficher';
+
+  @override
+  String get equipment_hiddenSections_customise => 'Personnaliser';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Affiché en raison d\'un constat actif';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Les constats actifs à surveiller restent affichés';
 
   @override
   String get settings_equipmentTypeSections_title => 'Exceptions par type';

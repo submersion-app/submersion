@@ -114,7 +114,10 @@ void main() {
 
     // Resetting the shared choice leaves the types' own.
     await notifier().resetEquipmentDetailSections();
-    expect((await stored()).equipmentTypeSections.types, [EquipmentType.mask]);
+    expect(
+      (await stored()).equipmentTypeSections.sectionsOf(EquipmentType.mask),
+      isNotEmpty,
+    );
 
     await notifier().changeEquipmentTypeSections(
       (c) => c.without(EquipmentType.mask),

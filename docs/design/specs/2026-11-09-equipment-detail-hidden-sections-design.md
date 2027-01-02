@@ -2,6 +2,9 @@
 
 Issue: #4185 (closes).
 
+Superseded by `2027-01-02-equipment-type-sections-design.md`, which builds on
+the shared order and visibility of #4975 and keeps the goals below.
+
 ## Why
 
 The equipment detail page shows up to 17 sections. Several are always shown

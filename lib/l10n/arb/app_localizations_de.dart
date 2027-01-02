@@ -27332,6 +27332,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get equipment_hiddenSections_message =>
+      'Einige Abschnitte sind ausgeblendet';
+
+  @override
+  String get equipment_hiddenSections_show => 'Anzeigen';
+
+  @override
+  String get equipment_hiddenSections_customise => 'Anpassen';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Wird wegen eines aktiven Befunds angezeigt';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Aktive Befunde, die Aufmerksamkeit brauchen, bleiben sichtbar';
+
+  @override
   String get settings_equipmentTypeSections_title => 'Ausnahmen je Typ';
 
   @override

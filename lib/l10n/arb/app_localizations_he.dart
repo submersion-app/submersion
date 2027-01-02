@@ -26789,6 +26789,22 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get equipment_hiddenSections_message => 'חלק מהמקטעים מוסתרים';
+
+  @override
+  String get equipment_hiddenSections_show => 'הצגה';
+
+  @override
+  String get equipment_hiddenSections_customise => 'התאמה אישית';
+
+  @override
+  String get equipment_hiddenSections_findingShown => 'מוצג בגלל ממצא פעיל';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'ממצאים פעילים שדורשים תשומת לב נשארים מוצגים';
+
+  @override
   String get settings_equipmentTypeSections_title => 'חריגים לפי סוג';
 
   @override
@@ -26803,12 +26819,24 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String settings_equipmentTypeSections_hidden(int count) {
-    return '$count מוסתרים';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מוסתרים',
+      one: 'אחד מוסתר',
+    );
+    return '$_temp0';
   }
 
   @override
   String settings_equipmentTypeSections_shown(int count) {
-    return '$count מוצגים';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מוצגים',
+      one: 'אחד מוצג',
+    );
+    return '$_temp0';
   }
 
   @override

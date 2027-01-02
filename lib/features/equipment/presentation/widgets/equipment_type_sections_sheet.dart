@@ -5,7 +5,7 @@ import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
-import 'package:submersion/features/equipment/presentation/editing/equipment_detail_section_cards.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_detail_section_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -20,48 +20,65 @@ Future<void> showEquipmentTypeSections(
   EquipmentType type,
 ) => showEquipmentTypeFrame<void>(
   context,
-  (asSheet) => SheetMessengerScope(
+  (asSheet) => SafeArea(
+    top: false,
     child: _EquipmentTypeSections(type: type, asSheet: asSheet),
   ),
 );
 
-class _EquipmentTypeSections extends ConsumerWidget {
+/// Below this height, at the normal text size, the title and the buttons
+/// scroll with the switches: a phone on its side has no room for both.
+const _roomyHeight = 360.0;
+
+class _EquipmentTypeSections extends ConsumerStatefulWidget {
   const _EquipmentTypeSections({required this.type, required this.asSheet});
 
   final EquipmentType type;
   final bool asSheet;
 
-  /// Takes this type's choice over to the types the diver ticks.
-  Future<void> _applyToOthers(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<_EquipmentTypeSections> createState() =>
+      _EquipmentTypeSectionsState();
+}
+
+class _EquipmentTypeSectionsState
+    extends ConsumerState<_EquipmentTypeSections> {
+  /// Under the sheet's own messenger, which covers the switches alone: a
+  /// message never lies over the buttons.
+  final _listKey = GlobalKey();
+
+  EquipmentType get _type => widget.type;
+
+  /// Takes this type's choice over to the types the diver ticks, among
+  /// [targets].
+  Future<void> _applyToOthers(
+    Set<EquipmentType> targets,
+    bool Function(EquipmentDetailSectionId id, EquipmentType type) offered,
+  ) async {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     final settings = ref.read(settingsProvider.notifier);
-    final targets = await showEquipmentTypesPicker(
+    final picked = await showEquipmentTypesPicker(
       context,
       title: l10n.equipment_typeSections_applyToOthers,
       selected: const {},
-      hidden: {type},
+      hidden: EquipmentType.values.toSet().difference(targets),
     );
-    if (targets == null || targets.isEmpty) return;
+    if (picked == null || picked.isEmpty) return;
     await settings.changeEquipmentTypeSections(
-      (current) => current.copied(
-        source: type,
-        targets: targets,
-        applies: equipmentDetailSectionAppliesToType,
-      ),
+      (current) =>
+          current.copied(source: _type, targets: picked, applies: offered),
     );
-    if (!messenger.mounted) return;
-    messenger.showSnackBar(
+    final list = _listKey.currentContext;
+    if (list == null || !list.mounted) return;
+    ScaffoldMessenger.of(list).showSnackBar(
       SnackBar(
-        content: Text(l10n.equipment_typeSections_applied(targets.length)),
+        content: Text(l10n.equipment_typeSections_applied(picked.length)),
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
+  Widget build(BuildContext context) {
     final shared = ref.watch(
       settingsProvider.select((s) => s.equipmentDetailSections),
     );
@@ -69,105 +86,146 @@ class _EquipmentTypeSections extends ConsumerWidget {
       settingsProvider.select((s) => s.equipmentTypeSections),
     );
     final multipleDivers = ref.watch(hasMultipleDiversProvider);
+    bool offered(EquipmentDetailSectionId id, EquipmentType type) =>
+        equipmentTypeOffersSection(id, type, multipleDivers: multipleDivers);
+
     final sections = [
       for (final section in shared)
-        if (equipmentDetailSectionAppliesToType(section.id, type) &&
-            (section.id != EquipmentDetailSectionId.sharingHistory ||
-                multipleDivers))
-          section,
+        if (offered(section.id, _type)) section,
     ];
-    final differs = byType.sectionsOf(type).isNotEmpty;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            Spacing.s24,
-            asSheet ? 0 : Spacing.s24,
-            Spacing.s24,
-            Spacing.s12,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.equipment_typeSections_title(type.localizedName(l10n)),
-                  style: asSheet
-                      ? theme.textTheme.titleMedium
-                      : theme.textTheme.headlineSmall,
+    final differs = byType
+        .differencesOf(_type, shared, offered: offered)
+        .isNotEmpty;
+    final targets = {
+      if (differs)
+        for (final target in EquipmentType.values)
+          if (byType.canCopy(source: _type, target: target, applies: offered))
+            target,
+    };
+    final header = _header(context);
+    final buttons = _buttons(
+      context,
+      onReset: differs
+          ? () => ref
+                .read(settingsProvider.notifier)
+                .changeEquipmentTypeSections(
+                  (current) => current.without(_type),
+                )
+          : null,
+      onApply: targets.isEmpty ? null : () => _applyToOthers(targets, offered),
+    );
+    final switches = [
+      for (final section in sections)
+        _SectionSwitch(
+          section: section,
+          visible: byType.visibilityOf(_type, section.id) ?? section.visible,
+          onChanged: (visible) => ref
+              .read(settingsProvider.notifier)
+              .changeEquipmentTypeSections(
+                (current) => current.withVisibility(
+                  _type,
+                  section.id,
+                  visible: visible,
+                  shared: section.visible,
                 ),
               ),
-              const SizedBox(height: Spacing.s4),
-              Text(
-                l10n.equipment_typeSections_hint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
         ),
-        const Divider(height: 1),
-        Expanded(
-          child: ListView.builder(
-            itemCount: sections.length,
-            itemBuilder: (context, index) => _SectionSwitch(
-              section: sections[index],
-              own: byType.visibilityOf(type, sections[index].id),
-              onChanged: (visible) => ref
-                  .read(settingsProvider.notifier)
-                  .changeEquipmentTypeSections(
-                    (current) => current.withVisibility(
-                      type,
-                      sections[index].id,
-                      visible: visible,
-                      shared: sections[index].visible,
-                    ),
-                  ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final roomy =
+            constraints.maxHeight >=
+            MediaQuery.textScalerOf(context).scale(_roomyHeight);
+        final list = SheetMessengerScope(
+          child: ListView(
+            key: _listKey,
+            children: [if (!roomy) header, ...switches, if (!roomy) buttons],
+          ),
+        );
+        if (!roomy) return list;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            const Divider(height: 1),
+            Expanded(child: list),
+            const Divider(height: 1),
+            buttons,
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        Spacing.s24,
+        widget.asSheet ? 0 : Spacing.s24,
+        Spacing.s24,
+        Spacing.s12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.equipment_typeSections_title(_type.localizedName(l10n)),
+              style: widget.asSheet
+                  ? theme.textTheme.titleMedium
+                  : theme.textTheme.headlineSmall,
             ),
           ),
-        ),
-        const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.s16,
-            Spacing.s8,
-            Spacing.s16,
-            Spacing.s16,
+          const SizedBox(height: Spacing.s4),
+          Text(
+            l10n.equipment_typeSections_hint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-          child: Wrap(
-            alignment: WrapAlignment.end,
-            spacing: Spacing.s8,
-            children: [
-              TextButton(
-                key: const ValueKey('equipment-type-sections-reset'),
-                onPressed: differs
-                    ? () => ref
-                          .read(settingsProvider.notifier)
-                          .changeEquipmentTypeSections(
-                            (current) => current.without(type),
-                          )
-                    : null,
-                child: Text(l10n.equipment_typeSections_reset),
-              ),
-              TextButton(
-                key: const ValueKey('equipment-type-sections-apply'),
-                onPressed: differs ? () => _applyToOthers(context, ref) : null,
-                child: Text(l10n.equipment_typeSections_applyToOthers),
-              ),
-              FilledButton(
-                key: const ValueKey('equipment-type-sections-done'),
-                // The sheet's route, above this scope's own messenger.
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.common_action_done),
-              ),
-            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buttons(
+    BuildContext context, {
+    required VoidCallback? onReset,
+    required VoidCallback? onApply,
+  }) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.s16,
+        Spacing.s8,
+        Spacing.s16,
+        Spacing.s16,
+      ),
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: Spacing.s8,
+        children: [
+          TextButton(
+            key: const ValueKey('equipment-type-sections-reset'),
+            onPressed: onReset,
+            child: Text(l10n.equipment_typeSections_reset),
           ),
-        ),
-      ],
+          TextButton(
+            key: const ValueKey('equipment-type-sections-apply'),
+            onPressed: onApply,
+            child: Text(l10n.equipment_typeSections_applyToOthers),
+          ),
+          FilledButton(
+            key: const ValueKey('equipment-type-sections-done'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.common_action_done),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -177,15 +235,15 @@ class _EquipmentTypeSections extends ConsumerWidget {
 class _SectionSwitch extends StatelessWidget {
   const _SectionSwitch({
     required this.section,
-    required this.own,
+    required this.visible,
     required this.onChanged,
   });
 
   /// The section as the shared choice has it.
   final EquipmentDetailSectionConfig section;
 
-  /// The type's own choice, or null where it follows the shared one.
-  final bool? own;
+  /// Whether the type shows it.
+  final bool visible;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -205,7 +263,14 @@ class _SectionSwitch extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          if (own != null)
+          if (section.id == EquipmentDetailSectionId.condition)
+            Text(
+              l10n.equipment_typeSections_conditionHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          if (visible != section.visible)
             Text(
               l10n.equipment_typeSections_differs,
               style: theme.textTheme.labelMedium?.copyWith(
@@ -214,7 +279,7 @@ class _SectionSwitch extends StatelessWidget {
             ),
         ],
       ),
-      value: own ?? section.visible,
+      value: visible,
       onChanged: onChanged,
     );
   }

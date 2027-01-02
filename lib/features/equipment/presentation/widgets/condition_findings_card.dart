@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
@@ -45,9 +46,14 @@ class ConditionFindingsCard extends ConsumerStatefulWidget {
   /// during a sitting every view shows its dismissals.
   final EditSession<EquipmentItem>? editing;
 
+  /// The diver hides the section, and the card shows for an active warning:
+  /// it says so.
+  final bool shownThoughHidden;
+
   const ConditionFindingsCard({
     super.key,
     required this.equipment,
+    this.shownThoughHidden = false,
     this.editing,
   });
 
@@ -198,6 +204,16 @@ class _ConditionFindingsCardState extends ConsumerState<ConditionFindingsCard> {
                 ],
               ),
               const Divider(),
+              if (widget.shownThoughHidden)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Spacing.s8),
+                  child: Text(
+                    l10n.equipment_hiddenSections_findingShown,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               for (final f in active) tile(f),
               if (dismissed.isNotEmpty)
                 Align(

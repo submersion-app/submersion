@@ -865,7 +865,7 @@ void main() {
         final state = isActive ? 'an active' : 'a retired';
         final layout = embedded ? 'embedded' : 'standalone';
         testWidgets(
-          'the $layout overflow menu of $state item offers only History, Connections, Clone and Delete, Delete under the lock',
+          'the $layout overflow menu of $state item offers only History, Connections, Clone, Sections and Delete, Delete under the lock',
           (tester) async {
             final equipment = EquipmentItem(
               id: 'equip-menu-$layout-$isActive',
@@ -896,9 +896,10 @@ void main() {
             expect(find.text('Retire Equipment'), findsNothing);
             expect(find.text('Reactivate'), findsNothing);
             expect(find.text('History'), findsOneWidget);
+            expect(find.textContaining('Sections for '), findsOneWidget);
             // Locked, a caption over Delete says it needs the unlock (issue
-            // #4527): it is the fifth entry, and Delete is off.
-            expect(find.byType(PopupMenuItem<String>), findsNWidgets(5));
+            // #4527): it is the sixth entry, and Delete is off.
+            expect(find.byType(PopupMenuItem<String>), findsNWidgets(6));
             final delete = tester.widget<PopupMenuItem<String>>(
               find.widgetWithText(PopupMenuItem<String>, 'Delete'),
             );

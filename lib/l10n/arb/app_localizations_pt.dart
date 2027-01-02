@@ -27359,10 +27359,27 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Aplicado a $count tipos',
-      one: 'Aplicado a 1 tipo',
+      one: 'Aplicado a $count tipo',
     );
     return '$_temp0';
   }
+
+  @override
+  String get equipment_hiddenSections_message => 'Algumas seções estão ocultas';
+
+  @override
+  String get equipment_hiddenSections_show => 'Mostrar';
+
+  @override
+  String get equipment_hiddenSections_customise => 'Personalizar';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Exibido por causa de uma constatação ativa';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Constatações ativas que exigem atenção continuam visíveis';
 
   @override
   String get settings_equipmentTypeSections_title => 'Exceções por tipo';

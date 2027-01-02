@@ -33,6 +33,8 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
               (id: id, widgets: _section(context, ref, id, units)),
           ],
         ),
+        if (_hidesSections(ref))
+          HiddenEquipmentSectionsLine(equipment: equipment),
       ],
     ),
   );
@@ -53,15 +55,55 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
               creating: _creating,
               multipleDivers: multipleDivers,
             ) &&
-            (section.visible || _showsHidden(section.id)))
+            (section.visible ||
+                _showsHidden(section.id) ||
+                _revealed(ref) ||
+                _warnsOfCondition(ref, section.id)))
           section.id,
     ];
   }
 
-  /// Whether the diver has section [id] switched on for this type of gear.
-  bool _sectionVisible(WidgetRef ref, EquipmentDetailSectionId id) => ref
-      .watch(equipmentDetailSectionsForTypeProvider(equipment.type))
-      .any((s) => s.id == id && s.visible);
+  /// Whether the diver asked this page to show what is hidden.
+  bool _revealed(WidgetRef ref) =>
+      ref.watch(hiddenEquipmentSectionsShownProvider(equipmentId));
+
+  /// Whether [id] is the Condition section and the item has an active
+  /// warning, which shows however the section is set.
+  bool _warnsOfCondition(WidgetRef ref, EquipmentDetailSectionId id) =>
+      id == EquipmentDetailSectionId.condition &&
+      !_creating &&
+      ref.watch(hasActiveConditionWarningProvider(equipmentId));
+
+  /// Whether the page ends by saying that it hides sections: while it is
+  /// locked, since the add strip names them once it is unlocked. Empty notes
+  /// have no card to hide.
+  bool _hidesSections(WidgetRef ref) {
+    if (_creating || _session != null || _revealed(ref)) return false;
+    final multipleDivers = ref.watch(hasMultipleDiversProvider);
+    return ref
+        .watch(equipmentDetailSectionsForTypeProvider(equipment.type))
+        .any(
+          (section) =>
+              !section.visible &&
+              !_warnsOfCondition(ref, section.id) &&
+              (section.id != EquipmentDetailSectionId.notes ||
+                  equipment.notes.trim().isNotEmpty) &&
+              equipmentDetailSectionApplies(
+                section.id,
+                equipment,
+                creating: false,
+                multipleDivers: multipleDivers,
+              ),
+        );
+  }
+
+  /// Whether the diver has section [id] switched on for this type of gear,
+  /// or asked this page to show what is hidden.
+  bool _sectionVisible(WidgetRef ref, EquipmentDetailSectionId id) =>
+      _revealed(ref) ||
+      ref
+          .watch(equipmentDetailSectionsForTypeProvider(equipment.type))
+          .any((s) => s.id == id && s.visible);
 
   /// Whether the switched-off section [id] is shown all the same: its card
   /// is open, or was brought in from the strip, in the sitting.
@@ -164,7 +206,13 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
     EquipmentDetailSectionId.condition => [
       _framed(
         GearItemCardId.conditionFindings,
-        ConditionFindingsCard(equipment: equipment),
+        ConditionFindingsCard(
+          equipment: equipment,
+          shownThoughHidden:
+              !_sectionVisible(ref, id) &&
+              !_showsHidden(id) &&
+              _warnsOfCondition(ref, id),
+        ),
         topGap: Spacing.s24,
       ),
       if (_sectionVisible(ref, id)) ...[

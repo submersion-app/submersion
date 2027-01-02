@@ -5,7 +5,10 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/components_card.dart';
+import 'package:submersion/features/equipment/presentation/widgets/condition_findings_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_clocks_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -183,6 +186,177 @@ void main() {
         isNull,
       );
     }
+  });
+
+  testWidgets('a twin set is taken over to no type without one', (
+    tester,
+  ) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      item: mask.copyWith(type: EquipmentType.tank),
+      settingsNotifier: settings(
+        EquipmentTypeSections.fromJson('{"tank":{"twinSet":false}}'),
+      ),
+    );
+    await openSheet(tester, EquipmentType.tank.localizedName(l));
+    expect(
+      tester
+          .widget<TextButton>(
+            find.byKey(const ValueKey('equipment-type-sections-apply')),
+          )
+          .onPressed,
+      isNull,
+    );
+  });
+
+  final line = find.text(l.equipment_hiddenSections_message);
+  final show = find.byKey(const ValueKey('equipment-hidden-sections-show'));
+
+  testWidgets('the page says that it hides sections, and shows them', (
+    tester,
+  ) async {
+    final notifier = settings(byType);
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      item: mask,
+      settingsNotifier: notifier,
+    );
+    expect(line, findsOneWidget);
+    await tester.ensureVisible(show);
+    await tester.tap(show);
+    await tester.pumpAndSettle();
+    expect(find.byType(ServiceClocksCard), findsOneWidget);
+    expect(find.byType(ComponentsCard), findsOneWidget);
+    expect(line, findsNothing);
+    // For this visit only: the choice stands.
+    expect(notifier.state.equipmentTypeSections, byType);
+
+    // On the page already, so not on the strip as well.
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(AddStrip),
+        matching: find.text(l.equipment_serviceClocks_title),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a page that hides nothing says nothing', (tester) async {
+    await pumpGearPage(tester, locale: _en, settingsNotifier: settings(byType));
+    expect(line, findsNothing);
+  });
+
+  testWidgets('the line opens the choice for the type', (tester) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      item: mask,
+      settingsNotifier: settings(byType),
+    );
+    final customise = find.byKey(
+      const ValueKey('equipment-hidden-sections-customise'),
+    );
+    await tester.ensureVisible(customise);
+    await tester.tap(customise);
+    await tester.pumpAndSettle();
+    expect(find.text(l.equipment_typeSections_title('Mask')), findsOneWidget);
+  });
+
+  group('with Condition hidden', () {
+    final noCondition = EquipmentTypeSections.fromJson(
+      '{"mask":{"condition":false}}',
+    );
+    EquipmentFinding finding(
+      ConditionSeverity severity, {
+      DateTime? dismissedAt,
+    }) {
+      final evidence = FindingEvidence(
+        n: 1,
+        windowStart: DateTime(2026),
+        windowEnd: DateTime(2026),
+      );
+      return EquipmentFinding(
+        id: 'f1',
+        equipmentId: mask.id,
+        ruleId: ConditionRuleId.incidentLinked,
+        severity: severity,
+        evidence: evidence,
+        evidenceFingerprint: evidenceFingerprint(evidence),
+        engineVersion: 1,
+        createdAt: DateTime(2026),
+        dismissedAt: dismissedAt,
+      );
+    }
+
+    Future<void> pump(WidgetTester tester, EquipmentFinding finding) =>
+        pumpGearPage(
+          tester,
+          locale: _en,
+          item: mask,
+          findings: [finding],
+          settingsNotifier: settings(noCondition),
+        );
+    final note = find.text(l.equipment_hiddenSections_findingShown);
+
+    for (final severity in [
+      ConditionSeverity.caution,
+      ConditionSeverity.significant,
+    ]) {
+      testWidgets('an active ${severity.name} finding still shows', (
+        tester,
+      ) async {
+        await pump(tester, finding(severity));
+        expect(find.byType(ConditionFindingsCard), findsOneWidget);
+        expect(note, findsOneWidget);
+        expect(line, findsNothing);
+      });
+    }
+
+    testWidgets('an active info finding stays hidden', (tester) async {
+      await pump(tester, finding(ConditionSeverity.info));
+      expect(find.byType(ConditionFindingsCard), findsNothing);
+      expect(line, findsOneWidget);
+    });
+
+    testWidgets('a dismissed finding stays hidden', (tester) async {
+      await pump(
+        tester,
+        finding(ConditionSeverity.caution, dismissedAt: DateTime(2026, 2)),
+      );
+      expect(find.byType(ConditionFindingsCard), findsNothing);
+    });
+  });
+
+  testWidgets('a phone on its side scrolls the whole choice', (tester) async {
+    await pumpGearPage(
+      tester,
+      locale: const Locale('de'),
+      item: mask,
+      size: const Size(740, 340),
+      settingsNotifier: settings(byType),
+    );
+    await tester.tap(find.byKey(const ValueKey('equipment-detail-overflow')));
+    await tester.pumpAndSettle();
+    final entry = find.text('Abschnitte für Maske');
+    await tester.ensureVisible(entry);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final done = find.byKey(const ValueKey('equipment-type-sections-done'));
+    await tester.scrollUntilVisible(
+      done,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(done);
+    await tester.pumpAndSettle();
+    await tester.tap(done);
+    await tester.pumpAndSettle();
+    expect(done, findsNothing);
   });
 
   for (final width in [360.0, 1400.0]) {

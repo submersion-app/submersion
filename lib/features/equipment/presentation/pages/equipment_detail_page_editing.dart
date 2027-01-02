@@ -120,6 +120,14 @@ mixin _EquipmentDetailPageEditing
     // What `isCreating` reads: that mixin is applied after this one, so its
     // getter is out of reach here.
     final creating = widget.newItem != null;
+    // Shown although switched off: no card to bring in.
+    final revealed = ref.watch(
+      hiddenEquipmentSectionsShownProvider(working.id),
+    );
+    bool warns(EquipmentDetailSectionId id) =>
+        id == EquipmentDetailSectionId.condition &&
+        !creating &&
+        ref.watch(hasActiveConditionWarningProvider(working.id));
     return [
       for (final section in sections)
         if (equipmentDetailSectionCards[section.id] case final id?
@@ -135,7 +143,7 @@ mixin _EquipmentDetailPageEditing
                       section.id == EquipmentDetailSectionId.sharingHistory &&
                       ref.watch(hasMultipleDiversProvider),
                 ) &&
-                (!section.visible ||
+                ((!section.visible && !revealed && !warns(section.id)) ||
                     (gearItemOptionalCards.contains(id) &&
                         gearItemEditCards[id]!.isEmpty(working))))
           AddStripEntry(

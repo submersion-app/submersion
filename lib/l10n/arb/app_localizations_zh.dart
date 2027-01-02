@@ -25924,6 +25924,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get equipment_hiddenSections_message => '部分分区已隐藏';
+
+  @override
+  String get equipment_hiddenSections_show => '显示';
+
+  @override
+  String get equipment_hiddenSections_customise => '自定义';
+
+  @override
+  String get equipment_hiddenSections_findingShown => '因存在未处理的发现而显示';
+
+  @override
+  String get equipment_typeSections_conditionHint => '需要注意的未处理发现仍会显示';
+
+  @override
   String get settings_equipmentTypeSections_title => '按类型的例外';
 
   @override

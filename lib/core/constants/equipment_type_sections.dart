@@ -7,9 +7,11 @@ import 'package:submersion/core/constants/equipment_detail_sections.dart';
 /// Where single types of gear differ from the shared choice of sections on
 /// the gear item page (issue #4185): a mask without its service sections, say.
 ///
-/// Only the differences are held. A section with no entry for a type follows
-/// the shared [EquipmentDetailSectionConfig] list, which also gives every type
-/// its order.
+/// Only what a type sets for itself is held. A section with no entry for a
+/// type follows the shared [EquipmentDetailSectionConfig] list, which also
+/// gives every type its order. A type keeps its entry when the shared choice
+/// later comes to match it; [differencesOf] says which entries make a
+/// difference now.
 ///
 /// Held by stored name rather than by enum value, so an entry a newer release
 /// wrote for a type or section this build does not know survives a save here.
@@ -36,11 +38,20 @@ class EquipmentTypeSections {
       id: ?visibilityOf(type, id),
   };
 
-  /// The types that set at least one section for themselves.
-  List<EquipmentType> get types => [
-    for (final type in EquipmentType.values)
-      if (sectionsOf(type).isNotEmpty) type,
-  ];
+  /// What [type] sets for itself and [shared] has otherwise, among the
+  /// sections [offered] for it.
+  Map<EquipmentDetailSectionId, bool> differencesOf(
+    EquipmentType type,
+    List<EquipmentDetailSectionConfig> shared, {
+    required bool Function(EquipmentDetailSectionId id, EquipmentType type)
+    offered,
+  }) => {
+    for (final section in shared)
+      if (offered(section.id, type))
+        if (visibilityOf(type, section.id) case final visible?
+            when visible != section.visible)
+          section.id: visible,
+  };
 
   /// The [shared] sections as [type] shows them: the same order, with the
   /// type's own visibility where it has one.
@@ -69,9 +80,22 @@ class EquipmentTypeSections {
   /// A copy in which [type] follows the shared choice throughout.
   EquipmentTypeSections without(EquipmentType type) => _with(type, const {});
 
+  /// Whether [target] can take over anything [source] sets.
+  bool canCopy({
+    required EquipmentType source,
+    required EquipmentType target,
+    required bool Function(EquipmentDetailSectionId id, EquipmentType type)
+    applies,
+  }) =>
+      source != target &&
+      sectionsOf(
+        source,
+      ).keys.any((id) => applies(id, source) && applies(id, target));
+
   /// A copy in which each of [targets] takes over what [source] sets. Only
   /// sections that [applies] to both types are touched: a cylinder keeps its
-  /// own choice for the twin set when a mask's is copied to it.
+  /// own choice for the twin set when a mask's is copied to it. A target that
+  /// would take over nothing ([canCopy]) is left as it is.
   EquipmentTypeSections copied({
     required EquipmentType source,
     required Iterable<EquipmentType> targets,
@@ -80,7 +104,7 @@ class EquipmentTypeSections {
   }) {
     var result = this;
     for (final target in targets) {
-      if (target == source) continue;
+      if (!canCopy(source: source, target: target, applies: applies)) continue;
       final both = {
         for (final id in EquipmentDetailSectionId.values)
           if (applies(id, source) && applies(id, target)) id.name,

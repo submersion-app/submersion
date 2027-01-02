@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_detail_section_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -140,8 +141,8 @@ class _TypeExceptionsTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final types = ref
-        .watch(settingsProvider.select((s) => s.equipmentTypeSections))
-        .types
+        .watch(equipmentTypeSectionDifferencesProvider)
+        .keys
         .sortedByLocalizedName(l10n);
     return ListTile(
       key: const ValueKey('equipment-type-sections-entry'),

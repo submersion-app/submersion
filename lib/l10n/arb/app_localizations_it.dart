@@ -27376,6 +27376,23 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get equipment_hiddenSections_message => 'Alcune sezioni sono nascoste';
+
+  @override
+  String get equipment_hiddenSections_show => 'Mostra';
+
+  @override
+  String get equipment_hiddenSections_customise => 'Personalizza';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Mostrato per un rilievo attivo';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'I rilievi attivi che richiedono attenzione restano visibili';
+
+  @override
   String get settings_equipmentTypeSections_title => 'Eccezioni per tipo';
 
   @override

@@ -95,6 +95,7 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_pho
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sharing_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tag_chips.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_sections_sheet.dart';
+import 'package:submersion/features/equipment/presentation/widgets/hidden_equipment_sections_line.dart';
 import 'package:submersion/features/equipment/presentation/widgets/exposure_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/installed_in_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/observations_card.dart';

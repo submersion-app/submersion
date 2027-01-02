@@ -27851,13 +27851,30 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم التطبيق على $count نوعًا',
+      other: 'تم التطبيق على $count نوع',
+      many: 'تم التطبيق على $count نوعًا',
       few: 'تم التطبيق على $count أنواع',
       two: 'تم التطبيق على نوعين',
       one: 'تم التطبيق على نوع واحد',
     );
     return '$_temp0';
   }
+
+  @override
+  String get equipment_hiddenSections_message => 'بعض الأقسام مخفية';
+
+  @override
+  String get equipment_hiddenSections_show => 'إظهار';
+
+  @override
+  String get equipment_hiddenSections_customise => 'تخصيص';
+
+  @override
+  String get equipment_hiddenSections_findingShown => 'يظهر بسبب نتيجة نشطة';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'تبقى النتائج النشطة التي تتطلب الانتباه ظاهرة';
 
   @override
   String get settings_equipmentTypeSections_title => 'استثناءات حسب النوع';

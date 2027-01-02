@@ -27209,6 +27209,24 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get equipment_hiddenSections_message =>
+      'Sommige secties zijn verborgen';
+
+  @override
+  String get equipment_hiddenSections_show => 'Tonen';
+
+  @override
+  String get equipment_hiddenSections_customise => 'Aanpassen';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Getoond vanwege een actieve bevinding';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Actieve bevindingen die aandacht vragen blijven zichtbaar';
+
+  @override
   String get settings_equipmentTypeSections_title => 'Uitzonderingen per type';
 
   @override

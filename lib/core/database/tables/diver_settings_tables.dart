@@ -444,9 +444,9 @@ class DiverSettings extends Table with DiverSettingsLeadingColumns {
   // Gear item page card order and visibility (v408, issue #4975): JSON array
   // of {id, visible}. Null reads as the defaults.
   TextColumn get equipmentDetailSections => text().nullable()();
-  // Where single gear types differ from the choice above (v860, issue #4185):
-  // JSON object of equipment type to {section id: visible}. Null or absent =
-  // every type follows it.
+  // Where single gear types differ from equipment_detail_sections (v860, issue
+  // #4185): JSON object of equipment type to {section id: visible}. Null or
+  // absent = every type follows it.
   TextColumn get equipmentTypeSections => text().nullable()();
   // Table view profile panel default visibility (v61)
   BoolColumn get showProfilePanelInTableView =>
