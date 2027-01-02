@@ -1,7 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart'
-    show DiveDataSourcesCompanion;
+    show DiveComputersCompanion, DiveDataSourcesCompanion;
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -48,12 +49,29 @@ void main() {
         ),
       );
     }
+    // The same computer's recording, downloaded and read from the file: the
+    // list shown folds the two into the download.
+    final computerId = Value(downloadedToo ? 'computer' : null);
+    if (downloadedToo) {
+      final db = DatabaseService.instance.database;
+      await db
+          .into(db.diveComputers)
+          .insert(
+            DiveComputersCompanion.insert(
+              id: 'computer',
+              name: 'Computer',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+    }
     if (storedFormat != null) {
       final now = DateTime.utc(2024, 7);
       await dives.saveComputerReading(
         DiveDataSourcesCompanion(
           id: const Value('source'),
           diveId: const Value('stored'),
+          computerId: computerId,
           isPrimary: Value(!downloadedToo),
           sourceFileFormat: Value(storedFormat),
           importedAt: Value(now),
@@ -67,6 +85,7 @@ void main() {
         DiveDataSourcesCompanion(
           id: const Value('download'),
           diveId: const Value('stored'),
+          computerId: computerId,
           isPrimary: const Value(true),
           importedAt: Value(now),
           createdAt: Value(now),
