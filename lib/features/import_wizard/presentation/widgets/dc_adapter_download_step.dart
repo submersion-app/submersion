@@ -481,9 +481,9 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
       );
     }
 
-    // The first-sync cutoff prompt only ever applies when this computer has
-    // no stored fingerprint yet and the caller isn't forcing a full
-    // re-download -- in every other case the default's value is irrelevant.
+    // The default taken from the log only matters for a first sync: this
+    // computer has no stored fingerprint yet and the caller isn't forcing a
+    // full re-download, whose prompt brings its own date (issue #6420).
     // Only wait on the provider when it could matter: firstSyncCutoffDefault
     // is a FutureProvider backed by a real Drift query, so the very first
     // watch always yields AsyncLoading (valueOrNull == null) synchronously.
@@ -496,10 +496,10 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     // Gating here -- the same pattern already used above for
     // _computerResolved and deviceDescriptorsProvider -- ensures
     // DownloadStepWidget only ever sees the final, settled value.
-    final promptCouldApply =
+    final needsLogDefault =
         computer?.resumeMarker == null && !widget.adapter.forceFullDownload;
     DateTime? cutoffDefault;
-    if (promptCouldApply) {
+    if (needsLogDefault) {
       // The default comes from the log the download will go to, which
       // may be the computer owner's (issue #2050); work that out first.
       if (_targetResolved != true && widget.adapter.mayBelongToAnotherProfile) {

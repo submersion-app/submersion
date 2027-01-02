@@ -68114,6 +68114,12 @@ abstract class AppLocalizations {
   /// **'Clock synced'**
   String get diveComputer_downloadStep_clockSynced;
 
+  /// No description provided for @diveComputer_downloadStep_downloadAfterDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Download dives after this date'**
+  String get diveComputer_downloadStep_downloadAfterDate;
+
   /// No description provided for @diveComputer_downloadStep_downloadAll.
   ///
   /// In en, this message translates to:
@@ -68194,6 +68200,12 @@ abstract class AppLocalizations {
     Object status,
     Object percent,
   );
+
+  /// No description provided for @diveComputer_downloadStep_reimportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Download every dive on the computer again, or only the dives after a date. Dives already in your log are marked as duplicates.'**
+  String get diveComputer_downloadStep_reimportBody;
 
   /// No description provided for @diveComputer_downloadStep_retry.
   ///

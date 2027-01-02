@@ -43821,6 +43821,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Klok gesynchroniseerd';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'Duiken na deze datum downloaden';
+
+  @override
   String get diveComputer_downloadStep_downloadAll => 'Alle duiken downloaden';
 
   @override
@@ -43875,6 +43879,10 @@ class AppLocalizationsNl extends AppLocalizations {
   ) {
     return 'Downloadvoortgang: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Download alle duiken op de computer opnieuw, of alleen de duiken na een datum. Duiken die al in je logboek staan, worden als duplicaat gemarkeerd.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Opnieuw proberen';

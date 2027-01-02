@@ -44922,6 +44922,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'تمت مزامنة الساعة';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'تنزيل الغطسات بعد هذا التاريخ';
+
+  @override
   String get diveComputer_downloadStep_downloadAll => 'تنزيل جميع الغطسات';
 
   @override
@@ -44974,6 +44978,10 @@ class AppLocalizationsAr extends AppLocalizations {
   ) {
     return 'تقدم التنزيل: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'نزّل جميع الغطسات الموجودة على الكمبيوتر مرة أخرى، أو الغطسات التي تلي تاريخًا محددًا فقط. تُميَّز الغطسات الموجودة بالفعل في سجلك كمكررة.';
 
   @override
   String get diveComputer_downloadStep_retry => 'إعادة المحاولة';

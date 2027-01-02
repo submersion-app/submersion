@@ -44078,6 +44078,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Relógio sincronizado';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'Baixar mergulhos após esta data';
+
+  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Baixar todos os mergulhos';
 
@@ -44131,6 +44135,10 @@ class AppLocalizationsPt extends AppLocalizations {
   ) {
     return 'Progresso do download: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Baixe novamente todos os mergulhos do computador ou apenas os posteriores a uma data. Os mergulhos que já estão no seu diário são marcados como duplicados.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Tentar Novamente';

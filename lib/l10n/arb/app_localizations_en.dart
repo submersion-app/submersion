@@ -43395,6 +43395,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Clock synced';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'Download dives after this date';
+
+  @override
   String get diveComputer_downloadStep_downloadAll => 'Download all dives';
 
   @override
@@ -43447,6 +43451,10 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Download progress: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Download every dive on the computer again, or only the dives after a date. Dives already in your log are marked as duplicates.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Retry';

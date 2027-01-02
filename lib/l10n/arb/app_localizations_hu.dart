@@ -43861,6 +43861,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Óra szinkronizálva';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'A dátum utáni merülések letöltése';
+
+  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Összes merülés letöltése';
 
@@ -43915,6 +43919,10 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return 'Letöltési folyamat: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Töltsd le újra a komputeren lévő összes merülést, vagy csak az egy adott dátum utániakat. A naplódban már szereplő merülések ismétlődőként jelennek meg.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Újrapróba';

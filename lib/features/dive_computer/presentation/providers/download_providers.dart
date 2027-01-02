@@ -341,8 +341,9 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
     state = state.copyWith(newDivesOnly: value);
   }
 
-  /// Set the first-sync cutoff. Dives at or before this time are excluded
-  /// from the download for backends that support the timestamp floor.
+  /// Set the cutoff of a first sync or a re-import (issue #6420). Dives at
+  /// or before this time are excluded from the download for backends that
+  /// support the timestamp floor.
   /// Cleared by [reset]; must be set after reset and before [startDownload],
   /// like the forceFullDownload flag.
   void setSinceCutoff(DateTime? value) {

@@ -42105,6 +42105,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => '時計を同期しました';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'この日付より後のダイブをダウンロード';
+
+  @override
   String get diveComputer_downloadStep_downloadAll => 'すべてのダイブをダウンロード';
 
   @override
@@ -42156,6 +42160,10 @@ class AppLocalizationsJa extends AppLocalizations {
   ) {
     return 'ダウンロードの進行状況：$status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'コンピューター内のすべてのダイブ、または指定した日付より後のダイブのみを再度ダウンロードします。すでにログブックにあるダイブは重複として表示されます。';
 
   @override
   String get diveComputer_downloadStep_retry => '再試行';

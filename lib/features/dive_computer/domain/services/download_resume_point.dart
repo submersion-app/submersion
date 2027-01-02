@@ -17,8 +17,11 @@ typedef DownloadResumePoint = ({
 /// #5820). Shearwater petrel-family devices deliver oldest-first, so for them
 /// the cutoff is also synthesized into a timestamp-floor fingerprint (the
 /// fork treats an unmatched fingerprint as a timestamp floor; other backends
-/// never receive a synthesized value). With [newDivesOnly] off nothing is
-/// sent and the whole logbook transfers.
+/// never receive a synthesized value).
+///
+/// With [newDivesOnly] off ("Re-import all dives") the stored fingerprint is
+/// ignored: the whole logbook transfers, or the dives after [sinceCutoff]
+/// when the diver chose a date (issue #6420).
 ///
 /// The log line names the computer record and the marker it held, so a full
 /// download caused by an unmatched computer can be told from one that sent a
@@ -31,22 +34,24 @@ DownloadResumePoint resolveDownloadResumePoint({
   required String? product,
 }) {
   final saved = computer?.resumeMarker;
-  String? fingerprint;
-  DateTime? cutoff;
-  if (newDivesOnly) {
-    fingerprint = saved;
-    if (fingerprint == null) cutoff = sinceCutoff;
-    if (cutoff != null &&
-        supportsTimestampFingerprintFloor(vendor: vendor, product: product)) {
-      fingerprint = synthesizeShearwaterFingerprint(cutoff);
-    }
+  var fingerprint = newDivesOnly ? saved : null;
+  final cutoff = fingerprint == null ? sinceCutoff : null;
+  if (cutoff != null &&
+      supportsTimestampFingerprintFloor(vendor: vendor, product: product)) {
+    fingerprint = synthesizeShearwaterFingerprint(cutoff);
   }
 
   final record = computer == null
       ? 'no saved computer matched before the download'
       : 'computer ${computer.id} has ${describeStoredMarker(computer)} saved';
   final sending = StringBuffer('sending ${fingerprint ?? 'none'}');
-  if (!newDivesOnly) sending.write(', a full download was asked for');
+  if (!newDivesOnly) {
+    sending.write(
+      cutoff == null
+          ? ', a full download was asked for'
+          : ', a re-import from a date was asked for',
+    );
+  }
   if (cutoff != null) sending.write(', cutoff ${cutoff.toIso8601String()}');
 
   return (

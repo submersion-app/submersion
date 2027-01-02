@@ -44121,6 +44121,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Orologio sincronizzato';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'Scarica le immersioni dopo questa data';
+
+  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Scarica tutte le immersioni';
 
@@ -44177,6 +44181,10 @@ class AppLocalizationsIt extends AppLocalizations {
   ) {
     return 'Avanzamento download: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Scarica di nuovo tutte le immersioni del computer o solo quelle successive a una data. Le immersioni già presenti nel tuo diario vengono segnalate come duplicati.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Riprova';

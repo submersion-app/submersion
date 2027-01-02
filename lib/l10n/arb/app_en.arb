@@ -26215,6 +26215,7 @@
   "diveComputer_downloadStep_clockSyncFailed": "Clock sync failed",
   "diveComputer_downloadStep_clockSyncUnsupported": "Clock sync is not supported by this model",
   "diveComputer_downloadStep_clockSynced": "Clock synced",
+  "diveComputer_downloadStep_downloadAfterDate": "Download dives after this date",
   "diveComputer_downloadStep_downloadAll": "Download all dives",
   "diveComputer_downloadStep_downloadFailed": "Download failed",
   "diveComputer_downloadStep_downloadNew": "Download new dives",
@@ -26266,6 +26267,7 @@
       }
     }
   },
+  "diveComputer_downloadStep_reimportBody": "Download every dive on the computer again, or only the dives after a date. Dives already in your log are marked as duplicates.",
   "diveComputer_downloadStep_retry": "Retry",
   "diveComputer_downloadStep_importPartialCount": "{count, plural, =1{Import 1 downloaded dive} other{Import {count} downloaded dives}}",
   "@diveComputer_downloadStep_importPartialCount": {

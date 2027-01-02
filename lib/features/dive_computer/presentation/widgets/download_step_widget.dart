@@ -33,7 +33,8 @@ class DownloadStepWidget extends ConsumerStatefulWidget {
 
   /// When true, `newDivesOnly` is set to false after the notifier reset,
   /// causing the download to bypass the stored fingerprint and fetch every
-  /// dive on the device. Used by the "Re-import all dives" flow.
+  /// dive on the device, or those after a date the widget asks for first
+  /// (issue #6420). Used by the "Re-import all dives" flow.
   final bool forceFullDownload;
 
   /// Default first-sync cutoff date, computed from the newest dive already
@@ -65,26 +66,36 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
   bool _hasCalledComplete = false;
   bool _hasCalledError = false;
 
-  // First-sync cutoff prompt state. _cutoff seeds from the widget's default
-  // and can be edited via the date picker before the prompt is resolved.
+  // Cutoff prompt state. _cutoff seeds from the widget's default, or from
+  // _reimportCutoffDefault on a re-import, and can be edited via the date
+  // picker before the prompt is resolved.
   DateTime? _cutoff;
   bool _promptResolved = false;
   bool _useCutoff = false;
 
-  /// Whether the first-sync cutoff prompt should be shown instead of
-  /// auto-starting the download. True only for a genuinely first-ever
-  /// download of a computer with no stored fingerprint, when a default
-  /// cutoff (the newest existing dive) is available, and the caller has not
-  /// forced a full re-download.
+  /// Whether the cutoff prompt should be shown instead of auto-starting the
+  /// download: on every re-import (issue #6420), and on a download of a
+  /// computer with no stored fingerprint when a default cutoff (the newest
+  /// existing dive) is available.
   bool get _promptApplies =>
-      widget.firstSyncCutoffDefault != null &&
-      widget.computer?.resumeMarker == null &&
-      !widget.forceFullDownload;
+      widget.forceFullDownload ||
+      (widget.firstSyncCutoffDefault != null &&
+          widget.computer?.resumeMarker == null);
+
+  /// The date a re-import prompt starts on: three months back. The newest
+  /// logged dive, the first-sync default, would leave nothing to import
+  /// again.
+  static DateTime _reimportCutoffDefault() {
+    final now = DateTime.now();
+    return DateTime.utc(now.year, now.month - 3, now.day);
+  }
 
   @override
   void initState() {
     super.initState();
-    _cutoff = widget.firstSyncCutoffDefault;
+    _cutoff = widget.forceFullDownload
+        ? _reimportCutoffDefault()
+        : widget.firstSyncCutoffDefault;
     if (!_promptApplies) {
       // Start download when widget is shown.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -114,10 +125,11 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
       notifier.setNewDivesOnly(false);
     }
 
-    // Likewise, the first-sync cutoff must be set after reset() and before
-    // startDownload() reads state.sinceCutoff. Only "Download new dives"
-    // sets _useCutoff; "Download all dives" and the auto-start path leave
-    // it false so the download proceeds without a cutoff.
+    // Likewise, the cutoff must be set after reset() and before
+    // startDownload() reads state.sinceCutoff. Only "Download new dives" and
+    // "Download dives after this date" set _useCutoff; "Download all dives"
+    // and the auto-start path leave it false so the download proceeds
+    // without a cutoff.
     if (_useCutoff && _cutoff != null) {
       notifier.setSinceCutoff(_cutoff);
     }
@@ -354,10 +366,6 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
     );
   }
 
-  /// Prompt shown before a genuinely first-ever download of a computer,
-  /// when the diver's log already has dives. Lets them skip re-downloading
-  /// dives they already logged by hand or from another source, instead of
-  /// silently pulling the device's full history.
   /// One line about the clock sync that ran after the download (issue
   /// #1216), or null when none was requested so the layout reserves no
   /// space for it.
@@ -373,64 +381,83 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
     };
   }
 
+  /// Prompt shown before the first download of a computer when the diver's
+  /// log already has dives, and before every re-import (issue #6420). Lets
+  /// them leave out dives they already have, instead of silently pulling the
+  /// device's full history.
+  ///
+  /// The main action is the likely one: only the new dives on a first
+  /// download, all dives on a re-import.
   Widget _buildCutoffPrompt(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final cutoff = _cutoff!;
     final dateLabel = ref.watch(unitFormatterProvider).formatDate(cutoff);
+    final isReimport = widget.forceFullDownload;
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    // A computer that has downloaded before but holds no
-                    // marker sees this prompt again (issue #5820); only a
-                    // first download is called one.
-                    widget.computer?.lastDownload == null
-                        ? context.l10n.diveComputer_downloadStep_firstSyncTitle
-                        : context.l10n.diveComputer_download_title,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n.diveComputer_downloadStep_firstSyncBody,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  ListTile(
-                    key: const Key('cutoff-date-row'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.calendar_today),
-                    title: Text(
-                      context.l10n.diveComputer_downloadStep_onlyAfterDate(
-                        dateLabel,
-                      ),
+    final title = isReimport
+        ? l10n.diveComputer_detail_reimportAllButton
+        // A computer that has downloaded before but holds no marker sees
+        // this prompt again (issue #5820); only a first download is called
+        // one.
+        : widget.computer?.lastDownload == null
+        ? l10n.diveComputer_downloadStep_firstSyncTitle
+        : l10n.diveComputer_download_title;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    Text(
+                      isReimport
+                          ? l10n.diveComputer_downloadStep_reimportBody
+                          : l10n.diveComputer_downloadStep_firstSyncBody,
+                      style: theme.textTheme.bodyMedium,
                     ),
-                    onTap: () => _pickCutoffDate(context),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    ListTile(
+                      key: const Key('cutoff-date-row'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.calendar_today),
+                      title: Text(
+                        l10n.diveComputer_downloadStep_onlyAfterDate(dateLabel),
+                      ),
+                      onTap: () => _pickCutoffDate(context),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => _resolvePrompt(useCutoff: true),
-            child: Text(context.l10n.diveComputer_downloadStep_downloadNew),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => _resolvePrompt(useCutoff: false),
-            child: Text(context.l10n.diveComputer_downloadStep_downloadAll),
-          ),
-        ],
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: () => _resolvePrompt(useCutoff: !isReimport),
+              child: Text(
+                isReimport
+                    ? l10n.diveComputer_downloadStep_downloadAll
+                    : l10n.diveComputer_downloadStep_downloadNew,
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => _resolvePrompt(useCutoff: isReimport),
+              child: Text(
+                isReimport
+                    ? l10n.diveComputer_downloadStep_downloadAfterDate
+                    : l10n.diveComputer_downloadStep_downloadAll,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

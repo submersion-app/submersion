@@ -117,6 +117,34 @@ void main() {
       fingerprint: 'newer',
     );
 
+    // Issue #6420: a download limited to a date may not reach back to the
+    // dive the saved marker names.
+    test('a download that reached the saved marker moves it forward', () {
+      expect(
+        selectResumeFingerprint(
+          [newer, older],
+          downloadComplete: true,
+          deliversOldestFirst: false,
+          mustInclude: 'older',
+        ),
+        'newer',
+      );
+    });
+
+    test('a download that missed the saved marker keeps it', () {
+      // The dives between the marker and the date never arrived; moving on
+      // would hide them from every later download.
+      expect(
+        selectResumeFingerprint(
+          [newer],
+          downloadComplete: true,
+          deliversOldestFirst: false,
+          mustInclude: 'older',
+        ),
+        isNull,
+      );
+    });
+
     test('a complete download resumes from its newest dive', () {
       expect(
         selectResumeFingerprint(

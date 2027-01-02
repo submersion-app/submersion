@@ -44119,6 +44119,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Reloj sincronizado';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'Descargar inmersiones después de esta fecha';
+
+  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Descargar todas las inmersiones';
 
@@ -44174,6 +44178,10 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return 'Progreso de descarga: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Descarga de nuevo todas las inmersiones del ordenador o solo las posteriores a una fecha. Las inmersiones que ya están en tu bitácora se marcan como duplicadas.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Reintentar';

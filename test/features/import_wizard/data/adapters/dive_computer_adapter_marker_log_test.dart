@@ -168,6 +168,88 @@ void main() {
     ]);
   });
 
+  // Issue #6420: a re-import can be limited to a date.
+  group('a re-import from a date', () {
+    test('moves the marker when it reached the saved one', () async {
+      final a = adapter()
+        ..setComputer(computer.copyWith(lastDiveFingerprint: '1a0c020a28'))
+        ..setSinceCutoff(DateTime.utc(2026, 11, 1))
+        ..setDownloadedDives(dives);
+
+      await importSkippingAll(a);
+
+      verify(computers.updateLastFingerprint('b48670d3', '1a0c101131'));
+    });
+
+    test('keeps the marker when older dives were left out', () async {
+      final lines = captureFingerprintLines();
+      final a = adapter()
+        ..setComputer(computer.copyWith(lastDiveFingerprint: '1a0c010e27'))
+        ..setSinceCutoff(DateTime.utc(2026, 12, 1))
+        ..setDownloadedDives(dives);
+
+      await importSkippingAll(a);
+
+      verifyNever(computers.updateLastFingerprint(any, any));
+      expect(lines, [
+        'Fingerprint: no new marker saved on computer b48670d3 (it holds '
+            '1a0c010e27); the dives after the chosen date do not include the '
+            'saved marker',
+      ]);
+    });
+
+    test('never moves the marker back when cancelled part way', () async {
+      final a = adapter()
+        ..setComputer(computer.copyWith(lastDiveFingerprint: '1a0c101131'))
+        ..setSinceCutoff(DateTime.utc(2026, 11, 1))
+        ..setDownloadedDives(dives);
+      final token = ImportCancellationToken();
+      when(
+        importService.importSingleDiveAsNew(
+          any,
+          computerId: anyNamed('computerId'),
+          diverId: anyNamed('diverId'),
+          descriptorVendor: anyNamed('descriptorVendor'),
+          descriptorProduct: anyNamed('descriptorProduct'),
+          descriptorModel: anyNamed('descriptorModel'),
+          libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
+          retainSourceDiveNumber: anyNamed('retainSourceDiveNumber'),
+        ),
+      ).thenAnswer((_) async {
+        // The older of the two goes first; stop before the newer one.
+        token.cancel();
+        return 'dive-1';
+      });
+
+      await a.performImport(
+        bundle,
+        {
+          ImportEntityType.dives: {0, 1},
+        },
+        {
+          ImportEntityType.dives: {
+            0: DuplicateAction.importAsNew,
+            1: DuplicateAction.importAsNew,
+          },
+        },
+        cancelToken: token,
+      );
+
+      verifyNever(computers.updateLastFingerprint(any, any));
+    });
+
+    test('with no saved marker, saves the newest', () async {
+      final a = adapter()
+        ..setComputer(computer)
+        ..setSinceCutoff(DateTime.utc(2026, 12, 1))
+        ..setDownloadedDives(dives);
+
+      await importSkippingAll(a);
+
+      verify(computers.updateLastFingerprint('b48670d3', '1a0c101131'));
+    });
+  });
+
   test('names an empty saved marker', () async {
     final lines = captureFingerprintLines();
     final a = adapter()

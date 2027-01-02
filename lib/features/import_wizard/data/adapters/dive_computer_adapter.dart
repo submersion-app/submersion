@@ -311,7 +311,8 @@ class DiveComputerAdapter
     _deliversOldestFirst = deliversOldestFirst;
   }
 
-  /// Set the first-sync cutoff captured from the download state.
+  /// Set the cutoff of a first sync or a re-import captured from the
+  /// download state.
   ///
   /// Dives at or before it default to skip in the review step (tier-1
   /// filter for backends that transferred them anyway). Pass null to clear

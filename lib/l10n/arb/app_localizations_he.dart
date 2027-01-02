@@ -43064,6 +43064,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'השעון סונכרן';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'הורדת צלילות אחרי תאריך זה';
+
+  @override
   String get diveComputer_downloadStep_downloadAll => 'הורדת כל הצלילות';
 
   @override
@@ -43116,6 +43120,10 @@ class AppLocalizationsHe extends AppLocalizations {
   ) {
     return 'התקדמות הורדה: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'אפשר להוריד שוב את כל הצלילות שבמחשב הצלילה, או רק את הצלילות שאחרי תאריך מסוים. צלילות שכבר נמצאות ביומן שלך מסומנות ככפולות.';
 
   @override
   String get diveComputer_downloadStep_retry => 'נסה שוב';

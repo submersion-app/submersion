@@ -44010,6 +44010,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Uhrzeit abgeglichen';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'Tauchgänge nach diesem Datum herunterladen';
+
+  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Alle Tauchgänge herunterladen';
 
@@ -44067,6 +44071,10 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return 'Download-Fortschritt: $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Lade alle Tauchgänge auf dem Tauchcomputer erneut herunter oder nur die Tauchgänge nach einem Datum. Tauchgänge, die bereits in deinem Logbuch sind, werden als Duplikate markiert.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Erneut versuchen';

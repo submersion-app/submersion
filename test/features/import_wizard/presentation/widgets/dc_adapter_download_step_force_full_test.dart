@@ -97,7 +97,7 @@ void main() {
       await tester.pump(_pastScanTimeout);
       // Only one async gate applies here: deviceDescriptorsProvider
       // (synthesizing a device from the known computer). With
-      // forceFullDownload=true, `promptCouldApply` in DcAdapterDownloadStep
+      // forceFullDownload=true, `needsLogDefault` in DcAdapterDownloadStep
       // is false, so firstSyncCutoffDefaultProvider is never watched and
       // has no gate to settle. The extra pump is harmless -- it just covers
       // a frame with nothing left to resolve.

@@ -41397,6 +41397,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => '时钟已同步';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate => '下载此日期之后的潜水记录';
+
+  @override
   String get diveComputer_downloadStep_downloadAll => '下载所有潜水记录';
 
   @override
@@ -41448,6 +41451,10 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '下载进度：$status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      '重新下载电脑表中的所有潜水记录，或仅下载某个日期之后的潜水记录。已在您的潜水日志中的记录会标记为重复。';
 
   @override
   String get diveComputer_downloadStep_retry => '重试';

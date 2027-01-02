@@ -44209,6 +44209,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Horloge synchronisée';
 
   @override
+  String get diveComputer_downloadStep_downloadAfterDate =>
+      'Télécharger les plongées après cette date';
+
+  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Télécharger toutes les plongées';
 
@@ -44266,6 +44270,10 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return 'Progression du téléchargement : $status$percent';
   }
+
+  @override
+  String get diveComputer_downloadStep_reimportBody =>
+      'Téléchargez à nouveau toutes les plongées de l\'ordinateur, ou seulement celles après une date. Les plongées déjà présentes dans votre carnet sont signalées comme doublons.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Réessayer';
