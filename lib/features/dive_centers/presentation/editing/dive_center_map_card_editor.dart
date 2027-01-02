@@ -287,10 +287,19 @@ class _DiveCenterMapCardEditorState
               icon: const Icon(Icons.map, size: 18),
               label: Text(l10n.diveCenters_action_pickFromMap),
             ),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _lookUp,
-              icon: const Icon(Icons.search, size: 18),
-              label: Text(l10n.diveCenters_action_lookupFromAddress),
+            ListenableBuilder(
+              listenable: _session,
+              builder: (context, _) {
+                final hasAddress = diveCenterAddressLine(
+                  _session.working,
+                ).isNotEmpty;
+                return OutlinedButton.icon(
+                  key: const ValueKey('dive-center-edit-lookup-address'),
+                  onPressed: _busy || !hasAddress ? null : _lookUp,
+                  icon: const Icon(Icons.search, size: 18),
+                  label: Text(l10n.diveCenters_action_lookupFromAddress),
+                );
+              },
             ),
           ],
         ),

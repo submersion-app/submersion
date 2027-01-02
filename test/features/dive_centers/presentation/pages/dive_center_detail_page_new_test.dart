@@ -55,10 +55,40 @@ void main() {
       find.byKey(const ValueKey('dive-center-edit-pick-map')),
       findsOneWidget,
     );
+    expect(
+      tester
+          .getTopLeft(find.byKey(const ValueKey('dive-center-edit-street')))
+          .dy,
+      lessThan(
+        tester
+            .getTopLeft(find.byKey(const ValueKey('dive-center-edit-pick-map')))
+            .dy,
+      ),
+    );
     expect(find.byType(PopupMenuButton<String>), findsNothing);
     expect(find.byType(GearHereSection), findsNothing);
     // Nothing was bought from a record not yet saved (issue #5140).
     expect(find.byType(GearBoughtFromSection), findsNothing);
+  });
+
+  testWidgets('address lookup waits for an address', (tester) async {
+    await pumpNewDiveCenterPage(tester);
+
+    OutlinedButton lookupButton() => tester.widget(
+      find.byKey(const ValueKey('dive-center-edit-lookup-address')),
+    );
+
+    expect(lookupButton().onPressed, isNull);
+    final street = find.byKey(const ValueKey('dive-center-edit-street'));
+    await tester.ensureVisible(street);
+    await tester.enterText(street, '1 Sea St');
+    await tester.pumpAndSettle();
+
+    expect(lookupButton().onPressed, isNotNull);
+    await tester.enterText(street, '');
+    await tester.pumpAndSettle();
+
+    expect(lookupButton().onPressed, isNull);
   });
 
   testWidgets('Save waits for the first entry, then pops the id', (

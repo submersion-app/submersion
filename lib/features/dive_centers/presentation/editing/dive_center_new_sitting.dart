@@ -28,6 +28,6 @@ Future<DiveCenter> newDiveCenterSeed(
 /// the Map.
 final List<String> newDiveCenterLaidOut = List.unmodifiable([
   DiveCenterCardId.header.name,
-  DiveCenterCardId.contact.name,
   DiveCenterCardId.map.name,
+  DiveCenterCardId.contact.name,
 ]);
