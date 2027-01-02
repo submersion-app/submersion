@@ -13,6 +13,13 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _framed(
+            DiveCenterCardId.header,
+            _HeaderSection(
+              center: center,
+              pencil: _pencil(DiveCenterCardId.header),
+            ),
+          ),
           if (center.hasCoordinates || _showsWhileEmpty(DiveCenterCardId.map))
             _framed(
               DiveCenterCardId.map,
@@ -32,13 +39,6 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
                     )
                   : const SizedBox(height: 16),
             ),
-          _framed(
-            DiveCenterCardId.header,
-            _HeaderSection(
-              center: center,
-              pencil: _pencil(DiveCenterCardId.header),
-            ),
-          ),
           // Tags (issue #5286): left out while there are none and the page
           // is locked.
           if (isSittingOpen ||

@@ -55,6 +55,16 @@ void main() {
       find.byKey(const ValueKey('dive-center-edit-pick-map')),
       findsOneWidget,
     );
+    expect(
+      tester
+          .getTopLeft(find.byKey(const ValueKey('dive-center-edit-street')))
+          .dy,
+      lessThan(
+        tester
+            .getTopLeft(find.byKey(const ValueKey('dive-center-edit-pick-map')))
+            .dy,
+      ),
+    );
     expect(find.byType(PopupMenuButton<String>), findsNothing);
     expect(find.byType(GearHereSection), findsNothing);
     // Nothing was bought from a record not yet saved (issue #5140).
@@ -75,6 +85,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(lookupButton().onPressed, isNotNull);
+    await tester.enterText(street, '');
+    await tester.pumpAndSettle();
+
+    expect(lookupButton().onPressed, isNull);
   });
 
   testWidgets('Save waits for the first entry, then pops the id', (
