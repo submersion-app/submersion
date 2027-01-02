@@ -5833,6 +5833,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get preDive_item_required => 'Obligatorio';
 
   @override
+  String get preDive_item_valueOptional => 'No se requiere valor';
+
+  @override
   String get preDive_item_type_check => 'Casilla de verificación';
 
   @override
@@ -6016,6 +6019,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Introduce una lectura';
+
+  @override
+  String get preDive_runner_valueOptional => 'Opcional';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Sin valor registrado';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -52758,6 +52767,37 @@ class AppLocalizationsEs extends AppLocalizations {
       'Quitar fuentes de archivo redundantes';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Limpiar notas de Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Limpiar las notas de $count inmersiones?',
+      one: '¿Limpiar las notas de 1 inmersión?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Quita las líneas de la importación de Diving Log que no aportan nada: un simple nombre de gas, el rango de altitud más bajo y el traje cuando la inmersión ya tiene un traje húmedo o seco. El resto del texto se conserva. Deshacer restaura las líneas.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notas de $count inmersiones limpiadas',
+      one: 'Notas de 1 inmersión limpiadas',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72772,6 +72812,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Visibilidad revalorada con la escala del viaje';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'Notas importadas limpiadas';
 
   @override
   String get changeLog_label_autoSiteLink =>

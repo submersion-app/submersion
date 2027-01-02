@@ -2392,11 +2392,17 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 820: main holds 791, and open
     // PRs claim up to 810.
     820,
+    // v830: pre_dive_checklist_template_items.value_optional and
+    // pre_dive_session_items.value_optional, a required step that may be done
+    // without its reading (issue #6271). Defaulted off, no backfill; the
+    // floor does not move. Numbered 830: main holds 820, and open
+    // PRs claim up to 810.
+    830,
     // v850: dive_sites.shore_bearing_deg, a site's bearing to shore
     // (issue #5686). A nullable column an older peer omits, so the
     // floor does not move. Renumbered from 470, 480, 760 and then 800 as
     // main passed them: a database past a rung never runs it. Numbered
-    // 850: main holds 820, and open #6274 claims 830.
+    // 850: main holds 830.
     850,
   ];
 

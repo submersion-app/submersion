@@ -5952,6 +5952,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preDive_item_required => 'مطلوب';
 
   @override
+  String get preDive_item_valueOptional => 'لا يلزم إدخال قيمة';
+
+  @override
   String get preDive_item_type_check => 'خانة اختيار';
 
   @override
@@ -6133,6 +6136,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'أدخل قراءة';
+
+  @override
+  String get preDive_runner_valueOptional => 'اختياري';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'لم تُسجَّل قيمة';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -53673,6 +53682,45 @@ class AppLocalizationsAr extends AppLocalizations {
       'إزالة مصادر الملفات الزائدة';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'تنظيف ملاحظات Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنظيف ملاحظات $count غطسة؟',
+      many: 'تنظيف ملاحظات $count غطسة؟',
+      few: 'تنظيف ملاحظات $count غطسات؟',
+      two: 'تنظيف ملاحظات غطستين؟',
+      one: 'تنظيف ملاحظات غطسة واحدة؟',
+      zero: 'تنظيف ملاحظات $count غطسة؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'يزيل الأسطر التي كتبها استيراد Diving Log ولا تضيف شيئًا: اسم غاز مجرد، وأدنى نطاق ارتفاع، والبدلة عندما تكون بدلة رطبة أو جافة مرتبطة بالغطسة. يبقى كل نص آخر. يعيد التراجع الأسطر.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تنظيف ملاحظات $count غطسة',
+      many: 'تم تنظيف ملاحظات $count غطسة',
+      few: 'تم تنظيف ملاحظات $count غطسات',
+      two: 'تم تنظيف ملاحظات غطستين',
+      one: 'تم تنظيف ملاحظات غطسة واحدة',
+      zero: 'تم تنظيف ملاحظات $count غطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -74064,6 +74112,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'أُعيد تقييم الرؤية وفق مقياس الرحلة';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'تنظيف الملاحظات المستوردة';
 
   @override
   String get changeLog_label_autoSiteLink =>

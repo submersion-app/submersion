@@ -5844,6 +5844,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get preDive_item_required => 'Obligatoire';
 
   @override
+  String get preDive_item_valueOptional => 'Aucune valeur requise';
+
+  @override
   String get preDive_item_type_check => 'Case à cocher';
 
   @override
@@ -6027,6 +6030,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Saisissez une mesure';
+
+  @override
+  String get preDive_runner_valueOptional => 'Facultatif';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Aucune valeur enregistrée';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -52850,6 +52859,37 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer les sources de fichier redondantes';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Nettoyer les notes Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nettoyer les notes de $count plongées ?',
+      one: 'Nettoyer les notes de $count plongée ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Supprime les lignes de l\'import Diving Log qui n\'apportent rien : un simple nom de gaz, la plage d\'altitude la plus basse et la combinaison lorsqu\'une combinaison humide ou étanche est associée à la plongée. Tout autre texte est conservé. Annuler rétablit les lignes.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notes de $count plongées nettoyées',
+      one: 'Notes de $count plongée nettoyées',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72877,6 +72917,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Visibilité réévaluée sur l\'échelle du voyage';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'Notes importées nettoyées';
 
   @override
   String get changeLog_label_autoSiteLink =>

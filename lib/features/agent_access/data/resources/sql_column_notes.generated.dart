@@ -806,6 +806,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'section_id': 'The section this item is grouped under, if any',
     'source_item_id': 'For a \'cellLinearity\' item, the template item holding this cell\'s air reading',
     'value_min': 'Warning thresholds for value items, advisory, never blocking',
+    'value_optional': 'Whether a required step may be done without its reading',
   },
   'pre_dive_checklist_templates': {
     'builtin_key': 'Stable identity for built-in re-seeding and content upgrades',
@@ -822,6 +823,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'source_item_id': 'For a \'cellLinearity\' item, the session item holding this cell\'s air reading, remapped from the template item id at compose time',
     'source_value_number': 'The air millivolts, frozen when the diver resolved this item',
     'state': '\'pending\' | \'done\' | \'skipped\' | \'flagged\' (PreDiveItemState.name)',
+    'value_optional': 'Whether a required step may be done without its reading',
   },
   'pre_dive_sessions': {
     'equipment_set_name': 'Display snapshot',

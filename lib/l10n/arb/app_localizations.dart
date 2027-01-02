@@ -8931,6 +8931,12 @@ abstract class AppLocalizations {
   /// **'Required'**
   String get preDive_item_required;
 
+  /// No description provided for @preDive_item_valueOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'No value required'**
+  String get preDive_item_valueOptional;
+
   /// No description provided for @preDive_item_type_check.
   ///
   /// In en, this message translates to:
@@ -9233,6 +9239,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a reading'**
   String get preDive_runner_valueRequired;
+
+  /// No description provided for @preDive_runner_valueOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get preDive_runner_valueOptional;
+
+  /// No description provided for @preDive_runner_noValueRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'No value recorded'**
+  String get preDive_runner_noValueRecorded;
 
   /// No description provided for @preDive_outOfRange_percent.
   ///
@@ -81383,6 +81401,30 @@ abstract class AppLocalizations {
   /// **'Remove redundant file sources'**
   String get dataQuality_redundantSources_button;
 
+  /// Inbox overflow menu: removes needless lines a Diving Log import wrote into dive notes. The number of dives affected.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up Diving Log notes ({count})'**
+  String dataQuality_importNotes_menu(int count);
+
+  /// Confirms the clean-up of imported notes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Clean up the notes of 1 dive?} other{Clean up the notes of {count} dives?}}'**
+  String dataQuality_importNotes_title(int count);
+
+  /// No description provided for @dataQuality_importNotes_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes lines the Diving Log import wrote that add nothing: a plain gas name, the lowest altitude range, and the suit when a wetsuit or drysuit is on the dive. All other text stays. Undo puts the lines back.'**
+  String get dataQuality_importNotes_body;
+
+  /// Result of the clean-up of imported notes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cleaned up the notes of 1 dive} other{Cleaned up the notes of {count} dives}}'**
+  String dataQuality_importNotes_done(int count);
+
   /// Title of the dialog confirming the removal of redundant file sources.
   ///
   /// In en, this message translates to:
@@ -112527,6 +112569,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Re-rated visibility on a trip\'s scale'**
   String get changeLog_label_visibilityReRate;
+
+  /// No description provided for @changeLog_label_cleanImportNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaned up imported notes'**
+  String get changeLog_label_cleanImportNotes;
 
   /// No description provided for @changeLog_label_autoSiteLink.
   ///

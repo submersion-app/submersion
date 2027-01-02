@@ -22,6 +22,10 @@ String? _itemRule(Map<String, Object?> item) {
   if (!bounded && (min != null || max != null)) {
     return 'value_min and value_max go on a value or cellLinearity item.';
   }
+  if (item['value_optional'] == true &&
+      !(bounded && item['is_required'] == true)) {
+    return 'value_optional goes on a required value or cellLinearity item.';
+  }
   if (min != null && max != null && min > max) {
     return 'value_min is above value_max.';
   }
@@ -58,7 +62,8 @@ class PreDiveTemplateWrites extends WritableEntry {
   String get note =>
       'sections and items are written whole, in order. An item names its '
       'section by title; a cellLinearity item names the item holding its air '
-      'reading by source_index, that item\'s place in items. $_clone copies '
+      'reading by source_index, that item\'s place in items. value_optional '
+      'lets a required item be done without its reading. $_clone copies '
       'a template, built-in ones included, into a new one.';
 
   @override
@@ -95,6 +100,7 @@ class PreDiveTemplateWrites extends WritableEntry {
         'value_min': const FieldCodec.number(nullable: true),
         'value_max': const FieldCodec.number(nullable: true),
         'is_required': const FieldCodec.flag(),
+        'value_optional': const FieldCodec.flag(),
         'equipment_id': const FieldCodec.text(maxLength: 100, nullable: true),
         'source_index': const FieldCodec.integer(
           min: 0,
@@ -106,6 +112,7 @@ class PreDiveTemplateWrites extends WritableEntry {
         'notes': '',
         'item_type': PreDiveItemType.check.name,
         'is_required': false,
+        'value_optional': false,
       },
       rule: _itemRule,
       maxItems: 200,
@@ -146,6 +153,7 @@ class PreDiveTemplateWrites extends WritableEntry {
             'value_min': i.valueMin,
             'value_max': i.valueMax,
             'is_required': i.isRequired,
+            'value_optional': i.valueOptional,
             'equipment_id': i.equipmentId,
             'source_index': index[i.sourceItemId],
           },
@@ -368,6 +376,7 @@ class PreDiveTemplateWrites extends WritableEntry {
           valueMin: (item['value_min'] as num?)?.toDouble(),
           valueMax: (item['value_max'] as num?)?.toDouble(),
           isRequired: item['is_required'] as bool? ?? false,
+          valueOptional: item['value_optional'] as bool? ?? false,
           equipmentId: item['equipment_id'] as String?,
           sourceItemId: switch (item['source_index']) {
             final int source => ids[source],

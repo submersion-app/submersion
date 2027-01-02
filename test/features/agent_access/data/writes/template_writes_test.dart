@@ -180,6 +180,44 @@ void main() {
     expect(items.last.sourceItemId, items.first.id);
   });
 
+  test('a required value item takes value_optional; a check item '
+      'or one that is not required does not (#6271)', () async {
+    final id = await make('pre_dive_templates', {
+      'name': 'Twinset',
+      'items': [
+        {
+          'title': 'Pressure',
+          'item_type': 'value',
+          'is_required': true,
+          'value_optional': true,
+        },
+      ],
+    });
+    final stored = await (db.select(
+      db.preDiveChecklistTemplateItems,
+    )..where((i) => i.templateId.equals(id))).getSingle();
+    expect(stored.valueOptional, isTrue);
+
+    final plan = await h.preview([
+      createOp('pre_dive_templates', {
+        'name': 'Basic',
+        'items': [
+          {'title': 'Air on', 'is_required': true, 'value_optional': true},
+        ],
+      }),
+      createOp('pre_dive_templates', {
+        'name': 'Not required',
+        'items': [
+          {'title': 'Pressure', 'item_type': 'value', 'value_optional': true},
+        ],
+      }),
+    ]);
+    expect(plan.items, hasLength(2));
+    for (final item in plan.items) {
+      expect(item.block!.reason, BlockReason.invalidValue);
+    }
+  });
+
   test('bounds on a check item are refused', () async {
     final plan = await h.preview([
       createOp('pre_dive_templates', {

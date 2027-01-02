@@ -21,6 +21,7 @@ typedef PreDiveItemDraft = ({
   String valueMin,
   String valueMax,
   bool isRequired,
+  bool valueOptional,
   String? equipmentId,
   String? sourceItemId,
 });
@@ -80,7 +81,8 @@ String _thresholdText(double? value) {
 /// The draft of an item as its dialog would write it, confirmed unchanged
 /// (`PreDiveItemDialog._submit`): title and notes trimmed; no section when
 /// it names none of [sectionIds]; label, unit and thresholds only on a
-/// value or cell linearity item, blank label and unit as none; the
+/// value or cell linearity item, blank label and unit as none; the value
+/// optional only on such an item that is required; the
 /// remembered device only on an equipment item; and a source only on a cell
 /// linearity item, when it names another of [valueItemIds]. A stored item in
 /// another form (synced, or older data) so reads the same once confirmed.
@@ -109,6 +111,7 @@ PreDiveItemDraft preDiveItemDraft(
     valueMin: isValue ? _thresholdText(item.valueMin) : '',
     valueMax: isValue ? _thresholdText(item.valueMax) : '',
     isRequired: item.isRequired,
+    valueOptional: item.offersValueOptional && item.valueOptional,
     equipmentId: type == PreDiveItemType.equipment ? item.equipmentId : null,
     sourceItemId:
         type == PreDiveItemType.cellLinearity &&

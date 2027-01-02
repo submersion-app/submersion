@@ -90,6 +90,7 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
         l.changeLog_label_removeDuplicateCylinders,
       ChangeLogLabels.updatePlannedDives =>
         l.changeLog_label_updatePlannedDives,
+      ChangeLogLabels.cleanImportNotes => l.changeLog_label_cleanImportNotes,
       ChangeLogLabels.sidemountStandIn => l.changeLog_label_sidemountStandIn,
       ChangeLogLabels.moveMedia => l.changeLog_label_moveMedia,
       ChangeLogLabels.unlinkMedia => l.changeLog_label_unlinkMedia,

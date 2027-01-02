@@ -5799,6 +5799,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get preDive_item_required => 'Verplicht';
 
   @override
+  String get preDive_item_valueOptional => 'Geen waarde vereist';
+
+  @override
   String get preDive_item_type_check => 'Selectievakje';
 
   @override
@@ -5981,6 +5984,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Voer een meting in';
+
+  @override
+  String get preDive_runner_valueOptional => 'Optioneel';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Geen waarde geregistreerd';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -52400,6 +52409,37 @@ class AppLocalizationsNl extends AppLocalizations {
       'Overbodige bestandsbronnen verwijderen';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving Log-notities opschonen ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notities van $count duiken opschonen?',
+      one: 'Notities van 1 duik opschonen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Verwijdert regels van de Diving Log-import die niets toevoegen: een kale gasnaam, het laagste hoogtebereik en het pak wanneer er een nat- of droogpak bij de duik staat. Alle andere tekst blijft. Ongedaan maken zet de regels terug.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notities van $count duiken opgeschoond',
+      one: 'Notities van 1 duik opgeschoond',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72306,6 +72346,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Zicht opnieuw beoordeeld op de schaal van de reis';
+
+  @override
+  String get changeLog_label_cleanImportNotes =>
+      'Geïmporteerde notities opgeschoond';
 
   @override
   String get changeLog_label_autoSiteLink =>

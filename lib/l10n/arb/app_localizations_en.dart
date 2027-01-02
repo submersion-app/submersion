@@ -5743,6 +5743,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preDive_item_required => 'Required';
 
   @override
+  String get preDive_item_valueOptional => 'No value required';
+
+  @override
   String get preDive_item_type_check => 'Checkbox';
 
   @override
@@ -5924,6 +5927,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Enter a reading';
+
+  @override
+  String get preDive_runner_valueOptional => 'Optional';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'No value recorded';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -51895,6 +51904,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remove redundant file sources';
 
   @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Clean up Diving Log notes ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Clean up the notes of $count dives?',
+      one: 'Clean up the notes of 1 dive?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Removes lines the Diving Log import wrote that add nothing: a plain gas name, the lowest altitude range, and the suit when a wetsuit or drysuit is on the dive. All other text stays. Undo puts the lines back.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cleaned up the notes of $count dives',
+      one: 'Cleaned up the notes of 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_redundantSources_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -71637,6 +71677,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'Re-rated visibility on a trip\'s scale';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'Cleaned up imported notes';
 
   @override
   String get changeLog_label_autoSiteLink =>

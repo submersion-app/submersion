@@ -18,6 +18,11 @@ class EditablePreDiveItem {
   final double? valueMin;
   final double? valueMax;
   final bool isRequired;
+
+  /// Whether this step may be done without its reading although it is
+  /// required (issue #6271). Means something only on a required item that
+  /// records a number.
+  final bool valueOptional;
   final String? equipmentId;
   final String? sourceItemId;
   final DateTime createdAt;
@@ -35,11 +40,19 @@ class EditablePreDiveItem {
     this.valueMin,
     this.valueMax,
     this.isRequired = false,
+    this.valueOptional = false,
     this.equipmentId,
     this.sourceItemId,
     required this.createdAt,
     required this.updatedAt,
   });
+
+  /// Whether [valueOptional] applies: the item records a number and is
+  /// required. An item that is not required never insists on its value.
+  bool get offersValueOptional =>
+      isRequired &&
+      (itemType == PreDiveItemType.value ||
+          itemType == PreDiveItemType.cellLinearity);
 
   EditablePreDiveItem copyWith({
     String? id,
@@ -53,6 +66,7 @@ class EditablePreDiveItem {
     Object? valueMin = _undefined,
     Object? valueMax = _undefined,
     bool? isRequired,
+    bool? valueOptional,
     Object? equipmentId = _undefined,
     Object? sourceItemId = _undefined,
     DateTime? createdAt,
@@ -76,6 +90,7 @@ class EditablePreDiveItem {
       valueMin: valueMin == _undefined ? this.valueMin : valueMin as double?,
       valueMax: valueMax == _undefined ? this.valueMax : valueMax as double?,
       isRequired: isRequired ?? this.isRequired,
+      valueOptional: valueOptional ?? this.valueOptional,
       equipmentId: equipmentId == _undefined
           ? this.equipmentId
           : equipmentId as String?,

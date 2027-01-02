@@ -17,6 +17,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
 import 'package:submersion/features/data_quality/data/services/profile_repair_service.dart';
 import 'package:submersion/features/data_quality/domain/services/finding_ownership.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
+import 'package:submersion/features/data_quality/presentation/pages/import_notes_action.dart';
 import 'package:submersion/features/data_quality/presentation/pages/profile_duplicates_action.dart';
 import 'package:submersion/features/data_quality/presentation/pages/redundant_sources_action.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
@@ -666,6 +667,9 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
     // Once per build: the toolbar and the list read the same split.
     final visible = allFindings == null ? null : _visible(allFindings);
     final shown = visible?.open ?? const <QualityFinding>[];
+    final needlessNotes =
+        ref.watch(needlessImportNotesProvider(widget.filterDiveId)).value ??
+        const <String>[];
 
     return Scaffold(
       appBar: AppBar(
@@ -699,7 +703,22 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
               tooltip: l10n.dataQuality_scan_start,
               onPressed: _runFullScan,
             ),
-          ?inboxOverflowMenu(context, ref, shown: shown),
+          ?inboxOverflowMenu(
+            context,
+            ref,
+            shown: shown,
+            extra: [
+              if (needlessNotes.isNotEmpty)
+                PopupMenuItem<void>(
+                  key: cleanImportNotesKey,
+                  onTap: () =>
+                      runCleanImportNotes(context, diveIds: needlessNotes),
+                  child: Text(
+                    l10n.dataQuality_importNotes_menu(needlessNotes.length),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
       body: findingsAsync.when(
