@@ -38,7 +38,8 @@ class LakeMeasureFrame extends StatelessWidget {
 }
 
 /// The result of the measurement under way in [tools] (issue #6221): the
-/// distances, the greatest depth and the cross-section, which folds away.
+/// distances, the greatest depth, the headings and the cross-section, which
+/// folds away.
 /// Nothing while no one measures.
 class LakeMeasurePanel extends ConsumerStatefulWidget {
   const LakeMeasurePanel({
@@ -191,13 +192,14 @@ class _LakeMeasurePanelState extends ConsumerState<LakeMeasurePanel> {
                     ),
                   ],
                 ),
-                if (measured && open) ...[
+                if (measured)
                   _Details(
                     profile: profile,
                     bedSections: bedSections,
                     headings: measure.headings,
                     units: units,
                   ),
+                if (measured && open) ...[
                   LakeProfileChart(
                     profile: profile,
                     cursor: _tools.cursor,

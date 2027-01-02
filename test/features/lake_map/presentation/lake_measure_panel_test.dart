@@ -140,6 +140,47 @@ void main() {
     }
   });
 
+  testWidgets('a low view shows the headings with the cross-section folded', (
+    tester,
+  ) async {
+    const size = Size(360, 400);
+    await pump(tester, size: size);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          unitFormatterProvider.overrideWithValue(
+            const UnitFormatter(AppSettings()),
+          ),
+        ],
+        child: LakeMeasureFrame(
+          tools: tools,
+          scene: const ColoredBox(color: Colors.blue),
+        ),
+      ),
+    );
+    void inView(Pattern text) {
+      final rect = tester.getRect(find.textContaining(text));
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(size.height));
+      expect(rect.left, lessThan(20));
+    }
+
+    tools.measure.value = LakeMeasure([at(9, 47), at(9.01, 47)]);
+    tools.profile.value = slope([0, 300]);
+    await tester.pump();
+    expect(chart, findsNothing);
+    inView('Heading: 090° E (true north)');
+
+    tools.measure.value = LakeMeasure([at(9, 47), at(9, 47.01), at(9, 47)]);
+    tools.profile.value = slope([0, 90, 300]);
+    await tester.pump();
+    expect(chart, findsNothing);
+    inView('Headings from true north');
+    expect(find.textContaining('1–2: 000° N'), findsOneWidget);
+    expect(find.textContaining('2–3: 180° S'), findsOneWidget);
+  });
+
   testWidgets('the greatest depth is in view however many points there are', (
     tester,
   ) async {
@@ -156,13 +197,11 @@ void main() {
         expect(rect.left, greaterThanOrEqualTo(0));
         expect(rect.right, lessThanOrEqualTo(360));
         expect(rect.bottom, lessThanOrEqualTo(640));
-        if (!folded) {
-          expect(
-            rect.bottom,
-            lessThanOrEqualTo(tester.getRect(find.textContaining('1–2: ')).top),
-            reason: 'above the line that scrolls',
-          );
-        }
+        expect(
+          rect.bottom,
+          lessThanOrEqualTo(tester.getRect(find.textContaining('1–2: ')).top),
+          reason: 'above the line that scrolls',
+        );
       }
     }
   });
@@ -283,8 +322,8 @@ void main() {
     final painter =
         tester.widget<CustomPaint>(chart).painter! as LakeProfilePainter;
     expect(painter.labels, [
-      (level: '120 m', straight: '124 m', drop: '↓ 30.0m'),
-      (level: '180 m', straight: '187 m', drop: '↑ 20.0m'),
+      (level: '120 m', straight: '124 m', drop: '1–2: ↓ 30.0m'),
+      (level: '180 m', straight: '187 m', drop: '1–3: ↑ 20.0m'),
     ]);
   });
 

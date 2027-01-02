@@ -12,7 +12,8 @@ typedef LakeSectionLabels = ({String level, String? straight, String? drop});
 
 /// The labels of every section of [profile]: how far it is level, how far
 /// straight, and how much deeper (or, with an arrow up, shallower) its end is
-/// than the first point of the line (issue #6371).
+/// than the first point of the line (issue #6371). With more than two points
+/// that names the two it compares: no line of the figure joins them.
 List<LakeSectionLabels> lakeSectionLabels(
   LakeProfile profile,
   UnitFormatter units,
@@ -27,6 +28,7 @@ List<LakeSectionLabels> lakeSectionLabels(
           null => null,
         },
         drop: switch (drops[i]) {
+          final d? when drops.length > 1 => '1–${i + 2}: ${_drop(d, units)}',
           final d? => _drop(d, units),
           null => null,
         },
@@ -92,7 +94,10 @@ class LakeMeasureFigure {
   }
 
   /// Writes [labels], one for each section, where there is room for them: on
-  /// the lines, or [beside] them, where the figure may be small.
+  /// the lines, or [beside] them, where the figure may be small. The
+  /// difference in depth is on the upright side of the triangle for two
+  /// points. For more it is next to its point: the line down to that starts at
+  /// the highest point, while the difference is to the first one.
   void paintLabels(
     Canvas canvas,
     List<LakeSectionLabels> labels,
@@ -135,9 +140,13 @@ class LakeMeasureFigure {
         final level?,
         final point?,
       )) {
+        if (points.length > 2) {
+          // It names its points, so it may reach half over the next section.
+          placer.write(canvas, drop, point, room: _room(i) * 2, around: true);
+          return;
+        }
         // The line down to the deeper of two points may be the first one's.
-        final first = points.length == 2 ? (levels[0], points[0]) : null;
-        final (from, to) = switch (first) {
+        final (from, to) = switch ((levels[0], points[0])) {
           (final la?, final a?) when _corner(a, point, la, level) == la => (
             la,
             a,
@@ -220,13 +229,15 @@ class LakeLabelPlacer {
   /// Writes [label] at [center], or a little above or below it. [room] is how
   /// large the drawn thing is that it belongs to: a label wider than that
   /// would say nothing. With [away], a direction, it is put beside [center]
-  /// on that side, no farther than it needs to be.
+  /// on that side, no farther than it needs to be; with [around], next to
+  /// [center] on whichever side is free.
   void write(
     Canvas canvas,
     String label,
     Offset center, {
     required double room,
     Offset? away,
+    bool around = false,
   }) {
     if (!area.inflate(1).contains(center)) return;
     final text = TextPainter(
@@ -237,7 +248,7 @@ class LakeLabelPlacer {
     )..layout();
     final size = Size(text.width + Spacing.s4 * 2, text.height);
     if (size.width <= room && size.width <= area.width) {
-      for (final offset in _offsets(size, away)) {
+      for (final offset in around ? _around(size) : _offsets(size, away)) {
         final rect = _inside(
           Rect.fromCenter(
             center: center + offset,
@@ -246,6 +257,8 @@ class LakeLabelPlacer {
           ),
         );
         if (rect == null || _taken.any(rect.overlaps)) continue;
+        // Moved into the area it may have come to lie on its point.
+        if (around && rect.inflate(1).contains(center)) continue;
         _taken.add(rect);
         canvas.drawRRect(
           RRect.fromRectAndRadius(rect, const Radius.circular(Radii.r4)),
@@ -273,6 +286,17 @@ class LakeLabelPlacer {
         away * (clear + gap),
     ];
   }
+
+  /// Where a label of [size] may be next to its place: close to it, or clear
+  /// of the dot of a point there.
+  static Iterable<Offset> _around(Size size) => [
+    for (final gap in const [Spacing.s4, Spacing.s12]) ...[
+      Offset(0, size.height / 2 + gap),
+      Offset(size.width / 2 + gap, 0),
+      Offset(-size.width / 2 - gap, 0),
+      Offset(0, -size.height / 2 - gap),
+    ],
+  ];
 
   /// [rect] moved sideways into [area]; null where it is too high or low.
   Rect? _inside(Rect rect) {
