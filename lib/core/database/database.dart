@@ -15,6 +15,7 @@ import 'package:submersion/core/database/tables/dive_derived_metrics_tables.dart
 import 'package:submersion/core/database/tables/dive_plan_mission_tables.dart';
 import 'package:submersion/core/database/tables/dive_profile_tables.dart';
 import 'package:submersion/core/database/tables/dive_health_tables.dart';
+import 'package:submersion/core/database/tables/dive_energy_tables.dart';
 import 'package:submersion/core/database/tables/dive_tables.dart';
 import 'package:submersion/core/database/tables/diver_settings_tables.dart';
 import 'package:submersion/core/database/tables/diver_tables.dart';
@@ -63,6 +64,7 @@ export 'package:submersion/core/database/tables/certification_currency_tables.da
 export 'package:submersion/core/database/tables/chart_preset_tables.dart';
 export 'package:submersion/core/database/tables/cylinder_tables.dart';
 export 'package:submersion/core/database/tables/dive_health_tables.dart';
+export 'package:submersion/core/database/tables/dive_energy_tables.dart';
 export 'package:submersion/core/database/tables/dive_lab_tables.dart';
 export 'package:submersion/core/database/tables/dive_plan_tables.dart';
 export 'package:submersion/core/database/tables/dive_deco_status_tables.dart';
@@ -217,6 +219,9 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TideRecords,
     // Apple Health readings per dive (v354, issue #637)
     DiveHealthRecords,
+    // Active energy candidates and HealthKit export receipts.
+    DiveEnergyRecords,
+    DiveEnergyExports,
     // Site-species junction
     SiteSpecies,
     SiteFeatures,
@@ -2345,8 +2350,7 @@ class AppDatabase extends _$AppDatabase {
     620,
     // v640: courses may be planned before their start date is known
     // (issue #5677). The start date becomes nullable, and the floor moves to
-    // it. Renumbered from 541 as main passed it: a database past a rung
-    // never runs it. Numbered 640: main holds 620, and open #5975 claims 630.
+    // it. The captured main commit owns this rung and floor.
     640,
     // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
     // A synced column, and the floor moves to it. Numbered 650: main holds
@@ -2379,10 +2383,13 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Numbered 790: main holds 700, and
     // open PRs claim 701 to 780.
     790,
+    // v791: Local dive energy candidates and export receipts.
+    // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
+    791,
     // v820: diver_settings.planner_bailout_gf_enabled/low/high and
     // dive_plans.bailout_gf_low/high, the gradient factors of a loop plan's
     // open-circuit bailout (issue #5924). Off by default, no backfill; the
-    // floor does not move. Numbered 820: main holds 790, and open
+    // floor does not move. Numbered 820: main holds 791, and open
     // PRs claim up to 810.
     820,
   ];

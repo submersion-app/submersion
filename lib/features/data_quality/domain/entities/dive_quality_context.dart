@@ -57,6 +57,26 @@ class QualityNeighbor {
   final bool? carriesDiverData;
 }
 
+/// The dive another computer recorded as this one, found by depth profile
+/// whatever the two clocks say (issue #6392).
+class QualityProfileMatch {
+  const QualityProfileMatch({
+    required this.diveId,
+    required this.clockOffsetSeconds,
+    required this.meanDepthDifference,
+    required this.score,
+  });
+
+  final String diveId;
+
+  /// How far this dive's clock is ahead of the other's, negative behind.
+  final int clockOffsetSeconds;
+
+  /// Metres.
+  final double meanDepthDifference;
+  final double score;
+}
+
 /// Everything a detector may look at for one dive. Built once per dive per
 /// scan; detectors are pure functions over this. All numeric series are
 /// sanitized (finite values only) and sorted by timestamp.
@@ -80,6 +100,7 @@ class DiveQualityContext {
     this.sharedGearOverlaps = const [],
     this.tericSerialCorrections = const {},
     this.starterCylinder,
+    this.profileMatch,
   });
 
   /// The dive, with its [domain.Dive.profile] empty on nearly every context:
@@ -157,6 +178,9 @@ class DiveQualityContext {
   /// no diver or the settings are unavailable: no cylinder is then taken
   /// for an untouched placeholder.
   final StarterCylinder? starterCylinder;
+
+  /// Null when no other dive's profile fits, or more than one does.
+  final QualityProfileMatch? profileMatch;
 
   /// For each stored Shearwater Teric download on the dive of log version 16
   /// or newer, what its raw bytes say about the serials the old parser

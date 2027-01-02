@@ -718,6 +718,36 @@ void main() {
       expect(await listed('weight_entries'), expected);
       expect((await h.one('weight_entries', 'kg-a'))!['weight_kg'], 80.0);
     });
+
+    test('weights of one day come in the order the app shows', () async {
+      final day = DateTime(2026, 6, 1);
+      // (id, measured, changed): by id or by time alone the order differs.
+      for (final (id, at, updated) in [
+        ('a-first', day, t + 1),
+        ('b-second', day, t + 2),
+        ('c-released', day.add(const Duration(hours: 8)), t),
+      ]) {
+        await db
+            .into(db.diverWeightEntries)
+            .insert(
+              DiverWeightEntriesCompanion.insert(
+                id: id,
+                diverId: kDiverA,
+                measuredAt: at.millisecondsSinceEpoch,
+                weightKg: 80,
+                createdAt: t,
+                updatedAt: updated,
+              ),
+            );
+      }
+
+      final inApp = await DiverWeightEntryRepository().getEntriesForDiver(
+        kDiverA,
+      );
+      final listing = await h.list('weight_entries');
+      expect(listing, ['b-second', 'a-first', 'c-released', 'kg-a']);
+      expect(listing, [for (final e in inApp) e.id]);
+    });
   });
 
   group('stored views', () {

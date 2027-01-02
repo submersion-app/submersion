@@ -390,6 +390,22 @@ class AppSettingsRepository {
     }
   }
 
+  /// When [key] was last written, here or on the device it synced from, or
+  /// `null` if unset or on a read error.
+  Future<DateTime?> getSettingChangedAt(String key) async {
+    try {
+      final row = await (_db.select(
+        _db.settings,
+      )..where((t) => t.key.equals(key))).getSingleOrNull();
+      return row == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(row.updatedAt);
+    } catch (e, stackTrace) {
+      _log.error('Failed to read $key', error: e, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
   /// Writes [value] under [key] and, unless the key is device-local
   /// ([deviceLocalSettingsKeys]), stages the row for sync.
   ///

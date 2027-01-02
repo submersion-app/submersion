@@ -255,6 +255,46 @@ void main() {
   });
 
   group('CardViewConfig', () {
+    // An older app lists every entry of 'slots' in its settings and drops
+    // what it does not know when it saves, so the optional ones are kept in
+    // JSON of their own (issue #6240).
+    test('optional compact slots have JSON of their own', () {
+      final compact = CardViewConfig.defaultCompact();
+      expect(compact.optionalSlotsToJson(), isEmpty);
+      expect(compact.withOptionalSlots(compact.optionalSlotsToJson()), compact);
+
+      final filled = compact.copyWith(
+        slots: [
+          ...compact.slots,
+          const CardSlotConfig(
+            slotId: CardViewConfig.stat4SlotId,
+            field: DiveField.waterTemp,
+          ),
+        ],
+      );
+      expect(filled.toJson(), compact.toJson());
+      expect(filled.optionalSlotsToJson(), {'stat4': 'waterTemp'});
+
+      final restored = CardViewConfig.fromJson(
+        filled.toJson(),
+      ).withOptionalSlots(filled.optionalSlotsToJson());
+      expect(restored, filled);
+      expect(restored.fieldOf(CardViewConfig.stat3SlotId), isNull);
+      expect(restored.fieldOf(CardViewConfig.stat4SlotId), DiveField.waterTemp);
+    });
+
+    test('an optional slot that cannot be read is empty', () {
+      final compact = CardViewConfig.defaultCompact();
+      for (final broken in <Object?>[
+        null,
+        'stat3',
+        ['stat3'],
+        {'stat3': 7, 'stat4': 'aFieldFromTheFuture', 'stat9': 'rmv'},
+      ]) {
+        expect(compact.withOptionalSlots(broken), compact, reason: '$broken');
+      }
+    });
+
     test('defaultCompactConfig has 4 slots', () {
       final config = CardViewConfig.defaultCompact();
       expect(config.slots.length, equals(4));

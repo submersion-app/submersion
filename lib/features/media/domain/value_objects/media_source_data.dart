@@ -42,6 +42,11 @@ enum UnavailableKind {
   /// the difference between "your photo is gone" and "let me look at your
   /// photos", and only one of those is safe to write down and sync.
   accessDenied,
+
+  /// The photo library no longer has the original, and it need not: only a
+  /// thumbnail was to be kept, and the media store has it (issue #5815).
+  /// Google Photos deletes the file once it has backed it up.
+  keptAsThumbnail,
 }
 
 /// Which concrete source produced a [MediaSourceData]'s bytes.

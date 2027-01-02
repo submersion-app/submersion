@@ -53,6 +53,18 @@ void main() {
     expect(status(reachable: false), isA<PhotosUnreachable>());
   });
 
+  test('full copies being removed are counted, after any upload', () {
+    final s = status(
+      summary: const MediaTransferSummary(removing: 4, waiting: 1),
+    );
+    expect(s, isA<PhotosRemoving>());
+    expect((s as PhotosRemoving).count, 4);
+    expect(
+      status(summary: const MediaTransferSummary(removing: 4, queued: 1)),
+      isA<PhotosUploading>(),
+    );
+  });
+
   test('a suspending hold pauses uploads, naming why', () {
     final s = status(summary: held(MediaTransferHoldKind.markerMismatch));
     expect(s, isA<PhotosPaused>());

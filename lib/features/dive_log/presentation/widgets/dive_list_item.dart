@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
     show diveSurfaceIntervalsProvider;
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_list_tile.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_stat_line.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Renders a single dive in a list according to the active [ListViewMode] and
@@ -21,13 +22,24 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// of dives (the Dives tab, a trip's pages, search) draws its rows with it,
 /// so they all honour the list settings (issue #506). The home page's Recent
 /// dives panel is its own small table and does not.
-class DiveListItem extends ConsumerWidget {
+class DiveListItem extends ConsumerStatefulWidget {
   /// Summary used for slot/field extraction (title, date, stats, extra fields).
   final DiveSummary summary;
 
   /// Full dive, when available, for fields not on [DiveSummary] (tanks, SAC,
   /// buddy, weights). Enables the detailed card's configurable extra fields.
   final Dive? fullDive;
+
+  /// Whether this list hands over a [fullDive] when a card shows a field
+  /// [DiveSummary] lacks. A list that never does leaves out the optional
+  /// compact stats it would only ever show empty (issue #6240).
+  final bool loadsFullDives;
+
+  /// How many of the optional compact stats the list's rows show, as far as
+  /// the list knows. A new row starts from it, so that it asks for a surface
+  /// interval in its first frame: with no row asking, the whole-log query
+  /// behind the intervals is dropped and runs again.
+  final int optionalStatsShown;
 
   /// Display number for the leading badge (caller resolves any fallback).
   final int diveNumber;
@@ -91,6 +103,8 @@ class DiveListItem extends ConsumerWidget {
     required this.diveTypeListVisibilityPredicate,
     required this.diveTypeIdOrder,
     this.fullDive,
+    this.loadsFullDives = true,
+    this.optionalStatsShown = 0,
     this.colorValue,
     this.minValueInList,
     this.maxValueInList,
@@ -104,6 +118,26 @@ class DiveListItem extends ConsumerWidget {
     this.isHighlighted = false,
   });
 
+  @override
+  ConsumerState<DiveListItem> createState() => _DiveListItemState();
+}
+
+class _DiveListItemState extends ConsumerState<DiveListItem> {
+  /// How many of the optional compact stats this row has room for.
+  late int _optionalStatsShown = widget.optionalStatsShown;
+
+  /// Keeps the count of [optional] stats on show. Only the surface interval
+  /// lookup reads it, so the row rebuilds only when that one comes or goes.
+  /// Lets the notification through to the list.
+  bool _onOptionalStatsShown(int count, List<DiveField> optional) {
+    bool showsInterval() =>
+        optional.take(_optionalStatsShown).contains(DiveField.surfaceInterval);
+    final before = showsInterval();
+    _optionalStatsShown = count;
+    if (showsInterval() != before) setState(() {});
+    return false;
+  }
+
   static DiveField _slotField(
     List<CardSlotConfig> slots,
     String slotId,
@@ -115,13 +149,22 @@ class DiveListItem extends ConsumerWidget {
     return defaultField;
   }
 
-  /// [fullDive] carrying the surface interval the dive page shows, when the
-  /// card has a Surface Interval slot among [fields] and nothing is stored:
+  /// The field of an optional compact slot, or null when it is empty or this
+  /// list cannot read it.
+  DiveField? _optionalField(CardViewConfig config, String slotId) {
+    final field = config.fieldOf(slotId);
+    return widget.loadsFullDives || DiveField.summaryFields.contains(field)
+        ? field
+        : null;
+  }
+
+  /// The full dive carrying the surface interval the dive page shows, when the
+  /// card shows Surface Interval among [fields] and nothing is stored:
   /// the gap from the previous dive, from the same whole-log map the dive
   /// table reads (issue #5999 follow-up). Any other card leaves the map
   /// unread, so it costs a list nothing.
-  Dive? _withSurfaceInterval(WidgetRef ref, Iterable<DiveField> fields) {
-    final dive = fullDive;
+  Dive? _withSurfaceInterval(Iterable<DiveField> fields) {
+    final dive = widget.fullDive;
     if (dive == null ||
         dive.surfaceInterval != null ||
         !fields.contains(DiveField.surfaceInterval)) {
@@ -134,60 +177,78 @@ class DiveListItem extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final ListViewMode viewMode =
-        this.viewMode ?? ref.watch(diveListViewModeProvider);
+        widget.viewMode ?? ref.watch(diveListViewModeProvider);
 
+    final summary = widget.summary;
     final duration = summary.runtime ?? summary.bottomTime;
 
     switch (viewMode) {
       case ListViewMode.compact:
-        final slots = ref.watch(compactCardConfigProvider).slots;
-        final cardDive = _withSurfaceInterval(ref, [
-          for (final slot in slots) slot.field,
+        final config = ref.watch(compactCardConfigProvider);
+        final slots = config.slots;
+        final stat3 = _optionalField(config, CardViewConfig.stat3SlotId);
+        final stat4 = _optionalField(config, CardViewConfig.stat4SlotId);
+        final optional = [?stat3, ?stat4];
+        final cardDive = _withSurfaceInterval([
+          for (final slot in slots)
+            if (!CardViewConfig.optionalSlotIds.contains(slot.slotId))
+              slot.field,
+          ...optional.take(_optionalStatsShown),
         ]);
-        return CompactDiveListTile(
+        final tile = CompactDiveListTile(
           diveId: summary.id,
-          diveNumber: diveNumber,
+          diveNumber: widget.diveNumber,
           dateTime: summary.dateTime,
           siteName: summary.siteName,
           siteCountry: summary.siteCountry,
           siteCountryCode: summary.siteCountryCode,
           maxDepth: summary.maxDepth,
           duration: duration,
-          isSelectionMode: isSelectionMode,
-          isChecked: isChecked,
-          isHighlighted: isHighlighted,
-          colorValue: colorValue,
-          minValueInList: minValueInList,
-          maxValueInList: maxValueInList,
-          gradientStartColor: gradientStartColor,
-          gradientEndColor: gradientEndColor,
+          isSelectionMode: widget.isSelectionMode,
+          isChecked: widget.isChecked,
+          isHighlighted: widget.isHighlighted,
+          colorValue: widget.colorValue,
+          minValueInList: widget.minValueInList,
+          maxValueInList: widget.maxValueInList,
+          gradientStartColor: widget.gradientStartColor,
+          gradientEndColor: widget.gradientEndColor,
           summary: summary,
           fullDive: cardDive,
           titleField: _slotField(slots, 'title', DiveField.siteName),
           dateField: _slotField(slots, 'date', DiveField.dateTime),
           stat1Field: _slotField(slots, 'stat1', DiveField.maxDepth),
           stat2Field: _slotField(slots, 'stat2', DiveField.runtime),
-          diveTypeLabelResolver: diveTypeLabelResolver,
-          diveTypeShortLabelResolver: diveTypeShortLabelResolver,
-          diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
-          diveTypeIdOrder: diveTypeIdOrder,
-          onTap: onTap,
+          stat3Field: stat3,
+          stat4Field: stat4,
+          diveTypeLabelResolver: widget.diveTypeLabelResolver,
+          diveTypeShortLabelResolver: widget.diveTypeShortLabelResolver,
+          diveTypeListVisibilityPredicate:
+              widget.diveTypeListVisibilityPredicate,
+          diveTypeIdOrder: widget.diveTypeIdOrder,
+          onTap: widget.onTap,
         );
+        return optional.isEmpty
+            ? tile
+            : NotificationListener<CompactOptionalStatsShown>(
+                onNotification: (shown) =>
+                    _onOptionalStatsShown(shown.count, optional),
+                child: tile,
+              );
       case ListViewMode.detailed:
       case ListViewMode.dense:
       case ListViewMode.table:
         // DiveListTile draws the detailed card config in every one of these
         // modes.
         final config = ref.watch(detailedCardConfigProvider);
-        final cardDive = _withSurfaceInterval(ref, [
+        final cardDive = _withSurfaceInterval([
           for (final slot in config.slots) slot.field,
           ...config.extraFields,
         ]);
         return DiveListTile(
           diveId: summary.id,
-          diveNumber: diveNumber,
+          diveNumber: widget.diveNumber,
           dateTime: summary.dateTime,
           siteName: summary.siteName,
           siteLocation: summary.siteLocation,
@@ -199,24 +260,25 @@ class DiveListItem extends ConsumerWidget {
           rating: summary.rating,
           isFavorite: summary.isFavorite,
           tags: summary.tags,
-          isSelectionMode: isSelectionMode,
-          isChecked: isChecked,
-          isHighlighted: isHighlighted,
-          colorValue: colorValue,
-          minValueInList: minValueInList,
-          maxValueInList: maxValueInList,
-          gradientStartColor: gradientStartColor,
-          gradientEndColor: gradientEndColor,
+          isSelectionMode: widget.isSelectionMode,
+          isChecked: widget.isChecked,
+          isHighlighted: widget.isHighlighted,
+          colorValue: widget.colorValue,
+          minValueInList: widget.minValueInList,
+          maxValueInList: widget.maxValueInList,
+          gradientStartColor: widget.gradientStartColor,
+          gradientEndColor: widget.gradientEndColor,
           siteLatitude: summary.siteLatitude,
           siteLongitude: summary.siteLongitude,
-          margin: margin,
-          onTap: onTap,
+          margin: widget.margin,
+          onTap: widget.onTap,
           summary: summary,
           fullDive: cardDive,
-          diveTypeLabelResolver: diveTypeLabelResolver,
-          diveTypeShortLabelResolver: diveTypeShortLabelResolver,
-          diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
-          diveTypeIdOrder: diveTypeIdOrder,
+          diveTypeLabelResolver: widget.diveTypeLabelResolver,
+          diveTypeShortLabelResolver: widget.diveTypeShortLabelResolver,
+          diveTypeListVisibilityPredicate:
+              widget.diveTypeListVisibilityPredicate,
+          diveTypeIdOrder: widget.diveTypeIdOrder,
         );
     }
   }

@@ -25301,6 +25301,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Applica a tutte le immersioni';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Usato solo nelle immersioni in circuito aperto';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Riempi $tank';
   }
@@ -36784,6 +36788,378 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => 'Più foto';
 
   @override
+  String get insights_map_group_places => 'Luoghi';
+
+  @override
+  String get insights_map_layer_incidents => 'Quasi incidenti';
+
+  @override
+  String get insights_map_layer_findings => 'Rilievi di sicurezza';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Centri immersione';
+
+  @override
+  String get insights_map_layer_chambers => 'Camere per emergenze';
+
+  @override
+  String get insights_map_layer_wishList => 'Lista dei desideri';
+
+  @override
+  String get insights_map_layer_undived => 'Siti mai immersi';
+
+  @override
+  String get insights_map_layer_landmarks => 'Punti di riferimento';
+
+  @override
+  String get insights_map_legend_notFiltered => 'Non influenzato dal filtro';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Includi livello informativo';
+
+  @override
+  String get insights_map_legend_findingsOff =>
+      'La revisione di sicurezza è disattivata';
+
+  @override
+  String get insights_map_centreSize_dives => 'Immersioni';
+
+  @override
+  String get insights_map_centreSize_fills => 'Ricariche di gas';
+
+  @override
+  String get insights_map_centreSize_same => 'Stessa dimensione';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'I simboli più grandi indicano più immersioni';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'I simboli più grandi indicano più ricariche di gas';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'Le ricariche nello storico di una bombola non hanno un luogo e non vengono contate';
+
+  @override
+  String get insights_map_card_openCentre => 'Apri centro';
+
+  @override
+  String get insights_map_option_rings => 'Anelli di distanza';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Non confermata per emergenze subacquee';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'Distanza in linea d\'aria, non tempo di viaggio.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'Questo elenco non è completo. Anche un luogo senza anello può avere una camera.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'Nessun sito da cui misurare, per ora';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Elenco delle camere';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Non ancora immerso';
+
+  @override
+  String get insights_map_card_onWishList => 'In una lista dei desideri';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return 'dal $from al $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count aria';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count ossigeno';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count senza miscela registrata';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Anelli a $near, $mid e $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'Il più vicino dei tuoi siti: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Verificata il $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Profondità: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Rotta: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quasi incidenti',
+      one: '$count quasi incidente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quasi incidenti non possono essere collocati sulla mappa',
+      one: '$count quasi incidente non può essere collocato sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni in questa vista non sono state esaminate',
+      one: '$count immersione in questa vista non è stata esaminata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'I rilievi di $count immersioni senza sito non sono sulla mappa',
+      one: 'I rilievi di $count immersione senza sito non sono sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rilievi',
+      one: '$count rilievo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings in $count immersioni',
+      one: '$findings in $count immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersione',
+      one: '$count centro immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersione non hanno una posizione',
+      one: '$count centro immersione non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricariche di gas non indicano un centro immersione',
+      one: '$count ricarica di gas non indica un centro immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricariche di gas',
+      one: '$count ricarica di gas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count camere',
+      one: '$count camera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count camere non hanno una posizione',
+      one: '$count camera non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count dei tuoi siti sono a più di $distance da una camera in elenco',
+      one: '$count dei tuoi siti è a più di $distance da una camera in elenco',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti desiderati',
+      one: '$count sito desiderato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti desiderati non hanno una posizione',
+      one: '$count sito desiderato non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti mai immersi',
+      one: '$count sito mai immerso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti mai immersi non hanno una posizione',
+      one: '$count sito mai immerso non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ingrandisci per vedere $count punti di riferimento',
+      one: 'Ingrandisci per vedere $count punto di riferimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count punti di riferimento non possono essere collocati sulla mappa',
+      one: '$count punto di riferimento non può essere collocato sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Avvistamenti di specie';
 
   @override
@@ -42829,6 +43205,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo formato non è ancora supportato. Esporta come UDDF o CSV.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'Stesso profilo di profondità di un\'immersione registrata.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'Stesso profilo di profondità di un\'immersione registrata. L\'orologio è indietro di $duration.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'Stesso profilo di profondità di un\'immersione registrata. L\'orologio è avanti di $duration.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -45382,12 +45772,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Le immersioni nuove e modificate diventano allenamenti di immersione in Apple Health e Fitness. Non viene salvata l\'energia bruciata, quindi contano poco per l\'anello Movimento.';
+      'Le immersioni nuove e modificate diventano allenamenti di immersione in Apple Health e Fitness. Se è registrato un peso corporeo, viene salvata anche l\'energia attiva stimata, che conta per l\'anello Movimento.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Immersioni dal $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Consenti energia attiva';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'Le immersioni vengono salvate senza calorie finché Submersion non può salvare l\'energia attiva.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Consenti a Submersion di salvare l\'energia attiva in Impostazioni > Privacy e sicurezza > Salute';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -51510,6 +51911,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'Stesso profilo, orologi sfasati di $duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'Stesso profilo di profondità di un\'altra immersione';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'Lo stesso computer è ripreso dopo un intervallo di superficie di $minutes min';
   }
@@ -52105,6 +52515,71 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count non riuscite';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'Unisci immersioni con lo stesso profilo ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title =>
+      'Unisci immersioni con lo stesso profilo';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'Due computer hanno registrato ognuna di queste immersioni. Resta quella registrata per prima, con data, ora e dati, a meno che tu non scambi le due. L\'altra registrazione viene aggiunta come secondo computer.';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      'Alcune di queste immersioni sono cambiate mentre l\'elenco era aperto. Le coppie modificate sono aggiornate e deselezionate, quelle che non corrispondono più sono state tolte.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '$count di $total selezionate';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'Aggiunge $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'Mantieni l\'altra immersione';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'Orologi sfasati di $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'Gli orologi coincidono';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '$depth di differenza media di profondità';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Unisci $count immersioni',
+      one: 'Unisci 1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Unione di $count immersioni completata',
+      one: 'Unione di 1 immersione completata',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -59833,6 +60308,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'Statistica 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'Statistica 3 (facoltativa)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'Statistica 4 (facoltativa)';
+
+  @override
+  String get columnConfig_slot_empty => 'Vuoto';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'Le statistiche facoltative compaiono solo se l\'elenco è abbastanza largo, la 4 per ultima. L\'altezza delle righe non cambia.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Sottotitolo';
 
   @override
@@ -64593,6 +65081,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
       'Temperatura dell\'acqua - campioni di temperatura registrati durante le immersioni';
+
+  @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Energia attiva - energia registrata con i tuoi allenamenti di immersione';
 
   @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>
@@ -70169,6 +70661,279 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_photos_quality => 'Qualità di caricamento';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'Conserva solo le miniature degli elementi di Foto di Apple';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'Le foto e i video completi restano nella tua libreria foto. Gli altri tuoi dispositivi Apple li trovano lì. Gli altri dispositivi e l\'app web mostrano una miniatura.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'Conserva solo le miniature delle foto della libreria di questo telefono';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'Le foto e i video completi restano su questo telefono. Se Google Foto libera spazio, Submersion può mostrare solo la miniatura.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'Ora non viene caricato nulla. Per le copie complete, usa \"$action\".';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'Impossibile salvare questa impostazione. Riprova.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'Rimuovere le copie complete da $account?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'Rimuovere le copie complete?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Fino a $countString foto e video, circa $size. Di ognuno resta una miniatura e non viene eliminato nulla dalla tua libreria foto.',
+      one:
+          'Fino a $countString foto o video, circa $size. Resta una miniatura e non viene eliminato nulla dalla tua libreria foto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Fino a $countString foto e video, circa $size. Di ognuno resta una miniatura e non viene eliminato nulla da questo telefono.',
+      one:
+          'Fino a $countString foto o video, circa $size. Resta una miniatura e non viene eliminato nulla da questo telefono.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'Vengono rimosse solo le copie degli elementi trovati nella libreria di questo dispositivo.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'Vengono rimosse solo le copie degli elementi trovati nella libreria di questo telefono.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion non può verificare che Foto di iCloud sia attivo. Se non lo è, l\'unica copia completa è su questo dispositivo.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion non può verificare che Google Foto ne abbia eseguito il backup.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'Conservale';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'Rimuovi copie';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => 'Rimuovi copie complete';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fino a $countString elementi, circa $size',
+      one: 'Fino a $countString elemento, circa $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString da completare';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString copie complete restano: non trovate nella libreria di questo dispositivo.',
+      one:
+          '$countString copia completa resta: non trovata nella libreria di questo dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString copie complete restano: non trovate nella libreria di questo telefono.',
+      one:
+          '$countString copia completa resta: non trovata nella libreria di questo telefono.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString copie complete restano: Submersion non vede l\'intera libreria foto di questo dispositivo.',
+      one:
+          '$countString copia completa resta: Submersion non vede l\'intera libreria foto di questo dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString copie complete restano: le foto sono cambiate dopo il caricamento.',
+      one:
+          '$countString copia completa resta: la foto è cambiata dopo il caricamento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'Impossibile avviare la rimozione delle copie. Riprova.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Rimozione delle copie complete, $countString da completare';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'Rimozione della copia completa';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'Copia completa rimossa';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'Copia completa conservata: non trovata nella libreria di questo dispositivo';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'Copia completa conservata: nessun accesso all\'intera libreria foto';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Copia completa conservata: la foto è cambiata dopo il caricamento';
+
+  @override
+  String get media_info_backupThumbnailKept => 'Solo miniatura';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'Non è su questo telefono. La miniatura è conservata.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept =>
+      'Non è su questo telefono';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. Il video completo è nella libreria foto di $device.',
+      'other':
+          'Solo miniatura. La foto completa è nella libreria foto di $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. Il video completo è nella libreria foto da cui è stato aggiunto.',
+      'other':
+          'Solo miniatura. La foto completa è nella libreria foto da cui è stata aggiunta.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. Il video completo non è su questo telefono. Cercalo in Google Foto.',
+      'other':
+          'Solo miniatura. La foto completa non è su questo telefono. Cercala in Google Foto.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. Il video completo non è più nella tua libreria foto.',
+      'other':
+          'Solo miniatura. La foto completa non è più nella tua libreria foto.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'Carica tutto ciò che è già allegato';
 
   @override
@@ -73907,6 +74672,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Imposta di quanto i piani di contingenza vanno più a fondo e più a lungo, poi scegli regola e frazione di inversione.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Fin dove arrivano i piani di contingenza.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Imposta di quanto i piani di contingenza vanno più a fondo e più a lungo.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

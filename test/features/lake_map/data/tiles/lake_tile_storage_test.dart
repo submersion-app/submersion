@@ -158,6 +158,15 @@ void main() {
     if (await temp.exists()) await temp.delete(recursive: true);
   });
 
+  /// A tile cache in [temp] for a repository, which does not wait for its
+  /// cache writes: the test does, before [temp] is deleted. A write landing
+  /// during the deletion fails it, one landing after it puts [temp] back.
+  LakeTileCache repositoryCache() {
+    final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
+    addTearDown(cache.sizeBytes); // runs after every queued write
+    return cache;
+  }
+
   group('LakeTileCache', () {
     test('keeps tiles per water revision', () async {
       final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
@@ -642,7 +651,7 @@ void main() {
       expect(manifest.waters, [water]);
       expect(manifest.sourceById(water.sourceId)!.attribution, '© Source');
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         offline: offline,
         remote: (url) => throw StateError('no network'),
       );
@@ -711,7 +720,7 @@ void main() {
       await file.writeAsBytes(_archive);
       final server = _Server(_archive);
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         offline: LakeOfflineStore(Directory(p.join(temp.path, 'offline'))),
         remote: (url) => HttpRangeSource(
           url,
@@ -752,7 +761,7 @@ void main() {
       );
       final failOther = Completer<void>();
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         remote: (url) => url == other.asset.url
             ? _WaitingSource(failOther.future)
             : _MemorySource(
@@ -781,7 +790,7 @@ void main() {
     test('reads over the network once, then from the cache', () async {
       final server = _Server(_archive);
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         offline: LakeOfflineStore(Directory(p.join(temp.path, 'offline'))),
         remote: (url) => HttpRangeSource(
           url,
@@ -800,7 +809,6 @@ void main() {
       );
       expect(server.requests, requests);
       expect(await repo.tile(water, 3, 0, 0), isNull);
-      await repo.cache.sizeBytes(); // queued cache writes done
       await repo.close();
     });
 
@@ -851,7 +859,7 @@ void main() {
       await file.parent.create(recursive: true);
       await file.writeAsBytes(_archive);
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         offline: offline,
         remote: (url) => throw StateError('no network'),
       );
@@ -880,7 +888,7 @@ void main() {
         ),
       );
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         offline: store,
         remote: (url) => throw StateError('no network'),
       );
@@ -899,7 +907,7 @@ void main() {
       final server = _Server(oldBytes);
       final opened = <Uri>[];
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         remote: (url) {
           opened.add(url);
           return HttpRangeSource(
@@ -918,7 +926,6 @@ void main() {
       );
       await repo.tile(next, 1, 0, 0);
       expect(opened, hasLength(2));
-      await repo.cache.sizeBytes(); // queued cache writes done
       await repo.close();
     });
 
@@ -926,7 +933,7 @@ void main() {
       final closed = <int>[];
       var attempts = 0;
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         remote: (url) {
           final n = attempts++;
           return _FailingSource(onClose: () => closed.add(n));
@@ -955,7 +962,7 @@ void main() {
       await offline.download(water, manifest: _manifestFor(water));
       var remoteOpens = 0;
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         offline: offline,
         remote: (url) {
           remoteOpens++;
@@ -971,7 +978,6 @@ void main() {
       expect(await offline.fileFor(water), isNull);
       await repo.tile(water, 1, 0, 0); // the next read goes to the network
       expect(remoteOpens, 1);
-      await repo.cache.sizeBytes(); // queued cache writes done
       await repo.close();
     });
 
@@ -993,7 +999,7 @@ void main() {
       await offline.download(water, manifest: _manifestFor(water));
       var remoteOpens = 0;
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         offline: offline,
         remote: (url) {
           remoteOpens++;
@@ -1015,7 +1021,6 @@ void main() {
       await expectLater(updating, throwsA(isA<LakeDownloadException>()));
       expect(await root.list().toList(), isEmpty);
       await newerBody.close();
-      await repo.cache.sizeBytes(); // queued cache writes done
       await repo.close();
     });
 
@@ -1023,7 +1028,7 @@ void main() {
       final server = _Server(_archive);
       final opened = <Uri>[];
       final repo = LakeTileRepository(
-        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        cache: repositoryCache(),
         remote: (url) {
           opened.add(url);
           return HttpRangeSource(
@@ -1038,7 +1043,6 @@ void main() {
       await repo.tile(newer, 0, 0, 0);
       await repo.tile(water, 1, 1, 0); // not cached: read from its archive
       expect(opened, [water.asset.url, newer.asset.url]);
-      await repo.cache.sizeBytes(); // queued cache writes done
       await repo.close();
     });
   });

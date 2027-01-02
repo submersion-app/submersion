@@ -77,6 +77,107 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('a pill carries its count inside and a hexagon as a corner '
+        'badge', (tester) async {
+      await pump(
+        tester,
+        const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: 40,
+              child: MapMark(
+                shape: MapMarkShape.pill,
+                color: MapDataColors.findingsCaution,
+                semanticsLabel: 'findings',
+                size: 28,
+                label: '12',
+              ),
+            ),
+            SizedBox.square(
+              dimension: 40,
+              child: MapMark(
+                shape: MapMarkShape.hexagon,
+                color: MapDataColors.incidentsMinor,
+                semanticsLabel: 'near-misses',
+                icon: Icons.priority_high,
+                label: '3',
+              ),
+            ),
+          ],
+        ),
+      );
+      expect(
+        find.descendant(of: find.byType(FittedBox), matching: find.text('12')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byType(Positioned), matching: find.text('3')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byType(FittedBox), matching: find.text('3')),
+        findsNothing,
+      );
+      // The hexagon keeps its icon under the badge.
+      expect(find.byIcon(Icons.priority_high), findsOneWidget);
+    });
+
+    testWidgets('a hollow mark paints and keeps its tap target', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pump(
+        tester,
+        SizedBox.square(
+          dimension: MapMark.extentFor(16),
+          child: MapMark(
+            shape: MapMarkShape.cross,
+            color: MapDataColors.chambers,
+            semanticsLabel: 'chamber',
+            size: 16,
+            hollow: true,
+            onTap: () => taps++,
+          ),
+        ),
+      );
+      await tester.tap(find.byType(MapMark));
+      expect(taps, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('every shape paints without error at 12, 22 and 40 px, '
+        'filled and hollow', (tester) async {
+      await pump(
+        tester,
+        SingleChildScrollView(
+          child: Wrap(
+            children: [
+              for (final shape in MapMarkShape.values)
+                for (final size in [12.0, 22.0, 40.0])
+                  for (final hollow in [false, true])
+                    SizedBox.square(
+                      dimension: MapMark.extentFor(size),
+                      child: MapMark(
+                        shape: shape,
+                        color: MapDataColors.wishList,
+                        semanticsLabel: '$shape',
+                        size: size,
+                        hollow: hollow,
+                        selected: size == 22,
+                      ),
+                    ),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byType(MapMark),
+        findsNWidgets(MapMarkShape.values.length * 6),
+      );
+    });
+
     testWidgets('a count is drawn when given, for every shape', (tester) async {
       for (final shape in MapMarkShape.values) {
         await pump(
@@ -187,23 +288,22 @@ void main() {
     final square = Size.square(MapMark.extentFor(26));
     // The largest a sightings diamond's box grows.
     final large = Size.square(MapMark.extentFor(40));
-    final placed = <String, Rect>{
+    // The box of a near-miss hexagon, a findings pill or a wish star.
+    final mark = Size.square(MapMark.extentFor(28));
+    final track = Size.square(MapMark.extentFor(22));
+    Map<String, Rect> placesWith(Size label) => {
       'photos': boxAt(MapMarkSlot.photos(square), square),
-      'routes': boxAt(
-        MapMarkSlot.routes(Size.square(MapMark.extentFor(22))),
-        Size.square(MapMark.extentFor(22)),
-      ),
-      'records': boxAt(
-        MapMarkSlot.records(MapLabelMark.extent),
-        MapLabelMark.extent,
-      ),
+      'routes': boxAt(MapMarkSlot.routes(track), track),
+      'tracks': boxAt(MapMarkSlot.tracks(track), track),
+      'records': boxAt(MapMarkSlot.records(label), label),
       'planned': boxAt(MapMarkSlot.planned(square), square),
       'sightings': boxAt(MapMarkSlot.sightings(large), large),
-      'trips': boxAt(
-        MapMarkSlot.trips(MapLabelMark.extent),
-        MapLabelMark.extent,
-      ),
+      'trips': boxAt(MapMarkSlot.trips(label), label),
+      'incidents': boxAt(MapMarkSlot.incidents(mark), mark),
+      'findings': boxAt(MapMarkSlot.findings(mark), mark),
+      'wishes': boxAt(MapMarkSlot.wishes(mark), mark),
     };
+    final placed = placesWith(MapLabelMark.extent);
 
     test('every place leaves the position and the smallest site bubble '
         'clear', () {
@@ -225,6 +325,38 @@ void main() {
           );
         }
       }
+    });
+
+    test('the places stay apart at twice the text size', () {
+      final atTwice = placesWith(
+        MapLabelMark.extentFor(const TextScaler.linear(2)),
+      );
+      final names = atTwice.keys.toList();
+      for (var i = 0; i < names.length; i++) {
+        for (var j = i + 1; j < names.length; j++) {
+          expect(
+            atTwice[names[i]]!.overlaps(atTwice[names[j]]!),
+            isFalse,
+            reason: '${names[i]} and ${names[j]}',
+          );
+        }
+      }
+    });
+
+    test('the new places grow away from the site', () {
+      final small = Size.square(MapMark.extentFor(18));
+      expect(
+        boxAt(MapMarkSlot.incidents(small), small).bottomRight,
+        boxAt(MapMarkSlot.incidents(mark), mark).bottomRight,
+      );
+      expect(
+        boxAt(MapMarkSlot.findings(small), small).topRight,
+        boxAt(MapMarkSlot.findings(mark), mark).topRight,
+      );
+      expect(
+        boxAt(MapMarkSlot.wishes(small), small).topLeft,
+        boxAt(MapMarkSlot.wishes(mark), mark).topLeft,
+      );
     });
 
     test('a place grows outward: a larger mark keeps its near edge', () {

@@ -2266,6 +2266,47 @@ class DiveRepository {
     }
   }
 
+  /// Which of [diveIds] the dive-level analysis has no one recording to
+  /// replay for ([hasNoRecordingToAnalyse]), and so the safety review never
+  /// writes a review of: for a count over a whole selection, like
+  /// [getPrimarySourceSampleCounts], with no blob read or decoded and a
+  /// fixed set of statements per [kSeriesIdChunkSize] ids.
+  Future<Set<String>> getDivesWithNoRecordingToAnalyse(
+    List<String> diveIds,
+  ) async {
+    if (diveIds.isEmpty) return const {};
+    try {
+      final seriesByDive = <String, List<ProfileSeries>>{};
+      for (final s in await _profileSeries.getUndecodedSeriesForDives(
+        diveIds,
+      )) {
+        (seriesByDive[s.diveId] ??= []).add(s);
+      }
+      final rowsByDive = await _sourceRowsInShownOrderForDives([
+        ...seriesByDive.keys,
+      ]);
+      final none = <String>{};
+      for (final MapEntry(key: diveId, value: series) in seriesByDive.entries) {
+        final shown = _shownSourcesOf(rowsByDive[diveId] ?? const []);
+        if (hasNoRecordingToAnalyse(
+          series: series,
+          shownSources: shown.shownSources,
+          shownIdByRow: shown.shownIdByRow,
+        )) {
+          none.add(diveId);
+        }
+      }
+      return none;
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to find dives with no recording to analyse',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   int _primarySampleCount(
     List<ProfileSeries> series,
     List<DiveDataSourcesData> rows,
