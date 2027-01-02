@@ -297,6 +297,10 @@ class SummarizeTest(unittest.TestCase):
                         self.assertEqual(out["risk_fixed"]["schema"], [path] if schema else [])
         self.assertTrue(depth.MIGRATION_STEPS)
 
+    def test_a_new_submodule_is_native(self):
+        out = depth.summarize([entry("third_party/newlib", patch="@@ -0,0 +1 @@\n+Subproject commit abc")])
+        self.assertEqual((out["depth"], out["risk_fixed"]["native"]), ("high", ["third_party/newlib"]))
+
     def test_more_signs_of_schema_and_native_changes(self):
         for path, line, risk in (
             ("lib/core/database/local_cache_database.dart", "      .withDefault(const Constant(0))();", "schema"),

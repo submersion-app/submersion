@@ -89,7 +89,7 @@ PLACEHOLDER = re.compile(r"<(?!(?:b|i|a|p|em|strong|code|pre|kbd|li|td|th|sub|su
 # Wrapping it in a code span keeps the text and notifies nobody. The
 # lookbehind leaves e-mail addresses alone (`+@x` in a diff is a mention),
 # the lookahead a pixel density (@2x).
-MENTION = re.compile(r"(?<!\w)@(?!\d(?:\.\d)?x\b)([A-Za-z0-9][\w-]*)")
+MENTION = re.compile(r"(?:(?<!\w)|(?<![^\W_]_)(?<=_))@(?!\d(?:\.\d)?x\b)([A-Za-z0-9][\w-]*)")
 # A fenced block, or an inline span between two equally long runs of backticks.
 # An inline span ends with its block, so a stray backtick protects nothing
 # beyond the next blank line, list item, heading or quote.
@@ -120,6 +120,11 @@ def weight_of(finding):
         if weight.lower() == value:
             return weight
     return None
+
+
+def severity_of(finding):
+    """As /code-review spells it; `pre-existing` and `Pre existing` are the same."""
+    return re.sub(r"[\s-]+", "_", str(finding.get("severity") or "").strip().lower())
 
 
 def defuse_mentions(text):
@@ -242,7 +247,7 @@ def build(result, only=None, with_model=False, diff_lines=None):
     selected, inline, outside, repeated = [], [], [], []
     for number, finding in enumerate(findings, 1):
         # A bug that was there before stays out, whatever weight it was given.
-        if weight_of(finding) not in WEIGHTS or str(finding.get("severity")).lower() == "pre_existing":
+        if weight_of(finding) not in WEIGHTS or severity_of(finding) == "pre_existing":
             continue
         # Named also with --only, or a review sent in groups would lose it.
         if finding.get("already_reported"):
@@ -268,7 +273,9 @@ def build(result, only=None, with_model=False, diff_lines=None):
     note = ""
     if repeated:
         note = "Already reported in an earlier comment and still in the code: %s" % ", ".join(
-            "%s (%s)" % (place_of(f), weight_of(f)) for f in repeated
+            # A wrong path must not hold back the findings that are fine.
+            "%s (%s)" % ("a place without a valid path" if relative_path_problems([f]) else place_of(f), weight_of(f))
+            for f in repeated
         )
     if selected and note:
         body += "\n\n" + note
@@ -314,6 +321,8 @@ def missing_keys(result):
             missing.append("finding %d: unknown weight %r" % (number, finding["weight"]))
         if "comment" in finding and not (isinstance(finding["comment"], str) and finding["comment"].strip()):
             missing.append("finding %d: no comment" % number)
+        if severity_of(finding) not in ("", "important", "nit", "pre_existing"):
+            missing.append("finding %d: unknown severity %r" % (number, finding["severity"]))
         line = finding.get("line")
         if line is not None and (isinstance(line, bool) or not isinstance(line, int)):
             missing.append("finding %d: line is not a whole number: %r" % (number, line))
@@ -406,7 +415,7 @@ def main(argv=None):
     if not SHA.fullmatch(str(result.get("head", ""))):
         print("PROBLEM: head is not a full commit SHA: %r" % result.get("head"))
         return 1
-    found = relative_path_problems(built["selected"] + built["repeated"]) + problems(
+    found = relative_path_problems(built["selected"]) + problems(
         [built["body"]] + [c["body"] for c in built["inline"]] + [str(c["path"]) for c in built["inline"]]
     )
     texts = [as_text(built)] if args.as_text else [built["body"]] + [c["body"] for c in built["inline"]]

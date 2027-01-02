@@ -133,8 +133,9 @@ extra run does not flip between runs; a cheaper model answers the rest.
 - Most migrations here run SQL through `customStatement()`, so Drift keywords
   alone miss them. The migrations folder counts whole because data-only
   migrations carry no schema keyword. The files that only define tables count
-  the same way, because a column can span several lines. These are the only
-  two deliberate path rules.
+  the same way, because a column can span several lines. The
+  steps that rewrite stored rows live in files the migrations import, so those
+  count whole too. These are the only three deliberate path rules.
 - The review agent checks every yes of the model against the exact wording
   and may correct it to no, with the reason in the report. A statistic that
   changes is not a deco or gas calculation. Fixed detections are never

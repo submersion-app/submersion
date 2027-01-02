@@ -294,6 +294,12 @@ class ParseLogTest(unittest.TestCase):
         path = self._log([assistant([("Read", {"file_path": "/t/x.diff", "offset": 1, "limit": 200})])])
         self.assertEqual(status.parse_log(path)[0], ["Read /t/x.diff (offset 1, limit 200)"])
 
+    def test_a_copied_attachment_does_not_set_the_start(self):
+        early = {"type": "attachment", "timestamp": "2026-12-21T08:00:00.000Z"}
+        own = {"type": "user", "timestamp": "2026-12-21T10:00:00.000Z", "message": {"content": "go"}}
+        first = status.parse_log(self._log([early, own]))[2]
+        self.assertEqual(first, status.parse_timestamp(own["timestamp"]))
+
     def test_a_colored_patch_counts(self):
         colored = "\x1b[1mdiff --git a/a b/a\x1b[m\n\x1b[36m@@ -1 +1 @@\x1b[m\n"
         self.assertEqual(status.parse_log(self._bash("git diff a...b", colored))[0], ["Bash git diff a...b"])
@@ -491,6 +497,7 @@ class TreeTest(unittest.TestCase):
             "Bash git -P diff a...b",
             'Bash git -C "$ROOT"/sub diff a...b',
             "Bash git.exe diff a...b",
+            "Bash git --git-dir /r/.git --work-tree '/my repo' diff a...b",
             'Bash "C:/Program Files/Git/bin/git.exe" diff a...b',
             "Bash git --no-optional-locks diff a...b",
             "Bash git format-patch --stdout a..b",
@@ -536,6 +543,7 @@ class TreeTest(unittest.TestCase):
         status.fetched_diff("Bash git" + ' -C ""' * 2000 + " -c -c")
         status.fetched_diff("Bash git" + " -C a''b" * 2000 + " status")
         status.fetched_diff("Bash git -C " + "a''" * 2000)
+        status.fetched_diff("Bash git" + " --git-dir a" * 2000 + " status")
         self.assertLess(time.perf_counter() - start, 2)
 
     def test_newest_child_without_a_diff(self):

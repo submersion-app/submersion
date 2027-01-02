@@ -30,6 +30,9 @@ with the problem "value <name> missing", and answer at once (step 10).
   Temporary files only in the system's temp folder
   (`<PY> -I -c "import tempfile; print(tempfile.gettempdir())"`).
 - Never check out a branch in `<MAIN>`.
+- Every path in a shell command stands in single quotes, as in the commands
+  below: a folder name may hold spaces, `$` or `;`. An apostrophe in the path is
+  written `'\''` in Bash and `''` in PowerShell.
 - Call Python only with `-I`: without it, a file in the current folder (a
   `uuid.py` of the reviewed branch) would run instead of the real module.
 - Never put a name or text from the PR or branch (branch name, title, path)
@@ -58,8 +61,8 @@ with the problem "value <name> missing", and answer at once (step 10).
 
 Before anything else, for the final check:
 
-- `git -C <MAIN> worktree list --porcelain`
-- `git -C <MAIN> branch --list "review*"`
+- `git -C '<MAIN>' worktree list --porcelain`
+- `git -C '<MAIN>' branch --list "review*"`
 
 ## 1. Determine the target
 
@@ -68,9 +71,9 @@ Before anything else, for the final check:
   (for example in a cloud session): "own PR: unknown", treat it like someone
   else's PR; not a problem for the status.
 - Branch or no target: first
-  `git -C <WORK> fetch <REMOTE> +refs/heads/main:refs/remotes/<REMOTE>/main`, so
+  `git -C '<WORK>' fetch <REMOTE> +refs/heads/main:refs/remotes/<REMOTE>/main`, so
   the base is current, also in a clone of a single branch, then in `<WORK>` against `git merge-base <REMOTE>/main HEAD`.
-  `git -C <WORK> status --porcelain` not empty: only committed work is
+  `git -C '<WORK>' status --porcelain` not empty: only committed work is
   reviewed; say so in the report under Details.
 - Record the head commit as the full 40-character SHA (`head`); `<head7>` is
   its first seven characters. For a branch, record the full SHA of the merge
@@ -85,8 +88,10 @@ Before anything else, for the final check:
 
 ## 2. Depth and model
 
-- PR: `<PY> -I <SCRIPTS>/review_depth.py --pr <n> --repo <REPO>`
-- Branch: `cd <WORK> && <PY> -I <SCRIPTS>/review_depth.py --git <base>...<head>`
+- PR: `<PY> -I '<SCRIPTS>/review_depth.py' --pr <n> --repo <REPO>`
+- Branch: `cd '<WORK>' && <PY> -I '<SCRIPTS>/review_depth.py' --git <base>...<head>`
+- The script fails twice: report the problem, use `high`, and count schema and
+  native as yes (step 3).
 - Depth: `low` when no line of code changed, otherwise `high`.
 - `truncated: true` (more than 3,000 files): report it as a problem, status
   `partial`.
@@ -110,11 +115,11 @@ the model the table gives anyway is not user-selected: nothing differs.
 Save the diff to a temporary file with a name unique to this run,
 `<temp>/submersion-review-<slug>-<head7>-<RUN>.diff` (remember it for the final check):
 
-- PR: `gh api -H "Accept: application/vnd.github.diff" repos/<REPO>/pulls/<n> > <file>`
+- PR: `gh api -H "Accept: application/vnd.github.diff" repos/<REPO>/pulls/<n> > '<file>'`
   (GitHub refuses very large diffs; then report the problem, start no checklist
   agent and count its five questions as yes, with the files in `code_paths` of
   `review_depth.py`; such a yes is not corrected below)
-- Branch: `git -C <WORK> diff --no-ext-diff --no-color <base>...<head> > <file>`
+- Branch: `git -C '<WORK>' diff --no-ext-diff --no-color <base>...<head> > '<file>'`
 
 Fixed detections from `review_depth.py`: schema/migration, native code. Files
 in `risk_unknown` (Dart files without a patch, so they could not be scanned)
@@ -176,7 +181,7 @@ Arguments:
   `https://github.com/<REPO>/pull/<n>`: with the number alone, `gh` may look it
   up in the fork it takes for the default repository and find another PR. For a branch it is
   `<head> (branch <slug>, checked out in <WORK>, base <base>); review exactly
-  git -C <WORK> diff <base>...<head>`: without the base, `/code-review` may
+  git -C '<WORK>' diff <base>...<head>`: without the base, `/code-review` may
   compare with a fork's `main` that lags far behind, and without the head it
   may take the commit of another folder.
 - Extra run on risk: `xhigh --include-nits --include-pre-existing --max-findings all <target>`,
@@ -187,7 +192,7 @@ Arguments:
 
 Evidence from the logs, after every run:
 
-`<PY> -I <SCRIPTS>/agent_status.py --hours 1 --newest-child "<your description>" --exclude "Risk checklist"`
+`<PY> -I '<SCRIPTS>/agent_status.py' --hours 1 --newest-child "<your description>" --exclude "Risk checklist"`
 
 It returns the sub-agent you started last apart from the checklist (the
 `/code-review` agent or the wrapper) with its own sub-agents, as JSON. Note

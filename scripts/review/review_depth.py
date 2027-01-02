@@ -234,14 +234,19 @@ def summarize(files, truncated=False):
         old = entry.get("previous_filename")
         paths = [path] + ([old] if isinstance(old, str) and old else [])
         kinds = [classify(p) for p in paths]
-        if "code" not in kinds:
-            continue
         patch = entry.get("patch")
         if not isinstance(patch, str):
             patch = ""
+        lines = changed_lines(patch)
+        # Also one that .gitmodules here does not list: new, or removed.
+        submodule = path in SUBMODULES or any(x.startswith("Subproject commit ") for x in lines)
+        if submodule:
+            kinds = ["code"]
+        if "code" not in kinds:
+            continue
         code_files.append(path)
         changes = to_int(entry.get("additions")) + to_int(entry.get("deletions"))
-        if path in SUBMODULES:
+        if submodule:
             changes = max(changes, 1)  # a moved pointer reports no lines
         if not patch and changes:
             no_patch.append(path)  # GitHub leaves out the patch of very large files
@@ -249,9 +254,8 @@ def summarize(files, truncated=False):
                 unknown.append(path)
         if set(kinds) != {"code"}:
             changes = max(changes, 1)  # code came or went, even without a changed line
-        lines = changed_lines(patch)
         dart = path.endswith(".dart")
-        if any(NATIVE.search(p) for p in paths) or path in SUBMODULES or (
+        if any(NATIVE.search(p) for p in paths) or submodule or (
             dart and any(CHANNEL.search(x) for x in lines)
         ):
             native.append(path)

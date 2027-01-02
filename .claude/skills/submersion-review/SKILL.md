@@ -26,8 +26,10 @@ Talk to GitHub only through REST endpoints under `repos/<REPO>/...` with
 
 ## 1. Find the environment
 
+Put every path in a shell command in single quotes, as in the commands below.
+
 1. **Skill folder `<SKILL>`:** the base directory named when this skill was loaded.
-2. **Scripts `<SCRIPTS>`:** `git -C <SKILL> rev-parse --show-toplevel`, plus
+2. **Scripts `<SCRIPTS>`:** `git -C '<SKILL>' rev-parse --show-toplevel`, plus
    `/scripts/review`.
 3. **Python `<PY>`:** `python3 --version`; if that fails, `python --version`.
    Neither: stop and tell the user.
@@ -36,13 +38,13 @@ Talk to GitHub only through REST endpoints under `repos/<REPO>/...` with
    Not a git repository: ask.
 5. **Repository `<REPO>`:** `submersion-app/submersion`, unless `--repo
    <owner/name>` or a PR link names another one (a fork, for a test PR).
-6. **Remote `<REMOTE>`:** `git -C <MAIN> remote -v`; the first remote whose URL
+6. **Remote `<REMOTE>`:** `git -C '<MAIN>' remote -v`; the first remote whose URL
    ends in `/<REPO>` or `:<REPO>`, with or without `.git` (a plain substring
    match would also take `<REPO>-something`). None: stop and tell the user
    for a branch; a PR is read from GitHub, so go on with `REMOTE=none`.
 7. **Language `<LANG>`:** the language the user writes in.
 8. **Work folder `<WORK>`:** `<MAIN>` for a PR. For a named branch, the
-   worktree that has it checked out (`git -C <MAIN> worktree list --porcelain`,
+   worktree that has it checked out (`git -C '<MAIN>' worktree list --porcelain`,
    the `worktree` line before `branch refs/heads/<branch>`); the session may sit
    in the main folder while the work happens in a worktree. The branch is not
    checked out anywhere: stop and say so. No target: see "Without a target"
@@ -57,7 +59,7 @@ Find out what the user means before anything starts, in this order:
 2. The conversation has been working on a branch or in a worktree (files
    edited, commits made there): review that one.
 3. Otherwise, or when 1 and 2 point to different places: list the worktrees
-   (`git -C <MAIN> worktree list`) with their branches and ask which one to
+   (`git -C '<MAIN>' worktree list`) with their branches and ask which one to
    review, or whether a PR is meant. Never review `main` against itself.
 
 Say in one line which branch and folder will be reviewed when the review
@@ -107,7 +109,7 @@ ends as incomplete.
 
 - Wait for the notification; do not poll with `sleep`.
 - When the user asks for the status, or the expected duration is exceeded
-  more than twice: run `<PY> -I <SCRIPTS>/agent_status.py --hours 1` and
+  more than twice: run `<PY> -I '<SCRIPTS>/agent_status.py' --hours 1` and
   explain the rows for "PR review <target> <RUN>" and its sub-agents: working,
   waiting on sub-agent (not stuck), done, or silent since, with the last step.
   Silent for more than 10 minutes: offer to stop it. After stopping, delete
@@ -142,7 +144,7 @@ ends as incomplete.
    If it differs from `head` in the result file: do not post and do not offer
    the text for pasting; say so, offer a new review, go to step 7. If it cannot
    be read, say that with the text in 5.
-   Then build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file> --repo <REPO>`.
+   Then build the payload: `<PY> -I '<SCRIPTS>/post_review.py' '<result_file>' --repo <REPO>`.
    It reads the PR's diff and puts findings outside it into the review text,
    because GitHub refuses a review with a single comment outside the diff.
    It never includes pre-existing findings. Points already raised are only
@@ -163,7 +165,7 @@ ends as incomplete.
 3. Directly before sending, compare the head commit once more as in 1. A review
    pinned to an old commit lands on code that has changed since.
 4. Send:
-   `gh api repos/<REPO>/pulls/<n>/reviews --method POST --input <result_file without .json>.payload.json`
+   `gh api repos/<REPO>/pulls/<n>/reviews --method POST --input '<result_file without .json>.payload.json'`
    The answer carries the new review's `html_url`: give that link. Only if it
    is missing, look the review up page by page
    (`gh api "repos/<REPO>/pulls/<n>/reviews?per_page=100&page=<p>"`).
@@ -175,7 +177,7 @@ ends as incomplete.
 5. **No GitHub access** (`gh` missing or not signed in, or sending fails, for
    example without the rights in a cloud session): show the error, do not try
    another way, and print the whole comment to copy:
-   `<PY> -I <SCRIPTS>/post_review.py <result_file> --as-text`
+   `<PY> -I '<SCRIPTS>/post_review.py' '<result_file>' --as-text`
    Show the output unchanged in a code block, fenced with one backtick more
    than the longest run in the text (at least four), so a code example in a
    finding does not end it early, and say to paste it as a comment

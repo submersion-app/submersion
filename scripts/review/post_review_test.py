@@ -96,6 +96,16 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(post.as_text(built).endswith(note))
         self.assertIn("1 comment (1 Critical, 0 Medium, 0 Low)", built["header"])
 
+    def test_other_spellings_of_pre_existing(self):
+        for severity in ("pre-existing", "Pre existing"):
+            self.assertEqual(post.build(result([finding("Medium", severity=severity)]))["selected"], [])
+        self.assertEqual(len(post.missing_keys(result([finding(severity="old")]))), 1)
+
+    def test_a_wrong_path_of_a_repeated_point_is_left_out(self):
+        built = post.build(result([finding(), finding(path="/srv/x/a.dart", already_reported=True)]))
+        self.assertNotIn("/srv", built["body"])
+        self.assertIn("without a valid path", built["body"])
+
     def test_a_raised_pre_existing_bug_is_not_posted(self):
         self.assertEqual(post.build(result([finding("Critical", severity="pre_existing")]))["selected"], [])
 
@@ -320,6 +330,9 @@ class ProblemsTest(unittest.TestCase):
 
     def test_a_mention_after_a_diff_sign_is_defused(self):
         self.assertEqual(post.defuse_mentions("+@override -@someone .@x"), "+`@override` -`@someone` .`@x`")
+
+    def test_a_mention_in_italics_is_defused(self):
+        self.assertEqual(post.defuse_mentions("_@octocat_ and a_@x.org"), "_`@octocat_` and a_@x.org")
 
     def test_a_stray_backtick_protects_no_later_paragraph(self):
         self.assertEqual(

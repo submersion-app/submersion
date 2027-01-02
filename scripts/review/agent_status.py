@@ -46,7 +46,8 @@ ACTIVE_SECONDS = 120
 # Commands that print a patch. Global git options may come first (`git -C
 # <dir> diff`, `git --no-pager diff`); `git show-ref` is another command.
 GIT_COMMAND = re.compile(
-    r"\bgit(?:\.exe)?[\"']?(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"'])+|-c\s+[^\s-]\S*|-P|--[\w-]+(?:=\S+)?))*"
+    r"\bgit(?:\.exe)?[\"']?(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"'])+|-c\s+[^\s-]\S*|-P|"
+    r"--(?:git-dir|work-tree|namespace)\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"'-][^\s\"']*)+|--[\w-]+(?:=\S+)?))*"
     r"\s+(diff-tree|diff-index|diff|show|log|format-patch)(?![\w-])([^|\n]*)"
 )
 GH_DIFF = re.compile(r"\bgh\s+pr\s+(?:(?:-R|--repo)[\s=]\s*\S+\s+)*diff\b(?![^|\n]*--name-only)")
@@ -277,7 +278,9 @@ def parse_log(path):
                 continue
             if not isinstance(entry, dict):
                 continue
-            stamp = parse_timestamp(entry.get("timestamp")) if entry.get("timestamp") else None
+            # An attachment may be copied from the session, with its old time.
+            own = entry.get("timestamp") and entry.get("type") != "attachment"
+            stamp = parse_timestamp(entry["timestamp"]) if own else None
             if stamp is not None and (first is None or stamp < first):
                 first = stamp
             message = entry.get("message")
