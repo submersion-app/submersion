@@ -257,15 +257,15 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       onFilesReceived: (paths) => shareGate.run(SharedFileBatch(paths)),
       onError: _reportShareError,
     );
-    // Passport, buddy card, last dive and no-fly links share one platform
-    // subscription, made once every dispatcher listens, so none misses the
-    // launch link.
+    // Planner documents and passport, buddy card, last dive and no-fly links
+    // share one platform subscription. Connect after all dispatchers start
+    // so none misses the launch link.
     _incomingLinks = SharedIncomingLinks(ref.read(incomingLinkSourceProvider));
     _planDocuments = PlanDocumentDispatcher(
       source: _incomingLinks,
       open: (bytes, fileName) => shareGate.run(SharedFile(bytes, fileName)),
       onError: _reportShareError,
-    )..start();
+    );
     _buddyCardLinks = BuddyCardLinkDispatcher(
       source: _incomingLinks,
       open: _openBuddyCardLink,
@@ -366,6 +366,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         unawaited(_speciesBatchNotices.resume());
       }
       _fileShareHandler.initialize();
+      _planDocuments.start();
       _passportLinks.start();
       _buddyCardLinks.start();
       _lastDiveLinks.start();
