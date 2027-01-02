@@ -315,6 +315,36 @@ Windows downloads from the commit that was built, marked with that commit.
 
 ## Review Process
 
+### Two Reviews Before Ready for Review
+
+Two different AI models review every PR before it is marked Ready for Review.
+One model alone misses too much.
+
+1. **Open the PR as a draft.** A draft means: this is being worked on and has
+   not been fully checked yet.
+2. **Run both reviews.** The first with the `submersion-review` skill, the
+   second with Copilot or Codex.
+3. **Fix the findings.** Everything rated P1 or P2 (Critical or Medium in the
+   skill) has to be fixed. If a finding is wrong, explain why in the PR. Minor
+   points (Low) are optional.
+4. **Repeat** until both reviews find only minor points.
+5. **Mark the PR Ready for Review** once CI is green as well. This means: as
+   far as you can tell, the PR can be merged.
+
+The maintainer then does one last review, fixes anything it finds, and merges.
+
+If you do not have access to one of these tools, say so in the PR. The
+maintainer then runs the missing reviews.
+
+### Who Fixes the Findings
+
+- **Someone is assigned:** that person fixes them. Nobody else changes the PR,
+  so no work is done twice.
+- **Nobody is assigned:** the maintainer takes over.
+
+To hand a PR over, remove your assignment or assign the maintainer. Nobody is
+obliged to spend time or quota on a PR.
+
 ### What Reviewers Look For
 
 | Area | Checks |
