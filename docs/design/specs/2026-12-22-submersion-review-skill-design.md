@@ -194,9 +194,9 @@ raise shows a short reason, locally and on GitHub
   fork's `main` can lag far behind and would review someone else's changes.
   The base is therefore named in the call, and a PR is named by its full
   address, because `gh` may take the fork for the default repository. A diff
-  command counts only when its patch shows up in the output, or went to a file
-  without any error; one that failed, never answered, or only listed files is
-  no evidence.
+  command counts only when its patch shows up in the log, printed at once or
+  read from a file later. Nothing else is taken as a sign of success: exit
+  codes get lost behind pipes, and error texts take too many forms to list.
 - No GitHub access (cloud session without rights, `gh` not signed in): the
   whole review is printed as one comment to paste by hand.
 

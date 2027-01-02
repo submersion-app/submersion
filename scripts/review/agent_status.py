@@ -68,42 +68,28 @@ JQ_EXPRESSION = re.compile(
 )
 QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
 COMMAND_END = re.compile(r";|\n|&&|\|\|")
-# In a large output only the first lines are logged, and any text may come
-# before the patch there, so only the exact error lines of git and gh count.
-EXACT_ERROR = re.compile(r"^(fatal|error): |\bgh: [^\n]*\(HTTP [45]\d\d\)|^error connecting to ", re.MULTILINE)
-# What a tool printed: a patch, also behind line numbers (`| cat -n`), or the
-# error of a command that got none. A diff sent to a file prints no patch, so
-# there the text has to show that nothing went wrong.
+# A patch in what a tool printed, also behind line numbers (`| cat -n`). Only
+# this proves that a diff was read: exit codes get lost behind a pipe, and
+# error texts take too many forms to list.
 PATCH = re.compile(r"^\s*(\d+[\t: ]\s*)?(diff --(git|cc|combined) |@@+ -\d)|\"patch\":\s*\"", re.MULTILINE)
-COMMAND_ERROR = re.compile(
-    r"^(fatal|error|gh|git|failed|could not|error connecting)\b|\bgh: [^\n]*\(HTTP [45]\d\d\)|^HTTP [45]\d\d\b|"
-    r"command not found|is not recognized|No such file or directory|Permission denied|gh auth login",
-    re.MULTILINE | re.IGNORECASE,
-)
-# A large output is kept in a file, and the log shows only its first lines.
-SHORTENED = re.compile(r"\A\s*<persisted-output>\s*Output too large")
-# Output sent to a file, but not errors alone (`2>x`) or nowhere (`>/dev/null`).
-# A file name in quotes is fine, a `>` in quotes (`awk 'NR>9'`) is no redirect.
+# The patch may be in a file: sent there by the command, or kept there because
+# the output was large. It counts once a later call shows it. Errors alone
+# (`2>x`) are no such file.
 TO_FILE = re.compile(
-    r"(?<![\d&>=-])>{1,2}\s*(?!/dev/null|\$null|NUL\b)[^\s&>]|"
-    r"\|\s*(Out-File|Set-Content|Add-Content)\b|\s--output[=\s]\s*\S|"
-    r"\|\s*tee\s+[^|;]*(\||>\s*/dev/null)",
+    r"(?<![\d&>=-])>{1,2}\s*[^\s&>]|\|\s*(Out-File|Set-Content|Add-Content|tee)\b|\s--output[=\s]",
     re.IGNORECASE,
 )
-# The errors of a command that wrote to a file went nowhere or into that file,
-# so nobody saw whether it worked. The line count of that file (`wc -l`) tells:
-# zero is no diff, and more than a few lines are no error message.
-ERRORS_HIDDEN = re.compile(r"2>|&>|\*>|-ErrorAction\s+SilentlyContinue", re.IGNORECASE)
-LINE_COUNT = re.compile(r"^\s*(\d+)(?:\s+(\S.*?))?\s*$", re.MULTILINE)
-COUNTS_LINES = re.compile(r"\bwc\s+-l\b")
-TARGET_FILE = re.compile(r"(?:>{1,2}\s*|-FilePath\s+|(?:Out-File|Set-Content|Add-Content)\s+|--output[=\s]\s*)(\"[^\"]+\"|'[^']+'|[^\s&>|]+)")
-ERROR_LINES = 5
+SHORTENED = re.compile(r"\A\s*<persisted-output>\s*Output too large")
 REFUSED = re.compile(r"\"success\"\s*:\s*false")
 # Marks on a recorded call that is no evidence of a diff that was read: it
-# brought an error, it printed no patch, or its answer never came.
+# brought an error, it printed no patch, its answer never came, or the patch
+# went to a file that nobody has opened.
 FAILED = "FAILED: "
 NO_PATCH = "NO PATCH: "
 NO_ANSWER = "NO ANSWER: "
+IN_FILE = "ONLY IN A FILE: "
+# Another call whose output shows a patch, such as a Read of a saved diff.
+READ_PATCH = "READ A PATCH: "
 # The tool an agent calls to hand its result back; after it, the agent is done.
 HAND_BACK = "SubagentHandback"
 RUNNING = ("working", "waiting on sub-agent")
@@ -187,53 +173,23 @@ def diff_commands(call):
     return [part for part in split_commands(call) if _prints_patch(part)]
 
 
-def mark_of(result, call):
-    """The mark an answered call gets, or "" when nothing speaks against it.
-
-    For a call that asks for a diff, only a patch in the output proves that it
-    came, whatever the exit code: that may come from a later command of the
-    same call. A diff that went to a file counts when the call brought no
-    error at all."""
-    text = result_text(result.get("content"))
+def mark_of(text, is_error, call):
+    """The mark an answered call gets, or "" when nothing speaks against it."""
     wanted = diff_commands(call)
     if wanted and PATCH.search(text):
         return ""
-    if result.get("is_error"):
+    if wanted and (SHORTENED.search(text) or any(TO_FILE.search(part) for part in wanted)):
+        return IN_FILE
+    if is_error:
         return FAILED
-    if not wanted:
-        return ""
-    if SHORTENED.search(text):
-        return FAILED if EXACT_ERROR.search(text) else ""
-    if COMMAND_ERROR.search(text):
-        return FAILED
-    filed = [part for part in wanted if TO_FILE.search(mask_quotes(part))]
-    if not filed:
+    if wanted:
         return NO_PATCH
-    count = lines_written(filed, call, text)
-    if count is not None:
-        return "" if count > ERROR_LINES else NO_PATCH
-    return NO_PATCH if all(ERRORS_HIDDEN.search(mask_quotes(part)) for part in filed) else ""
-
-
-def lines_written(filed, call, text):
-    """The line count `wc -l` printed for a file a diff went to, or None. Other
-    numbers, such as an exit code or another file's count, do not matter."""
-    if not COUNTS_LINES.search(call):
-        return None
-    targets = [t.strip("\"'") for part in filed for t in TARGET_FILE.findall(part)]
-    names = {re.split(r"[\\/]", t)[-1] for t in targets}
-    found = [(int(count), name) for count, name in LINE_COUNT.findall(text)]
-    counts = [count for count, name in found if name and re.split(r"[\\/]", name)[-1] in names]
-    # `wc -l < file` prints no name, and a variable hides it: then only a
-    # single number is clear.
-    if not counts and len(found) == 1 and (not found[0][1] or any("$" in t for t in targets)):
-        counts = [found[0][0]]
-    return max(counts) if counts else None
+    return READ_PATCH if PATCH.search(text) else ""
 
 
 def fetched_diff(call):
     """Whether a recorded call fetched a patch."""
-    return not call.startswith((FAILED, NO_PATCH, NO_ANSWER)) and bool(diff_commands(call))
+    return not call.startswith((FAILED, NO_PATCH, NO_ANSWER, IN_FILE)) and bool(diff_commands(call))
 
 
 def parse_log(path):
@@ -278,7 +234,10 @@ def parse_log(path):
                         handed_back = False
                     index = call_by_id.pop(block.get("tool_use_id"), None)
                     if index is not None:
-                        calls[index] = mark_of(block, calls[index]) + calls[index]
+                        text = result_text(block.get("content"))
+                        if PATCH.search(text):  # a diff saved before is read now
+                            calls = [c[len(IN_FILE):] if c.startswith(IN_FILE) else c for c in calls]
+                        calls[index] = mark_of(text, block.get("is_error"), calls[index]) + calls[index]
             if entry.get("type") != "assistant" or not isinstance(content, list):
                 continue
             done = message.get("stop_reason") == "end_turn"
@@ -409,8 +368,16 @@ def subtree(agents, root):
     return selected
 
 
+def diff_was_read(agents):
+    """Whether one of the agents saw the diff. One may save it and leave the
+    reading to its sub-agents, so a saved diff counts when any of them read one."""
+    calls = [call for a in agents for call in a["calls"]]
+    saved = any(call.startswith(IN_FILE) for call in calls)
+    return any(fetched_diff(c) or (saved and c.startswith(READ_PATCH)) for c in calls)
+
+
 def _report(selected, checked):
-    read = any(fetched_diff(call) for a in checked for call in a["calls"])
+    read = diff_was_read(checked)
     clean = [{k: v for k, v in a.items() if k != "start"} for a in selected]
     return {
         "found": True,

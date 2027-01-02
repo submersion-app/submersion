@@ -176,9 +176,12 @@ It returns the sub-agent you started last apart from the checklist (the
 the `id` of its first entry: the extra run must show a different `id`,
 otherwise its evidence is the main run's and does not count. What counts:
 
-- `diff_read: true`: the diff was fetched there (`gh pr diff`, `git diff`, ...).
-  A call marked `FAILED:` brought an error, `NO PATCH:` printed no diff, and
-  `NO ANSWER:` never finished; none of them counts.
+- `diff_read: true`: the diff was fetched there (`gh pr diff`, `git diff`, ...)
+  and its text shows up in the log, printed at once or read from a file later, also by one of its sub-agents
+  (`READ A PATCH:`).
+  A call marked `FAILED:` brought an error, `NO PATCH:` printed no diff,
+  `NO ANSWER:` never finished and `ONLY IN A FILE:` saved a diff nobody opened;
+  none of them counts.
   Only then does "(none)" mean "no findings"; put the evidence in `evidence`
   (for example "code-review agent: gh pr diff 1234").
 - The right diff: for a branch, both ends of the diff command in `calls` must
@@ -191,7 +194,8 @@ otherwise its evidence is the main run's and does not count. What counts:
   fork's `main`, which may lag far behind) reviews a different change: drop
   its findings and retry the run once; if that fails too, report it as a problem, status `partial`. For a PR, the diff must come from
   this PR in `<REPO>`: the full address, `--repo <REPO>`, `repos/<REPO>/pulls/<n>`, or
-  the PR's head commit. A bare `gh pr diff <n>` counts only when
+  a local diff against `<head>` that follows the same rule for its two ends
+  as one for a branch, with the PR's base branch instead of `main`. A bare `gh pr diff <n>` counts only when
   `gh repo set-default --view` in that folder names `<REPO>`.
 - `diff_read: false` or `found: false`: retry the run once; if that fails too,
   report the problem (status `partial` or `failed`).

@@ -116,36 +116,17 @@ class ParseLogTest(unittest.TestCase):
             self.assertFalse(status.fetched_diff(calls[0]))
 
     def test_a_diff_that_printed_no_patch_is_no_evidence(self):
-        for command, output, mark in (
-            ("git diff a...b", "", "NO PATCH: "),
-            ("gh pr diff 12 | head -50", "error connecting to api.github.com", "FAILED: "),
-            ("gh pr diff 12 | head -50", "some new message", "NO PATCH: "),
-            ("git diff a...b ; echo done > log.txt", "", "NO PATCH: "),
-            ("git diff a...b; echo done > log.txt", "", "NO PATCH: "),
-            ("git diff a...b || echo done > log.txt", "", "NO PATCH: "),
-            ("git diff a...b | tee x.diff", "", "NO PATCH: "),
-            ("gh pr diff 12 | awk 'NR>2000'", "", "NO PATCH: "),
-            ("gh pr diff 12 > x.diff 2>/dev/null; wc -l x.diff", "0 x.diff", "NO PATCH: "),
-            ("gh pr diff 12 > x.diff 2>/dev/null", "", "NO PATCH: "),
-            ("gh pr diff 12 > x.diff 2>&1", "", "NO PATCH: "),
-            (
-                "gh pr diff 12 > x.diff 2>/dev/null; wc -l x.diff lib/a.dart",
-                "  0 x.diff\n500 lib/a.dart\n500 total",
-                "NO PATCH: ",
-            ),
-            ("gh pr diff 12 > x.diff 2>&1; wc -l x.diff", "1 x.diff", "NO PATCH: "),
-            ("gh pr diff 12 > x.diff; wc -l x.diff", "0 x.diff", "NO PATCH: "),
-            (
-                "git diff bad...b; cat big.json",
-                "<persisted-output>\nOutput too large (60KB).\n\nPreview:\nfatal: bad revision 'bad...b'\n{",
-                "FAILED: ",
-            ),
-            ("git diff a...b > /dev/null", "", "NO PATCH: "),
-            ("gh api repos/o/n/pulls/5/files --jq '.[] | .patch'", "", "NO PATCH: "),
+        for command, output in (
+            ("git diff a...b", ""),
+            ("gh pr diff 12 | head -50", "error connecting to api.github.com"),
+            ("git diff a...b; echo done > log.txt", ""),
+            ("git diff a...b || echo done > log.txt", ""),
+            ("gh pr diff 12 2>err.txt", ""),
+            ("gh api repos/o/n/pulls/5/files --jq '.[] | .patch'", ""),
         ):
             with self.subTest(command=command, output=output):
                 calls = status.parse_log(self._bash(command, output))[0]
-                self.assertEqual(calls, [mark + "Bash " + command])
+                self.assertEqual(calls, ["NO PATCH: Bash " + command])
                 self.assertFalse(status.fetched_diff(calls[0]))
 
     def test_patches_are_seen_in_every_form(self):
@@ -155,8 +136,6 @@ class ParseLogTest(unittest.TestCase):
             "@@ -3,4 +3,5 @@ void main() {",
             "diff --cc lib/a.dart\n@@@ -1,2 -1,2 +1,3 @@@",
             '[{"patch": "@@ -1 +1 @@"}]',
-            "<persisted-output>\nOutput too large (60.7KB). Full output saved to: x\n\nPreview:\n a.dart | 9 +",
-            "<persisted-output>\nOutput too large (60KB).\n\nPreview:\nError handling is new.\ngit is used",
         ):
             with self.subTest(output=output):
                 calls = status.parse_log(self._bash("git diff a...b", output))[0]
@@ -190,15 +169,15 @@ class ParseLogTest(unittest.TestCase):
 
     def test_a_failed_diff_is_no_evidence(self):
         cases = (
-            ("gh pr diff 12", "Exit code 1", True),
-            ("gh pr diff 12 | head -50", "could not find pull request diff: HTTP 406: too large", False),
-            ("git diff a...b || true", "fatal: ambiguous argument 'a...b'", False),
-            ("gh pr diff 12", [{"type": "text", "text": "gh: Not Found (HTTP 404)"}], False),
+            ("gh pr diff 12", "Exit code 1", True, "FAILED: "),
+            ("gh pr diff 12 | head -50", "could not find pull request diff: HTTP 406: too large", False, "NO PATCH: "),
+            ("git diff a...b || true", "fatal: ambiguous argument 'a...b'", False, "NO PATCH: "),
+            ("gh pr diff 12", [{"type": "text", "text": "gh: Not Found (HTTP 404)"}], False, "NO PATCH: "),
         )
-        for command, output, error in cases:
+        for command, output, error, mark in cases:
             with self.subTest(command=command, output=output):
                 calls = status.parse_log(self._bash(command, output, error))[0]
-                self.assertEqual(calls, ["FAILED: Bash " + command])
+                self.assertEqual(calls, [mark + "Bash " + command])
                 self.assertFalse(status.fetched_diff(calls[0]))
 
     def test_a_patch_in_the_output_is_evidence_whatever_the_exit_code(self):
@@ -206,45 +185,48 @@ class ParseLogTest(unittest.TestCase):
         calls = status.parse_log(self._bash("git diff a...b; grep -q nothing x", output, True))[0]
         self.assertTrue(status.fetched_diff(calls[0]))
 
-    def test_a_diff_written_to_a_file_is_evidence(self):
-        cases = (
+    def _then(self, first, output, error, second):
+        """A diff command, then a Read whose output is `second`."""
+        def call(id_, name, tool_input):
+            return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": id_, "name": name, "input": tool_input}], "stop_reason": "tool_use"}}
+
+        def answer(id_, text, is_error=False):
+            return {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": id_, "is_error": is_error, "content": text}]}}
+
+        entries = [call("t1", "Bash", {"command": first}), answer("t1", output, error)]
+        entries += [call("t2", "Read", {"file_path": "x.diff"}), answer("t2", second)]
+        return status.parse_log(self._log(entries))[0]
+
+    def test_a_diff_in_a_file_counts_once_it_was_read(self):
+        large = "<persisted-output>\nOutput too large (60KB).\n\nPreview:\n a.dart | 9 +"
+        for command, output, error in (
             ("gh pr diff 12 > x.diff", "", False),
-            ("gh pr diff 12 > x.diff; wc -l x.diff", "40 x.diff", False),
+            ("gh pr diff 12 > x.diff 2>&1; wc -l x.diff", "1510 x.diff", False),
+            ("gh pr diff 12 > x.diff; grep -n TODO x.diff", "Exit code 1", True),
+            ("gh pr diff 12 > x.diff; echo $?", "0", False),
+            ('gh pr diff 12 > "my file.diff"', "", False),
             ("git diff a...b | Out-File -FilePath x.diff", "", False),
             ("git diff a...b | Set-Content x.diff", "", False),
-            ('gh pr diff 12 > "my file.diff"', "", False),
-            ("git diff a...b > x.diff 2>&1; wc -l x.diff", "1510 x.diff", False),
-            ("git diff a...b > /t/x.diff 2>&1; wc -l /t/x.diff lib/a", "1510 /t/x.diff\n3 lib/a\n1513 total", False),
-            ("F=/t/x.diff; git diff a...b > $F 2>&1; wc -l $F", "1510 /t/x.diff", False),
-            ("gh pr diff 12 > x.diff; echo $?", "0", False),
-            ("gh pr diff 12 > x.diff; grep -c TODO x.diff", "2", False),
-            ("git diff a...b > x.diff 2>&1 && wc -l < x.diff", "1510", False),
-            ("git diff --output=x.diff a...b", "", False),
             ("git diff a...b | tee x.diff | wc -l", "40", False),
-            ("gh pr diff 12 > x.diff; head x.diff; grep -n TODO x.diff", "Exit code 1\n" + PATCH, True),
-        )
-        for command, output, error in cases:
-            with self.subTest(command=command):
-                calls = status.parse_log(self._bash(command, output, error))[0]
-                self.assertTrue(status.fetched_diff(calls[0]))
-
-    def test_a_failed_diff_into_a_file_is_no_evidence(self):
-        for command, output in (
-            ("gh pr diff 12 > x.diff", "Exit code 1\ncould not find pull request diff: HTTP 406: x"),
-            ("gh pr diff 12 2>/dev/null", "Exit code 1"),
-            ("gh pr diff 12 > x.diff", "Exit code 127"),
-            ("gh pr diff 12 > x.diff; grep -n TODO x.diff", "Exit code 1"),
-            ("gh api repos/o/n/pulls/5/files", '{"message":"Not Found"}gh: Not Found (HTTP 404)'),
+            ("git diff --output=x.diff a...b", "", False),
+            ("git diff --stat a...b; git diff a...b", large, False),
         ):
             with self.subTest(command=command):
-                calls = status.parse_log(self._bash(command, output, True))[0]
-                self.assertFalse(status.fetched_diff(calls[0]))
+                calls = self._then(command, output, error, "     1\t" + PATCH)
+                self.assertEqual(calls, ["Bash " + command, "READ A PATCH: Read x.diff"])
+                self.assertTrue(status.fetched_diff(calls[0]))
+                for unread in ("", "could not find pull request diff: HTTP 406"):
+                    calls = self._then(command, output, error, unread)
+                    self.assertEqual(calls[0], "ONLY IN A FILE: Bash " + command)
+                    self.assertFalse(status.fetched_diff(calls[0]))
 
-    def test_an_error_behind_a_diff_sent_to_a_file(self):
-        for output in ("bash: gh: command not found", "error connecting to api.github.com", "gh: Forbidden (HTTP 403)"):
-            with self.subTest(output=output):
-                calls = status.parse_log(self._bash("gh pr diff 12 > x.diff; wc -l x.diff", output + "\n0 x.diff"))[0]
-                self.assertFalse(status.fetched_diff(calls[0]))
+    def test_a_diff_saved_and_shown_in_one_call(self):
+        calls = status.parse_log(self._bash("gh pr diff 12 > x.diff; head x.diff", PATCH))[0]
+        self.assertTrue(status.fetched_diff(calls[0]))
+
+    def test_a_later_patch_does_not_repair_a_failed_diff(self):
+        calls = self._then("gh pr diff 12", "gh: command not found", True, PATCH)
+        self.assertEqual(calls[0], "FAILED: Bash gh pr diff 12")
 
     def test_error_texts_inside_a_patch_are_no_error(self):
         for command, output in (
@@ -408,6 +390,17 @@ class TreeTest(unittest.TestCase):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]
                 self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
+
+    def test_a_diff_saved_by_one_agent_and_read_by_another(self):
+        self.agents.append(agent("sub4xx", parent="cr2x"))
+        for saved, seen, read in (
+            ("ONLY IN A FILE: Bash git diff a...b > x.diff", "READ A PATCH: Read x.diff", True),
+            ("ONLY IN A FILE: Bash git diff a...b > x.diff", "Read x.diff", False),
+            ("FAILED: Bash git diff a...b", "READ A PATCH: Read y.patch", False),
+        ):
+            with self.subTest(saved=saved, seen=seen):
+                self.agents[4]["calls"], self.agents[5]["calls"] = [saved], [seen]
+                self.assertEqual(status.newest_child(self.agents, "PR review 12")["diff_read"], read)
 
     def test_newest_child_without_a_diff(self):
         agents = self.agents[:3]

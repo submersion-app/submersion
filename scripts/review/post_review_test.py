@@ -241,7 +241,8 @@ class ProblemsTest(unittest.TestCase):
             "**/home/someone/x**",
             "cmd >/Users/someone/out.txt",
             "<b>/home/someone/x</b>",
-            "(a)/tmp/work-someone/x",
+            "{root}/home/someone/x",
+            "file://<host>/home/someone/x",
             "see \\\\home\\\\someone",
         ):
             with self.subTest(text=text):
@@ -349,7 +350,9 @@ class ProblemsTest(unittest.TestCase):
             "/dives/123/edit/photos loses the draft",
             "a literal /tmp fails on Windows",
             "`lib/features/<feature>/data/models` has no test",
-            "`${dir}/tmp/x` and `packages/*/data/y` and `{root}/home/z`",
+            "`${dir}/tmp/x` and `packages/*/data/y` and `lib/{a,b}/data/z`",
+            "every `**/data/repositories` folder",
+            "writes to /home/<user>/.config and /Users/${USER}/Documents",
             "the remote git@github.com:owner/repo.git",
             "icon@2x.png and icon@3x.png and icon@1.5x.png are missing",
             "the `.claude` folder and ~/.claude/settings.json",
