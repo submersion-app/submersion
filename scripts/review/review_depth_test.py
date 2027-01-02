@@ -251,6 +251,17 @@ class SummarizeTest(unittest.TestCase):
         self.assertEqual(result["risk_unknown"], [])
         self.assertEqual(result["no_patch"], [])
 
+    def test_code_moved_out_of_or_into_the_code_counts(self):
+        migration = "lib/core/database/migrations/x.dart"
+        out = depth.summarize([dict(entry("test/x.dart", 0, 0, ""), previous_filename=migration)])
+        self.assertEqual((out["code_lines"], out["depth"]), (1, "high"))
+        self.assertEqual(out["risk_fixed"]["schema"], ["test/x.dart"])
+        self.assertEqual(out["no_patch"], [])
+        out = depth.summarize([dict(entry("docs/Main.kt", 0, 0, ""), previous_filename="android/Main.kt")])
+        self.assertEqual(out["risk_fixed"]["native"], ["docs/Main.kt"])
+        out = depth.summarize([dict(entry("lib/b.dart", 0, 0, ""), previous_filename="lib/a.dart")])
+        self.assertEqual((out["code_lines"], out["depth"]), (0, "low"))
+
     def test_malformed_entries_are_skipped(self):
         result = depth.summarize(
             ["oops", {"additions": 3}, {"filename": 7}, entry("lib/a.dart", patch=["x"]), entry("lib/b.dart")]
@@ -329,6 +340,7 @@ class FilesFromGitTest(unittest.TestCase):
             finally:
                 os.chdir(cwd)
         self.assertEqual([f["filename"] for f in files], ["android/Start.kt"])
+        self.assertEqual(files[0]["previous_filename"], "android/Main.kt")
         summary = depth.summarize(files)
         self.assertEqual(summary["risk_fixed"]["native"], ["android/Start.kt"])
         self.assertEqual(summary["code_lines"], 1)  # as GitHub counts the rename

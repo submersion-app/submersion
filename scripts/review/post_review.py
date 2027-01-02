@@ -81,11 +81,11 @@ FORBIDDEN_PERSONAL = re.compile(
 # lookbehind leaves e-mail addresses alone, the lookahead a pixel density (@2x).
 MENTION = re.compile(r"(?<![\w.+-])@(?!\d(?:\.\d)?x\b)([A-Za-z0-9][\w-]*)")
 # A fenced block, or an inline span between two equally long runs of backticks.
-# An inline span ends with its paragraph, so a stray backtick protects nothing
-# beyond the next blank line.
+# An inline span ends with its block, so a stray backtick protects nothing
+# beyond the next blank line, list item, heading or quote.
 CODE_SPAN = re.compile(
     r"^ {0,3}(?P<fence>`{3,})[^`\n]*\n.*?^ {0,3}(?P=fence)`*[ \t]*$|"
-    r"(?<!`)(?P<ticks>`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)(?P=ticks)(?!`)",
+    r"(?<!`)(?P<ticks>`+)(?!`)(?:(?!\n[ \t]*(?:\n|[-*+>]|\d+[.)]|#)).)+?(?<!`)(?P=ticks)(?!`)",
     re.DOTALL | re.MULTILINE,
 )
 REQUIRED = ("head", "model", "depth", "files_changed", "status", "findings")
@@ -363,7 +363,7 @@ def main(argv=None):
     print("Inline: %d, in the review body: %d" % (len(built["inline"]), len(built["outside"])))
     if diff_lines is not None:
         # Fine for a caller the PR breaks, but a misspelt path ends up here too.
-        for path in sorted({f["path"] for f in built["selected"]} - set(diff_lines)):
+        for path in sorted({f["path"] for f in built["selected"] if isinstance(f["path"], str)} - set(diff_lines)):
             print("Note: not a file of this PR: %s" % path)
     for problem in found:
         print("PROBLEM:", problem)

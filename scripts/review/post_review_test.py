@@ -288,6 +288,13 @@ class ProblemsTest(unittest.TestCase):
         )
         self.assertEqual(post.defuse_mentions("one ` and ``two`` @someone"), "one ` and ``two`` `@someone`")
 
+    def test_a_stray_backtick_ends_with_its_block(self):
+        for start in ("- ", "* ", "2. ", "> ", "## "):
+            with self.subTest(start=start):
+                text = "- stray ` one\n" + start + "ask %s about ` two"
+                self.assertEqual(post.defuse_mentions(text % "@someone"), text % "`@someone`")
+        self.assertEqual(post.defuse_mentions("`a\n@b` c"), "`a\n@b` c")
+
     def test_a_fenced_block_stays_as_it_is(self):
         text = "see\n\n```dart\n@override\n\n@JsonKey()\n```\n\n"
         self.assertEqual(post.defuse_mentions(text + "@someone"), text + "`@someone`")
@@ -430,6 +437,15 @@ class MainTest(unittest.TestCase):
                 self.assertEqual([c["path"] for c in comments], ["lib/a.dart"])
                 self.assertIn("not a file of this PR: lib/c.dart", out.getvalue())
                 self.assertNotIn("not a file of this PR: lib/a.dart", out.getvalue())
+
+    def test_paths_of_mixed_types_are_named_as_a_problem(self):
+        with mock.patch.object(post, "files_from_pr", return_value=([], False)):
+            with tempfile.TemporaryDirectory() as folder:
+                path = self._write(folder, result([finding(path=None), finding(path="lib/c.dart")]))
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(post.main([path, "--repo", "o/n"]), 1)
+        self.assertIn("finding 1: path is not repository-relative", out.getvalue())
 
     def test_a_result_without_a_pr_number(self):
         with tempfile.TemporaryDirectory() as folder:

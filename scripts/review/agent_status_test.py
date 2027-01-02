@@ -114,6 +114,9 @@ class ParseLogTest(unittest.TestCase):
             ("gh pr diff 12 | head -50", "error connecting to api.github.com", "FAILED: "),
             ("gh pr diff 12 | head -50", "some new message", "NO PATCH: "),
             ("git diff a...b ; echo done > log.txt", "", "NO PATCH: "),
+            ("git diff a...b; echo done > log.txt", "", "NO PATCH: "),
+            ("git diff a...b || echo done > log.txt", "", "NO PATCH: "),
+            ("git diff a...b | tee x.diff", "", "NO PATCH: "),
             ("git diff a...b > /dev/null", "", "NO PATCH: "),
             ("gh api repos/o/n/pulls/5/files --jq '.[] | .patch'", "", "NO PATCH: "),
         ):
@@ -183,6 +186,10 @@ class ParseLogTest(unittest.TestCase):
         cases = (
             ("gh pr diff 12 > x.diff", "", False),
             ("gh pr diff 12 > x.diff; wc -l x.diff", "40 x.diff", False),
+            ("git diff a...b | Out-File -FilePath x.diff", "", False),
+            ("git diff a...b | Set-Content x.diff", "", False),
+            ("git diff --output=x.diff a...b", "", False),
+            ("git diff a...b | tee x.diff | wc -l", "40", False),
             ("gh pr diff 12 > x.diff; head x.diff; grep -n TODO x.diff", "Exit code 1\n" + PATCH, True),
         )
         for command, output, error in cases:
@@ -246,6 +253,20 @@ class ParseLogTest(unittest.TestCase):
 
 
 class HelpersTest(unittest.TestCase):
+    def test_a_separator_in_quotes_does_not_split(self):
+        self.assertEqual(
+            status.split_commands("a --jq '.x; .y' ;b \"c && d\"|| e"), ["a --jq '.x; .y' ", 'b "c && d"', " e"]
+        )
+        self.assertEqual(status.split_commands("don't; git diff a"), ["don't", " git diff a"])
+
+    def test_a_long_description_keeps_its_run_id(self):
+        runs = ["PR review github-issue-1800-fix-import-of-everything 1015%02d-abc123" % n for n in (1, 2)]
+        short = [status.shorten(r) for r in runs]
+        self.assertEqual([len(x) for x in short], [48, 48])
+        self.assertTrue(short[0].endswith("101501-abc123"))
+        self.assertNotEqual(*short)
+        self.assertEqual(status.shorten("PR review 12"), "PR review 12")
+
     def test_duration(self):
         self.assertEqual(status.fmt_duration(125.9), "2:05")
 

@@ -61,7 +61,8 @@ JQ_FILTER = re.compile(r"(--jq|\s-q|\bjq)\b")
 JQ_EXPRESSION = re.compile(
     r"(?:--jq|\s-q|\bjq)\b[\s=]*(?:-{1,2}[\w-]+\s+)*('[^']*'|\"(?:\\.|[^\"\\])*\"|\S+)"
 )
-COMMAND_END = re.compile(r"\s;\s|\n|&&")
+QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
+COMMAND_END = re.compile(r";|\n|&&|\|\|")
 # What a tool printed: a patch, also behind line numbers (`| cat -n`), or the
 # error of a command that got none. A diff sent to a file prints no patch, so
 # there the text has to show that nothing went wrong.
@@ -74,7 +75,12 @@ COMMAND_ERROR = re.compile(
 # A large output is kept in a file, and the log shows only its first lines.
 SHORTENED = re.compile(r"\A\s*<persisted-output>\s*Output too large")
 # Output sent to a file, but not errors alone (`2>x`) or nowhere (`>/dev/null`).
-TO_FILE = re.compile(r"(?<![\d&>=-])>{1,2}\s*(?!/dev/null|\$null|NUL\b)[^\s&>]", re.IGNORECASE)
+TO_FILE = re.compile(
+    r"(?<![\d&>=-])>{1,2}\s*(?!/dev/null|\$null|NUL\b)[^\s&>]|"
+    r"\|\s*(Out-File|Set-Content|Add-Content)\b|\s--output[=\s]\s*\S|"
+    r"\|\s*tee\s+[^|;]*(\||>\s*/dev/null)",
+    re.IGNORECASE,
+)
 # Marks on a recorded call that is no evidence of a diff that was read: it
 # brought an error, it printed no patch, or its answer never came.
 FAILED = "FAILED: "
@@ -128,9 +134,20 @@ def _keeps_patches(part):
     return any("patch" in expression for expression in JQ_EXPRESSION.findall(part))
 
 
+def split_commands(call):
+    """The single commands of a call. A separator inside quotes, such as the
+    `;` of a jq expression, does not split."""
+    masked = QUOTED.sub(lambda quoted: "_" * len(quoted.group(0)), call)
+    parts, start = [], 0
+    for end in COMMAND_END.finditer(masked):
+        parts.append(call[start : end.start()])
+        start = end.end()
+    return parts + [call[start:]]
+
+
 def diff_commands(call):
     """The parts of a call that ask for a patch."""
-    return [part for part in COMMAND_END.split(call) if DIFF_FETCHED.search(part) or _keeps_patches(part)]
+    return [part for part in split_commands(call) if DIFF_FETCHED.search(part) or _keeps_patches(part)]
 
 
 def mark_of(result, call):
@@ -230,6 +247,14 @@ def parse_log(path):
 def fmt_duration(seconds):
     seconds = int(seconds)
     return "%d:%02d" % (seconds // 60, seconds % 60)
+
+
+def shorten(text, width=48):
+    """Cut in the middle: a review's description ends with its run ID."""
+    if len(text) <= width:
+        return text
+    tail = width // 2
+    return text[: width - tail - 3] + "..." + text[-tail:]
 
 
 def state_of(finished, ended_turn, silent_seconds):
@@ -398,7 +423,7 @@ def main(argv=None):
                 a["depth"] or "?",
                 a["duration"],
                 len(a["calls"]),
-                str(a["description"] or "-")[:40],
+                shorten(str(a["description"] or "-")),
                 last,
             )
         )

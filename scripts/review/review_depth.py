@@ -164,7 +164,14 @@ def summarize(files, truncated=False):
     schema, native, no_patch, unknown = [], [], [], []
     for entry in files:
         path = entry.get("filename") if isinstance(entry, dict) else None
-        if not isinstance(path, str) or not path or classify(path) != "code":
+        if not isinstance(path, str) or not path:
+            continue
+        # A moved file is judged by its old path too: code moved to a test or
+        # docs folder is gone from the app.
+        old = entry.get("previous_filename")
+        paths = [path] + ([old] if isinstance(old, str) and old else [])
+        kinds = [classify(p) for p in paths]
+        if "code" not in kinds:
             continue
         patch = entry.get("patch")
         if not isinstance(patch, str):
@@ -177,14 +184,18 @@ def summarize(files, truncated=False):
             no_patch.append(path)  # GitHub leaves out the patch of very large files
             if path.endswith(".dart"):
                 unknown.append(path)
+        if set(kinds) != {"code"}:
+            changes = max(changes, 1)  # code came or went, even without a changed line
         lines = changed_lines(patch)
         dart = path.endswith(".dart")
-        if NATIVE.search(path) or path in SUBMODULES or (
+        if any(NATIVE.search(p) for p in paths) or path in SUBMODULES or (
             dart and any(CHANNEL.search(x) for x in lines)
         ):
             native.append(path)
         code_lines += changes
-        if MIGRATIONS.search(path) or (dart and any(is_schema_line(path, x) for x in lines)):
+        if any(MIGRATIONS.search(p) for p in paths) or (
+            dart and any(is_schema_line(p, x) for p in paths for x in lines)
+        ):
             schema.append(path)
     return {
         "code_lines": code_lines,
@@ -235,9 +246,10 @@ def files_from_git(rng, run=None):
         # numstat names paths from the top of the repository; :(top) reads
         # them from there too when the script runs in a subfolder.
         patch = run(_DIFF + ["-U0", rng, "--"] + [":(top)" + p for p in paths])
-        files.append(
-            {"filename": path, "additions": additions, "deletions": deletions, "patch": patch}
-        )
+        entry = {"filename": path, "additions": additions, "deletions": deletions, "patch": patch}
+        if len(paths) == 2:
+            entry["previous_filename"] = paths[0]  # the name GitHub's API uses
+        files.append(entry)
     return files
 
 
