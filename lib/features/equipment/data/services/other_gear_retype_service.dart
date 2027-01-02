@@ -7,6 +7,7 @@ import 'package:submersion/features/equipment/data/repositories/equipment_reposi
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_rules.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
@@ -114,8 +115,9 @@ class OtherGearRetypeService {
   /// its own change, and so with the service clocks a retype cleared. Each
   /// item is written in its own transaction, as in [apply]; History shows
   /// them as one change. An item goes back on its host only when the host is
-  /// still there and, if it was retyped too, got its own type back; one that
-  /// was only taken off its host is otherwise skipped.
+  /// still there, is of a type that can hold it and, if it was retyped too,
+  /// got its own type back; one that was only taken off its host is skipped
+  /// when the host did not.
   Future<RetypeUndoResult> undo(RetypeReceipt receipt) => ChangeLogScope.bulk(
     DatabaseService.instance.databaseOrNull,
     label: ChangeLogLabels.bulkEdit,
@@ -140,12 +142,13 @@ class OtherGearRetypeService {
           final hostId = change.before.parentEquipmentId;
           // A bulk change lists a host before what came off it, so the
           // host's own undo is settled by now.
-          final onHost =
-              hostId != null &&
-              (!retyped.contains(hostId) || restored.contains(hostId)) &&
-              await _repository.getEquipmentById(hostId) != null;
+          final hostSettled =
+              !retyped.contains(hostId) || restored.contains(hostId);
           await _repository.updateEquipment(
-            _restorable(change, onHost: onHost),
+            _restorable(
+              change,
+              onHost: hostSettled && await _hostTakes(change.before),
+            ),
             moveClocks: false,
           );
           await _restoreClocks(change);
@@ -170,6 +173,15 @@ class OtherGearRetypeService {
       skipped: skipped,
       failed: failed,
     );
+  }
+
+  /// Whether the host [item] is fitted to is still stored, with a type that
+  /// can hold it: a sync or an edit can have changed it since.
+  Future<bool> _hostTakes(EquipmentItem item) async {
+    final hostId = item.parentEquipmentId;
+    if (hostId == null) return false;
+    final host = await _repository.getEquipmentById(hostId);
+    return host != null && parentTypesFor(item.type).contains(host.type);
   }
 
   /// [change]'s item as it was. The name of a linked seller or buyer stays

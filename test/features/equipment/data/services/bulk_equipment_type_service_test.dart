@@ -314,6 +314,39 @@ void main() {
       expect(back.parentEquipmentId, isNull);
     });
 
+    test('leaves it off a host given another type since', () async {
+      final result = await change(
+        [battery],
+        EquipmentType.fins,
+        active: [light],
+      );
+      await repo.updateEquipment(
+        (await stored(light)).copyWith(type: EquipmentType.fins),
+      );
+
+      final undone = await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect(undone.restored, 1);
+      final back = await stored(battery);
+      expect(back.type, EquipmentType.battery);
+      expect(back.parentEquipmentId, isNull);
+    });
+
+    test('puts it back on a host only edited since', () async {
+      final result = await change(
+        [battery],
+        EquipmentType.fins,
+        active: [light],
+      );
+      await repo.updateEquipment(
+        (await stored(light)).copyWith(notes: 'edited since'),
+      );
+
+      await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect((await stored(battery)).parentEquipmentId, light.id);
+    });
+
     test('brings it back without a host deleted since', () async {
       final result = await change(
         [battery],
