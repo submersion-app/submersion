@@ -7,6 +7,10 @@ feature ideas, documentation, translations, and code.
 By participating in this project, you agree to abide by our
 [Code of Conduct](CODE_OF_CONDUCT.md).
 
+Contributors using coding agents should also review the repository rules in
+[`AGENTS.md`](AGENTS.md), which cover setup, validation, pull requests, and
+security-sensitive changes.
+
 ## Ways to Contribute
 
 - **Report a bug** — [open an issue](https://github.com/submersion-app/submersion/issues/new/choose)
