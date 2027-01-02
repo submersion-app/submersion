@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -502,6 +503,51 @@ void main() {
         ),
       );
       expect(find.bySemanticsLabel('Seasons, Site a'), findsOneWidget);
+    } finally {
+      handle.dispose();
+    }
+  });
+
+  testWidgets('a screen reader can open the card of every layer at a mark', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    try {
+      final container = await pumpMapLayer(
+        tester,
+        layer,
+        overrides: ringOverrides(
+          sites: [ringSite('a')],
+          on: {'seasons', 'current'},
+          months: {'a': july},
+          currents: const MapArrows(
+            diverId: null,
+            bySite: {'a': MapArrowTally(none: 1)},
+          ),
+        ),
+        alsoDrawn: const [CurrentLayer()],
+      );
+      final node = tester.getSemantics(
+        find.bySemanticsLabel('Seasons, Current, Site a'),
+      );
+      for (final (title, id) in [
+        ('Seasons', kSeasonsLayerId),
+        ('Current', kCurrentLayerId),
+      ]) {
+        container.read(selectedMapItemProvider.notifier).state = null;
+        node.owner!.performAction(
+          node.id,
+          SemanticsAction.customAction,
+          CustomSemanticsAction.getIdentifier(
+            CustomSemanticsAction(label: title),
+          ),
+        );
+        await settleMap(tester);
+        expect(
+          container.read(selectedMapItemProvider),
+          InsightsMapSelection(id, 'a'),
+        );
+      }
     } finally {
       handle.dispose();
     }

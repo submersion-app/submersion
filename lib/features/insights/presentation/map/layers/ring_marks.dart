@@ -22,6 +22,9 @@ class SeasonsSource extends SiteAnchoredSource {
   Color get hue => MapDataColors.seasons;
 
   @override
+  Provider<Set<String>> get drawn => mapSeasonsDrawnProvider;
+
+  @override
   SiteMarkPart? watchPart(
     WidgetRef ref,
     List<String> siteIds,
@@ -48,6 +51,9 @@ class BuddiesSource extends SiteAnchoredSource {
 
   @override
   Color get hue => MapDataColors.buddies;
+
+  @override
+  Provider<Set<String>> get drawn => mapBuddiesDrawnProvider;
 
   @override
   SiteMarkPart? watchPart(

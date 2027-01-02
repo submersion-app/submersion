@@ -626,6 +626,21 @@ Tests are written first.
 - **The merge distance depends on how many of the four are on.** See
   decision 13. `siteClusterRadius` holds the rule for the Sites layer and
   for these, so the two cannot drift apart.
+- **The closest zoom follows the merge distance.** A tap on merged sites
+  zooms in as far as 14, or 16 while sites merge at 80 px, and only from
+  there opens them together (`siteClosestZoom`). At 14 alone, two sites
+  500 m apart would have stayed merged however often they were tapped.
+- **A merged mark with nothing to draw has no size.** The plugin makes its
+  whole box a tap target, so an invisible one would take taps meant for
+  the map, or for a ring or an arrow beside it.
+- **Arrows start at least 22 px from the site while Current and Wind are
+  both on.** The lanes keep two arrows apart when they point the same
+  way. Nearer than this, those of neighbouring bearings cross.
+- **A screen reader is offered each layer at a mark by name**, since the
+  layers share one mark and a tap by ear cannot pick a band.
+- **The buddy dialog gives its title and button up to the list** when
+  there is little height, as on a phone on its side with the keyboard
+  open.
 - **Round marks sit side by side.** Current's is a little left of the top
   and Wind's a little right of it. On one spot, the one drawn last would
   hide the other at a site with both and no heading in either.

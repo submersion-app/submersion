@@ -55,7 +55,8 @@ Future<ProviderContainer> pumpMapLayer(
             children: [
               Expanded(
                 child: InsightsMapFrame(
-                  zoomToBounds: onFrame ?? (_) {},
+                  zoomToBounds: (bounds, {maxZoom = kInsightsClusterMaxZoom}) =>
+                      onFrame?.call(bounds),
                   child: FlutterMap(
                     options: MapOptions(
                       initialCenter: center,

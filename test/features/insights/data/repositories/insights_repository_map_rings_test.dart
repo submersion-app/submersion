@@ -8,6 +8,7 @@ import 'package:submersion/features/insights/domain/map/map_ring_records.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'map_test_seed.dart';
+import 'map_test_seed_buddies.dart';
 
 void main() {
   late InsightsRepository repository;

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 
@@ -18,7 +20,9 @@ void main() {
     );
     expect(noSeasons.seasons, isNull);
     expect(noSeasons.buddies, (inner: 8.0, outer: 15.0));
-    expect(noSeasons.arrowStart, 17);
+    // Current and Wind are both on, so their arrows start no nearer than
+    // where their lanes stop meeting.
+    expect(noSeasons.arrowStart, 22);
 
     final currentOnly = siteBands(bubbleRadius: 6, on: {kCurrentLayerId});
     expect(currentOnly.arrowStart, 8);
@@ -42,6 +46,16 @@ void main() {
     }
     expect(siteClusterRadius({kSeasonsLayerId, kWindLayerId}), 80);
     expect(siteClusterRadius({'sites', ...all}), 80);
+  });
+
+  test('the closest zoom parts at least the sites it parts at the usual '
+      'distance', () {
+    expect(siteClosestZoom({'sites', kSeasonsLayerId}), 14);
+    expect(siteClosestZoom({...all}), 16);
+    // Pixels double with each zoom step.
+    double metresToMerge(Set<String> on) =>
+        siteClusterRadius(on) / math.pow(2, siteClosestZoom(on));
+    expect(metresToMerge(all), lessThanOrEqualTo(metresToMerge({'sites'})));
   });
 
   test('layers of no band of their own change nothing', () {

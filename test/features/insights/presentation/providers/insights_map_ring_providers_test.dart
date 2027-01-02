@@ -7,6 +7,7 @@ import 'package:submersion/features/insights/presentation/providers/insights_map
 
 import '../../../../helpers/test_database.dart';
 import '../../data/repositories/map_test_seed.dart';
+import '../../data/repositories/map_test_seed_buddies.dart';
 import 'map_diver_guard_cases.dart';
 
 /// The Seasons and Buddies layers' providers, over the real repository

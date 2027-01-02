@@ -11,7 +11,9 @@ import 'package:submersion/features/insights/presentation/map/insights_map_selec
 import 'package:submersion/features/insights/presentation/map/layers/current_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_anchored_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_arrow_painters.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_arrow_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
@@ -145,6 +147,49 @@ void main() {
       expect([for (final a in arrows(tester).arrows) a.bearing], [0.0, 180.0]);
     });
   });
+
+  for (final first in [true, false]) {
+    testWidgets('an arrow reaching towards merged sites with nothing recorded '
+        'still opens its card (${first ? 'under' : 'over'} them)', (
+      tester,
+    ) async {
+      const east = LatLng(12.1, -68.2455);
+      final near = ringSite('near', at: east, dives: 1);
+      final quiet = [
+        ringSite('a', dives: 90),
+        ringSite('b', at: const LatLng(12.1005, -68.28), dives: 90),
+      ];
+      final container = await pumpMapLayer(
+        tester,
+        const SitesLayer(),
+        overrides: ringOverrides(
+          sites: first ? [near, ...quiet] : [...quiet, near],
+          on: {'sites', kCurrentLayerId},
+          currents: MapArrows(
+            diverId: null,
+            bySite: {
+              'a': const MapArrowTally(notRecorded: 90),
+              'b': const MapArrowTally(notRecorded: 90),
+              'near': MapArrowTally(
+                headings: {CurrentDirection.west: heading(1)},
+              ),
+            },
+          ),
+        ),
+        alsoDrawn: const [layer],
+      );
+      final mark = ringMarkOf('near');
+      final start = tester.widget<SiteAnchoredMark>(mark).bands.arrowStart;
+      await tester.tapAt(
+        tester.getCenter(mark) + Offset(-start - 2, kSiteArrowLane),
+      );
+      await settleMap(tester);
+      expect(
+        container.read(selectedMapItemProvider),
+        const InsightsMapSelection(kCurrentLayerId, 'near'),
+      );
+    });
+  }
 
   group('the legend', () {
     testWidgets('says which way an arrow points, and the switch repeats it', (

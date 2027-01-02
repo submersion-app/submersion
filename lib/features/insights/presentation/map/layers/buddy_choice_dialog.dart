@@ -23,6 +23,10 @@ Future<BuddyChoice?> showBuddyChoice(
   builder: (_) => _BuddyChoiceDialog(buddies: buddies, current: current),
 );
 
+/// The height, at the default text size, below which the dialog gives up its
+/// title and its button for the list.
+const double _roomyHeight = 320;
+
 class _BuddyChoiceDialog extends StatefulWidget {
   const _BuddyChoiceDialog({required this.buddies, required this.current});
 
@@ -46,12 +50,27 @@ class _BuddyChoiceDialogState extends State<_BuddyChoiceDialog> {
         if (query.isEmpty || foldForSearch(b.label).contains(query))
           (b.id, b.label, b.dives),
     ];
+    final media = MediaQuery.of(context);
+    // A phone on its side with its keyboard open leaves too little height
+    // for a title and a button as well as the results. Both go: the search
+    // field says what the list holds, and a tap outside cancels.
+    final cramped =
+        media.size.height - media.viewInsets.bottom <
+        media.textScaler.scale(_roomyHeight);
     return AlertDialog(
-      title: Text(l10n.insights_map_buddies_option),
-      contentPadding: const EdgeInsets.only(top: Spacing.s16),
+      title: cramped ? null : Text(l10n.insights_map_buddies_option),
+      insetPadding: cramped
+          ? const EdgeInsets.symmetric(
+              horizontal: Spacing.s24,
+              vertical: Spacing.s4,
+            )
+          : null,
+      contentPadding: EdgeInsets.only(top: cramped ? Spacing.s4 : Spacing.s16),
       content: SizedBox(
         width: 480,
-        height: math.min(MediaQuery.sizeOf(context).height * 0.6, 520),
+        height: cramped
+            ? media.size.height
+            : math.min(media.size.height * 0.6, 520),
         child: Column(
           children: [
             Padding(
@@ -88,12 +107,14 @@ class _BuddyChoiceDialogState extends State<_BuddyChoiceDialog> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.common_action_cancel),
-        ),
-      ],
+      actions: cramped
+          ? null
+          : [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.common_action_cancel),
+              ),
+            ],
     );
   }
 }

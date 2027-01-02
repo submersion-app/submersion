@@ -121,20 +121,19 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
   /// Frames a tapped cluster's sites, but only to zoom in. A cluster that
   /// still holds past the zoom a fit stops at would otherwise zoom the map
   /// out; left alone, the cluster plugin spreads its sites where they are.
-  void _zoomToCluster(LatLngBounds bounds) {
+  void _zoomToCluster(
+    LatLngBounds bounds, {
+    double maxZoom = kInsightsClusterMaxZoom,
+  }) {
     final padding = _padded(_clusterPadding);
     final camera = _mapController.camera;
     final target = CameraFit.bounds(
       bounds: bounds,
       padding: padding,
-      maxZoom: kInsightsClusterMaxZoom,
+      maxZoom: maxZoom,
     ).fit(camera);
     if (target.zoom <= camera.zoom) return;
-    _camera.animateToBounds(
-      bounds,
-      padding: padding,
-      maxZoom: kInsightsClusterMaxZoom,
-    );
+    _camera.animateToBounds(bounds, padding: padding, maxZoom: maxZoom);
   }
 
   /// Frames every site clear of the edges and the bottom panel. One spot

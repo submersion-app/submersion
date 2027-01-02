@@ -4,6 +4,7 @@ import 'package:submersion/features/insights/data/repositories/insights_reposito
 
 import '../../../../helpers/test_database.dart';
 import 'map_test_seed.dart';
+import 'map_test_seed_buddies.dart';
 
 /// The reads of the layers drawn around a site, on a long logbook: 15,000
 /// dives at 2,000 sites with 1,500 buddies. Each must cost about what it

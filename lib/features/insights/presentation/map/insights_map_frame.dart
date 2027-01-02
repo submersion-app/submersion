@@ -18,8 +18,9 @@ class InsightsMapFrame extends InheritedWidget {
     required super.child,
   });
 
-  /// Eases the camera to show [bounds] with every point clear of the edges.
-  final void Function(LatLngBounds bounds) zoomToBounds;
+  /// Eases the camera to show [bounds] with every point clear of the edges,
+  /// no closer than `maxZoom`.
+  final void Function(LatLngBounds bounds, {double maxZoom}) zoomToBounds;
 
   /// The nearest frame, read without depending on it: the callback reads
   /// the page's current insets when it runs, so a new one changes nothing.

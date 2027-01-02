@@ -11,6 +11,9 @@ class MapTestSeed {
 
   String _id(String prefix) => '$prefix-${_next++}';
 
+  /// A fresh id, for the rows seeded by an extension in a file of its own.
+  String nextId(String prefix) => _id(prefix);
+
   Future<String> diver({String name = 'Test Diver'}) async {
     final id = _id('diver');
     await db
@@ -170,45 +173,6 @@ class MapTestSeed {
         );
     return id;
   }
-
-  Future<String> buddy(
-    String name, {
-    String? suffix,
-    bool excluded = false,
-    String? diverId,
-  }) async {
-    final id = _id('buddy');
-    await db
-        .into(db.buddies)
-        .insert(
-          BuddiesCompanion.insert(
-            id: id,
-            name: name,
-            nameSuffix: Value(suffix),
-            excludedFromRankings: Value(excluded),
-            diverId: Value(diverId),
-            createdAt: 0,
-            updatedAt: 0,
-          ),
-        );
-    return id;
-  }
-
-  Future<void> diveBuddy(
-    String diveId,
-    String buddyId, {
-    String role = 'buddy',
-  }) => db
-      .into(db.diveBuddies)
-      .insert(
-        DiveBuddiesCompanion.insert(
-          id: _id('link'),
-          diveId: diveId,
-          buddyId: buddyId,
-          role: Value(role),
-          createdAt: 0,
-        ),
-      );
 
   /// A GPS track recorded from [start] to [end] (null while it is still
   /// recording), trimmed to [trimStart] and [trimEnd] when given.

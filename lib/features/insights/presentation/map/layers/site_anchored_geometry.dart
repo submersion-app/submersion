@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The layers of the Insights map drawn around a site rather than beside
@@ -30,6 +33,12 @@ const double kSiteRingGap = 2;
 const double kSiteArrowLength = 16;
 const double kSiteArrowLane = 5;
 
+/// The nearest to a site its arrows start while Current and Wind are both
+/// on. Their lanes keep them apart when they point the same way, but those
+/// of neighboring bearings meet close to the site: nearer than this, one
+/// arrow would be drawn across the other.
+const double _sharedArrowStart = 22;
+
 /// Room around the outermost band for outlines and arrow heads.
 const double kSiteMarkPadding = 4;
 
@@ -53,6 +62,15 @@ int siteClusterRadius(Set<String> on) =>
     kSiteAnchoredLayerIds.where(on.contains).length > 1
     ? _stackedClusterRadius
     : _clusterRadius;
+
+/// The closest a tap on merged sites zooms, with the layers in [on] on, and
+/// so where a tap starts opening them together instead. It follows the
+/// merge distance: with sites merging sooner, a tap has to come closer to
+/// part the same two.
+double siteClosestZoom(Set<String> on) =>
+    siteClusterRadius(on) == _clusterRadius
+    ? kInsightsClusterMaxZoom
+    : kInsightsClusterMaxZoom + 2;
 
 typedef SiteBand = ({double inner, double outer});
 
@@ -96,8 +114,13 @@ SiteBands siteBands({required double bubbleRadius, required Set<String> on}) {
 
   final seasons = ring(kSeasonsLayerId);
   final buddies = ring(kBuddiesLayerId);
-  final arrowStart = edge + kSiteRingGap;
-  final hasArrows = on.contains(kCurrentLayerId) || on.contains(kWindLayerId);
+  final hasCurrent = on.contains(kCurrentLayerId);
+  final hasWind = on.contains(kWindLayerId);
+  final hasArrows = hasCurrent || hasWind;
+  final beside = edge + kSiteRingGap;
+  final arrowStart = hasCurrent && hasWind
+      ? math.max(beside, _sharedArrowStart)
+      : beside;
   return SiteBands(
     bubble: bubbleRadius,
     seasons: seasons,
@@ -136,6 +159,11 @@ abstract class SiteAnchoredSource {
 
   /// The color of the centre dot while this layer's ink is the innermost.
   Color get hue;
+
+  /// The sites this layer draws something at, as [watchPart] decides it.
+  /// Known without a mark, because a merged mark's size is fixed before
+  /// the mark is built.
+  Provider<Set<String>> get drawn;
 
   /// The layer's part for [siteIds] (one site, or those of a merged mark),
   /// or null while it loads or has nothing to draw there. Called only while

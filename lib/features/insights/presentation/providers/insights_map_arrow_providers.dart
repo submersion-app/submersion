@@ -38,6 +38,16 @@ Provider<AsyncValue<MapArrows>> _shown(FutureProvider<MapArrows> arrows) =>
       ),
     );
 
+Provider<Set<String>> _drawn(Provider<AsyncValue<MapArrows>> shown) =>
+    Provider((ref) {
+      final data = ref.watch(shown).value;
+      return {
+        if (data != null)
+          for (final MapEntry(:key, :value) in data.bySite.entries)
+            if (value.drawsMark) key,
+      };
+    });
+
 /// The current at each site. Show [mapCurrentsShownProvider], never this.
 final FutureProvider<MapArrows> mapCurrentsProvider = _arrows(
   (repository, diverId, filter) =>
@@ -49,6 +59,11 @@ final Provider<AsyncValue<MapArrows>> mapCurrentsShownProvider = _shown(
   mapCurrentsProvider,
 );
 
+/// The sites the Current layer draws a mark at.
+final Provider<Set<String>> mapCurrentsDrawnProvider = _drawn(
+  mapCurrentsShownProvider,
+);
+
 /// The wind at each site. Show [mapWindsShownProvider], never this.
 final FutureProvider<MapArrows> mapWindsProvider = _arrows(
   (repository, diverId, filter) =>
@@ -58,4 +73,9 @@ final FutureProvider<MapArrows> mapWindsProvider = _arrows(
 /// [mapWindsProvider] for the active diver only ([mapShownFor]).
 final Provider<AsyncValue<MapArrows>> mapWindsShownProvider = _shown(
   mapWindsProvider,
+);
+
+/// The sites the Wind layer draws a mark at.
+final Provider<Set<String>> mapWindsDrawnProvider = _drawn(
+  mapWindsShownProvider,
 );

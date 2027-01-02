@@ -64,18 +64,10 @@ class BuddiesLayer extends InsightsMapLayer {
     return watchSiteMarkPoints(
       ref,
       ref.watch(mapBuddiesShownProvider),
-      (data, siteId) => switch (data.bySite[siteId]) {
-        null => false,
-        final site => _draws(site, picked),
-      },
+      (data, siteId) => data.bySite[siteId]?.drawsFor(picked) ?? false,
     );
   }
 }
-
-/// Whether the layer draws a ring at [site]: with a buddy [picked], only a
-/// site they dived has one.
-bool _draws(MapBuddySite site, String? picked) =>
-    picked == null ? site.dives > 0 : site.byBuddy.containsKey(picked);
 
 /// What the layer counted and could not draw, for the legend and, while it
 /// draws nothing, for its switch.
@@ -269,7 +261,7 @@ class _BuddiesCard extends ConsumerWidget {
       chart: l10n.insights_map_layer_buddies,
       data: ref.watch(mapBuddiesShownProvider),
       siteOf: (data, siteId) => data.bySite[siteId],
-      draws: (sites) => sites.any((site) => _draws(site, pickedId)),
+      draws: (sites) => sites.any((site) => site.drawsFor(pickedId)),
       content: (data, sites) {
         final site = MapBuddySite.combine(sites);
         final picked = data.buddies.where((b) => b.id == pickedId).firstOrNull;

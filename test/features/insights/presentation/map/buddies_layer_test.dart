@@ -20,6 +20,7 @@ import 'package:submersion/features/insights/presentation/providers/insights_map
 
 import '../../../../helpers/test_database.dart';
 import '../../data/repositories/map_test_seed.dart';
+import '../../data/repositories/map_test_seed_buddies.dart';
 import 'map_layer_harness.dart';
 import 'site_anchored_fixtures.dart';
 

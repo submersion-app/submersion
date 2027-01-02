@@ -50,6 +50,16 @@ final mapSeasonsShownProvider = Provider<AsyncValue<MapSeasons>>(
   ),
 );
 
+/// The sites the Seasons layer draws a ring at.
+final mapSeasonsDrawnProvider = Provider<Set<String>>((ref) {
+  final data = ref.watch(mapSeasonsShownProvider).value;
+  return {
+    if (data != null)
+      for (final MapEntry(:key, :value) in data.bySite.entries)
+        if (monthsWithDives(value) > 0) key,
+  };
+});
+
 /// Who each site's dives were with. Show [mapBuddiesShownProvider], never
 /// this.
 final mapBuddiesProvider = FutureProvider<MapBuddies>((ref) async {
@@ -87,4 +97,16 @@ final mapBuddyPickedProvider = Provider<String?>((ref) {
   if (choice == null) return null;
   final buddies = ref.watch(mapBuddiesShownProvider).value?.buddies;
   return buddies != null && buddies.any((b) => b.id == choice) ? choice : null;
+});
+
+/// The sites the Buddies layer draws a ring at, for the picked buddy when
+/// there is one.
+final mapBuddiesDrawnProvider = Provider<Set<String>>((ref) {
+  final data = ref.watch(mapBuddiesShownProvider).value;
+  final picked = ref.watch(mapBuddyPickedProvider);
+  return {
+    if (data != null)
+      for (final MapEntry(:key, :value) in data.bySite.entries)
+        if (value.drawsFor(picked)) key,
+  };
 });

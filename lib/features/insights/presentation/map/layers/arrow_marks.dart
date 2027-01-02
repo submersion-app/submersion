@@ -44,6 +44,12 @@ enum ArrowLayerKind {
     wind => mapWindsShownProvider,
   };
 
+  /// The sites the layer draws a mark at.
+  Provider<Set<String>> get drawn => switch (this) {
+    current => mapCurrentsDrawnProvider,
+    wind => mapWindsDrawnProvider,
+  };
+
   FutureProvider<MapArrows> get source => switch (this) {
     current => mapCurrentsProvider,
     wind => mapWindsProvider,
@@ -79,6 +85,9 @@ class ArrowSource extends SiteAnchoredSource {
 
   @override
   Color get hue => kind.color;
+
+  @override
+  Provider<Set<String>> get drawn => kind.drawn;
 
   @override
   SiteMarkPart? watchPart(

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
@@ -71,11 +71,13 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
 
   /// What the cached [_markers] were built from. The cluster plugin merges
   /// every marker again when it gets a new list, so the list is rebuilt
-  /// only for new sites, sizes, layers or language. The layers' own data
-  /// and the selection reach a mark through what it watches.
+  /// only for new sites, sizes, layers or language, or when other sites
+  /// have something drawn. The layers' own data and the selection reach a
+  /// mark through what it watches.
   List<SiteMapAggregate>? _sites;
   SiteMapPaint? _paint;
   Set<String>? _on;
+  List<Set<String>> _drawn = const [];
   AppLocalizations? _l10n;
   bool? _closest;
   List<Marker>? _markers;
@@ -108,7 +110,18 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
       for (final id in kSiteAnchoredLayerIds)
         if (enabled.contains(id)) id,
     };
-    if (!identical(sites, _sites) ||
+    final drawn = [
+      for (final source in kSiteAnchoredSources)
+        if (on.contains(source.layerId)) ref.watch(source.drawn),
+    ];
+    final sameDrawn =
+        drawn.length == _drawn.length &&
+        drawn.indexed.every((d) => setEquals(d.$2, _drawn[d.$1]));
+    // Kept whether or not they differ: equal sets that are the same object
+    // compare at once, on every frame of a pan.
+    _drawn = drawn;
+    if (!sameDrawn ||
+        !identical(sites, _sites) ||
         !identical(paint, _paint) ||
         !setEquals(on, _on) ||
         l10n != _l10n ||
@@ -134,7 +147,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
     }
     // From the zoom a tapped merged mark frames to, zooming can no longer
     // part its sites, so its tap opens a card for them together instead.
-    final closest = camera.zoom >= kInsightsClusterMaxZoom;
+    final closest = camera.zoom >= siteClosestZoom(on);
     if (closest != _closest || _options == null) {
       _closest = closest;
       _options = _buildOptions(
@@ -146,9 +159,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
         closest: closest,
       );
     }
-    return _DrawnMarksOnly(
-      child: WorldWrappedMarkerClusterLayer(options: _options!),
-    );
+    return WorldWrappedMarkerClusterLayer(options: _options!);
   }
 
   Marker _marker(
@@ -195,11 +206,16 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
       on: on,
     );
 
+    final drawn = _drawn;
+    bool draws(List<String> ids) =>
+        ids.any((id) => drawn.any((sites) => sites.contains(id)));
+
     // The plugin asks for every merged mark on every frame, and holds one
     // marker list per merged mark for as long as it stands. Handing back the
     // same widget for the same list spares a pan rebuilding them all; what
-    // can change meanwhile, a mark watches itself.
-    final marks = Map<List<Marker>, Widget>.identity();
+    // can change meanwhile, a mark watches itself. Held weakly: each copy of
+    // the world that scrolls into view has lists of its own.
+    final marks = Expando<Widget>();
 
     return MarkerClusterLayerOptions(
       markers: _markers!,
@@ -207,15 +223,23 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
       size: Size.square(
         siteBands(bubbleRadius: kSiteBubbleMaxRadius, on: on).extent,
       ),
-      computeSize: (markers) => Size.square(bandsOf(idsOf(markers)).extent),
+      // The plugin makes a merged mark's whole box a tap target, one with
+      // nothing drawn included (sites a picked buddy never dived, or whose
+      // data is loading). With no size it covers nothing: not the map, and
+      // not a ring or an arrow beside it.
+      computeSize: (markers) {
+        final ids = idsOf(markers);
+        return draws(ids) ? Size.square(bandsOf(ids).extent) : Size.zero;
+      },
       markerChildBehavior: true,
       showPolygon: false,
       zoomToBoundsOnClick: false,
       // Never spread in place: a ring away from its bubble says nothing.
       spiderfyCluster: false,
-      onClusterTap: (node) =>
-          InsightsMapFrame.maybeOf(context)?.zoomToBounds(node.bounds),
-      builder: (context, markers) => marks.putIfAbsent(markers, () {
+      onClusterTap: (node) => InsightsMapFrame.maybeOf(
+        context,
+      )?.zoomToBounds(node.bounds, maxZoom: siteClosestZoom(on)),
+      builder: (context, markers) => marks[markers] ??= () {
         final ids = idsOf(markers);
         return SiteAnchoredMark(
           siteIds: ids,
@@ -226,7 +250,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
           rotation: _rotation,
           tap: closest ? SiteMarkTap.box : SiteMarkTap.plugin,
         );
-      }),
+      }(),
     );
   }
 }
@@ -276,7 +300,7 @@ class SiteAnchoredMark extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final parts = <SiteMarkPart>[];
-    final titles = <String>[];
+    final titles = <(String layerId, String title)>[];
     final l10n = context.l10n;
     Color? innermost;
     for (final source in kSiteAnchoredSources) {
@@ -285,7 +309,7 @@ class SiteAnchoredMark extends ConsumerWidget {
       if (part == null) continue;
       innermost ??= source.hue;
       parts.add(part);
-      titles.add(source.title(l10n));
+      titles.add((source.layerId, source.title(l10n)));
     }
     final merged = siteIds.length > 1;
     final fingerprint = mapGroupFingerprint(siteIds);
@@ -323,63 +347,37 @@ class SiteAnchoredMark extends ConsumerWidget {
     return Semantics(
       button: true,
       selected: selected != null,
-      label: l10n.insights_map_semantics_mark(mapListJoin(l10n, titles), place),
-      onTap: tap == SiteMarkTap.plugin ? null : () => open(parts.first.layerId),
-      excludeSemantics: true,
-      child: MetaData(
-        metaData: _drawnMark,
-        behavior: tap == SiteMarkTap.ink
-            ? HitTestBehavior.deferToChild
-            : HitTestBehavior.opaque,
-        child: tap == SiteMarkTap.plugin
-            ? CustomPaint(painter: painter, size: Size.infinite)
-            : _PressedTap(
-                behavior: tap == SiteMarkTap.box
-                    ? HitTestBehavior.opaque
-                    : HitTestBehavior.deferToChild,
-                onTap: (pressed) {
-                  final hit = painter.partAt(pressed);
-                  if (hit != null) {
-                    open(hit.layerId);
-                  } else {
-                    ref.read(selectedMapItemProvider.notifier).state = null;
-                  }
-                },
-                child: CustomPaint(painter: painter, size: Size.infinite),
-              ),
+      label: l10n.insights_map_semantics_mark(
+        mapListJoin(l10n, [for (final (_, title) in titles) title]),
+        place,
       ),
+      onTap: tap == SiteMarkTap.plugin ? null : () => open(parts.first.layerId),
+      // A sighted diver taps the ring or the arrow they mean. A screen
+      // reader has one mark for them all, so it offers each by name.
+      customSemanticsActions: tap == SiteMarkTap.plugin || titles.length < 2
+          ? null
+          : {
+              for (final (layerId, title) in titles)
+                CustomSemanticsAction(label: title): () => open(layerId),
+            },
+      excludeSemantics: true,
+      child: tap == SiteMarkTap.plugin
+          ? CustomPaint(painter: painter, size: Size.infinite)
+          : _PressedTap(
+              behavior: tap == SiteMarkTap.box
+                  ? HitTestBehavior.opaque
+                  : HitTestBehavior.deferToChild,
+              onTap: (pressed) {
+                final hit = painter.partAt(pressed);
+                if (hit != null) {
+                  open(hit.layerId);
+                } else {
+                  ref.read(selectedMapItemProvider.notifier).state = null;
+                }
+              },
+              child: CustomPaint(painter: painter, size: Size.infinite),
+            ),
     );
-  }
-}
-
-/// Marks the part of the hit path that is a mark with something drawn.
-const Object _drawnMark = #siteAnchoredMark;
-
-/// Takes a tap only where a mark drew something. The cluster plugin makes
-/// the whole box of every merged mark a tap target, one with nothing drawn
-/// included (sites a picked buddy never dived, or whose data is loading),
-/// so blank map would otherwise zoom in on sites nobody can see.
-class _DrawnMarksOnly extends SingleChildRenderObjectWidget {
-  const _DrawnMarksOnly({required super.child});
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderDrawnMarksOnly();
-}
-
-class _RenderDrawnMarksOnly extends RenderProxyBox {
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    // A result cannot give back what was added to it, so look first.
-    final probe = BoxHitTestResult();
-    if (!super.hitTest(probe, position: position)) return false;
-    final drawn = probe.path.any(
-      (entry) => switch (entry.target) {
-        RenderMetaData(:final metaData) => metaData == _drawnMark,
-        _ => false,
-      },
-    );
-    return drawn && super.hitTest(result, position: position);
   }
 }
 

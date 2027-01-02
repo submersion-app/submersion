@@ -88,6 +88,11 @@ class MapBuddySite extends Equatable {
   /// All of the site's dives.
   final int dives;
 
+  /// Whether the Buddies layer draws a ring here: with a buddy [picked],
+  /// only where they dived.
+  bool drawsFor(String? picked) =>
+      picked == null ? dives > 0 : byBuddy.containsKey(picked);
+
   static MapBuddySite combine(Iterable<MapBuddySite> sites) {
     final byBuddy = <String, int>{};
     var unnamed = 0;

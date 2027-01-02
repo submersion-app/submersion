@@ -67,6 +67,30 @@ void main() {
     }
   });
 
+  test('current and wind keep clear of each other at every pair of bearings, '
+      'at the smallest bubble', () {
+    final start = siteBands(
+      bubbleRadius: 6,
+      on: {kCurrentLayerId, kWindLayerId},
+    ).arrowStart;
+    ArrowsPart at(SiteArrowStyle style, double bearing) => ArrowsPart(
+      layerId: style == SiteArrowStyle.current ? kCurrentLayerId : kWindLayerId,
+      style: style,
+      color: MapDataColors.current,
+      arrows: [(bearing: bearing, step: 2)],
+      start: start,
+    );
+    final current = at(SiteArrowStyle.current, 0);
+    for (var bearing = 0.0; bearing < 360; bearing += 45) {
+      final wind = at(SiteArrowStyle.wind, bearing);
+      for (var along = start; along <= start + kSiteArrowLength; along++) {
+        final point = Offset(-kSiteArrowLane, -along);
+        expect(current.hits(point, 0), isTrue);
+        expect(wind.hits(point, 0), isFalse, reason: '$bearing at $along');
+      }
+    }
+  });
+
   test('the round mark stays at the top of the screen on a rotated map', () {
     const top = Offset(0, -34);
     // A marker turned a quarter clockwise with the map has the screen's top

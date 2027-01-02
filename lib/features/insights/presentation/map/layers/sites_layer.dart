@@ -119,18 +119,21 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
-    final clusterRadius = ref.watch(
-      enabledInsightsMapLayersProvider.select(siteClusterRadius),
+    // Both follow from the same layers, so they always change together.
+    final (clusterRadius, closestZoom) = ref.watch(
+      enabledInsightsMapLayersProvider.select(
+        (on) => (siteClusterRadius(on), siteClosestZoom(on)),
+      ),
     );
     // Below the zoom a tapped cluster frames to, a tap always zooms in, so
     // the plugin must not also fan the cluster's sites out (it would build
     // every one of them, then fold them back as the camera moves). From
     // there in, spreading them in place is the only way to reach them.
-    final spiderfy = MapCamera.of(context).zoom >= kInsightsClusterMaxZoom;
+    final spiderfy = MapCamera.of(context).zoom >= closestZoom;
     // The plugin re-clusters every marker whenever it gets a new marker
     // list, so the list is rebuilt only for new data, paint, language or
-    // merge distance;
-    // crossing the spread-in-place zoom swaps the options, not the list.
+    // merge distance; crossing the spread-in-place zoom swaps the options,
+    // not the list.
     if (!identical(sites, _sites) ||
         !identical(paint, _paint) ||
         l10n != _l10n ||
@@ -151,6 +154,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
         l10n,
         _markers!,
         clusterRadius: clusterRadius,
+        closestZoom: closestZoom,
         spiderfy: spiderfy,
       );
     }
@@ -187,6 +191,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
     AppLocalizations l10n,
     List<Marker> markers, {
     required int clusterRadius,
+    required double closestZoom,
     required bool spiderfy,
   }) {
     final byId = {for (final s in sites) s.siteId: s};
@@ -221,8 +226,9 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       // like every other map in the app.
       zoomToBoundsOnClick: false,
       spiderfyCluster: spiderfy,
-      onClusterTap: (node) =>
-          InsightsMapFrame.maybeOf(context)?.zoomToBounds(node.bounds),
+      onClusterTap: (node) => InsightsMapFrame.maybeOf(
+        context,
+      )?.zoomToBounds(node.bounds, maxZoom: closestZoom),
       builder: (context, markers) {
         final members = membersOf(markers);
         final m = merged(members);

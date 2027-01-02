@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
@@ -37,6 +40,7 @@ void main() {
   Future<ProviderContainer> pumpPage(
     WidgetTester tester, {
     required Set<String> enabled,
+    List<SiteMapAggregate>? sites,
     Size size = const Size(1400, 900),
   }) async {
     tester.view.physicalSize = size;
@@ -46,7 +50,7 @@ void main() {
       testApp(
         locale: const Locale('en'),
         overrides: [
-          ...await mapPageOverrides(),
+          ...await mapPageOverrides(sites: sites),
           enabledInsightsMapLayersProvider.overrideWith((ref) => enabled),
         ],
         child: const Scaffold(body: InsightsMapPage(embedded: true)),
@@ -88,6 +92,34 @@ void main() {
       );
       expect(find.byType(MapRecordCard), findsOneWidget, reason: id);
       expect(tester.takeException(), isNull, reason: id);
+    }
+  });
+
+  testWidgets('tapping merged sites 500 m apart parts them, however many '
+      'layers are on', (tester) async {
+    for (final on in [
+      {'sites', kSeasonsLayerId},
+      {'sites', kSeasonsLayerId, kCurrentLayerId},
+    ]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pumpPage(
+        tester,
+        enabled: on,
+        sites: [
+          mapSite('a', kMapHome),
+          mapSite('b', const LatLng(12.0845, -68.28)),
+        ],
+      );
+      final controller = tester
+          .widget<FlutterMap>(find.byType(FlutterMap))
+          .mapController!;
+      controller.move(kMapHome, 10);
+      await settle(tester);
+      expect(find.byType(SiteBubble), findsOneWidget, reason: '$on');
+      await tester.tap(find.byType(SiteBubble));
+      await settle(tester);
+      await settle(tester);
+      expect(find.byType(SiteBubble), findsNWidgets(2), reason: '$on');
     }
   });
 
