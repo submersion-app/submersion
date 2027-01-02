@@ -17,6 +17,8 @@ whole plan, which changes the loop schedule too, and changing it back.
 - **Plan, Decompression section, loop modes only:** Bailout GF Low and High.
   Empty follows Settings, which itself may follow the plan's GF; the hint shows
   the value that applies.
+- **A low above the high takes it along**, in the settings dialog and in the
+  plan's fields, so 100/100 can be entered in either order.
 - **Never below the normal GF low:** the settings sliders and the plan's fields
   stop at it. A pair that ends up below it, because the normal GF low was raised
   later, is raised with it, and a note says from what to what.
@@ -36,7 +38,9 @@ whole plan, which changes the loop schedule too, and changing it back.
 `PlanEngineConfig.bailoutGfLow/High` are nullable: a plan's value, else the
 diver's own pair, else null for the plan's GF. `bailoutGf` resolves both, and
 `heldBailoutGf` keeps the result between the normal GF low and 100, low no
-higher than high. The stored pair is left as the diver set it.
+higher than high. The stored pair is left as the diver set it, and reaches the
+config that way: raised to the GF low in Settings first, it would be less
+conservative than asked for on a plan with a lower GF low of its own.
 
 ## Decisions
 

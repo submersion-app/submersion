@@ -252,7 +252,7 @@ dive:
 
 | Group | Settings |
 |-------|----------|
-| **Decompression** | **GF Low** and **GF High** (10 to 100; a new plan starts from your settings, 50/85 by default), the **Last stop** depth (3, 4, 5 or 6 m), and **Air breaks** for long oxygen stops. On a rebreather plan also **Bailout GF Low** and **Bailout GF High** for the open-circuit bailout; leave them empty to follow your settings. Neither goes below the plan's GF Low: a pair that would is raised to it, and a note says so |
+| **Decompression** | **GF Low** and **GF High** (10 to 100; a new plan starts from your settings, 50/85 by default), the **Last stop** depth (3, 4, 5 or 6 m), and **Air breaks** for long oxygen stops. On a rebreather plan also **Bailout GF Low** and **Bailout GF High** for the open-circuit bailout; leave them empty to follow your settings. Entering a low above the high raises the high with it. Neither goes below the plan's GF Low: a pair that would is raised to it, and a note says so |
 | **Rates** | **Descent rate** 18 m/min, **Ascent rate** 9 m/min, slower rates between and at shallow stops, and a **Final ascent rate (last 3 m)** of 1 m/min |
 | **Gas** | **Bottom RMV** (15 L/min, with an offer to use your logged average), **Reserve** (50 bar, or 500 psi), and **Gas options**: deco RMV, a stress factor and problem-solving time for minimum-gas sums and the rebreather bailout, the ppO₂ limits, and whether to treat oxygen as narcotic for this plan |
 | **Environment** | Altitude, **Water type** (salt, fresh, or a custom salinity), and **Treat O₂ as narcotic**, which here changes your setting for every plan and calculator (the switch under **Gas options** applies to this plan only) |

@@ -93,7 +93,8 @@ CCR, SCR or pSCR plan: **Same as the normal GF** (the default), or **Own GF for
 bailout** with a pair of its own, starting at 100/100. A plan can set its own
 values over it. The dive on the loop keeps its own GF. The bailout pair never
 goes below your normal GF Low: raise that above it and the bailout is raised
-with it, which a note says; lower it again and your own pair is back.
+with it, which a note says; lower it again and your own pair is back. On a plan
+with a GF Low of its own, that one is the limit instead.
 
 > [!WARNING]
 > A higher bailout GF shortens the emergency ascent but leaves less margin

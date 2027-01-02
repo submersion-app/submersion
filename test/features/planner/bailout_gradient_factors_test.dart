@@ -157,20 +157,35 @@ void main() {
       expect(planEngineConfigFromSettings(off).bailoutGf, (low: 40, high: 70));
       final on = off.copyWith(plannerBailoutGfEnabled: true);
       expect(planEngineConfigFromSettings(on).bailoutGf, (low: 100, high: 100));
-      // The pair as Settings shows it, raised to the normal GF low, also for
-      // a plan with a lower GF low of its own.
-      final raised = on.copyWith(
-        gfLow: 60,
-        gfHigh: 85,
-        plannerBailoutGfLow: 40,
-        plannerBailoutGfHigh: 50,
+    });
+
+    test("the diver's own pair is held to the plan's GF low, not to the one "
+        'in Settings', () {
+      final config = planEngineConfigFromSettings(
+        const AppSettings(
+          gfLow: 60,
+          gfHigh: 85,
+          plannerBailoutGfEnabled: true,
+          plannerBailoutGfLow: 40,
+          plannerBailoutGfHigh: 50,
+        ),
       );
-      expect(
-        planEngineConfigFromSettings(
-          raised,
-        ).resolvedFor(_plan(gfLow: 30)).bailoutGf,
-        (low: 60, high: 60),
-      );
+      // Raising the pair to the 60 in Settings would shorten the ascent of a
+      // plan the diver made more conservative.
+      expect(config.resolvedFor(_plan(gfLow: 30)).bailoutGf, (
+        low: 40,
+        high: 50,
+      ));
+      expect(config.resolvedFor(_plan(gfLow: 45)).bailoutGf, (
+        low: 45,
+        high: 50,
+      ));
+      // A plan that follows Settings has their GF low as its own.
+      expect(config.resolvedFor(_plan(gfLow: null)).bailoutGf, (
+        low: 60,
+        high: 60,
+      ));
+      expect(config.bailoutGf, (low: 60, high: 60));
     });
   });
 

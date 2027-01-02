@@ -994,15 +994,19 @@ class AppSettings implements UnitFormatterSettings {
   final int plannerBailoutGfLow;
   final int plannerBailoutGfHigh;
 
-  /// The pair above as the bailout uses it, never below the normal GF low
-  /// (issue #5924), or null while the bailout follows the normal GF.
-  ({int low, int high})? get plannerBailoutGf => plannerBailoutGfEnabled
-      ? heldBailoutGf(
-          low: plannerBailoutGfLow,
-          high: plannerBailoutGfHigh,
-          normalLow: gfLow,
-        )
+  /// The pair above as the diver set it, or null while the bailout follows
+  /// the normal GF. What a plan starts from: it holds the pair to its own GF
+  /// low, which can be lower than the one here (issue #5924).
+  ({int low, int high})? get plannerOwnBailoutGf => plannerBailoutGfEnabled
+      ? (low: plannerBailoutGfLow, high: plannerBailoutGfHigh)
       : null;
+
+  /// [plannerOwnBailoutGf] as the bailout of a plan at these settings uses
+  /// it, never below the normal GF low (issue #5924).
+  ({int low, int high})? get plannerBailoutGf => switch (plannerOwnBailoutGf) {
+    final own? => heldBailoutGf(low: own.low, high: own.high, normalLow: gfLow),
+    null => null,
+  };
 
   final bool plannerHypercapniaEnabled;
   final double plannerHypercapniaFactor;

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/bailout_gradient_factors.dart';
@@ -28,10 +26,11 @@ class PlanDecoSection extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final gfLow = ref.watch(gfLowProvider);
     final gfHigh = ref.watch(gfHighProvider);
-    final bailoutGf = ref.watch(plannerBailoutGfProvider);
-    // The boxes show and accept only what the solver uses
-    // (PlanEngineConfig.bailoutGf): no less than the plan's own GF low, and a
-    // low no higher than the high.
+    final bailoutGf = ref.watch(
+      settingsProvider.select((s) => s.plannerOwnBailoutGf),
+    );
+    // The boxes show only what the solver uses (PlanEngineConfig.bailoutGf):
+    // no less than the plan's own GF low, and a low no higher than the high.
     final planLow = planState.gfLow ?? gfLow;
     final planHigh = planState.gfHigh ?? gfHigh;
     final ownLow = planState.bailoutGfLow ?? bailoutGf?.low;
@@ -68,10 +67,14 @@ class PlanDecoSection extends ConsumerWidget {
             value: planState.bailoutGfLow == null ? null : heldBailout.low,
             hintValue: heldBailout.low,
             min: planLow,
-            max: math.max(heldBailout.high, planLow),
+            // A low above the high takes it along, as in BailoutGfDialog.
+            // Stopping at the high would cap it at the plan's own GF high
+            // while the bailout's is still empty.
             onChanged: (value) => notifier.updateBailoutGradientFactors(
               value,
-              planState.bailoutGfHigh,
+              value != null && value > heldBailout.high
+                  ? value
+                  : planState.bailoutGfHigh,
             ),
           ),
           _GfField(
@@ -128,7 +131,6 @@ class _GfField extends StatelessWidget {
     required this.hintValue,
     required this.onChanged,
     this.min = _min,
-    this.max = _max,
   });
 
   final String label;
@@ -142,15 +144,14 @@ class _GfField extends StatelessWidget {
   /// Receives the new override, or null when the field is cleared.
   final ValueChanged<int?> onChanged;
 
-  /// The lowest and highest percentage the box accepts.
+  /// The lowest percentage the box accepts.
   final int min;
-  final int max;
 
   // Buhlmann gradient factors are a percentage of the M-value line; below 10%
   // the schedule stops being divable and above 100% it is no longer a
   // gradient factor at all.
   static const _min = 10;
-  static const _max = 100;
+  static const _max = 100.0;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +162,7 @@ class _GfField extends StatelessWidget {
       suffixText: '%',
       isInteger: true,
       min: min.toDouble(),
-      max: max.toDouble(),
+      max: _max,
       semanticsLabel: '$label (${value ?? hintValue}%)',
       onChanged: (v) => onChanged(v?.round()),
     );
