@@ -31,6 +31,7 @@ import 'package:submersion/features/media/presentation/providers/media_serving_p
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../map/site_totals_override.dart';
 
 /// One place every layer has something at: the site, and marks of the
 /// layers that share a site's position.
@@ -77,10 +78,8 @@ Future<List<Object>> mapPageOverrides({
   Future<List<GpsTrackPoint>> Function()? geometry,
 }) async => [
   ...await getBaseOverrides(),
-  siteMapAggregatesProvider.overrideWith(
-    (ref) async => sites ?? [mapSite('a', kMapHome)],
-  ),
-  offMapDiveIdsProvider.overrideWith((ref) async => const []),
+  siteTotalsOverride((ref) async => sites ?? [mapSite('a', kMapHome)]),
+  offMapDivesOverride((ref) async => const []),
   siteJourneyPairsProvider.overrideWith((ref) async => const []),
   siteMapCategoryCountsProvider.overrideWith((ref, c) async => categoryCounts),
   mapDiveFixesProvider.overrideWith(

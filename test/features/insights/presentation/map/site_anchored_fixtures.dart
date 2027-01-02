@@ -13,11 +13,11 @@ import 'package:submersion/features/insights/presentation/map/insights_map_selec
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_mark.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_arrow_providers.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import 'site_totals_override.dart';
 
 /// Fixtures for the layers drawn around a site (issue #6412).
 
@@ -50,7 +50,7 @@ List<Object> ringOverrides({
   MapArrows? currents,
   MapArrows? winds,
 }) => [
-  siteMapAggregatesProvider.overrideWith((ref) async => sites),
+  siteTotalsOverride((ref) async => sites),
   enabledInsightsMapLayersProvider.overrideWith((ref) => on),
   if (months != null)
     mapSeasonsProvider.overrideWith(

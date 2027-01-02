@@ -27,6 +27,7 @@ import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
 import 'map_layer_harness.dart' show readFramePoints;
+import 'site_totals_override.dart';
 
 SiteMapAggregate _site(
   String id,
@@ -75,7 +76,7 @@ void main() {
     SiteMapSizeBy size = SiteMapSizeBy.dives,
     SiteMapColorBy color = const SiteMapColorNone(),
   }) => [
-    siteMapAggregatesProvider.overrideWith((ref) async => sites),
+    siteTotalsOverride((ref) async => sites),
     siteMapCategoryCountsProvider.overrideWith(
       (ref, category) async => counts[category] ?? const {},
     ),
@@ -758,9 +759,8 @@ void main() {
         tester,
         const SitesLayer(),
         overrides: [
-          siteMapAggregatesProvider.overrideWith(
-            (ref) async => throw StateError('unreadable'),
-          ),
+          ...await getBaseOverrides(),
+          siteTotalsOverride((ref) async => throw StateError('unreadable')),
         ],
       ),
       isEmpty,

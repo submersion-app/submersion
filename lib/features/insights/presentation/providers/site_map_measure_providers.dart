@@ -126,7 +126,10 @@ final siteMapCurrenciesProvider = FutureProvider<List<String>>((ref) async {
         .future,
   );
   final sites = await ref.watch(
-    (whole ? siteMapTrackAggregatesProvider : siteMapAggregatesProvider).future,
+    siteMapAggregatesReadProvider((
+      diverId: ref.watch(currentDiverIdProvider),
+      scope: ref.watch(mapRulerScopeProvider),
+    )).future,
   );
   final shown = {for (final s in sites) s.siteId};
   return currenciesByTotal({

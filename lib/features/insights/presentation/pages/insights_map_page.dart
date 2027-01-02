@@ -460,8 +460,8 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                         const SizedBox(height: Spacing.s16),
                         FilledButton(
                           onPressed: () {
-                            ref.invalidate(siteMapAggregatesProvider);
-                            ref.invalidate(offMapDiveIdsProvider);
+                            ref.invalidate(siteMapAggregatesReadProvider);
+                            ref.invalidate(offMapDiveIdsReadProvider);
                           },
                           child: Text(l10n.diveLog_error_retry),
                         ),

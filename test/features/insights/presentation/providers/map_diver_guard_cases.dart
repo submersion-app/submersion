@@ -37,20 +37,29 @@ Future<ProviderContainer> ringContainer(
 /// layer's providers: the data is the active diver's under the filter, and
 /// after a switch nothing of the previous diver's is shown, whether the new
 /// read is pending or has failed.
+///
+/// A read is either one provider whose result is stamped with its diver
+/// ([raw]), or a family keyed by the diver, overridden by [keyedOverride].
+///
+/// [add] logs one dive for a diver and returns what [sitesOf] then lists for
+/// it; by default a dive at a site of its own, by the site's id.
 void runDiverGuardCases<T>(
   String name, {
-  required FutureProvider<T> raw,
+  FutureProvider<T>? raw,
+  Object Function(Future<T> Function(String? diverId) read)? keyedOverride,
   required Provider<AsyncValue<T>> shown,
   required T Function(String diverId) fixture,
   required Set<String> Function(T data) sitesOf,
+  Future<String> Function(MapTestSeed seed, String diver, double? depth)? add,
 }) {
   group(name, () {
     late MapTestSeed seed;
     setUp(() async => seed = MapTestSeed(await setUpTestDatabase()));
     tearDown(tearDownTestDatabase);
 
-    Future<String> diveFor(String diver, {double? depth, String? site}) async {
-      final at = site ?? await seed.site(diverId: diver);
+    Future<String> diveFor(String diver, {double? depth}) async {
+      if (add != null) return add(seed, diver, depth);
+      final at = await seed.site(diverId: diver);
       await seed.dive(
         siteId: at,
         diverId: diver,
@@ -113,12 +122,16 @@ void runDiverGuardCases<T>(
         'fails', () async {
       final a = await seed.diver(name: 'A');
       final b = await seed.diver(name: 'B');
+      Future<T> read(String? diver) async {
+        if (diver == b) throw StateError('read failed');
+        return fixture(a);
+      }
+
       final container = await ringContainer(a, [
-        raw.overrideWith((ref) async {
-          final diver = ref.watch(currentDiverIdProvider);
-          if (diver == b) throw StateError('read failed');
-          return fixture(a);
-        }),
+        if (raw != null)
+          raw.overrideWith((ref) => read(ref.watch(currentDiverIdProvider)))
+        else
+          keyedOverride!(read),
       ]);
       final sub = container.listen(shown, (_, _) {});
       addTearDown(sub.close);
@@ -127,11 +140,13 @@ void runDiverGuardCases<T>(
         isTrue,
       );
       await container.read(currentDiverIdProvider.notifier).setCurrentDiver(b);
-      expect(await settleTo(() => container.read(raw).hasError, true), isTrue);
-      // The failed read still holds diver A's data.
-      expect(container.read(raw).value, isNotNull);
+      expect(
+        await settleTo(() => container.read(shown).hasError, true),
+        isTrue,
+      );
+      // A stamped read that failed still holds diver A's data.
+      if (raw != null) expect(container.read(raw).value, isNotNull);
       expect(container.read(shown).value, isNull);
-      expect(container.read(shown).hasError, isTrue);
     });
   });
 }

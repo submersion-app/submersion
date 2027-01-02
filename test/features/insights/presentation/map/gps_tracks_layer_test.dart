@@ -12,11 +12,11 @@ import 'package:submersion/features/insights/presentation/map/insights_map_catal
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/gps_tracks_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_route_providers.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'map_layer_harness.dart';
+import 'site_totals_override.dart';
 
 void main() {
   setUp(() async => setUpTestDatabase());
@@ -268,7 +268,7 @@ void main() {
       layer,
       overrides: [
         ...data([track('a')], {'a': lineA}),
-        siteMapAggregatesProvider.overrideWith(
+        siteTotalsOverride(
           (ref) async => const [
             SiteMapAggregate(
               siteId: 's',
@@ -310,7 +310,7 @@ void main() {
         enabledInsightsMapLayersProvider.overrideWith(
           (ref) => const {'gpsTracks'},
         ),
-        siteMapAggregatesProvider.overrideWith(
+        siteTotalsOverride(
           (ref) async => const [
             SiteMapAggregate(
               siteId: 's',

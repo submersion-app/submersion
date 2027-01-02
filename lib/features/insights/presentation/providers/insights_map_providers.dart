@@ -14,28 +14,51 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// waits for the filter's caches, as the Insights cards do. A layer that is
 /// switched off watches none of them, so it fetches nothing.
 
-/// One aggregate per site with dives on the map under the Insights filter.
-final siteMapAggregatesProvider = FutureProvider<List<SiteMapAggregate>>(
-  (ref) => _readAggregates(ref, MapReadScope.shown),
+/// What a map read is for: whose dives, and which of them.
+///
+/// A provider keeps its last value while it re-reads and after a failed
+/// read. Keyed by the diver, a switch reads through a provider that has
+/// never held the previous diver's dives, so they are never shown to the
+/// next one, while a reload for the same diver still keeps the map drawn
+/// (issue #6431).
+typedef MapReadKey = ({String? diverId, MapReadScope scope});
+
+/// One aggregate per site with dives on the map, for one [MapReadKey]. Show
+/// [siteMapAggregatesProvider], never this.
+final siteMapAggregatesReadProvider =
+    FutureProvider.family<List<SiteMapAggregate>, MapReadKey>((ref, key) async {
+      final repository = ref.watch(insightsRepositoryProvider);
+      final filter = ref.watch(mapScopeFilterProvider(key.scope));
+      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+      retainFor(ref, const Duration(minutes: 5));
+      await awaitInsightsFilterCaches(ref);
+      return repository.getSiteMapAggregates(
+        diverId: key.diverId,
+        filter: filter,
+      );
+    });
+
+/// The sites with dives the map shows, for the active diver: every bubble,
+/// cell and total is drawn from these.
+final siteMapAggregatesProvider = Provider<AsyncValue<List<SiteMapAggregate>>>(
+  (ref) => ref.watch(
+    siteMapAggregatesReadProvider((
+      diverId: ref.watch(currentDiverIdProvider),
+      scope: MapReadScope.shown,
+    )),
+  ),
 );
 
 /// As [siteMapAggregatesProvider], over the whole time track.
-final siteMapTrackAggregatesProvider = FutureProvider<List<SiteMapAggregate>>(
-  (ref) => _readAggregates(ref, MapReadScope.ruler),
-);
-
-Future<List<SiteMapAggregate>> _readAggregates(
-  Ref ref,
-  MapReadScope scope,
-) async {
-  final repository = ref.watch(insightsRepositoryProvider);
-  final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(mapScopeFilterProvider(scope));
-  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
-  retainFor(ref, const Duration(minutes: 5));
-  await awaitInsightsFilterCaches(ref);
-  return repository.getSiteMapAggregates(diverId: diverId, filter: filter);
-}
+final siteMapTrackAggregatesProvider =
+    Provider<AsyncValue<List<SiteMapAggregate>>>(
+      (ref) => ref.watch(
+        siteMapAggregatesReadProvider((
+          diverId: ref.watch(currentDiverIdProvider),
+          scope: MapReadScope.ruler,
+        )),
+      ),
+    );
 
 /// For one category: siteId to value key to dives.
 final siteMapCategoryCountsProvider =
@@ -80,16 +103,25 @@ final siteJourneyPairsProvider = FutureProvider<List<SiteJourneyPair>>((
   return repository.getSiteJourneyPairs(diverId: diverId, filter: filter);
 });
 
-/// The dives under the Insights filter that the map cannot draw.
-final offMapDiveIdsProvider = FutureProvider<List<String>>((ref) async {
+/// The dives under the map's filter that the map cannot draw, for one diver.
+/// Show [offMapDiveIdsProvider], never this.
+final offMapDiveIdsReadProvider = FutureProvider.family<List<String>, String?>((
+  ref,
+  diverId,
+) async {
   final repository = ref.watch(insightsRepositoryProvider);
-  final diverId = ref.watch(currentDiverIdProvider);
   final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
   return repository.getOffMapDiveIds(diverId: diverId, filter: filter);
 });
+
+/// The dives the map cannot draw, for the active diver.
+final offMapDiveIdsProvider = Provider<AsyncValue<List<String>>>(
+  (ref) =>
+      ref.watch(offMapDiveIdsReadProvider(ref.watch(currentDiverIdProvider))),
+);
 
 // Session-only choices, like the Insights filter: nothing is saved.
 
