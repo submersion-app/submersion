@@ -37504,6 +37504,26 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_geographic_countries_title => 'מדינות שביקרת בהן';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'אין צלילות באתר שמוגדרת לו מדינה';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'שגיאה בטעינת גבולות המדינות';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'דגל לכל צלילה במדינה שונה מהקודמת';
+
+  @override
+  String get insights_geographic_crossings_title => 'גבולות מדינה שנחצו';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'לא נחקרו אזורים';
 
   @override

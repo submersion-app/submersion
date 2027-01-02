@@ -1,0 +1,102 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/insights/domain/country_crossings.dart';
+
+/// Issue #4850: one flag per change of country, year by year.
+void main() {
+  CountryCrossingRow row(int year, String? country, [String? code]) =>
+      (year: year, country: country, code: code);
+
+  Map<int, List<String>> names(List<CountryCrossingRow> rows) => {
+    for (final year in countryCrossingsByYear(rows))
+      year.year: [for (final country in year.countries) country.name],
+  };
+
+  test('no dives give no years', () {
+    expect(countryCrossingsByYear(const []), isEmpty);
+  });
+
+  test('a country is added only when it differs from the last dive', () {
+    expect(
+      names([
+        row(2025, 'Germany'),
+        row(2025, 'Germany'),
+        row(2025, 'Italy'),
+        row(2025, 'Germany'),
+      ]),
+      {
+        2025: ['Germany', 'Italy', 'Germany'],
+      },
+    );
+  });
+
+  test('each year starts again with its first country', () {
+    expect(names([row(2024, 'Germany'), row(2025, 'Germany')]), {
+      2024: ['Germany'],
+      2025: ['Germany'],
+    });
+  });
+
+  test('a dive without a country is skipped and splits nothing', () {
+    expect(
+      names([
+        row(2024, null),
+        row(2025, 'Germany'),
+        row(2025, '  ', ''),
+        row(2025, 'Germany'),
+      ]),
+      {
+        2025: ['Germany'],
+      },
+    );
+  });
+
+  test('spellings of one country are one country', () {
+    final years = countryCrossingsByYear([
+      row(2025, 'Mexico', 'MX'),
+      row(2025, 'México'),
+      row(2025, null, 'mx'),
+    ]);
+    expect(years.single.countries, const [
+      CrossedCountry(code: 'MX', name: 'Mexico'),
+    ]);
+  });
+
+  test('a stored code without text is named by its code', () {
+    final years = countryCrossingsByYear([row(2025, null, 'eg')]);
+    expect(years.single.countries, const [
+      CrossedCountry(code: 'EG', name: 'EG'),
+    ]);
+  });
+
+  test('an unrecognised country still counts, whatever its casing', () {
+    final years = countryCrossingsByYear([
+      row(2025, 'Germany'),
+      row(2025, 'Atlantis'),
+      row(2025, ' atlantis '),
+      row(2025, 'Lemuria'),
+      row(2025, 'Germany'),
+    ]);
+    expect(
+      [for (final c in years.single.countries) (c.code, c.name)],
+      [
+        ('DE', 'Germany'),
+        (null, 'Atlantis'),
+        (null, 'Lemuria'),
+        ('DE', 'Germany'),
+      ],
+    );
+  });
+
+  test('copyWith replaces only what it is given', () {
+    const country = CrossedCountry(code: 'DE', name: 'Germany');
+    expect(
+      country.copyWith(name: 'Deutschland'),
+      const CrossedCountry(code: 'DE', name: 'Deutschland'),
+    );
+    const year = CountryCrossingYear(year: 2025, countries: [country]);
+    expect(
+      year.copyWith(year: 2026),
+      const CountryCrossingYear(year: 2026, countries: [country]),
+    );
+  });
+}

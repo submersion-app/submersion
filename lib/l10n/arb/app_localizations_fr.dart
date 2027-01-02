@@ -38512,6 +38512,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get insights_geographic_countries_title => 'Pays visités';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'Aucune plongée sur un site avec un pays';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Échec du chargement des frontières';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Un drapeau pour chaque plongée dans un autre pays que la précédente';
+
+  @override
+  String get insights_geographic_crossings_title => 'Frontières franchies';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year : $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'Aucune région explorée';
 
   @override

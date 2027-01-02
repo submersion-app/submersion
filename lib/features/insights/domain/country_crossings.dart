@@ -1,0 +1,87 @@
+import 'package:equatable/equatable.dart';
+
+import 'package:submersion/core/geography/country_code.dart';
+
+/// One dive's place on the country borders card: the year it was logged in
+/// and its site's stored country text and ISO code, in dive order.
+typedef CountryCrossingRow = ({int year, String? country, String? code});
+
+/// A country a diver entered, as one flag on the country borders card.
+class CrossedCountry extends Equatable {
+  const CrossedCountry({required this.code, required this.name});
+
+  /// ISO 3166-1 alpha-2 code; null when the site's country text names no
+  /// country the app recognises.
+  final String? code;
+
+  /// The country as the site stores it, or the code when it stores no text.
+  final String name;
+
+  CrossedCountry copyWith({String? code, String? name}) =>
+      CrossedCountry(code: code ?? this.code, name: name ?? this.name);
+
+  /// Whether both stand for one country, however their sites spell it.
+  bool isSameCountryAs(CrossedCountry other) => code != null
+      ? code == other.code
+      : other.code == null && name.toLowerCase() == other.name.toLowerCase();
+
+  @override
+  List<Object?> get props => [code, name];
+}
+
+/// One year's countries in the order they were dived, never the same one
+/// twice in a row (issue #4850).
+class CountryCrossingYear extends Equatable {
+  const CountryCrossingYear({required this.year, required this.countries});
+
+  final int year;
+  final List<CrossedCountry> countries;
+
+  CountryCrossingYear copyWith({int? year, List<CrossedCountry>? countries}) =>
+      CountryCrossingYear(
+        year: year ?? this.year,
+        countries: countries ?? this.countries,
+      );
+
+  @override
+  List<Object?> get props => [year, countries];
+}
+
+/// The years of [rows], which must be in dive order, each with a country for
+/// its first dive and one more for every dive in a different country than the
+/// dive before it.
+///
+/// A dive with no country is skipped, so it neither adds a flag nor splits a
+/// run of dives in one country. A year with no country at all has no entry.
+List<CountryCrossingYear> countryCrossingsByYear(
+  Iterable<CountryCrossingRow> rows,
+) {
+  final byYear = <int, List<CrossedCountry>>{};
+  for (final row in rows) {
+    final country = _crossedCountry(row);
+    if (country == null) continue;
+    final countries = byYear.putIfAbsent(row.year, () => []);
+    if (countries.isEmpty || !countries.last.isSameCountryAs(country)) {
+      countries.add(country);
+    }
+  }
+  return [
+    for (final MapEntry(key: year, value: countries) in byYear.entries)
+      CountryCrossingYear(year: year, countries: List.unmodifiable(countries)),
+  ];
+}
+
+CrossedCountry? _crossedCountry(CountryCrossingRow row) {
+  final text = _textOrNull(row.country);
+  final code = siteFlagCode(
+    country: text,
+    code: _textOrNull(row.code)?.toUpperCase(),
+  );
+  final name = text ?? code;
+  return name == null ? null : CrossedCountry(code: code, name: name);
+}
+
+String? _textOrNull(String? value) {
+  final text = value?.trim() ?? '';
+  return text.isEmpty ? null : text;
+}

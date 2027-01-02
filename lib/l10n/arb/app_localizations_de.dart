@@ -38343,6 +38343,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_geographic_countries_title => 'Besuchte Länder';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'Keine Tauchgänge an einem Platz mit Land';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Ländergrenzen konnten nicht geladen werden';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Eine Flagge für jeden Tauchgang in einem anderen Land als der vorherige';
+
+  @override
+  String get insights_geographic_crossings_title => 'Ländergrenzen überquert';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'Keine erkundeten Regionen';
 
   @override

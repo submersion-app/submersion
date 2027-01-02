@@ -60086,6 +60086,36 @@ abstract class AppLocalizations {
   /// **'Countries Visited'**
   String get insights_geographic_countries_title;
 
+  /// Shown on the country borders card when no counted dive has a country.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives at a site with a country'**
+  String get insights_geographic_crossings_empty;
+
+  /// Shown on the country borders card when its data cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load country borders'**
+  String get insights_geographic_crossings_error;
+
+  /// Subtitle of the country borders card: a row of flags per year.
+  ///
+  /// In en, this message translates to:
+  /// **'A flag for each dive in a different country than the last one'**
+  String get insights_geographic_crossings_subtitle;
+
+  /// Title of the card listing, per year, each change of country between dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Country Borders Crossed'**
+  String get insights_geographic_crossings_title;
+
+  /// Screen reader label for one year of flags; countries is the list of country names in dive order.
+  ///
+  /// In en, this message translates to:
+  /// **'{year}: {countries}'**
+  String insights_geographic_crossings_year(String year, String countries);
+
   /// No description provided for @insights_geographic_regions_empty.
   ///
   /// In en, this message translates to:

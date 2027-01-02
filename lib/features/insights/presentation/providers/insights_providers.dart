@@ -15,6 +15,7 @@ import 'package:submersion/features/insights/domain/ccr_gas_use_trend.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_gas_lane_provider.dart';
 import 'package:submersion/features/insights/data/services/deco_classification_service.dart';
 import 'package:submersion/features/insights/domain/calendar_day_matrix.dart';
+import 'package:submersion/features/insights/domain/country_crossings.dart';
 import 'package:submersion/features/insights/domain/entities/species_insights.dart';
 import 'package:submersion/features/insights/domain/logbook_dive_counts.dart';
 import 'package:submersion/features/insights/domain/role_consumption_trend.dart';
@@ -569,6 +570,20 @@ final countriesVisitedProvider = FutureProvider<List<RankingItem>>((ref) async {
   return repository.getCountriesVisited(
     diverId: currentDiverId,
     limit: null,
+    filter: filter,
+  );
+});
+
+/// Each year's countries in dive order, for the country borders card (#4850).
+final countryCrossingsProvider = FutureProvider<List<CountryCrossingYear>>((
+  ref,
+) async {
+  await _keepAliveWithExpiry(ref);
+  final repository = ref.watch(insightsRepositoryProvider);
+  final currentDiverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsFilterProvider);
+  return repository.getCountryCrossings(
+    diverId: currentDiverId,
     filter: filter,
   );
 });

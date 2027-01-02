@@ -38180,6 +38180,26 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_geographic_countries_title => 'Bezochte landen';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'Geen duiken op een stek met een land';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Kan landsgrenzen niet laden';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Een vlag voor elke duik in een ander land dan de vorige';
+
+  @override
+  String get insights_geographic_crossings_title => 'Landsgrenzen overgestoken';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'Geen regio\'s verkend';
 
   @override

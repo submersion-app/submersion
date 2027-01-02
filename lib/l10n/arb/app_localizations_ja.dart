@@ -36664,6 +36664,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_geographic_countries_title => '訪れた国';
 
   @override
+  String get insights_geographic_crossings_empty => '国が設定されたサイトでのダイブはありません';
+
+  @override
+  String get insights_geographic_crossings_error => '国境データの読み込みに失敗しました';
+
+  @override
+  String get insights_geographic_crossings_subtitle => '前回と異なる国で潜るたびに国旗を1つ追加';
+
+  @override
+  String get insights_geographic_crossings_title => '越えた国境';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => '探索した地域はありません';
 
   @override
