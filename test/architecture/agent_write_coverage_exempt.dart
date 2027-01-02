@@ -436,6 +436,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:promoteByComputer',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:promoteOwnedBy',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:promoteWinnerOwnedBy',
+    'lib/features/dive_log/data/repositories/profile_series_repository.dart:promoteWinnersOwnedByAny',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:relinkComputer',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:repointComputer',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:restoreRevisions',
