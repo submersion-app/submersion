@@ -1,4 +1,6 @@
 import 'package:submersion/core/constants/app_enums.dart';
+import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart'
+    show sameGasTolerancePct;
 import 'package:submersion/features/dive_log/domain/services/open_circuit_gas_role.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_tank_slots.dart';
@@ -94,12 +96,14 @@ abstract final class DivingLogCylinderSystems {
   /// their gas suggests, as a dive computer download does (issue #6230).
   ///
   /// On an open circuit dive that is Deco for a rich gas, but only beside a
-  /// cylinder the dive can have been breathed from, and never for the one the
-  /// dive starts on: a dive done on EAN50 keeps it as back gas, whatever
-  /// else was carried. On a CCR dive with a known diluent every open circuit
-  /// cylinder is carried to bail out to (issue #5801); one without a System
-  /// that holds oxygen may as well be the rebreather's own. A semi-closed dive, or a CCR dive without a diluent, says too little to
-  /// tell, so its cylinders keep the importer's default.
+  /// cylinder the dive can have been breathed from, and never for the gas the
+  /// dive starts on, in however many cylinders: a dive done on EAN50 keeps it
+  /// as back gas, whatever else was carried. On a CCR dive with a known
+  /// diluent every open circuit cylinder is carried to bail out to (issue
+  /// #5801). Oxygen may as well be the rebreather's own, so it is left open
+  /// without a System, and as Open Circuit too while no other cylinder can be
+  /// the oxygen supply. A semi-closed dive, or a CCR dive without a diluent,
+  /// says too little to tell, so its cylinders keep the importer's default.
   static void _applyGasRoles(
     List<Map<String, dynamic>> tanks,
     List<int?> codes,
@@ -112,8 +116,12 @@ abstract final class DivingLogCylinderSystems {
         if (roles[i] == null && (codes[i] ?? _openCircuit) == _openCircuit) i,
     ];
     if (mode == DiveMode.ccr && roles.contains(TankRole.diluent.name)) {
+      bool holdsOxygen(int i) => _isOxygen(raw.tanks[i].o2Percent);
+      final hasLoopOxygen =
+          roles.contains(TankRole.oxygenSupply.name) ||
+          open.any((i) => codes[i] == null && holdsOxygen(i));
       for (final i in open) {
-        if (codes[i] == null && _isOxygen(raw.tanks[i].o2Percent)) continue;
+        if (holdsOxygen(i) && (codes[i] == null || !hasLoopOxygen)) continue;
         tanks[i]['role'] = TankRole.bailout.name;
       }
       return;
@@ -127,11 +135,19 @@ abstract final class DivingLogCylinderSystems {
         byGas.containsValue(TankRole.backGas.name) ||
         roles.any(_bottomGasRoles.contains);
     if (!hasBottomGas) return;
-    final first = _firstBreathed(raw.samples, tanks);
+    final first = raw.tanks[_firstBreathed(raw.samples, tanks)];
     for (final MapEntry(key: i, value: role) in byGas.entries) {
-      if (role == TankRole.deco.name && i != first) tanks[i]['role'] = role;
+      if (role == TankRole.deco.name && !_sameGas(raw.tanks[i], first)) {
+        tanks[i]['role'] = role;
+      }
     }
   }
+
+  static bool _sameGas(DivingLogRawTank a, DivingLogRawTank b) =>
+      ((a.o2Percent ?? 21.0) - (b.o2Percent ?? 21.0)).abs() <=
+          sameGasTolerancePct &&
+      ((a.hePercent ?? 0.0) - (b.hePercent ?? 0.0)).abs() <=
+          sameGasTolerancePct;
 
   /// The position of the cylinder the dive starts on: the one its profile
   /// names first, else the Logbook row's.

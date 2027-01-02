@@ -175,6 +175,36 @@ void main() {
       expect(_roles(dive), [null, null, null]);
     });
 
+    test('stays back gas on a second cylinder of the gas the dive starts '
+        'on', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '0',
+          primaryO2: 50,
+          extras: [(o2: 50, system: 0), (o2: 21, system: 0)],
+        ),
+      );
+      expect(_roles(dive), [null, null, null]);
+    });
+
+    test('is Deco when only its helium differs from the starting gas', () {
+      final dive = <String, dynamic>{
+        'tanks': <Map<String, dynamic>>[{}, {}, {}],
+      };
+      DivingLogCylinderSystems.apply(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          tanks: [
+            DivingLogRawTank(tankId: 0, o2Percent: 50),
+            DivingLogRawTank(tankId: 1, o2Percent: 50, hePercent: 20),
+            DivingLogRawTank(tankId: 2, o2Percent: 21),
+          ],
+        ),
+      );
+      expect(_roles(dive), [null, 'deco', null]);
+    });
+
     test('goes by the cylinder the profile starts on', () {
       final dive = <String, dynamic>{
         'tanks': <Map<String, dynamic>>[{}, {}],
@@ -205,6 +235,29 @@ void main() {
         ),
       );
       expect(_roles(dive), ['diluent', null, 'bailout']);
+    });
+
+    test('is left open for open circuit oxygen on a CCR dive that names no '
+        'other', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '2',
+          primaryO2: 21,
+          extras: [(o2: 100, system: 0), (o2: 50, system: 0)],
+        ),
+      );
+      expect(_roles(dive), ['diluent', null, 'bailout']);
+    });
+
+    test('is bailout for oxygen beside the oxygen supply', () async {
+      final dive = await _dive(
+        _logbook(
+          primarySystem: '2',
+          primaryO2: 21,
+          extras: [(o2: 100, system: 2), (o2: 100, system: 0)],
+        ),
+      );
+      expect(_roles(dive), ['diluent', 'oxygenSupply', 'bailout']);
     });
 
     test('stays back gas when every cylinder is rich', () async {
