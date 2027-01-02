@@ -873,9 +873,11 @@ jobs:
       - name: Run Python guard tests with coverage
         run: |
           mkdir -p coverage
-          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/checks/check_workflow_run_guard.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/ci/merge_only_push.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/web/web_image_tags.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/datasets/site_catalogue/site_catalogue_source_watch.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/catalogue_contracts/catalogue_contract_drift.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
+          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_dex_jni_members.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/checks/check_workflow_run_guard.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/ci/merge_only_push.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/web/web_image_tags.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/datasets/site_catalogue/site_catalogue_source_watch.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/catalogue_contracts/catalogue_contract_drift.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
           python3 -m coverage run --include="$guards" \
             scripts/checks/check_proguard_serial_keep_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/checks/check_dex_jni_members_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/checks/check_apk_signing_cert_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -2258,8 +2260,16 @@ jobs:
       # renamed the reflectively-probed usb-serial-for-android driver methods
       # (e.g. getSupportedDevices), so every serial-USB download crashed with a
       # NoSuchMethodException. Fails the build if a driver method was obfuscated.
+      # Also covers what libdc_jni.cpp looks up by name, including the native
+      # log bridge whose loss only empties the exported log (issue #5294).
       - name: Verify serial driver ProGuard keep rules
         run: python3 scripts/checks/check_proguard_serial_keep.py build/app/outputs/mapping/release/mapping.txt
+
+      # The mapping has no line for a field R8 removed, so the guard above
+      # cannot tell a kept NativeTrace.INSTANCE from a missing one. This one
+      # reads the packaged DEX (issue #5294).
+      - name: Verify members looked up from JNI are in the DEX
+        run: python3 scripts/checks/check_dex_jni_members.py build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload Android artifact
         uses: actions/upload-artifact@v7

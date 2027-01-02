@@ -7,10 +7,13 @@ import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
+import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_chips.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_settings_section.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
@@ -682,5 +685,201 @@ void main() {
     await tester.enterText(fractionField, '0.4');
     await tester.pumpAndSettle();
     expect(container.read(divePlanNotifierProvider).turnPressureFraction, 0.4);
+  });
+
+  Widget settingsSection() => testApp(
+    overrides: _overrides(),
+    locale: const Locale('en'),
+    child: const SizedBox(
+      width: 500,
+      child: SingleChildScrollView(child: ContingencySettingsSection()),
+    ),
+  );
+
+  for (final mode in domain.PlanMode.values) {
+    testWidgets('the turn rule and its fraction show only on open circuit: '
+        '${mode.name} (issue #6258)', (tester) async {
+      await tester.pumpWidget(settingsSection());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ContingencySettingsSection)),
+      );
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      notifier.updateContingencies(
+        turnRule: domain.TurnPressureRule.custom,
+        turnFraction: 0.4,
+      );
+      notifier.updateMode(mode);
+      await tester.pumpAndSettle();
+
+      final shown = mode == domain.PlanMode.oc ? findsOneWidget : findsNothing;
+      expect(find.byType(DropdownButtonFormField<TurnRuleChoice?>), shown);
+      expect(find.byType(TextFormField), shown);
+      // The deviations apply to a loop plan too.
+      expect(find.byType(PlanNumberField), findsNWidgets(2));
+    });
+  }
+
+  testWidgets('the turn rule comes back after a loop mode (issue #6258)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(settingsSection());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ContingencySettingsSection)),
+    );
+    await tester.tap(find.byType(DropdownButtonFormField<TurnRuleChoice?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Custom').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '0.4');
+    await tester.pumpAndSettle();
+
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateMode(domain.PlanMode.ccr);
+    await tester.pumpAndSettle();
+    final onLoop = container.read(divePlanNotifierProvider);
+    expect(onLoop.turnPressureRule, domain.TurnPressureRule.custom);
+    expect(onLoop.turnPressureFraction, 0.4);
+
+    notifier.updateMode(domain.PlanMode.oc);
+    await tester.pumpAndSettle();
+    expect(find.text('Custom'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '0.4'), findsOneWidget);
+  });
+
+  group('in a series (issue #6258)', () {
+    const note = 'Only used on open-circuit dives';
+    final rule = find.byType(DropdownButtonFormField<TurnRuleChoice?>);
+
+    /// Dive A on [first] and Dive B on [second], with Dive A selected.
+    Future<ProviderContainer> pumpSeries(
+      WidgetTester tester, {
+      required domain.PlanMode first,
+      required domain.PlanMode second,
+    }) async {
+      await tester.pumpWidget(settingsSection());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ContingencySettingsSection)),
+      );
+      final editor = container.read(divePlanNotifierProvider.notifier);
+      final series = container.read(planSeriesNotifierProvider.notifier);
+      editor.addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+      series.addDive();
+      editor.updateMode(second);
+      series.select(0);
+      editor.updateMode(first);
+      await tester.pumpAndSettle();
+      return container;
+    }
+
+    testWidgets('a loop dive shows the turn rule its open-circuit dives '
+        'follow', (tester) async {
+      final container = await pumpSeries(
+        tester,
+        first: domain.PlanMode.ccr,
+        second: domain.PlanMode.oc,
+      );
+      expect(rule, findsOneWidget);
+      expect(find.text(note), findsOneWidget);
+
+      await tester.tap(rule);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Halves').last);
+      await tester.pumpAndSettle();
+      final openCircuit = container
+          .read(planSeriesNotifierProvider)
+          .dives[1]
+          .state;
+      expect(openCircuit.turnPressureRule, domain.TurnPressureRule.halves);
+
+      // On the open-circuit dive the rule counts, so it needs no note.
+      container.read(planSeriesNotifierProvider.notifier).select(1);
+      await tester.pumpAndSettle();
+      expect(rule, findsOneWidget);
+      expect(find.text(note), findsNothing);
+    });
+
+    testWidgets('a loop dive shows the turn rule Apply to all dives copies', (
+      tester,
+    ) async {
+      final container = await pumpSeries(
+        tester,
+        first: domain.PlanMode.oc,
+        second: domain.PlanMode.oc,
+      );
+      final editor = container.read(divePlanNotifierProvider.notifier);
+      final series = container.read(planSeriesNotifierProvider.notifier);
+      series.select(1);
+      editor.updateContingencies(turnRule: domain.TurnPressureRule.allUsable);
+      editor.updateMode(domain.PlanMode.ccr);
+      await tester.pumpAndSettle();
+      expect(find.text('All usable'), findsOneWidget);
+
+      series.applyGroupToAll(PlanSettingGroup.contingencies);
+      await tester.pumpAndSettle();
+      final first = container.read(planSeriesNotifierProvider).dives[0].state;
+      expect(first.mode, domain.PlanMode.oc);
+      expect(first.turnPressureRule, domain.TurnPressureRule.allUsable);
+    });
+
+    testWidgets('a series of loop dives shows no turn rule', (tester) async {
+      await pumpSeries(
+        tester,
+        first: domain.PlanMode.ccr,
+        second: domain.PlanMode.scr,
+      );
+      expect(rule, findsNothing);
+      expect(find.text(note), findsNothing);
+    });
+  });
+
+  // Text the plan does not use: unreadable, or outside 0 to 1.
+  for (final typed in ['0.3.5', '', '1.2', '0']) {
+    testWidgets('a turn fraction typed as "$typed" gives way to the stored one '
+        'after a loop mode (issue #6258)', (tester) async {
+      await tester.pumpWidget(settingsSection());
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ContingencySettingsSection)),
+      );
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      notifier.updateContingencies(
+        turnRule: domain.TurnPressureRule.custom,
+        turnFraction: 0.4,
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), typed);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(divePlanNotifierProvider).turnPressureFraction,
+        0.4,
+      );
+
+      notifier.updateMode(domain.PlanMode.ccr);
+      await tester.pumpAndSettle();
+      notifier.updateMode(domain.PlanMode.oc);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextFormField, '0.4'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a turn fraction the plan uses keeps every digit after a loop '
+      'mode (issue #6258)', (tester) async {
+    await tester.pumpWidget(settingsSection());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ContingencySettingsSection)),
+    );
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateContingencies(
+      turnRule: domain.TurnPressureRule.custom,
+      turnFraction: 0.4,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '0.375');
+    await tester.pumpAndSettle();
+
+    notifier.updateMode(domain.PlanMode.ccr);
+    await tester.pumpAndSettle();
+    notifier.updateMode(domain.PlanMode.oc);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '0.375'), findsOneWidget);
   });
 }

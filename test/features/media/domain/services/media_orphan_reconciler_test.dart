@@ -113,6 +113,31 @@ void main() {
       );
     });
 
+    // Issue #5815: a photo Google Photos freed is where it should be.
+    test('keptAsThumbnail unmarks a missing row and never marks one', () {
+      expect(
+        orphanFlagForVerdict(
+          currentlyOrphaned: true,
+          verdict: VerifyResult.keptAsThumbnail,
+        ),
+        isFalse,
+      );
+      expect(
+        orphanFlagForVerdict(
+          currentlyOrphaned: false,
+          verdict: VerifyResult.keptAsThumbnail,
+        ),
+        isNull,
+      );
+      expect(
+        reconciledOrphanFlag(
+          currentlyOrphaned: true,
+          failure: UnavailableKind.keptAsThumbnail,
+        ),
+        isFalse,
+      );
+    });
+
     test('a verdict that agrees with the flag writes nothing', () {
       expect(
         orphanFlagForVerdict(

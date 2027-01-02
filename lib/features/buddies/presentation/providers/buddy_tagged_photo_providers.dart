@@ -121,6 +121,9 @@ Future<({Uint8List? bytes, bool stillLoading})> _askedAgain(
     kept: ref.read(keptCopiesLookupProvider).find,
     // Unused at full size.
   ).resolve(item, thumbnail: false, thumbnailTarget: Size.zero);
+  // A face cropped from a 512 px stand-in is a blur, and it would be saved
+  // and synced as the buddy's photo (issue #5815).
+  if (found.libraryThumbnail) return (bytes: null, stillLoading: false);
   final data = found.data;
   final bytes = switch (data) {
     NetworkData(:final url) =>

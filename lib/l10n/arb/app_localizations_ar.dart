@@ -25727,6 +25727,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'تطبيق على كل الغطسات';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'يُستخدم فقط في غطسات الدائرة المفتوحة';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'ملء $tank';
   }
@@ -71687,6 +71691,301 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_photos_quality => 'جودة الرفع';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'الاحتفاظ بصور مصغرة فقط لعناصر صور Apple';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'تبقى الصور ومقاطع الفيديو الكاملة في مكتبة صورك، وتجدها أجهزة Apple الأخرى لديك هناك. تعرض الأجهزة الأخرى وتطبيق الويب صورة مصغرة.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'الاحتفاظ بصور مصغرة فقط لصور مكتبة هذا الهاتف';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'تبقى الصور ومقاطع الفيديو الكاملة على هذا الهاتف. إذا أخلى تطبيق صور Google مساحة، فلن يتمكن Submersion إلا من عرض الصورة المصغرة.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'لا يتم رفع أي شيء الآن. للحصول على نسخ كاملة، استخدم \"$action\".';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'تعذّر حفظ هذا الإعداد. حاول مرة أخرى.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'إزالة النسخ الكاملة من $account؟';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'إزالة النسخ الكاملة؟';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString عنصر كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+      many:
+          '$countString عنصرًا كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+      few:
+          '$countString عناصر كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+      two:
+          'عنصران كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+      one:
+          'عنصر واحد كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString عنصر كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+      many:
+          '$countString عنصرًا كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+      few:
+          '$countString عناصر كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+      two:
+          'عنصران كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+      one:
+          'عنصر واحد كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'تُزال فقط نسخ العناصر الموجودة في مكتبة هذا الجهاز.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'تُزال فقط نسخ العناصر الموجودة في مكتبة هذا الهاتف.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'لا يمكن لـ Submersion التحقق من تشغيل صور iCloud. إذا كانت متوقفة، فالنسخة الكاملة الوحيدة موجودة على هذا الجهاز.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'لا يمكن لـ Submersion التحقق من أن صور Google قد نسختها احتياطيًا.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'الاحتفاظ بها';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'إزالة النسخ';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => 'إزالة النسخ الكاملة';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString عنصر كحد أقصى، حوالي $size',
+      many: '$countString عنصرًا كحد أقصى، حوالي $size',
+      few: '$countString عناصر كحد أقصى، حوالي $size',
+      two: 'عنصران كحد أقصى، حوالي $size',
+      one: 'عنصر واحد كحد أقصى، حوالي $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'المتبقي: $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقى $countString نسخة كاملة: غير موجودة في مكتبة هذا الجهاز.',
+      many: 'تبقى $countString نسخة كاملة: غير موجودة في مكتبة هذا الجهاز.',
+      few: 'تبقى $countString نسخ كاملة: غير موجودة في مكتبة هذا الجهاز.',
+      two: 'تبقى نسختان كاملتان: غير موجودة في مكتبة هذا الجهاز.',
+      one: 'تبقى نسخة كاملة واحدة: غير موجودة في مكتبة هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقى $countString نسخة كاملة: غير موجودة في مكتبة هذا الهاتف.',
+      many: 'تبقى $countString نسخة كاملة: غير موجودة في مكتبة هذا الهاتف.',
+      few: 'تبقى $countString نسخ كاملة: غير موجودة في مكتبة هذا الهاتف.',
+      two: 'تبقى نسختان كاملتان: غير موجودة في مكتبة هذا الهاتف.',
+      one: 'تبقى نسخة كاملة واحدة: غير موجودة في مكتبة هذا الهاتف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تبقى $countString نسخة كاملة: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+      many:
+          'تبقى $countString نسخة كاملة: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+      few:
+          'تبقى $countString نسخ كاملة: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+      two:
+          'تبقى نسختان كاملتان: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+      one:
+          'تبقى نسخة كاملة واحدة: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقى $countString نسخة كاملة: تغيّرت الصور بعد رفعها.',
+      many: 'تبقى $countString نسخة كاملة: تغيّرت الصور بعد رفعها.',
+      few: 'تبقى $countString نسخ كاملة: تغيّرت الصور بعد رفعها.',
+      two: 'تبقى نسختان كاملتان: تغيّرت الصورتان بعد رفعهما.',
+      one: 'تبقى نسخة كاملة واحدة: تغيّرت الصورة بعد رفعها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'تعذّر بدء إزالة النسخ. حاول مرة أخرى.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'تجري إزالة النسخ الكاملة، المتبقي: $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'تجري إزالة النسخة الكاملة';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'أُزيلت النسخة الكاملة';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'تم الاحتفاظ بالنسخة الكاملة: غير موجودة في مكتبة هذا الجهاز';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'تم الاحتفاظ بالنسخة الكاملة: لا يوجد وصول إلى مكتبة الصور كاملة';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'تم الاحتفاظ بالنسخة الكاملة: تغيّرت الصورة بعد رفعها';
+
+  @override
+  String get media_info_backupThumbnailKept => 'صورة مصغرة فقط';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'غير موجود على هذا الهاتف. تم الاحتفاظ بالصورة المصغرة.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept =>
+      'غير موجود على هذا الهاتف';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'صورة مصغرة فقط. الفيديو الكامل موجود في مكتبة الصور على $device.',
+      'other':
+          'صورة مصغرة فقط. الصورة الكاملة موجودة في مكتبة الصور على $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'صورة مصغرة فقط. الفيديو الكامل موجود في مكتبة الصور التي أُضيف منها.',
+      'other':
+          'صورة مصغرة فقط. الصورة الكاملة موجودة في مكتبة الصور التي أُضيفت منها.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'صورة مصغرة فقط. الفيديو الكامل غير موجود على هذا الهاتف. ابحث عنه في صور Google.',
+      'other':
+          'صورة مصغرة فقط. الصورة الكاملة غير موجودة على هذا الهاتف. ابحث عنها في صور Google.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'صورة مصغرة فقط. لم يعد الفيديو الكامل موجودًا في مكتبة صورك.',
+      'other': 'صورة مصغرة فقط. لم تعد الصورة الكاملة موجودة في مكتبة صورك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'رفع كل ما تم إرفاقه بالفعل';
 
   @override
@@ -75529,6 +75828,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'حدد مدى العمق والطول الإضافيين لخطط الطوارئ، ثم اختر قاعدة الالتفاف ونسبته.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary => 'مدى خطط الطوارئ.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'حدد مدى العمق والطول الإضافيين لخطط الطوارئ.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

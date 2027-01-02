@@ -25245,6 +25245,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Aplicar a todas las inmersiones';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Solo se usa en las inmersiones en circuito abierto';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'Llenar $tank';
   }
@@ -70520,6 +70524,277 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_photos_quality => 'Calidad de subida';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'Conservar solo miniaturas de los elementos de Fotos de Apple';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'Las fotos y los vídeos completos permanecen en tu fototeca. Tus otros dispositivos Apple los encuentran ahí. Los demás dispositivos y la aplicación web muestran una miniatura.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'Conservar solo miniaturas de las fotos de la fototeca de este teléfono';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'Las fotos y los vídeos completos permanecen en este teléfono. Si Google Fotos libera espacio, Submersion solo podrá mostrar la miniatura.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'Ahora no se sube nada. Para tener copias completas, usa «$action».';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'No se pudo guardar este ajuste. Inténtalo de nuevo.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return '¿Eliminar las copias completas de $account?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      '¿Eliminar las copias completas?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hasta $countString fotos y vídeos, unos $size. Queda una miniatura de cada uno y no se elimina nada de tu fototeca.',
+      one:
+          'Hasta $countString foto o vídeo, unos $size. Queda una miniatura y no se elimina nada de tu fototeca.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Hasta $countString fotos y vídeos, unos $size. Queda una miniatura de cada uno y no se elimina nada de este teléfono.',
+      one:
+          'Hasta $countString foto o vídeo, unos $size. Queda una miniatura y no se elimina nada de este teléfono.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'Solo se eliminan las copias de los elementos encontrados en la fototeca de este dispositivo.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'Solo se eliminan las copias de los elementos encontrados en la fototeca de este teléfono.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion no puede comprobar si Fotos en iCloud está activado. Si no lo está, la única copia completa está en este dispositivo.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion no puede comprobar si Google Fotos ha hecho copia de seguridad de estos elementos.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'Conservarlas';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'Eliminar copias';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => 'Eliminar copias completas';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hasta $countString elementos, unos $size',
+      one: 'Hasta $countString elemento, unos $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Quedan $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se conservan $countString copias completas: no se encontraron en la fototeca de este dispositivo.',
+      one:
+          'Se conserva $countString copia completa: no se encontró en la fototeca de este dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se conservan $countString copias completas: no se encontraron en la fototeca de este teléfono.',
+      one:
+          'Se conserva $countString copia completa: no se encontró en la fototeca de este teléfono.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se conservan $countString copias completas: Submersion no puede ver toda la fototeca de este dispositivo.',
+      one:
+          'Se conserva $countString copia completa: Submersion no puede ver toda la fototeca de este dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se conservan $countString copias completas: las fotos cambiaron después de subirlas.',
+      one:
+          'Se conserva $countString copia completa: la foto cambió después de subirla.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'No se pudo empezar a eliminar las copias. Inténtalo de nuevo.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Eliminando copias completas, quedan $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'Eliminando la copia completa';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'Copia completa eliminada';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'Copia completa conservada: no se encontró en la fototeca de este dispositivo';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'Copia completa conservada: sin acceso a toda la fototeca';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Copia completa conservada: la foto cambió después de subirla';
+
+  @override
+  String get media_info_backupThumbnailKept => 'Solo miniatura';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'No está en este teléfono. Se conserva la miniatura.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept =>
+      'No está en este teléfono';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. El vídeo completo está en la fototeca de $device.',
+      'other':
+          'Solo miniatura. La foto completa está en la fototeca de $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. El vídeo completo está en la fototeca desde la que se añadió.',
+      'other':
+          'Solo miniatura. La foto completa está en la fototeca desde la que se añadió.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Solo miniatura. El vídeo completo no está en este teléfono. Búscalo en Google Fotos.',
+      'other':
+          'Solo miniatura. La foto completa no está en este teléfono. Búscala en Google Fotos.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'Solo miniatura. El vídeo completo ya no está en tu fototeca.',
+      'other': 'Solo miniatura. La foto completa ya no está en tu fototeca.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'Subir todo lo ya adjuntado';
 
   @override
@@ -74255,6 +74530,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Fija cuánto más profundo y largo van los planes de contingencia, y elige la regla y la fracción de retorno.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Hasta dónde llegan los planes de contingencia.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Fija cuánto más profundo y largo van los planes de contingencia.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

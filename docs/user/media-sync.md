@@ -145,6 +145,76 @@ video setting; on Linux, installing `ffmpeg` enables it. Fedora's own
 `ffmpeg-free` cannot encode H.264, so install the full `ffmpeg` from
 [RPM Fusion](https://rpmfusion.org/Configuration) there.
 
+## Photos Already in Your Photo Library
+
+Photos and videos you attach from Apple Photos, or from an Android phone's
+library, are often backed up there already. To avoid paying for them twice, turn
+on **Only keep thumbnails** under **Advanced**, below Upload quality. It is off
+until you do.
+
+From then on such an item uploads only a small thumbnail, or a still for a video.
+Photos attached as files, and photos from Lightroom or a web address, upload as
+before.
+
+The switch is on iPhone, iPad, Mac and Android. Apple devices share one setting
+and Android phones another, and both sync, so your devices of the same kind
+agree.
+
+### What you see on each device
+
+| Where | What it shows |
+|-------|---------------|
+| The device you attached it on | The full photo or video, from its own library |
+| Your other Apple devices | The full photo from Apple Photos, once iCloud Photos has brought it there |
+| Any other device, and the web app | The thumbnail, with a line saying where the full photo is. Videos show a still and do not play |
+
+### Removing full copies already uploaded
+
+If your account already has full copies of these photos, Submersion offers to
+remove them when you turn the switch on. **Keep them** removes nothing, and no
+later cleanup removes them either. While any remain, a **Remove full copies** row under the switch shows how many and how much
+space they take.
+
+Removal runs in the background and appears under Uploads. Nothing is ever
+deleted from your photo library, and each full copy goes only when:
+
+- the same photo is in this device's photo library at that moment,
+- its thumbnail is in your account, and
+- no other item in your logbook still needs that copy.
+
+A copy that fails a check stays, and the row says why. An Android phone removes
+only copies of photos it attached itself, and keeps the copy of one that was
+renamed, or whose file is no longer the one that was uploaded: some gallery apps
+save an edit over the original. That includes photos you wrote dive data into from Submersion. Any of
+your Apple devices can remove copies of Apple Photos items.
+
+If your devices sync, removal waits until this one has caught up with the others,
+and pauses while a sync or a restore runs.
+Turning the switch off on any device ends a removal that is still waiting, even if
+you turn it back on. Choose **Remove full copies** to start again.
+A missing thumbnail has to be uploaded first, and over cellular that follows your
+photo setting. An Android phone reads each photo to check it, which takes free
+space for large videos. If one can't be read, its copy stays, and Uploads shows
+the reason and tries again.
+
+> [!WARNING]
+> **Submersion can't check that your library is backed up.** If iCloud Photos or
+> Google Photos is off, the only full copy is on that one device. Check that
+> backup is on before you remove copies.
+
+### Good to know
+
+- **Free up space in Google Photos** deletes photos from the phone once they are
+  backed up. Submersion then has only the thumbnail, says so, and does not mark
+  the photo missing. Find the full one in Google Photos.
+- **Deleting a photo from your photo library** leaves only its thumbnail.
+- **Copies for offline use** come from the full copies in your account, so these
+  items are not kept offline. Any already on the device stay.
+- **Update all your devices.** One on an older version keeps uploading full
+  copies.
+- **Turning the switch off** uploads nothing by itself. Use **Upload everything
+  already attached** to send the full copies again.
+
 ## Uploads
 
 **Uploads** on the Photos & videos page shows the queue. Each row is one item:

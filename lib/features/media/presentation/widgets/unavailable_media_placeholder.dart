@@ -89,6 +89,7 @@ class UnavailableMediaMessage extends StatelessWidget {
     // One linked file, not the photo library (issue #5589).
     UnavailableKind.accessDenied when d.deniedFile => Icons.lock_outline,
     UnavailableKind.accessDenied => Icons.no_photography_outlined,
+    UnavailableKind.keptAsThumbnail => Icons.photo_size_select_small,
   };
 
   String _messageFor(BuildContext context, UnavailableData d) {
@@ -119,6 +120,8 @@ class UnavailableMediaMessage extends StatelessWidget {
         l10n.media_unavailablePlaceholder_fileAccessDenied,
       UnavailableKind.accessDenied =>
         l10n.media_unavailablePlaceholder_accessDenied,
+      UnavailableKind.keptAsThumbnail =>
+        l10n.media_unavailablePlaceholder_thumbnailKept,
     };
   }
 }

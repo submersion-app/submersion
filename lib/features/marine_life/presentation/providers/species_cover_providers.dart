@@ -13,6 +13,7 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
@@ -36,7 +37,11 @@ final speciesCoverAdopterProvider = Provider<SpeciesCoverAdopter>(
           .attachedStoreId();
       final announced =
           (await ref.read(mediaStoresRepositoryProvider).getActive())?.id;
-      return (storeId: storeId, takesOver: takesOverStores(storeId, announced));
+      return (
+        storeId: storeId,
+        takesOver: takesOverStores(storeId, announced),
+        library: await ref.read(libraryThumbnailsPolicyProvider).rule(),
+      );
     },
   ),
 );

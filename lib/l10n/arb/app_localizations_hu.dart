@@ -25148,6 +25148,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Alkalmazás minden merülésre';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Csak nyílt körös merüléseknél használatos';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tank töltése';
   }
@@ -70085,6 +70089,278 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_photos_quality => 'Feltöltési minőség';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'Az Apple Fotók elemeiből csak bélyegkép megőrzése';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'A teljes fotók és videók a fotókönyvtáradban maradnak. A többi Apple-eszközöd ott megtalálja őket. Más eszközök és a webes alkalmazás bélyegképet mutatnak.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'A telefon könyvtárában lévő fotókból csak bélyegkép megőrzése';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'A teljes fotók és videók ezen a telefonon maradnak. Ha a Google Fotók helyet szabadít fel, a Submersion csak a bélyegképet tudja megmutatni.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'Most semmi sem töltődik fel. Teljes másolatokhoz használd ezt: „$action”.';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'A beállítás mentése nem sikerült. Próbáld újra.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'Eltávolítod a teljes másolatokat innen: $account?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'Eltávolítod a teljes másolatokat?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Legfeljebb $countString fotó és videó, körülbelül $size. Mindegyik bélyegképe megmarad, és a fotókönyvtáradból semmi sem törlődik.',
+      one:
+          'Legfeljebb $countString fotó vagy videó, körülbelül $size. A bélyegkép megmarad, és a fotókönyvtáradból semmi sem törlődik.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Legfeljebb $countString fotó és videó, körülbelül $size. Mindegyik bélyegképe megmarad, és erről a telefonról semmi sem törlődik.',
+      one:
+          'Legfeljebb $countString fotó vagy videó, körülbelül $size. A bélyegkép megmarad, és erről a telefonról semmi sem törlődik.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'Csak azoknak az elemeknek a másolatai törlődnek, amelyek megtalálhatók az eszköz könyvtárában.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'Csak azoknak az elemeknek a másolatai törlődnek, amelyek megtalálhatók a telefon könyvtárában.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'A Submersion nem tudja ellenőrizni, hogy az iCloud Fotók be van-e kapcsolva. Ha nincs, az egyetlen teljes másolat ezen az eszközön van.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'A Submersion nem tudja ellenőrizni, hogy a Google Fotók biztonsági másolatot készített-e ezekről.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'Megtartás';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'Másolatok eltávolítása';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle =>
+      'Teljes másolatok eltávolítása';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Legfeljebb $countString elem, körülbelül $size',
+      one: 'Legfeljebb $countString elem, körülbelül $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Még $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: nem találhatók az eszköz könyvtárában.',
+      one:
+          '$countString teljes másolat megmarad: nem található az eszköz könyvtárában.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: nem találhatók a telefon könyvtárában.',
+      one:
+          '$countString teljes másolat megmarad: nem található a telefon könyvtárában.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: a Submersion nem látja az eszköz teljes fotókönyvtárát.',
+      one:
+          '$countString teljes másolat megmarad: a Submersion nem látja az eszköz teljes fotókönyvtárát.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: a fotók a feltöltés után megváltoztak.',
+      one:
+          '$countString teljes másolat megmarad: a fotó a feltöltés után megváltozott.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'A másolatok eltávolítása nem indult el. Próbáld újra.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Teljes másolatok eltávolítása, még $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'A teljes másolat eltávolítása';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'Teljes másolat eltávolítva';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'Teljes másolat megtartva: nem található az eszköz könyvtárában';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'Teljes másolat megtartva: nincs hozzáférés a teljes fotókönyvtárhoz';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Teljes másolat megtartva: a fotó a feltöltés után megváltozott';
+
+  @override
+  String get media_info_backupThumbnailKept => 'Csak bélyegkép';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'Nincs ezen a telefonon. A bélyegkép megmarad.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept =>
+      'Nincs ezen a telefonon';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Csak bélyegkép. A teljes videó itt található a fotókönyvtárban: $device.',
+      'other':
+          'Csak bélyegkép. A teljes fotó itt található a fotókönyvtárban: $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Csak bélyegkép. A teljes videó abban a fotókönyvtárban van, ahonnan hozzáadták.',
+      'other':
+          'Csak bélyegkép. A teljes fotó abban a fotókönyvtárban van, ahonnan hozzáadták.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Csak bélyegkép. A teljes videó nincs ezen a telefonon. Keresd a Google Fotókban.',
+      'other':
+          'Csak bélyegkép. A teljes fotó nincs ezen a telefonon. Keresd a Google Fotókban.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'Csak bélyegkép. A teljes videó már nincs a fotókönyvtáradban.',
+      'other': 'Csak bélyegkép. A teljes fotó már nincs a fotókönyvtáradban.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'Minden már csatolt elem feltöltése';
 
   @override
@@ -73785,6 +74061,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek, majd válasszon visszafordulási szabályt és hányadot.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Meddig terjednek a vészhelyzeti tervek.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>
