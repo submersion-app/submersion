@@ -82,23 +82,40 @@ abstract final class DivingLogNoteLines {
   /// is on the dive, which is what makes its suit line redundant, and
   /// [recorded] is as for [isPlainGasName].
   ///
-  /// Only whole lines in the generated format go, each with the blank line
-  /// that set it apart, and the suit line only where an earlier import wrote
-  /// it.
+  /// Only whole lines go, and only from where an earlier import wrote them:
+  /// the block that ends the notes, and the suit line right before it. The
+  /// same line anywhere else may be the diver's own. When the notes without
+  /// them would end in another such block, one of the two is the diver's and
+  /// nothing tells which, so both stay.
   static String clean(
+    String notes, {
+    required bool suitLinked,
+    required RecordedGases recorded,
+  }) {
+    String run(String text) =>
+        _withoutNeedless(text, suitLinked: suitLinked, recorded: recorded);
+    final cleaned = run(notes);
+    return run(cleaned) == cleaned ? cleaned : notes;
+  }
+
+  static String _withoutNeedless(
     String notes, {
     required bool suitLinked,
     required RecordedGases recorded,
   }) {
     final lines = notes.split('\n');
     bool blankAt(int i) => i >= lines.length || lines[i].trim().isEmpty;
+    final paragraphs = _paragraphs(lines);
+    if (paragraphs.isEmpty) return notes;
+    final block = paragraphs.removeLast();
+    if (!block.every((i) => _generatedLine.hasMatch(lines[i]))) return notes;
     final needless = {
-      for (var i = 0; i < lines.length; i++)
+      for (final i in block)
         if (_isNeedless(lines[i], recorded: recorded)) i,
     };
     if (needless.isEmpty) return notes;
     if (suitLinked) {
-      if (_generatedSuitLine(lines, needless) case final suit?) {
+      if (_generatedSuitLine(lines, paragraphs) case final suit?) {
         needless.add(suit);
       }
     }
@@ -137,34 +154,30 @@ abstract final class DivingLogNoteLines {
     return '${appendMarkdownParagraph(comment, suitLine)}\n\n$last';
   }
 
-  /// The line of the suit paragraph an earlier import wrote, or null.
-  ///
-  /// It stands after the diver's comment, right before the last paragraph, a
-  /// block of other generated lines. One of those must be [needless]: an
-  /// import that leaves such lines out writes no needless suit line either,
-  /// so without one nothing tells the line from the diver's own. That also
-  /// keeps a second clean-up, which finds none, from taking a suit paragraph
-  /// of the diver's. Of two suit paragraphs in a row both stay.
-  static int? _generatedSuitLine(List<String> lines, Set<int> needless) {
+  /// The line numbers of each paragraph in [lines].
+  static List<List<int>> _paragraphs(List<String> lines) {
     final paragraphs = <List<int>>[];
     for (var i = 0; i < lines.length; i++) {
       if (lines[i].trim().isEmpty) continue;
       if (i == 0 || lines[i - 1].trim().isEmpty) paragraphs.add([]);
       paragraphs.last.add(i);
     }
+    return paragraphs;
+  }
+
+  /// The line of the suit paragraph an earlier import wrote, or null, where
+  /// [before] are the paragraphs before a block with a needless line.
+  ///
+  /// It is the last of them. Only that needless line tells it from the
+  /// diver's own: an import that leaves such lines out writes no needless
+  /// suit line either. Of two suit paragraphs in a row both stay.
+  static int? _generatedSuitLine(List<String> lines, List<List<int>> before) {
     bool isSuit(List<int> paragraph) =>
         paragraph.length == 1 &&
         _value(lines[paragraph.single], suitPrefix) != null;
-    if (paragraphs.isEmpty) return null;
-    final block = paragraphs.removeLast();
-    if (!block.any(needless.contains) ||
-        !block.every((i) => _generatedLine.hasMatch(lines[i]))) {
-      return null;
-    }
-    if (paragraphs.isEmpty || !isSuit(paragraphs.last)) return null;
-    final suit = paragraphs.removeLast();
-    if (paragraphs.isNotEmpty && isSuit(paragraphs.last)) return null;
-    return suit.single;
+    if (before.isEmpty || !isSuit(before.last)) return null;
+    if (before.length > 1 && isSuit(before[before.length - 2])) return null;
+    return before.last.single;
   }
 
   static bool _isNeedless(String line, {required RecordedGases recorded}) {

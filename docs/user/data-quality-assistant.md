@@ -184,19 +184,21 @@ without a field of its own, even where it said nothing: a plain gas name
 (`Altitude / surface pressure: 0m ... 850m`), or a `Suit:` line on a dive that
 already lists the wetsuit or drysuit as gear. `Nitrox` counts as needless only
 when a cylinder of the dive holds nitrox, and `Trimix` or `Heliox` only when one
-holds helium. Gear that only goes with a suit, such as `Drysuit gloves`, does not
-count as the suit. New imports leave these lines out. For dives already in your
-log, open the page's menu (three dots) and choose **Clean up Diving Log notes**.
-The entry shows the number of dives and appears only when there are any.
+holds helium. Gear that only goes with a suit, such as `Drysuit gloves` or
+`Drysuit wrist seals`, does not count as the suit. New imports leave these lines
+out. For dives already in your log, open the page's menu (three dots) and choose
+**Clean up Diving Log notes**. The entry shows the number of dives and appears
+only when there are any.
 
-Only whole lines in exactly that form are removed, and only on dives imported
-from Diving Log. Everything else in the notes stays, including higher altitude
-ranges and gas names with a mix, such as `Nitrox 32`. A `Suit:` line goes only
-when it stands right before the other imported lines and one of those goes too;
-any other may be your own, so it stays. If your own comment ended with a `Suit:`
-paragraph in exactly that place, it cannot be told apart and goes as well.
-**Undo**, or reverting the entry in the [change log](change-log.md), puts the
-lines back.
+Only whole lines in exactly that form are removed, only on dives imported from
+Diving Log, and only from the block of imported lines at the very end of the
+notes. The same line anywhere else may be your own, so it stays, and so does the
+block when you have added text after it. Higher altitude ranges and gas names
+with a mix, such as `Nitrox 32`, stay too. A `Suit:` line goes only when it
+stands right before that block and a line of the block goes as well. If your own
+comment ended with a paragraph of exactly this form in exactly this place, it
+cannot be told apart and goes too. **Undo**, or reverting the entry in the
+[change log](change-log.md), puts the lines back.
 
 ## Choosing Which Checks Run
 

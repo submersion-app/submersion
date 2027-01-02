@@ -348,8 +348,17 @@ void main() {
       'Wet suit boots',
       'Acme Wetsuit hood 5mm',
       'Drysuit gloves & socks',
+      'Drysuit wrist seals',
+      'Neck seal (drysuit)',
+      'Dry suit zipper',
+      'Drysuit inflator hose',
+      'Drysuit exhaust valve',
+      'Drysuit ring system',
+      'Wetsuit repair kit',
+      'Drysuit hanger',
+      'Replacement wrist seals, drysuit zipper',
     ]) {
-      test('"$name" is only an accessory', () {
+      test('"$name" is only an accessory or a part', () {
         expect(namesOnlySuitAccessory(name), isTrue);
       });
     }
@@ -359,6 +368,9 @@ void main() {
       'Wetsuit + hood',
       'Wetsuit, 5mm hood',
       'Drysuit with boots',
+      'Drysuit with latex seals',
+      'Front zip wetsuit',
+      'Sealskin wetsuit',
       'Kevlar',
     ]) {
       test('"$name" is not', () {

@@ -136,16 +136,27 @@ bool _namesAccessory(String s) =>
     MacDiveValueMapper.vestGarment.hasMatch(s) ||
     MacDiveValueMapper.shortsGarment.hasMatch(s);
 
-/// Whether [name] names a suit's accessory and no suit (#6332): "Drysuit
-/// gloves" is typed as the suit whose word it contains, but the diver's suit
-/// is another item. "Wetsuit + hood" lists the suit too, so it is not one.
+/// Whether [name] names a suit's accessory or a part of one, and no suit
+/// (#6332): "Drysuit gloves" and "Drysuit wrist seals" are typed as the suit
+/// whose word they contain, but the diver's suit is another item. "Wetsuit +
+/// hood" and "Drysuit with latex seals" list the suit too, so they are not.
 bool namesOnlySuitAccessory(String name) {
+  bool isAddOn(String s) => _namesAccessory(s) || _suitPart.hasMatch(s);
   final s = name.toLowerCase();
-  return _namesAccessory(s) &&
+  return isAddOn(s) &&
       !s
           .split(_joinsItems)
-          .any((item) => !_namesAccessory(item) && classifySuit(item) != null);
+          .any((item) => !isAddOn(item) && classifySuit(item) != null);
 }
+
+/// What a suit is repaired, fitted or looked after with. "Zip" is left out:
+/// it describes a suit ("Front zip wetsuit").
+final RegExp _suitPart = RegExp(
+  r'\b(?:seals?|zippers?|valves?|cuffs?|rings?|o-rings?|hoses?|inflators?'
+  r'|suspenders|braces|collars?|gaiters?|liners?|hangers?|repairs?|patch(?:es)?'
+  r'|kits?|wax|lube|lubricant|glue|cement|cleaner|shampoo|spares?|parts?'
+  r'|replacements?)\b',
+);
 
 final RegExp _notASuit = RegExp(
   r'under\s?suit|under\s?garment|base[\s-]?layer|rash[\s-]?guard|skin\s?suit',

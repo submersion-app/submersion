@@ -133,7 +133,12 @@ void main() {
       );
     });
 
-    for (final part in ['Drysuit gloves', 'Wetsuit hood', 'Wet suit boots']) {
+    for (final part in [
+      'Drysuit gloves',
+      'Wetsuit hood',
+      'Wet suit boots',
+      'Drysuit wrist seals',
+    ]) {
       test('keeps the suit when the dive lists only "$part"', () {
         expect(notesOf(payload(gear: part)), 'Great reef.\n\nSuit: Black suit');
       });

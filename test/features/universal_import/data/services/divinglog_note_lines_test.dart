@@ -95,9 +95,32 @@ void main() {
       expect(clean('$suit\n\n$altitude\n$gas', suitLinked: true), '');
     });
 
-    test('text after the block keeps its paragraph', () {
-      expect(clean('Before\n\n$gas\n\nAfter'), 'Before\n\nAfter');
-      expect(clean('$gas\n\nAfter'), 'After');
+    test('takes lines only from the block that ends the notes', () {
+      // The import writes one block, after everything else. The same line
+      // further up may be the diver's own.
+      expect(
+        clean('Before\n\n$gas\n\nAfter\n\n$altitude'),
+        'Before\n\n$gas\n\nAfter',
+      );
+      for (final notes in [
+        'Before\n\n$gas\n\nAfter',
+        'My settings:\n$gas',
+        'Copied:\n\n```\n$gas\n```',
+        'Copied:\n\n```\n\n$gas\n\n```',
+      ]) {
+        expect(clean(notes), notes);
+      }
+    });
+
+    test('keeps all when a paragraph before the block looks like one', () {
+      // Taking the block would leave the diver's paragraph in its place, for
+      // a second run to take.
+      for (final notes in [
+        'Nice.\n\n$gas\n\n$altitude',
+        'Nice.\n\n$gas\n\n$suit\n\n$altitude',
+      ]) {
+        expect(clean(notes, suitLinked: true), notes);
+      }
     });
 
     test('keeps a higher range and a gas name with a mix', () {

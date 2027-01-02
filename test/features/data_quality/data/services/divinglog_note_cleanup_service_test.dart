@@ -38,6 +38,7 @@ void main() {
       ('fins', EquipmentType.fins),
       // The importer types gear by its name, so an accessory can be a suit.
       ('Drysuit gloves', EquipmentType.drysuit),
+      ('Drysuit wrist seals', EquipmentType.drysuit),
     ]) {
       await db
           .into(db.equipment)
@@ -148,10 +149,23 @@ void main() {
     );
   });
 
-  test('a suit accessory does not stand in for the suit', () async {
-    await seed('gloves', gear: 'Drysuit gloves');
-    await service.clean(['gloves']);
-    expect(await notesOf('gloves'), 'Great reef.\n\nSuit: 5 mm');
+  for (final part in ['Drysuit gloves', 'Drysuit wrist seals']) {
+    test('"$part" does not stand in for the suit', () async {
+      await seed('part', gear: part);
+      await service.clean(['part']);
+      expect(await notesOf('part'), 'Great reef.\n\nSuit: 5 mm');
+    });
+  }
+
+  test('keeps the same line inside the diver\'s own text', () async {
+    const own = 'Nice.\n\nGas / computer settings: Air\n\nWarm.';
+    await seed(
+      'own',
+      notes: '$own\n\nAltitude / surface pressure: 0m ... 850m',
+    );
+    await service.clean(['own']);
+    expect(await notesOf('own'), own);
+    expect(await service.affectedDives(diverId: 'a'), isEmpty);
   });
 
   test('a cleaned dive is not offered again', () async {
