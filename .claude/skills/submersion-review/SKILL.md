@@ -158,7 +158,8 @@ ends as incomplete.
    problem; the user decides whether the finding is reworded or left out.
    Exception: a text longer than GitHub takes, here or in 5. Then go through the
    findings in groups with `--only 1,2,3` and send or print one group after the
-   other; a single finding that is too long has to be shortened.
+   other; a single finding that is too long has to be shortened. When sending
+   fails partway, print only the groups that are not on the PR yet.
 3. Directly before sending, compare the head commit once more as in 1. A review
    pinned to an old commit lands on code that has changed since.
 4. Send:
