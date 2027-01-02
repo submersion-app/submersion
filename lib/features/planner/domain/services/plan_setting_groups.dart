@@ -15,6 +15,8 @@ List<Object?> _values(PlanSettingGroup group, DivePlanState state) =>
       PlanSettingGroup.deco => [
         state.gfLow,
         state.gfHigh,
+        state.bailoutGfLow,
+        state.bailoutGfHigh,
         state.lastStopDepth,
         state.airBreaks,
         state.airBreaksExplicitlyOff,
@@ -75,6 +77,24 @@ List<Object?> _values(PlanSettingGroup group, DivePlanState state) =>
       ],
     };
 
+/// Whether [a] and [b] agree on the settings of [group] that only an
+/// open-circuit plan uses (issue #6258): the RMV factor in the gas group and
+/// the turn pressure rule with its fraction in the contingencies.
+bool sameOpenCircuitSettings(
+  PlanSettingGroup group,
+  DivePlanState a,
+  DivePlanState b,
+) => switch (group) {
+  PlanSettingGroup.gas => a.sacFactor == b.sacFactor,
+  PlanSettingGroup.contingencies =>
+    a.turnPressureRule == b.turnPressureRule &&
+        a.turnPressureFraction == b.turnPressureFraction,
+  PlanSettingGroup.deco ||
+  PlanSettingGroup.rates ||
+  PlanSettingGroup.environment ||
+  PlanSettingGroup.tanks => true,
+};
+
 /// Whether [a] and [b] agree on every setting of [group].
 bool sameGroup(PlanSettingGroup group, DivePlanState a, DivePlanState b) =>
     _equality.equals(_values(group, a), _values(group, b));
@@ -106,6 +126,10 @@ DivePlanState applyGroup(
       clearGfLow: from.gfLow == null,
       gfHigh: from.gfHigh,
       clearGfHigh: from.gfHigh == null,
+      bailoutGfLow: from.bailoutGfLow,
+      clearBailoutGfLow: from.bailoutGfLow == null,
+      bailoutGfHigh: from.bailoutGfHigh,
+      clearBailoutGfHigh: from.bailoutGfHigh == null,
       lastStopDepth: from.lastStopDepth,
       clearLastStopDepth: from.lastStopDepth == null,
       airBreaks: from.airBreaks,

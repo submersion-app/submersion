@@ -1083,6 +1083,44 @@ void main() {
   });
 
   group('DiveFieldExtractor - exhaustive field coverage', () {
+    // A field missing from the set makes a list load every full dive for a
+    // value it already has, and hides it where no full dive is loaded
+    // (issue #6240).
+    test('summaryFields holds exactly the fields a summary can fill', () {
+      final summary = DiveSummary(
+        id: 'sum-full',
+        diveNumber: 42,
+        name: 'Training 1',
+        dateTime: now,
+        maxDepth: 30.5,
+        bottomTime: const Duration(minutes: 45),
+        runtime: const Duration(minutes: 52),
+        waterTemp: 24,
+        rating: 4,
+        siteName: 'Blue Hole',
+        siteCountry: 'Belize',
+        siteRegion: 'Lighthouse Reef',
+        siteLatitude: 17.3156,
+        siteLongitude: -87.5340,
+        sortTimestamp: now.millisecondsSinceEpoch,
+      );
+      expect(DiveField.summaryFields, {
+        for (final field in DiveField.values)
+          if (field.extractFromSummary(summary) != null) field,
+      });
+    });
+
+    test('neverFilledFields are empty even on a full dive', () {
+      expect(DiveField.neverFilledFields, {
+        DiveField.cnsStart,
+        DiveField.cnsEnd,
+        DiveField.otu,
+      });
+      for (final field in DiveField.neverFilledFields) {
+        expect(field.extractFromDive(testDive), isNull, reason: field.name);
+      }
+    });
+
     test('every DiveField is handled by extractFromDive', () {
       for (final field in DiveField.values) {
         // Should not throw for any field

@@ -26,7 +26,8 @@ The chart is fully interactive:
 
 - **Touch or hover** anywhere on the curve to drop a read-out. A tooltip shows
   the values at that instant: time, depth, and whichever overlays you have
-  switched on. The same point is highlighted
+  switched on. On the dive page it sits above the chart, or beside the cursor
+  when there is no room for it above. The same point is highlighted
   across the tissue views and the decompression panels below, so you can read
   one moment of the dive from every angle at once.
 - **Zoom** with a pinch gesture, the mouse scroll wheel, or the **Zoom in** and

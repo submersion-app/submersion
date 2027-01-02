@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/domain/services/exposure_protection
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Extension providing raw value extraction from [Dive] and [DiveSummary]
@@ -29,7 +30,10 @@ extension DiveFieldExtractor on DiveField {
   /// capitalization, which is what locale-independent consumers want.
   /// [l10n] names [DiveField.primaryGas] and [DiveField.diluentGas] in the
   /// app language (issue #5744); on-screen callers pass it, and without it
-  /// a gas keeps its English [GasMix.name].
+  /// a gas keeps its English [GasMix.name]. It also names
+  /// [DiveField.entryMethod] and [DiveField.exitMethod] as the dive detail
+  /// page does (issue #6380); without it a method keeps its English
+  /// [EntryMethod.displayName].
   /// [gasModel] selects the equation of state behind the RMV and gas consumed
   /// values and is ignored for every other field. Defaults to [GasModel.real]
   /// to match the AppSettings default (issue #828).
@@ -50,6 +54,15 @@ extension DiveFieldExtractor on DiveField {
         : l10n == null
         ? mix.name
         : mix.localizedName(l10n);
+    // On screen a method is named as the dive detail page names it: the
+    // column header says entry or exit, so the cell holds the method alone
+    // (issue #6380). The English displayName says "Shore Entry" and "Boat
+    // Entry", which read wrong in the Exit Method column.
+    String? methodName(EntryMethod? method) => method == null
+        ? null
+        : l10n == null
+        ? method.displayName
+        : method.localizedName(l10n);
     switch (this) {
       case DiveField.diveNumber:
         return dive.diveNumber;
@@ -88,9 +101,9 @@ extension DiveFieldExtractor on DiveField {
         // A band pick (issue #5197) yields its range, as visibility's does.
         return dive.swellHeight ?? dive.swellRange;
       case DiveField.entryMethod:
-        return dive.effectiveEntryMethod?.displayName;
+        return methodName(dive.effectiveEntryMethod);
       case DiveField.exitMethod:
-        return dive.exitMethod?.displayName;
+        return methodName(dive.exitMethod);
       case DiveField.waterType:
         return dive.effectiveWaterType?.displayName;
       case DiveField.altitude:

@@ -1,8 +1,11 @@
 import 'dart:io';
+
 import '../../../../helpers/mock_file_picker_platform.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
@@ -63,6 +66,7 @@ void main() {
     expect(find.text('CCR'), findsOneWidget);
     expect(find.text('Reef 30m'), findsOneWidget);
     expect(find.text('Wreck 50m'), findsOneWidget);
+    expect(find.byIcon(SubmersionIcons.divePlan), findsNWidgets(2));
   });
 
   testWidgets('shows a tappable empty state linking to the planner', (
@@ -73,6 +77,7 @@ void main() {
 
     expect(find.text('No saved plans yet'), findsOneWidget);
     expect(find.text('Import'), findsOneWidget);
+    expect(find.byIcon(SubmersionIcons.divePlanner), findsOneWidget);
   });
 
   testWidgets('shows Import alongside populated saved plans', (tester) async {

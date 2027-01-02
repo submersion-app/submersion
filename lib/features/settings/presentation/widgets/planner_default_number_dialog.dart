@@ -99,6 +99,7 @@ class PlannerDefaultTile extends StatelessWidget {
   final String valueText;
   final double initialValue;
   final String unitSymbol;
+  final String? subtitle;
   final bool integer;
   final bool Function(double value) accept;
   final ValueChanged<double> onSaved;
@@ -110,6 +111,7 @@ class PlannerDefaultTile extends StatelessWidget {
     required this.initialValue,
     required this.unitSymbol,
     required this.onSaved,
+    this.subtitle,
     this.integer = false,
     this.accept = positive,
   });
@@ -125,6 +127,7 @@ class PlannerDefaultTile extends StatelessWidget {
     return ListTile(
       dense: true,
       title: Text(label),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Text(valueText, style: Theme.of(context).textTheme.titleMedium),
       onTap: () async {
         final entered = await showDialog<double>(

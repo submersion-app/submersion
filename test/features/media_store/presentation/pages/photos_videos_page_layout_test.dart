@@ -552,6 +552,14 @@ void main() {
       expect(find.text('7 of 10 copied, 3 uploading'), findsOneWidget);
     });
 
+    testWidgets('full copies going away are counted down', (tester) async {
+      await pumpStatus(
+        tester,
+        summary: const MediaTransferSummary(removing: 2168),
+      );
+      expect(find.text('Removing full copies, 2,168 to go'), findsOneWidget);
+    });
+
     testWidgets('a pending reconnect asks to reconnect', (tester) async {
       await pumpStatus(tester, items: const [reconnectItem]);
       expect(

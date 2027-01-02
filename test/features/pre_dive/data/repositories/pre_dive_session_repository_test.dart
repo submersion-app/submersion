@@ -630,6 +630,23 @@ void main() {
       expect((await read()).valueNumber, isNull);
     });
 
+    test('clearing a reading removes one written as text too', () async {
+      await repository.updateItemState(
+        sessionId: session.id,
+        itemId: itemId,
+        state: domain.PreDiveItemState.done,
+        valueText: 'Full',
+      );
+      await resolve(state: domain.PreDiveItemState.pending);
+      await repository.updateItemState(
+        sessionId: session.id,
+        itemId: itemId,
+        state: domain.PreDiveItemState.done,
+        clearsReading: true,
+      );
+      expect((await read()).valueText, isNull);
+    });
+
     test('clearing the reading of a done step is a new tick', () async {
       await resolve(valueNumber: 38);
       final before = await read();

@@ -8,6 +8,14 @@ import 'package:submersion/features/media_store/data/media_key_references.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/orphan_delete_policy.dart';
 
+/// The full copies of some bytes that no item has on record: the [keys] they
+/// have in the store, and when the newest of them was [modified].
+typedef LeftoverCopy = ({
+  String contentHash,
+  List<String> keys,
+  DateTime modified,
+});
+
 /// Outcome of one Verify Library run (orphan-prevention spec 6.3).
 class VerifyLibraryReport {
   /// Every stored object the sweep listed, across all three namespaces.
@@ -98,11 +106,13 @@ class MediaVerifyService {
     required MediaRepository mediaRepository,
     required MediaTransferQueueRepository queue,
     String? storeId,
+    Future<void> Function(LeftoverCopy copy)? queueLeftover,
     DateTime Function() now = DateTime.now,
   }) : _store = store,
        _mediaRepository = mediaRepository,
        _queue = queue,
        _storeId = storeId,
+       _queueLeftover = queueLeftover,
        _now = now;
 
   static const staleSessionAge = Duration(days: 7);
@@ -123,6 +133,12 @@ class MediaVerifyService {
   /// The attached store [_store] is (issue #3482): reverse repair judges
   /// only the stamps made in it, or naming no store.
   final String? _storeId;
+
+  /// Offered every full copy in the store that no row has on record, though
+  /// rows with its hash exist (issue #5815). The sweep itself keeps the object: a lost record looks
+  /// the same, and only a look in the photo library can tell whether this
+  /// copy is the last one.
+  final Future<void> Function(LeftoverCopy copy)? _queueLeftover;
   final DateTime Function() _now;
   final _log = LoggerService.forClass(MediaVerifyService);
 
@@ -407,6 +423,53 @@ class MediaVerifyService {
           // plain enqueueUpload deliberately refuses to resurrect.
           await _queue.enqueueRepairUpload(mediaId: row.id);
           repairsQueued++;
+        }
+      }
+    }
+
+    final queueLeftover = _queueLeftover;
+    if (!deferred && queueLeftover != null) {
+      final leftovers = <String, LeftoverCopy>{};
+      // Bytes with a copy too new to delete: another device may have sent it
+      // for an item that has not synced here. The older copies of the same
+      // bytes wait with it, as a removal takes every one it knows.
+      final tooNew = <String>{};
+      for (final ns in const [
+        StoreNamespace.objects,
+        StoreNamespace.renditions,
+      ]) {
+        for (final MapEntry(:key, value: listed) in listings[ns]!.entries) {
+          if (_parseKey(key, _prefixFor(ns)) case final parsed?) {
+            if (references[parsed.hash] case final refs?
+                when !refs.any(
+                  (r) => r.hasOriginalStamp || r.hasRenditionStamp,
+                )) {
+              final modified = listed.info.lastModified;
+              final known = leftovers[parsed.hash];
+              leftovers[parsed.hash] = (
+                contentHash: parsed.hash,
+                keys: [...?known?.keys, key],
+                modified: known != null && known.modified.isAfter(modified)
+                    ? known.modified
+                    : modified,
+              );
+              if (rules.verdictFor(listed.info.lastModified) !=
+                  OrphanVerdict.delete) {
+                tooNew.add(parsed.hash);
+              }
+            }
+          }
+        }
+      }
+      for (final copy in leftovers.values) {
+        if (tooNew.contains(copy.contentHash)) continue;
+        try {
+          await queueLeftover(copy);
+        } on Exception catch (e) {
+          _log.warning(
+            'Queueing a leftover copy failed for ${copy.contentHash}',
+            error: e,
+          );
         }
       }
     }

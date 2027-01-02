@@ -172,6 +172,26 @@ class CardViewConfig extends Equatable {
     this.showTags = true,
   });
 
+  /// The compact view's third and fourth stat (issue #6240). Optional: an
+  /// empty one is simply missing from [slots], as in every layout saved
+  /// before they existed.
+  static const String stat3SlotId = 'stat3';
+  static const String stat4SlotId = 'stat4';
+  static const List<String> optionalSlotIds = [stat3SlotId, stat4SlotId];
+
+  /// The field in [slotId], or null when the slot is empty.
+  DiveField? fieldOf(String slotId) {
+    for (final slot in slots) {
+      if (slot.slotId == slotId) return slot.field;
+    }
+    return null;
+  }
+
+  /// The fields of the filled optional slots, in the order they show.
+  List<DiveField> get optionalFields => [
+    for (final slotId in optionalSlotIds) ?fieldOf(slotId),
+  ];
+
   /// Default configuration for the compact card view with 4 named slots.
   factory CardViewConfig.defaultCompact() {
     return const CardViewConfig(
@@ -226,10 +246,14 @@ class CardViewConfig extends Equatable {
     );
   }
 
+  /// The layout without its optional slots, which [optionalSlotsToJson] holds.
   Map<String, dynamic> toJson() {
     return {
       'mode': mode.name,
-      'slots': slots.map((s) => s.toJson()).toList(),
+      'slots': [
+        for (final slot in slots)
+          if (!optionalSlotIds.contains(slot.slotId)) slot.toJson(),
+      ],
       'extraFields': extraFields.map((f) => f.name).toList(),
       'showTags': showTags,
     };
@@ -238,9 +262,10 @@ class CardViewConfig extends Equatable {
   factory CardViewConfig.fromJson(Map<String, dynamic> json) {
     return CardViewConfig(
       mode: ListViewMode.fromName(json['mode'] as String),
-      slots: (json['slots'] as List<dynamic>)
-          .map((s) => CardSlotConfig.fromJson(s as Map<String, dynamic>))
-          .toList(),
+      slots: [
+        for (final slot in json['slots'] as List<dynamic>)
+          CardSlotConfig.fromJson(slot as Map<String, dynamic>),
+      ],
       extraFields:
           (json['extraFields'] as List<dynamic>?)
               ?.map((f) => diveFieldFromName(f as String))
@@ -248,6 +273,29 @@ class CardViewConfig extends Equatable {
               .toList() ??
           [],
       showTags: json['showTags'] as bool? ?? true,
+    );
+  }
+
+  /// The filled optional slots, for a record of their own. An app from before
+  /// them lists every entry of 'slots' in its settings, and drops a key it
+  /// does not know when it saves the layout.
+  Map<String, String> optionalSlotsToJson() => {
+    for (final slotId in optionalSlotIds) slotId: ?fieldOf(slotId)?.name,
+  };
+
+  /// This layout with the optional slots of [json], as [optionalSlotsToJson]
+  /// wrote them. One this version cannot read is empty.
+  CardViewConfig withOptionalSlots(Object? json) {
+    final names = json is Map ? json : const <Object?, Object?>{};
+    return copyWith(
+      slots: [
+        for (final slot in slots)
+          if (!optionalSlotIds.contains(slot.slotId)) slot,
+        for (final slotId in optionalSlotIds)
+          if (names[slotId] case final String name)
+            if (diveFieldFromName(name) case final field?)
+              CardSlotConfig(slotId: slotId, field: field),
+      ],
     );
   }
 

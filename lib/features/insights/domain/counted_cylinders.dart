@@ -2,12 +2,8 @@ import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/ccr_cylinder_role.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
+import 'package:submersion/features/dive_log/domain/services/open_circuit_gas_role.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
-
-/// The O2 share from which a cylinder is a deco gas rather than a bottom
-/// gas, as the download path infers roles (parsed_tank_resolver's
-/// _decoMinO2Percent).
-const double _decoMinO2Percent = 41.0;
 
 /// The roles of the gas a diver starts an open-circuit dive on.
 const Set<TankRole> _bottomGasRoles = {...backmountRoles, ...sidemountRoles};
@@ -131,7 +127,7 @@ _Slot? _slotOf(DiveTank tank, {required bool rebreather}) {
     TankRole.diluent => _Slot.diluent,
     _
         when _bottomGasRoles.contains(role) &&
-            tank.gasMix.o2 < _decoMinO2Percent =>
+            tank.gasMix.o2 < decoMinO2Percent =>
       _Slot.bottomGas,
     _ => null,
   };

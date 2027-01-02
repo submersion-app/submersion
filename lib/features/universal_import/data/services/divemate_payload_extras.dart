@@ -1,6 +1,6 @@
 import 'package:submersion/features/universal_import/data/services/divemate_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
-import 'package:submersion/features/universal_import/data/services/divinglog_reference_mapper.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_site_keys.dart';
 
 /// What a DiveMate logbook carries beyond its dives and their references,
 /// mapped into the import payload (#5944): the logbook's own diver, and the
@@ -72,24 +72,22 @@ abstract final class DiveMatePayloadExtras {
   };
 
   /// Every site key the dives at each place were filed under, so a picture
-  /// lands on each site those dives link: the dives at one place can split
-  /// over several sites when their own city or country text differs. A
-  /// place no dive visited falls back to the key
-  /// [DivingLogReferenceMapper.siteKeyFor] gives the place alone.
+  /// lands on each site those dives link: the dives at a place without a
+  /// name or coordinates go by their own text and can split over several. A
+  /// place no dive visited falls back to the key [DivingLogSiteKeys] gives
+  /// the place alone.
   static Map<int, Set<String>> _siteKeysByPlace(DivingLogLogbook book) {
     final out = <int, Set<String>>{};
+    final siteKeys = DivingLogSiteKeys(book);
     for (final dive in book.dives) {
       final placeId = dive.placeId;
       if (placeId == null) continue;
-      final key = DivingLogReferenceMapper.siteKeyFor(book, dive);
+      final key = siteKeys.keyFor(dive);
       if (key != null) (out[placeId] ??= <String>{}).add(key);
     }
     for (final placeId in book.picturesByPlaceId.keys) {
       if (out.containsKey(placeId)) continue;
-      final key = DivingLogReferenceMapper.siteKeyFor(
-        book,
-        DivingLogRawDive(id: 0, placeId: placeId),
-      );
+      final key = siteKeys.keyFor(DivingLogRawDive(id: 0, placeId: placeId));
       if (key != null) out[placeId] = {key};
     }
     return out;

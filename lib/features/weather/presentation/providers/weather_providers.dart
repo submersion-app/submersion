@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/weather/data/repositories/weather_repository.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/features/weather/data/services/elevation_service.dart';
+import 'package:submersion/features/weather/data/services/site_weather_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
 
 /// HTTP client provider (allows injection for testing)
@@ -39,6 +40,14 @@ final bulkConditionsServiceProvider = Provider<BulkConditionsService>((ref) {
   return BulkConditionsService(
     diveRepository: ref.watch(diveRepositoryProvider),
     weatherService: ref.watch(weatherServiceProvider),
+  );
+});
+
+/// The weather of the dives at a site whose coordinates changed (#6273).
+final siteWeatherServiceProvider = Provider<SiteWeatherService>((ref) {
+  return SiteWeatherService(
+    diveRepository: ref.watch(diveRepositoryProvider),
+    conditions: ref.watch(bulkConditionsServiceProvider),
   );
 });
 

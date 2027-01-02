@@ -11,14 +11,18 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 /// apart from the diver having hidden it.
 ///
 /// A card's own `isEmpty` answers this. The Environment card is the one
-/// exception: with nothing logged it can still carry satellite water
-/// conditions, which come from a provider. A section with no in-place editor
+/// exception: with nothing logged it can still carry the water temperatures of
+/// the viewed profile or satellite water conditions, which come from
+/// providers. A section with no in-place editor
 /// is always counted as shown.
 ///
 /// The satellite conditions are worked out from the dive's site, date and
 /// water type, none of which the Environment card edits. [satelliteFor] is
 /// the dive they are looked up for when that is not [dive]: see
 /// [diveCardIsOnPage].
+///
+/// [edit] is the page's controller, when it has one: while an editor is open
+/// it holds whether the profile has water temperatures to show.
 ///
 /// Watches providers, so call it from a widget's `build`.
 bool diveCardIsShown(
@@ -27,11 +31,13 @@ bool diveCardIsShown(
   Dive dive, {
   Dive? satelliteFor,
   EditSession<Dive>? session,
+  RecordEditController<Dive>? edit,
 }) {
   final card = diveEditCards[id];
   if (card == null || !card.isEmptyDuring(dive, session)) return true;
   return id == DiveDetailSectionId.environment &&
-      watchSatelliteWaterConditions(ref, satelliteFor ?? dive) != null;
+      (watchShowsProfileWaterTemperature(ref, dive, edit) ||
+          watchSatelliteWaterConditions(ref, satelliteFor ?? dive) != null);
 }
 
 /// Whether [id]'s card is on the page during a sitting, when it is not open.
@@ -82,7 +88,15 @@ bool diveCardIsOnPage(
     );
     return !emptyNow && !emptyAtLayout;
   }
-  if (!diveCardIsShown(ref, id, layout, satelliteFor: stored)) return false;
+  if (!diveCardIsShown(ref, id, layout, satelliteFor: stored, edit: edit)) {
+    return false;
+  }
   return identical(layout, working) ||
-      diveCardIsShown(ref, id, working, satelliteFor: stored ?? layout);
+      diveCardIsShown(
+        ref,
+        id,
+        working,
+        satelliteFor: stored ?? layout,
+        edit: edit,
+      );
 }

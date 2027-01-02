@@ -37,6 +37,34 @@ bool storeAsksThumbnail(MediaItem item, {required bool thumbnail}) =>
         item.remoteUploadedAt == null &&
         item.remoteCompressedUploadedAt == null);
 
+/// Whether the media store has only a thumbnail of [item], a photo library
+/// item (issue #5815): it is all that is kept of it, or its full copy has
+/// not been uploaded yet.
+///
+/// Apart from [storeAsksThumbnail], which sharing reads too: this thumbnail
+/// may stand in for the photo on screen, never as the file handed on.
+bool isLibraryThumbnailOnly(MediaItem item) =>
+    item.sourceType == MediaSourceType.platformGallery &&
+    item.contentHash != null &&
+    item.remoteThumbUploadedAt != null &&
+    item.remoteUploadedAt == null &&
+    item.remoteCompressedUploadedAt == null;
+
+/// Whether the photo library cannot give the full copy here, so that the
+/// thumbnail may stand in. Not for one on its way, nor for one outside a
+/// limited selection, whose page offers the way back to it.
+bool _libraryCannotGive(UnavailableData native) => switch (native.kind) {
+  UnavailableKind.fromOtherDevice ||
+  UnavailableKind.notFound ||
+  UnavailableKind.keptAsThumbnail => true,
+  UnavailableKind.accessDenied => !native.limitedAccess,
+  UnavailableKind.unauthenticated ||
+  UnavailableKind.networkError ||
+  UnavailableKind.signInRequired ||
+  UnavailableKind.volumeOffline ||
+  UnavailableKind.stillFetching => false,
+};
+
 /// The full verdict for one tile: what to draw and how it was reached.
 class TileResolution {
   const TileResolution({
@@ -44,6 +72,7 @@ class TileResolution {
     this.videoPosterMissing = false,
     this.documentRenderable = false,
     this.storeFallbackUsed = false,
+    this.libraryThumbnail = false,
     this.nativeFailure,
   });
 
@@ -59,6 +88,10 @@ class TileResolution {
   /// Whether the store was consulted at all, including the case where the
   /// fallback was attempted and there was no store on this device to answer.
   final bool storeFallbackUsed;
+
+  /// The store's thumbnail of a photo library item it holds no more of
+  /// ([isLibraryThumbnailOnly]).
+  final bool libraryThumbnail;
 
   /// The native source's failure, kept even when the store covered for it,
   /// because the orphan flag is about the origin.
@@ -129,7 +162,8 @@ class MediaTileResolver {
     }
     final nativeFailure = native.kind;
     // [thumbnail] keeps saying what was asked.
-    final storeThumb = storeAsksThumbnail(item, thumbnail: thumbnail);
+    var storeThumb = storeAsksThumbnail(item, thumbnail: thumbnail);
+    final thumbnailOnly = isLibraryThumbnailOnly(item);
     final kept = await _kept?.call(item, thumbnail: storeThumb);
     if (kept != null) {
       return TileResolution(
@@ -146,9 +180,15 @@ class MediaTileResolver {
       // the linking device's own verdict that the bytes are gone.
       if (nativeFailure == UnavailableKind.fromOtherDevice &&
           item.contentHash != null) {
-        return _probe(item, native, thumbnail: storeThumb);
+        final probed = await _probe(item, native, thumbnail: storeThumb);
+        if (!thumbnailOnly || probed.data is! UnavailableData) return probed;
       }
-      return TileResolution(data: native, nativeFailure: nativeFailure);
+      if (!thumbnailOnly || !_libraryCannotGive(native)) {
+        return TileResolution(data: native, nativeFailure: nativeFailure);
+      }
+      // The full copy is nowhere this device can read it: its thumbnail
+      // stands in (issue #5815).
+      storeThumb = true;
     }
     try {
       final remote = await _remote();
@@ -170,6 +210,7 @@ class MediaTileResolver {
           // store knows which it handed back, and isPoster is how it says so.
           documentRenderable: thumbnail && _isPoster(served),
           storeFallbackUsed: true,
+          libraryThumbnail: thumbnailOnly,
           nativeFailure: nativeFailure,
         );
       }

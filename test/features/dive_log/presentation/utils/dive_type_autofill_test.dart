@@ -85,6 +85,22 @@ void main() {
       );
     });
 
+    test(
+      'never matches two names whose slugs keep no word of them (#6232)',
+      () {
+        List<String> ids(String site, String dive) => diveTypeIdsForSiteTypes(
+          siteTypes: [siteType('_1a2b3c4d', site, builtIn: false)],
+          diveTypes: [diveType('own', dive, builtIn: false)],
+        );
+        expect(ids('サンゴ 礁', 'ボート 釣り'), isEmpty);
+        expect(ids('サンゴ 2', '講習 2'), isEmpty);
+        // The same name on both sides is the same type.
+        expect(ids('ボート 釣り', 'ボート 釣り'), ['own']);
+        // A Latin word beside another script still counts.
+        expect(ids('Wreck(沈船)', 'Wreck'), ['own']);
+      },
+    );
+
     test('returns nothing when no site type has a matching dive type', () {
       expect(
         diveTypeIdsForSiteTypes(

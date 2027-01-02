@@ -96,6 +96,11 @@ class PreDiveChecklistTemplateItems extends Table {
   /// Required items must end Done or Flagged (never Skipped).
   BoolColumn get isRequired => boolean().withDefault(const Constant(false))();
 
+  /// Whether a required step may be done without its reading. Read only on
+  /// required value and cellLinearity items. Issue #6271.
+  BoolColumn get valueOptional =>
+      boolean().withDefault(const Constant(false))();
+
   /// Remembered equipment for an 'equipment'-typed item. Chosen at session
   /// start (not in the template editor, mirroring the equipmentSet flow)
   /// and persisted here so later sessions pre-fill the same device. Issue
@@ -223,6 +228,11 @@ class PreDiveSessionItems extends Table {
   RealColumn get valueMin => real().nullable()();
   RealColumn get valueMax => real().nullable()();
   BoolColumn get isRequired => boolean().withDefault(const Constant(false))();
+
+  /// Whether a required step may be done without its reading. Read only on
+  /// required value and cellLinearity items. Issue #6271.
+  BoolColumn get valueOptional =>
+      boolean().withDefault(const Constant(false))();
 
   /// 'pending' | 'done' | 'skipped' | 'flagged' (PreDiveItemState.name).
   TextColumn get state => text().withDefault(const Constant('pending'))();

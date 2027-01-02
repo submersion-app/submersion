@@ -12,30 +12,91 @@ import 'package:markdown/markdown.dart' as md;
 /// Single line breaks are kept inside paragraph text, so every renderer
 /// draws them as breaks, as GitHub comments do. Strict CommonMark would
 /// join them and collapse every multi-line note written so far.
-List<md.Node> parseNotesMarkdown(String source) {
+///
+/// With [keepBlankLines] the blank lines above a block come out as a node of
+/// their own in front of it ([notesBlankLinesOf]), for a renderer that shows
+/// them as the diver typed them (issue #6319).
+List<md.Node> parseNotesMarkdown(String source, {bool keepBlankLines = false}) {
   final normalized = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-  return _document().parse(normalized);
+  return _document(keepBlankLines: keepBlankLines).parse(normalized);
+}
+
+const _blankLinesTag = 'blank-lines';
+
+/// How many blank lines [node] stands for, or null for any other node. Only
+/// a parse that keeps blank lines has such nodes.
+int? notesBlankLinesOf(md.Node node) =>
+    node is md.Element && node.tag == _blankLinesTag
+    ? int.tryParse(node.attributes['count'] ?? '')
+    : null;
+
+/// Reports the blank lines above a block just before the block is parsed.
+/// It looks back rather than counting as the parser passes them, because a
+/// list takes the blank lines after it with it.
+class _BlankLinesSyntax extends md.BlockSyntax {
+  /// The line last reported above. Another syntax may turn that line down
+  /// too (a link reference that is none), and the parser then offers it to
+  /// every syntax afresh; reporting it again would never end.
+  md.Line? _reported;
+
+  @override
+  RegExp get pattern => RegExp('');
+
+  /// A list's own spacing is its renderer's.
+  @override
+  bool canParse(md.BlockParser parser) =>
+      parser.parentSyntax is! md.ListSyntax &&
+      !parser.current.isBlankLine &&
+      !identical(parser.current, _reported) &&
+      _blankLinesAbove(parser) > 0;
+
+  @override
+  bool canEndBlock(md.BlockParser parser) => false;
+
+  /// Consumes nothing, so the block itself is parsed next.
+  @override
+  md.Node? parse(md.BlockParser parser) {
+    _reported = parser.current;
+    return md.Element.empty(_blankLinesTag)
+      ..attributes['count'] = '${_blankLinesAbove(parser)}';
+  }
+
+  int _blankLinesAbove(md.BlockParser parser) {
+    var count = 0;
+    var steps = 0;
+    while (!identical(parser.current, parser.lines.first)) {
+      parser.retreat();
+      steps++;
+      if (!parser.current.isBlankLine) break;
+      count++;
+    }
+    for (var i = 0; i < steps; i++) {
+      parser.advance();
+    }
+    return count;
+  }
 }
 
 /// A fresh document per parse: the document collects link reference
 /// definitions as it parses, so sharing one would leak references between
 /// notes.
-md.Document _document() => md.Document(
+md.Document _document({bool keepBlankLines = false}) => md.Document(
   encodeHtml: false,
   withDefaultBlockSyntaxes: false,
   withDefaultInlineSyntaxes: false,
   extensionSet: md.ExtensionSet.none,
-  blockSyntaxes: const [
-    md.EmptyBlockSyntax(),
-    md.FencedCodeBlockSyntax(),
-    md.HeaderSyntax(),
-    md.BlockquoteSyntax(),
-    md.HorizontalRuleSyntax(),
-    md.TableSyntax(),
-    md.UnorderedListWithCheckboxSyntax(),
-    md.OrderedListWithCheckboxSyntax(),
-    md.LinkReferenceDefinitionSyntax(),
-    md.ParagraphSyntax(),
+  blockSyntaxes: [
+    if (keepBlankLines) _BlankLinesSyntax(),
+    const md.EmptyBlockSyntax(),
+    const md.FencedCodeBlockSyntax(),
+    const md.HeaderSyntax(),
+    const md.BlockquoteSyntax(),
+    const md.HorizontalRuleSyntax(),
+    const md.TableSyntax(),
+    const md.UnorderedListWithCheckboxSyntax(),
+    const md.OrderedListWithCheckboxSyntax(),
+    const md.LinkReferenceDefinitionSyntax(),
+    const md.ParagraphSyntax(),
   ],
   inlineSyntaxes: [
     md.EscapeSyntax(),
