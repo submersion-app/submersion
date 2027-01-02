@@ -186,6 +186,20 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('conflict kinds use localized labels', (tester) async {
+    await pumpHarness(tester, moveService: _AllConflictMoveService(db));
+    await tester.tap(find.text('Target diver'));
+    await tester.pumpAndSettle();
+    for (final label in ['Dive site', 'Trip', 'Buddy', 'Tag']) {
+      expect(find.text(label), findsAtLeastNWidgets(1));
+    }
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -500));
+    await tester.pump();
+    expect(find.text('Dive type'), findsOneWidget);
+    expect(find.text('Equipment'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+  });
 }
 
 class _FailingMoveService extends DiveMoveService {
@@ -213,6 +227,48 @@ class _FailingMoveService extends DiveMoveService {
     required DiveMoveAssessment assessment,
     required Map<String, DiveMoveResolution> resolutions,
   }) async => throw StateError('simulated move failure');
+}
+
+class _AllConflictMoveService extends _FailingMoveService {
+  _AllConflictMoveService(super.db);
+
+  @override
+  Future<DiveMoveAssessment> assess({
+    required List<String> diveIds,
+    required String toDiverId,
+  }) async => DiveMoveAssessment(
+    diveIds: diveIds,
+    fromDiverId: 'from',
+    toDiverId: toDiverId,
+    conflicts: const [
+      DiveMoveConflict(
+        kind: DiveMoveConflictKind.site,
+        id: 'site',
+        name: 'Site',
+      ),
+      DiveMoveConflict(
+        kind: DiveMoveConflictKind.trip,
+        id: 'trip',
+        name: 'Trip',
+      ),
+      DiveMoveConflict(
+        kind: DiveMoveConflictKind.buddy,
+        id: 'buddy',
+        name: 'Buddy',
+      ),
+      DiveMoveConflict(kind: DiveMoveConflictKind.tag, id: 'tag', name: 'Tag'),
+      DiveMoveConflict(
+        kind: DiveMoveConflictKind.diveType,
+        id: 'type',
+        name: 'Type',
+      ),
+      DiveMoveConflict(
+        kind: DiveMoveConflictKind.equipment,
+        id: 'gear',
+        name: 'Gear',
+      ),
+    ],
+  );
 }
 
 class _Harness extends ConsumerStatefulWidget {

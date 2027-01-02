@@ -621,4 +621,155 @@ void main() {
       );
     },
   );
+
+  test(
+    'keeping links shared by another dive clones sites trips buddies and types',
+    () async {
+      await (db.into(db.dives)).insert(
+        DivesCompanion.insert(
+          id: 'other-dive',
+          diverId: const Value('from'),
+          diveDateTime: now + 1000,
+          diveNumber: const Value(2),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await db.batch((batch) {
+        batch.insert(
+          db.diveSites,
+          DiveSitesCompanion.insert(
+            id: 'shared-site',
+            diverId: const Value('from'),
+            name: 'Shared site',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.trips,
+          TripsCompanion.insert(
+            id: 'shared-trip',
+            diverId: const Value('from'),
+            name: 'Shared trip',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.buddies,
+          BuddiesCompanion.insert(
+            id: 'shared-buddy',
+            diverId: const Value('from'),
+            name: 'Shared buddy',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveTypes,
+          DiveTypesCompanion.insert(
+            id: 'shared-type',
+            diverId: const Value('from'),
+            name: 'Shared type',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveBuddies,
+          DiveBuddiesCompanion.insert(
+            id: 'shared-buddy-moved',
+            diveId: 'dive',
+            buddyId: 'shared-buddy',
+            role: const Value('diveLeader'),
+            createdAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveBuddies,
+          DiveBuddiesCompanion.insert(
+            id: 'shared-buddy-outside',
+            diveId: 'other-dive',
+            buddyId: 'shared-buddy',
+            role: const Value('buddy'),
+            createdAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveDiveTypes,
+          DiveDiveTypesCompanion.insert(
+            id: 'shared-type-moved',
+            diveId: 'dive',
+            diveTypeId: 'shared-type',
+            createdAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveDiveTypes,
+          DiveDiveTypesCompanion.insert(
+            id: 'shared-type-outside',
+            diveId: 'other-dive',
+            diveTypeId: 'shared-type',
+            createdAt: now,
+          ),
+        );
+      });
+      await (db.update(db.dives)..where((d) => d.id.equals('dive'))).write(
+        const DivesCompanion(
+          siteId: Value('shared-site'),
+          tripId: Value('shared-trip'),
+        ),
+      );
+      await (db.update(
+        db.dives,
+      )..where((d) => d.id.equals('other-dive'))).write(
+        const DivesCompanion(
+          siteId: Value('shared-site'),
+          tripId: Value('shared-trip'),
+        ),
+      );
+      final assessment = await service.assess(
+        diveIds: const ['dive'],
+        toDiverId: 'to',
+      );
+      await service.move(
+        assessment: assessment,
+        resolutions: {
+          for (final c in assessment.conflicts) c.key: DiveMoveResolution.keep,
+        },
+      );
+      final moved = await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals('dive'))).getSingle();
+      final outside = await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals('other-dive'))).getSingle();
+      expect(moved.siteId, isNot('shared-site'));
+      expect(moved.tripId, isNot('shared-trip'));
+      expect(outside.siteId, 'shared-site');
+      expect(outside.tripId, 'shared-trip');
+      final movedBuddy = await (db.select(
+        db.diveBuddies,
+      )..where((l) => l.diveId.equals('dive'))).getSingle();
+      expect(movedBuddy.role, 'diveLeader');
+      expect(movedBuddy.buddyId, isNot('shared-buddy'));
+      expect(
+        (await (db.select(
+          db.diveBuddies,
+        )..where((l) => l.diveId.equals('other-dive'))).getSingle()).buddyId,
+        'shared-buddy',
+      );
+      final movedType = await (db.select(
+        db.diveDiveTypes,
+      )..where((l) => l.diveId.equals('dive'))).getSingle();
+      expect(movedType.diveTypeId, isNot('shared-type'));
+      expect(
+        (await (db.select(
+          db.diveDiveTypes,
+        )..where((l) => l.diveId.equals('other-dive'))).getSingle()).diveTypeId,
+        'shared-type',
+      );
+    },
+  );
 }
