@@ -8,12 +8,14 @@ PlanIssue _issue(
   PlanIssueSeverity severity, {
   int? at,
   double? value,
+  bool isBailout = false,
 }) => PlanIssue(
   type: type,
   severity: severity,
   message: '$type',
   atRuntime: at,
   value: value,
+  isBailout: isBailout,
 );
 
 void main() {
@@ -98,5 +100,18 @@ void main() {
     expect(markers[1].keys, {
       (PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, 200),
     });
+  });
+
+  test('bailout ICD findings do not mark the nominal profile', () {
+    final markers = planIssueMarkers([
+      _issue(
+        PlanIssueType.icdRuleOfFifths,
+        PlanIssueSeverity.warning,
+        at: 100,
+        isBailout: true,
+      ),
+    ]);
+
+    expect(markers, isEmpty);
   });
 }

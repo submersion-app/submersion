@@ -218,6 +218,9 @@ class PlanIssue extends Equatable {
 
   /// The helium percentage decrease across an ICD switch.
   final double? icdHeliumDecreasePercent;
+
+  /// Whether this advisory describes the separate worst-case bailout schedule.
+  final bool isBailout;
   final double? value;
   final double? threshold;
 
@@ -236,6 +239,7 @@ class PlanIssue extends Equatable {
     this.gasMix,
     this.fromGasMix,
     this.icdHeliumDecreasePercent,
+    this.isBailout = false,
     this.value,
     this.threshold,
     this.people = const [],
@@ -253,6 +257,7 @@ class PlanIssue extends Equatable {
     gasMix,
     fromGasMix,
     icdHeliumDecreasePercent,
+    isBailout,
     value,
     threshold,
     people,

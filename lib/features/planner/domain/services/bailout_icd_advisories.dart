@@ -87,6 +87,7 @@ List<PlanIssue> bailoutIcdRuleOfFifthsAdvisories({
           gasMix: to,
           fromGasMix: from,
           icdHeliumDecreasePercent: result.heDecreasePercent,
+          isBailout: true,
           value: result.n2IncreasePercent,
           threshold: result.maxAllowedN2IncreasePercent,
         ),
@@ -118,6 +119,13 @@ GasMix _breathedGasFromRow(PlanScheduleRow row) =>
     gasMixFromInertFractions(fN2: 1 - row.gasFO2 - row.gasFHe, fHe: row.gasFHe);
 
 GasMix _inspiredLoopGas(PlanScheduleRow row, double ambient) {
+  // An authored OC leg can be the last row before failure on a mixed-mode
+  // plan. Its recorded ppO2 is ambient × gas O2; do not reinterpret that row
+  // as a CCR loop just because the plan also carries a loop schedule.
+  final openCircuitPpO2 = ambient * row.gasFO2;
+  if ((row.ppO2 - openCircuitPpO2).abs() < 1e-9) {
+    return _breathedGasFromRow(row);
+  }
   if (row.ppO2 <= 0) return _breathedGasFromRow(row);
   final alveolar = (ambient - waterVaporPressure).clamp(0.0, double.infinity);
   if (alveolar <= 0) return _breathedGasFromRow(row);

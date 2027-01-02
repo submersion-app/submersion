@@ -77,6 +77,21 @@ void main() {
     expect(issues.single.message, contains('40/54 → 50/0 at 21.0 m'));
     expect(issues.single.message, contains('runtime 60s'));
     expect(issues.single.atDepth, 21);
+    expect(issues.single.isBailout, isTrue);
+  });
+
+  test('keeps a final authored OC row as the source gas', () {
+    final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: .31);
+    final bailout = _row(runtime: 120, depth: 21, o2: .50, he: 0);
+
+    final issues = bailoutIcdRuleOfFifthsAdvisories(
+      loopRows: [loop],
+      bailoutRows: [bailout],
+      environment: DiveEnvironment.standard,
+    );
+
+    expect(issues.single.fromGasMix?.o2, closeTo(10, 1e-9));
+    expect(issues.single.fromGasMix?.he, closeTo(80, 1e-9));
   });
 
   test('checks later bailout gas switches as open-circuit transitions', () {

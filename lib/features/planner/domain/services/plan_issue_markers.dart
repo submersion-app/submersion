@@ -25,9 +25,10 @@ class PlanIssueMarker {
 /// none and stays in the list only. In dive order.
 List<PlanIssueMarker> planIssueMarkers(List<PlanIssue> issues) {
   final byRuntime = <int, List<GroupedPlanIssue>>{};
-  for (final group in groupPlanIssues(issues)) {
+  final visibleIssues = issues.where((issue) => !issue.isBailout).toList();
+  for (final group in groupPlanIssues(visibleIssues)) {
     final starts = [
-      for (final issue in issues)
+      for (final issue in visibleIssues)
         if (planIssueKey(issue) == group.key && issue.atRuntime != null)
           issue.atRuntime!,
     ];

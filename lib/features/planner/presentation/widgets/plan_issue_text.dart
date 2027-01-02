@@ -162,7 +162,7 @@ String planIssueText(
       final severity = (issue.value ?? 0) > (issue.threshold ?? 0)
           ? l10n.plannerCanvas_issue_icdViolation
           : l10n.plannerCanvas_issue_icdCaution;
-      return l10n.plannerCanvas_issue_icdRuleOfFifths(
+      final message = l10n.plannerCanvas_issue_icdRuleOfFifths(
         severity,
         from,
         to,
@@ -171,6 +171,9 @@ String planIssueText(
         '+${(issue.value ?? 0).toStringAsFixed(1)}%',
         '−${(issue.icdHeliumDecreasePercent ?? 0).toStringAsFixed(1)}%',
       );
+      return issue.isBailout
+          ? '${l10n.plannerCanvas_bailout_title}: $message'
+          : message;
     case PlanIssueType.setpointStageUnreachable:
       final setpoint = issue.value ?? 0;
       final bound = issue.threshold ?? 0;
