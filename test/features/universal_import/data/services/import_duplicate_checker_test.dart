@@ -10,8 +10,10 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/import_wizard/domain/models/entity_match_result.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/universal_import/data/csv/extractors/gear_extractor.dart';
@@ -600,6 +602,180 @@ void main() {
       );
 
       expect(result.duplicates[ImportEntityType.diveTypes], {0});
+    });
+  });
+
+  group('Dive types under a translated built-in name (#6232)', () {
+    DiveTypeEntity type(String id, String name, {bool isBuiltIn = true}) =>
+        DiveTypeEntity(
+          id: id,
+          name: name,
+          isBuiltIn: isBuiltIn,
+          createdAt: now,
+          updatedAt: now,
+        );
+
+    EntityMatchResult? match(
+      Map<String, dynamic> incoming,
+      List<DiveTypeEntity> existing,
+    ) => checkWith(
+      payload: ImportPayload(
+        entities: {
+          ImportEntityType.diveTypes: [incoming],
+        },
+      ),
+      diveTypes: existing,
+    ).entityMatches[ImportEntityType.diveTypes]?[0];
+
+    test('match the built-in type, in any app language', () {
+      final builtIns = [type('night', 'Night'), type('wreck', 'Wreck')];
+      for (final (name, id) in [
+        ('Nachttauchen', 'night'),
+        ('wracktauchen', 'wreck'),
+        ('\u00c9pave', 'wreck'),
+      ]) {
+        expect(
+          match({'name': name, 'id': 'from_file'}, builtIns)?.existingId,
+          id,
+          reason: name,
+        );
+      }
+    });
+
+    test('match the diver\'s own type of that name first', () {
+      final result = match(
+        {'name': 'Nachttauchen', 'id': 'nachttauchen'},
+        [
+          type('night', 'Night'),
+          type('nachttauchen', 'Nachttauchen', isBuiltIn: false),
+        ],
+      );
+      expect(result?.existingId, 'nachttauchen');
+    });
+
+    test('do not match the diver\'s own row on a built-in id', () {
+      final result = match(
+        {'name': 'Nachttauchen', 'id': 'nachttauchen'},
+        [type('night', 'Mondschein', isBuiltIn: false)],
+      );
+      expect(result, isNull);
+    });
+
+    test('match under a script that leaves no slug', () {
+      const name = '\u30ca\u30a4\u30c8';
+      const incoming = {'name': name, 'id': name};
+      expect(match(incoming, [type('night', 'Night')])?.existingId, 'night');
+      expect(
+        match(incoming, [type('night', 'Mondschein', isBuiltIn: false)]),
+        isNull,
+      );
+    });
+
+    test('stay new when a currency rule of the file counts the type', () {
+      ImportDuplicateResult check(String counted) => checkWith(
+        payload: ImportPayload(
+          entities: const {
+            ImportEntityType.diveTypes: [
+              {'name': 'Nachttauchen', 'id': 'nachttauchen'},
+            ],
+          },
+          metadata: {
+            ImportPayload.currencyRulesKey: [
+              {'id': 'r1', 'countedDiveTypeIds': counted},
+            ],
+          },
+        ),
+        diveTypes: [type('night', 'Night')],
+      );
+      expect(
+        check('["nachttauchen"]').duplicates[ImportEntityType.diveTypes],
+        anyOf(isNull, isEmpty),
+      );
+      expect(check('["wreck"]').duplicates[ImportEntityType.diveTypes], {0});
+    });
+
+    group('with a name in two scripts', () {
+      Map<String, dynamic> named(String name) => {
+        'name': name,
+        'id': diveTypeNameKey(name),
+      };
+
+      test('match the built-in type the Latin part names', () {
+        final builtIns = [type('night', 'Night'), type('boat', 'Boat')];
+        expect(match(named('Night(ナイト)'), builtIns)?.existingId, 'night');
+        expect(match(named('Boat/ボート'), builtIns)?.existingId, 'boat');
+      });
+
+      test('match a type imported under its slug and renamed since', () {
+        final result = match(named('Курс AOWD'), [
+          type('_aowd', 'AOWD course', isBuiltIn: false),
+        ]);
+        expect(result?.existingId, '_aowd');
+      });
+
+      test('do not match another type that only shares the slug', () {
+        expect(
+          match(named('Курс 2'), [type('_2', 'Тест 2', isBuiltIn: false)]),
+          isNull,
+        );
+      });
+
+      test('do not match by a slug two types of the file share', () {
+        final result = checkWith(
+          payload: ImportPayload(
+            entities: {
+              ImportEntityType.diveTypes: [named('Курс 2'), named('Тест 2')],
+            },
+          ),
+          diveTypes: [type('_2', 'Second', isBuiltIn: false)],
+        );
+        expect(result.entityMatches[ImportEntityType.diveTypes], isNull);
+      });
+    });
+
+    test('match whichever way the letters and marks are written', () {
+      for (final (apart, joined) in [
+        ('Ночнои\u0306', 'Ночно\u0439'),
+        ('E\u0301preuve', '\u00C9preuve'),
+        ('\u110B\u1163\u1100\u1161\u11AB', '\uC57C\uAC04'),
+      ]) {
+        final own = [type('own', joined, isBuiltIn: false)];
+        expect(
+          match({'name': apart, 'id': 'from_file'}, own)?.existingId,
+          'own',
+          reason: joined,
+        );
+      }
+    });
+
+    group('that is also an English word', () {
+      final builtIns = [type('technical', 'Technical'), type('night', 'Night')];
+      Set<int>? duplicates(List<String> names) => checkWith(
+        payload: ImportPayload(
+          entities: {
+            ImportEntityType.diveTypes: [
+              for (final name in names) {'name': name, 'id': 'x_$name'},
+            ],
+          },
+        ),
+        diveTypes: builtIns,
+      ).duplicates[ImportEntityType.diveTypes];
+
+      test('stay new in a file that names nothing else in French', () {
+        expect(duplicates(['Technique', 'Night', 'Altitude']), {1});
+      });
+
+      test('match in a file with another French name', () {
+        expect(duplicates(['Technique', 'Nuit']), {0, 1});
+      });
+    });
+
+    test('stay new when the name only resembles a translation', () {
+      final result = match(
+        {'name': 'Nachttauchgang', 'id': 'nachttauchgang'},
+        [type('night', 'Night')],
+      );
+      expect(result, isNull);
     });
   });
 

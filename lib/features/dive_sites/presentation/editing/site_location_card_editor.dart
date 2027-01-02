@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
@@ -7,6 +9,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_suggestions.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_coordinate_rows.dart';
@@ -157,6 +160,24 @@ class _SiteLocationCardEditorState
   void _moved(GeoPoint point) =>
       scheduleAltitudeAfterMove(_session, _elevation);
 
+  void _checkWater(GeoPoint point, PlaceLookup lookup) {
+    final service = ref.read(locationServiceProvider);
+    final languageCode = ref.read(placeNameLanguageProvider);
+    unawaited(
+      checkWaterAt(
+        _session,
+        point,
+        lookup,
+        (lookup, point) => service.confirmWater(
+          lookup,
+          point.latitude,
+          point.longitude,
+          languageCode: languageCode,
+        ),
+      ),
+    );
+  }
+
   void _snack(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -200,6 +221,7 @@ class _SiteLocationCardEditorState
       final point = GeoPoint(result.latitude, result.longitude);
       moveSiteTo(_session, point, place: result.place);
       scheduleAltitudeAfterMove(_session, _elevation);
+      _checkWater(point, result.place);
       _snack(
         result.place.networkFailed
             ? l10n.diveSites_edit_snackbar_lookupFailed
@@ -222,12 +244,10 @@ class _SiteLocationCardEditorState
       current == null ? null : LatLng(current.latitude, current.longitude),
     );
     if (result == null || !mounted || _session.isDisposed) return;
-    moveSiteTo(
-      _session,
-      GeoPoint(result.latitude, result.longitude),
-      place: result.place,
-    );
+    final point = GeoPoint(result.latitude, result.longitude);
+    moveSiteTo(_session, point, place: result.place);
     scheduleAltitudeAfterMove(_session, _elevation);
+    _checkWater(point, result.place);
     _snack(
       result.place.networkFailed
           ? l10n.diveSites_edit_snackbar_lookupFailed
@@ -261,6 +281,7 @@ class _SiteLocationCardEditorState
         return _snack(l10n.diveSites_edit_snackbar_lookupNothingFound);
       }
       final filled = applyPlaceLookup(_session, lookup, overwrite: false);
+      _checkWater(point, lookup);
       final differing = differingPlaceValues(
         sittingPlaceNames(_session),
         lookup,

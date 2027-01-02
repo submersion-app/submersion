@@ -266,6 +266,16 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => DiveField.gradientFactorLow.localizedDisplayName(l),
     FieldKind.percent,
   ),
+  // The bailout's own gradient factors; null = the diver's Settings default
+  // (issue #5924).
+  'bailoutGfHigh': ConflictField(
+    (l) => l.divePlanner_label_bailoutGfHigh,
+    FieldKind.percent,
+  ),
+  'bailoutGfLow': ConflictField(
+    (l) => l.divePlanner_label_bailoutGfLow,
+    FieldKind.percent,
+  ),
   'headingDeg': ConflictField(
     (l) => l.settings_conflict_field_headingDeg,
     FieldKind.number,
@@ -672,6 +682,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'valueNumber': ConflictField(
     (l) => l.settings_conflict_field_valueNumber,
     FieldKind.number,
+  ),
+  // The switch's own words, so the conflict names what the diver set.
+  'valueOptional': ConflictField(
+    (l) => l.preDive_item_valueOptional,
+    FieldKind.boolean,
   ),
   'valueUnit': ConflictField(
     (l) => l.settings_conflict_field_valueUnit,

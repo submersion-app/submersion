@@ -122,6 +122,37 @@ void main() {
       expect(out.single.params['score'], closeTo(1.0, 1e-9));
     });
 
+    test(
+      'a profile match is reported once, in place of the time based one',
+      () {
+        for (final minutes in [5, 70]) {
+          final out = det.detect(
+            makeContext(
+              dive: makeTestDive(id: 'dB', entry: entry, maxDepth: 30),
+              neighbors: [
+                QualityNeighbor(
+                  id: 'dA',
+                  entryTime: entry.add(Duration(minutes: minutes)),
+                  maxDepth: 30,
+                  durationSeconds: 2400,
+                ),
+              ],
+              profileMatch: QualityProfileMatch(
+                diveId: 'dA',
+                clockOffsetSeconds: -minutes * 60,
+                meanDepthDifference: 0.2,
+                score: 0.9,
+              ),
+            ),
+          );
+          expect(out, hasLength(1));
+          expect(out.single.severity, QualitySeverity.critical);
+          expect(out.single.params['profileMatch'], isTrue);
+          expect(out.single.params['clockDiffSeconds'], minutes * 60);
+        }
+      },
+    );
+
     test('records that the pair came from one physical computer', () {
       // A re-download from the same computer cannot be consolidated (the
       // builder rejects it on serial), so the finding has to say so and the

@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/universal_import/data/services/import_duplicate_checker.dart';
+import 'package:submersion/features/universal_import/data/services/import_guide_role_keeper.dart';
 
 const _log = LoggerService('ImportConsolidationService');
 
@@ -81,6 +82,10 @@ class ConsolidationSummary {
 /// of a computer that could not be added, counted in
 /// [ConsolidationSummary.keptStandalone]. A throw is handled like a failed
 /// fold.
+///
+/// [guideRoles], when given, keeps a person stored as Dive Guide on the match
+/// from also becoming its Divemaster (issue #6231), for the dives it
+/// [ImportGuideRoleKeeper.appliesTo].
 Future<ConsolidationSummary> performConsolidations({
   required Set<int> indices,
   required Map<int, String> diveIdByIndex,
@@ -89,6 +94,7 @@ Future<ConsolidationSummary> performConsolidations({
   required DiveRepository diveRepository,
   Future<MatchAttachment> Function(int index, String targetDiveId)?
   attachMissingComputers,
+  ImportGuideRoleKeeper? guideRoles,
 }) async {
   var consolidated = 0;
   var failed = 0;
@@ -123,6 +129,9 @@ Future<ConsolidationSummary> performConsolidations({
         keptStandalone++;
         continue;
       }
+      final keptRoles = guideRoles != null && guideRoles.appliesTo(index)
+          ? await _rolesToKeep(guideRoles, matchResult.diveId, newDiveId)
+          : null;
       await consolidationService.apply(
         targetDiveId: matchResult.diveId,
         secondaryDiveIds: [newDiveId],
@@ -131,6 +140,9 @@ Future<ConsolidationSummary> performConsolidations({
       // The fold tombstoned the standalone dive.
       removedDiveIds.add(newDiveId);
       consolidatedIntoDiveIds.add(matchResult.diveId);
+      if (keptRoles != null && keptRoles.isNotEmpty) {
+        await _restoreRoles(guideRoles!, matchResult.diveId, keptRoles);
+      }
     } on UnreadableSeriesException catch (e) {
       // The refusal is about the pre-existing match's stored series, not
       // about the dive just imported. That dive is good data and this is
@@ -175,4 +187,45 @@ Future<ConsolidationSummary> performConsolidations({
     removedDiveIds: removedDiveIds,
     consolidatedIntoDiveIds: consolidatedIntoDiveIds,
   );
+}
+
+/// The roles to put back after the fold, or null when they cannot be read.
+/// The handling of a failed fold deletes the imported dive, and a role too
+/// many is no reason for that.
+Future<Map<String, List<String>>?> _rolesToKeep(
+  ImportGuideRoleKeeper keeper,
+  String targetDiveId,
+  String importedDiveId,
+) async {
+  try {
+    return await keeper.rolesToKeep(
+      targetDiveId: targetDiveId,
+      importedDiveId: importedDiveId,
+    );
+  } catch (e, st) {
+    _log.error(
+      'Could not read the stored dive guide roles on $targetDiveId',
+      error: e,
+      stackTrace: st,
+    );
+    return null;
+  }
+}
+
+/// The fold is done by now, so a failure here is logged and must not reach
+/// the handling of a failed fold, which would count the dive as lost.
+Future<void> _restoreRoles(
+  ImportGuideRoleKeeper keeper,
+  String diveId,
+  Map<String, List<String>> roles,
+) async {
+  try {
+    await keeper.restore(diveId, roles);
+  } catch (e, st) {
+    _log.error(
+      'Could not keep the stored dive guide roles on $diveId',
+      error: e,
+      stackTrace: st,
+    );
+  }
 }

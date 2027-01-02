@@ -21,7 +21,8 @@ final _firstBackfillDay = DateTime(1950);
 /// "Save dives to Apple Health" and its backfill (issue #2931), in the Apple
 /// Health card. Turning it on asks Health for permission to save workouts
 /// and binds it to the current diver from today; "Also save earlier dives"
-/// moves that start back and saves what it now covers, with progress.
+/// moves that start back and saves what it now covers, with progress. While
+/// saving is on without permission for active energy, a tile asks for that.
 class AppleHealthExportTiles extends ConsumerWidget {
   const AppleHealthExportTiles({super.key, required this.boundDiverLine});
 
@@ -38,6 +39,8 @@ class AppleHealthExportTiles extends ConsumerWidget {
     final since = settings.exportSince;
     final on = settings.exportDiverId != null && since != null;
     final units = ref.watch(unitFormatterProvider);
+    final needsEnergy =
+        on && ref.watch(healthExportEnergyAllowedProvider).value == false;
 
     return Column(
       children: [
@@ -60,6 +63,13 @@ class AppleHealthExportTiles extends ConsumerWidget {
           ),
           onChanged: (value) => _toggle(context, ref, value),
         ),
+        if (needsEnergy)
+          ListTile(
+            leading: const Icon(Icons.local_fire_department_outlined),
+            title: Text(l10n.settings_appleHealth_energy_title),
+            subtitle: Text(l10n.settings_appleHealth_energy_subtitle),
+            onTap: () => _allowEnergy(context, ref),
+          ),
         if (on)
           ListTile(
             leading: const Icon(Icons.history),
@@ -105,6 +115,26 @@ class AppleHealthExportTiles extends ConsumerWidget {
       since: DateTime.utc(now.year, now.month, now.day),
     );
     unawaited(scheduler.poke());
+  }
+
+  /// Asks Health for active energy, then saves the dives waiting for it.
+  /// Health only shows its sheet for what it has not asked before, so a diver
+  /// who refused is sent to where it can be changed.
+  Future<void> _allowEnergy(BuildContext context, WidgetRef ref) async {
+    final service = ref.read(healthExportServiceProvider);
+    if (service == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final denied = context.l10n.settings_appleHealth_energy_denied;
+    final container = ProviderScope.containerOf(context);
+    final scheduler = ref.read(healthExportSchedulerProvider);
+    await service.requestAuthorization();
+    final allowed = await service.canSaveEnergy();
+    container.invalidate(healthExportEnergyAllowedProvider);
+    if (allowed) {
+      unawaited(scheduler.poke());
+    } else {
+      messenger.showSnackBar(SnackBar(content: Text(denied)));
+    }
   }
 
   Future<void> _backfill(

@@ -94,8 +94,9 @@ class _ValueEntryDialogState extends State<ValueEntryDialog> {
 
   /// A required reading must be a reading: saved blank, it used to tick the
   /// step with nothing recorded. A diver who cannot take it flags the step.
+  /// A step whose template makes the value optional may stay blank (#6271).
   String? _validate(String? text) {
-    if (widget.item.isRequired && readNumber(text ?? '') is NumberBlank) {
+    if (widget.item.requiresValue && readNumber(text ?? '') is NumberBlank) {
       return context.l10n.preDive_runner_valueRequired;
     }
     return numberValidator(context)(text);
@@ -146,6 +147,9 @@ class _ValueEntryDialogState extends State<ValueEntryDialog> {
                     ? l10n.preDive_runner_enterO2Value
                     : l10n.preDive_runner_enterValue,
                 suffixText: widget.item.valueUnit,
+                helperText: widget.item.requiresValue
+                    ? null
+                    : l10n.preDive_runner_valueOptional,
               ),
             ),
           ),

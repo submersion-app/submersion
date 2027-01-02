@@ -21,6 +21,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_field.d
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/trips/domain/constants/trip_field.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/compact_optional_stats_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/constants/entity_field.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
@@ -811,7 +812,6 @@ class _SlotCardConfigSection extends ConsumerWidget {
     final config = ref.watch(_provider);
     final notifier = ref.read(_provider.notifier);
     final theme = Theme.of(context);
-    const allFields = DiveField.values;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -825,32 +825,16 @@ class _SlotCardConfigSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: ListView(
-                  children: config.slots.map((slot) {
-                    return ViewOnlyLock(
-                      child: ListTile(
-                        title: LabelWithControl(
-                          label: Text(_slotDisplayName(context, slot.slotId)),
-                          control: DropdownButton<DiveField>(
-                            value: slot.field,
-                            underline: const SizedBox(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                notifier.updateSlot(slot.slotId, value);
-                              }
-                            },
-                            items: allFields.map((field) {
-                              return DropdownMenuItem(
-                                value: field,
-                                child: Text(
-                                  field.localizedDisplayName(context.l10n),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
+                  children: [
+                    for (final slot in config.slots)
+                      if (!CardViewConfig.optionalSlotIds.contains(slot.slotId))
+                        _slotTile(context, notifier, slot),
+                    if (mode == ListViewMode.compact)
+                      CompactOptionalStatsSection(
+                        config: config,
+                        onChanged: notifier.setOptionalSlot,
                       ),
-                    );
-                  }).toList(),
+                  ],
                 ),
               ),
               Padding(
@@ -866,6 +850,35 @@ class _SlotCardConfigSection extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _slotTile(
+    BuildContext context,
+    CardViewConfigNotifier notifier,
+    CardSlotConfig slot,
+  ) {
+    return ViewOnlyLock(
+      child: ListTile(
+        title: LabelWithControl(
+          label: Text(_slotDisplayName(context, slot.slotId)),
+          control: DropdownButton<DiveField>(
+            value: slot.field,
+            underline: const SizedBox(),
+            onChanged: (value) {
+              if (value != null) {
+                notifier.updateSlot(slot.slotId, value);
+              }
+            },
+            items: DiveField.values.map((field) {
+              return DropdownMenuItem(
+                value: field,
+                child: Text(field.localizedDisplayName(context.l10n)),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
     );
   }
 

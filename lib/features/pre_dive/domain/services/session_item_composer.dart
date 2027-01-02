@@ -197,6 +197,7 @@ class SessionItemComposer {
           valueMin: degraded ? null : t.valueMin,
           valueMax: degraded ? null : t.valueMax,
           isRequired: t.isRequired,
+          valueOptional: t.valueOptional,
           sourceItemId: sourceSessionId,
           createdAt: now,
           updatedAt: now,

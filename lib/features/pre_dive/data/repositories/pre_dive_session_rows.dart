@@ -53,6 +53,7 @@ domain.PreDiveSessionItem preDiveSessionItemFromRow(PreDiveSessionItem row) =>
       valueMin: row.valueMin,
       valueMax: row.valueMax,
       isRequired: row.isRequired,
+      valueOptional: row.valueOptional,
       state: domain.PreDiveItemState.parse(row.state),
       valueNumber: row.valueNumber,
       valueText: row.valueText,

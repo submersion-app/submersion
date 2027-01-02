@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -713,22 +714,33 @@ void main() {
     });
 
     test('the resolve and the player share one time limit', () async {
-      // The bookmark takes 40 ms of a 50 ms limit and the player opens 30 ms
-      // after that: within a limit of its own it would open, but only 10 ms
-      // of the shared one is left.
+      // The bookmark takes all but 10 ms of the limit, by a clock the test
+      // moves on, and the player never opens: within a limit of its own it
+      // would be waited for a minute more. Two real timers would race on a
+      // busy machine.
+      const limit = Duration(minutes: 1);
+      var now = DateTime.utc(2026);
       final gate = platform.createGate = Completer<void>();
+      // Let the hung player finish creating, so it can be disposed.
+      addTearDown(gate.complete);
       final opener = VideoPlaybackOpener(
         const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
         release: release,
         file: file,
-        lease: ({String? path, String? bookmarkRef}) =>
-            Future.delayed(const Duration(milliseconds: 40), () {
-              Timer(const Duration(milliseconds: 30), gate.complete);
-              return const VideoFileLease('/scoped/clip.mp4');
-            }),
-        fileOpenTimeout: const Duration(milliseconds: 50),
+        lease: ({String? path, String? bookmarkRef}) async {
+          now = now.add(limit - const Duration(milliseconds: 10));
+          return const VideoFileLease('/scoped/clip.mp4');
+        },
+        fileOpenTimeout: limit,
       );
-      await expectLater(opener.open(), throwsA(isA<TimeoutException>()));
+      await expectLater(
+        withClock(Clock(() => now), opener.open).timeout(
+          const Duration(seconds: 10),
+          onTimeout: () =>
+              throw StateError('the player got a limit of its own'),
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
     });
 
     test('no lease to be had plays the plain path', () async {

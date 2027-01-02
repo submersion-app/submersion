@@ -14,7 +14,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// out of the whole procedure. What a blender actually does is fill a chilled
 /// cylinder and quote the pressure it settles to.
 class BlenderConditionsCard extends ConsumerWidget {
-  const BlenderConditionsCard({super.key});
+  const BlenderConditionsCard({super.key, this.showFillTemperature = true});
+
+  /// Off for a calculator that only knows the settled temperature.
+  final bool showFillTemperature;
 
   /// The values offered, in the display unit, so neither audience is asked to
   /// pick from a list of converted oddities.
@@ -44,20 +47,22 @@ class BlenderConditionsCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BlenderSectionTitle(context.l10n.gasCalculators_blender_conditions),
-            _temperatureField(
-              context,
-              key: const Key('blender-fill-temp'),
-              label: context.l10n.gasCalculators_blender_fillTemp,
-              help: context.l10n.gasCalculators_blender_fillTempHelp,
-              units: units,
-              ladder: ladder,
-              current: ref.watch(blenderFillTempProvider),
-              onChanged: (c) {
-                ref.read(blenderFillTempProvider.notifier).state = c;
-                saveBlenderPreferences(ref);
-              },
-            ),
-            const SizedBox(height: 16),
+            if (showFillTemperature) ...[
+              _temperatureField(
+                context,
+                key: const Key('blender-fill-temp'),
+                label: context.l10n.gasCalculators_blender_fillTemp,
+                help: context.l10n.gasCalculators_blender_fillTempHelp,
+                units: units,
+                ladder: ladder,
+                current: ref.watch(blenderFillTempProvider),
+                onChanged: (c) {
+                  ref.read(blenderFillTempProvider.notifier).state = c;
+                  saveBlenderPreferences(ref);
+                },
+              ),
+              const SizedBox(height: 16),
+            ],
             _temperatureField(
               context,
               key: const Key('blender-settled-temp'),

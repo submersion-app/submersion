@@ -87,7 +87,9 @@ class DiveConsolidationService {
   ///
   /// [alignment] null requires every secondary to overlap the target in
   /// time. With a mode, a secondary that does not is placed by that mode
-  /// (#552); see [DiveConsolidationBuilder.build].
+  /// (#552); see [DiveConsolidationBuilder.build]. [placements] puts the
+  /// secondaries it names where the caller knows they belong; see
+  /// [DiveConsolidationBuilder.classify].
   ///
   /// When another dive of the fold brings a dive computer's cylinders, a
   /// cylinder the new-dive form added and the diver never touched, merged
@@ -97,10 +99,12 @@ class DiveConsolidationService {
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
+    Map<String, int> placements = const {},
   }) => _applyInner(
     targetDiveId: targetDiveId,
     secondaryDiveIds: secondaryDiveIds,
     alignment: alignment,
+    placements: placements,
   );
 
   /// Runs [body] in one transaction filed under one change log entry
@@ -128,6 +132,7 @@ class DiveConsolidationService {
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
+    required Map<String, int> placements,
   }) async {
     final allIds = [targetDiveId, ...secondaryDiveIds];
     // Every series this operation will carry across has to decode: it
@@ -156,6 +161,7 @@ class DiveConsolidationService {
       dives,
       primaryDiveId: targetDiveId,
       alignment: alignment,
+      placements: placements,
     );
     if (classification is ConsolidationInvalid) {
       throw ArgumentError(
@@ -166,6 +172,7 @@ class DiveConsolidationService {
       dives,
       primaryDiveId: targetDiveId,
       alignment: alignment,
+      placements: placements,
       classified: classification,
     );
     final snapshot = await DiveMergeSnapshot.capture(
@@ -1126,6 +1133,26 @@ class DiveConsolidationService {
       // Apple Health readings (issue #637) move to the target when it has
       // none, so a watch dive joining a download keeps its heart rate.
       await _moveHealthRecord(secondaryDiveIds, targetDiveId, now);
+      // Keep the original provenance and timestamps. For duplicate keys
+      // (including manual overrides) the target wins. Export receipts belong
+      // to their original workouts and must never follow the candidates.
+      // An estimate stays behind: one is made again when the dive is saved to
+      // Apple Health, and deleting it then must not stop an undo of this.
+      for (final source in secondaryDiveIds) {
+        await _db.customUpdate(
+          '''UPDATE dive_energy_records SET dive_id = ?
+             WHERE dive_id = ? AND provenance <> 'estimated'
+             AND candidate_key NOT IN (
+               SELECT candidate_key FROM dive_energy_records WHERE dive_id = ?
+             )''',
+          variables: [
+            Variable(targetDiveId),
+            Variable(source),
+            Variable(targetDiveId),
+          ],
+          updates: {_db.diveEnergyRecords},
+        );
+      }
       await _moveTideRecord(secondaryDiveIds, targetDiveId, now);
 
       // Delete secondaries through the tombstone-logging path (this is the
@@ -1550,6 +1577,10 @@ class DiveConsolidationService {
           _db.diveHealthRecords,
           (t) => t.diveId.equals(mergedId),
         );
+        batch.deleteWhere(
+          _db.diveEnergyRecords,
+          (t) => t.diveId.equals(mergedId),
+        );
       });
 
       // Re-insert dives with ORIGINAL ids; newer HLC beats the tombstones.
@@ -1619,6 +1650,13 @@ class DiveConsolidationService {
         for (final r in snapshot.healthRows) {
           batch.insert(
             _db.diveHealthRecords,
+            r.toCompanion(false),
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+        for (final r in snapshot.energyRows) {
+          batch.insert(
+            _db.diveEnergyRecords,
             r.toCompanion(false),
             mode: InsertMode.insertOrReplace,
           );

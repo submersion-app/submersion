@@ -39,6 +39,9 @@ class FakeAppSettingsRepository implements AppSettingsRepository {
   }
 
   @override
+  Future<DateTime?> getSettingChangedAt(String key) async => null;
+
+  @override
   Future<void> setRawSetting(String key, String value) async {
     if (gateWrite != null) await gateWrite!.future;
     if (throwOnWrite != null) throw throwOnWrite!;
