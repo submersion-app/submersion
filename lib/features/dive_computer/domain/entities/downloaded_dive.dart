@@ -338,6 +338,10 @@ class ProfileSample {
   /// issue #5098); null when the computer logs none.
   final double? trim;
 
+  /// Computer-reported aggregate N2 tissue loading, whole percent (Garmin,
+  /// issue #5447); null when the computer logs none.
+  final int? n2Load;
+
   const ProfileSample({
     required this.timeSeconds,
     required this.depth,
@@ -374,6 +378,7 @@ class ProfileSample {
     this.aveloGasRemaining,
     this.computerRmv,
     this.trim,
+    this.n2Load,
   });
 }
 
