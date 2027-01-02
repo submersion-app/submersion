@@ -21,6 +21,7 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_page.dart';
 import 'package:submersion/core/services/suunto_cloud/suunto_json_file_reader.dart';
 import 'package:submersion/features/import_wizard/presentation/suunto_file_import_navigation.dart';
+import 'package:submersion/features/planner/presentation/plan_import_action.dart';
 import 'package:submersion/features/universal_import/data/services/batch_parse_service.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -159,7 +160,8 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
   Future<void> _importDiveLogs(List<String> dropped) async {
     if (dropped.isEmpty || !mounted) return;
     // Buddy cards in a drop of several files open on their own.
-    final (:cards, others: paths) = splitBuddyCardPaths(dropped);
+    final (:cards, others: withoutCards) = splitBuddyCardPaths(dropped);
+    final (:subplans, others: paths) = splitSubplanPaths(withoutCards);
     if (dropped.length > 1) {
       for (final path in cards) {
         await _openBuddyCardFile(path);
@@ -167,6 +169,10 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
       }
     } else {
       paths.addAll(cards);
+    }
+    for (final path in subplans) {
+      await _importSinglePath(path);
+      if (!mounted) return;
     }
     if (paths.isEmpty) return;
     // Re-read: a media import that ran first may have moved the user on.
@@ -191,9 +197,13 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
     }
 
     // Single file: keep the existing byte-based path (share-intent parity).
+    await _importSinglePath(paths.single);
+  }
+
+  Future<void> _importSinglePath(String path) async {
     final Uint8List bytes;
     try {
-      bytes = await File(paths.first).readAsBytes();
+      bytes = await File(path).readAsBytes();
     } catch (e) {
       // Logged even when the target is gone; only the snackbar needs it.
       reportIncomingFileError(
@@ -208,7 +218,9 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
 
     if (!mounted) return;
 
-    final fileName = p.basename(paths.first);
+    final fileName = p.basename(path);
+    final currentPath = GoRouterState.of(context).uri.path;
+    bool isImportRunning() => ref.read(importJobProvider).isRunning;
     final outcome = await handleIncomingFile(
       bytes: bytes,
       fileName: fileName,
@@ -223,6 +235,8 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
     if (!mounted) return;
 
     switch (outcome) {
+      case IncomingFileOutcome.navigateToPlanImport:
+        await pickAndImportSubplan(context, ref, bytes: bytes);
       case IncomingFileOutcome.navigateToWizard:
         context.push('/transfer/import-wizard');
       case IncomingFileOutcome.navigateToNavTrackReview:

@@ -11,7 +11,9 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/utils/plan_mode_grouping.dart';
 import 'package:submersion/features/planner/domain/utils/plan_summary_sort.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
+import 'package:submersion/features/planner/presentation/plan_import_action.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_series_dive_lines.dart';
@@ -53,7 +55,7 @@ class SavedPlansList extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final sort = ref.watch(divePlanSortProvider);
     Widget list(SelectionState state) =>
-        _build(context, state, plansAsync, units, sort);
+        _build(context, ref, state, plansAsync, units, sort);
 
     final selection = this.selection;
     if (selection == null) return list(SelectionState.inactive);
@@ -76,6 +78,7 @@ class SavedPlansList extends ConsumerWidget {
 
   Widget _build(
     BuildContext context,
+    WidgetRef ref,
     SelectionState state,
     AsyncValue<List<DivePlanSummary>> plansAsync,
     UnitFormatter units,
@@ -103,13 +106,29 @@ class SavedPlansList extends ConsumerWidget {
     final plans = plansAsync.requireValue;
     if (plans.isEmpty) {
       return Card(
-        child: ListTile(
-          leading: const Icon(SubmersionIcons.divePlanner),
-          title: Text(context.l10n.planning_summary_noPlans),
-          subtitle: Text(context.l10n.planning_card_divePlanner_subtitle),
-          // No saved plans yet: a fresh start, like the hub's Dive Planner
-          // row (#5872).
-          onTap: () => openNewDivePlan(context),
+        child: Column(
+          children: [
+            ListTile(
+              leading: const Icon(SubmersionIcons.divePlanner),
+              title: Text(context.l10n.planning_summary_noPlans),
+              subtitle: Text(context.l10n.planning_card_divePlanner_subtitle),
+              // No saved plans yet: a fresh start, like the hub's Dive Planner
+              // row (#5872).
+              onTap: () => openNewDivePlan(context),
+            ),
+            if (offersLogbookChanges)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.file_open),
+                    label: Text(context.l10n.plannerCanvas_share_import),
+                    onPressed: () => pickAndImportSubplan(context, ref),
+                  ),
+                ),
+              ),
+          ],
         ),
       );
     }
@@ -156,6 +175,18 @@ class SavedPlansList extends ConsumerWidget {
     return Card(
       child: Column(
         children: [
+          if (offersLogbookChanges)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                child: TextButton.icon(
+                  icon: const Icon(Icons.file_open),
+                  label: Text(context.l10n.plannerCanvas_share_import),
+                  onPressed: () => pickAndImportSubplan(context, ref),
+                ),
+              ),
+            ),
           for (final group in groups) ...[
             _ModeHeader(group.mode),
             for (final plan in group.plans) ...[

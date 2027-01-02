@@ -15,6 +15,9 @@ const _log = LoggerService('IncomingFileHandler');
 /// What the caller should do once [handleIncomingFile] has processed a
 /// file.
 enum IncomingFileOutcome {
+  /// A native Submersion planner document; open it in the planner importer.
+  navigateToPlanImport,
+
   /// A dive-log format was recognised; push the universal import wizard.
   navigateToWizard,
 
@@ -49,6 +52,9 @@ bool isImportWizardRoute(String path) =>
     path.startsWith(shortcutLocation('import-wizard')) ||
     path.startsWith('/transfer/import-file/');
 
+bool isSubplanFileName(String fileName) =>
+    fileName.toLowerCase().endsWith('.subplan');
+
 /// Shared logic for handling an incoming file from drag-and-drop or
 /// share-sheet intents. Both [GlobalDropTarget] and [SubmersionApp]
 /// delegate to this function.
@@ -81,6 +87,12 @@ Future<IncomingFileOutcome> handleIncomingFile({
       ),
     );
     return IncomingFileOutcome.none;
+  }
+
+  // The extension is the native document contract. Do this before generic
+  // JSON detection: a .subplan is planner input, never a dive-log export.
+  if (isSubplanFileName(fileName)) {
+    return IncomingFileOutcome.navigateToPlanImport;
   }
 
   // The console's own files (a ZIP of them, as "Export original files"
@@ -134,6 +146,22 @@ Future<IncomingFileOutcome> handleIncomingFile({
   others: [
     for (final path in paths)
       if (!BuddyCardCodec.isCardFileName(path)) path,
+  ],
+);
+
+/// Separates native planner documents from paths that belong in the generic
+/// dive-log importer. Callers dispatch these paths through the native planner
+/// importer before passing the remainder to the wizard.
+({List<String> subplans, List<String> others}) splitSubplanPaths(
+  List<String> paths,
+) => (
+  subplans: [
+    for (final path in paths)
+      if (isSubplanFileName(path)) path,
+  ],
+  others: [
+    for (final path in paths)
+      if (!isSubplanFileName(path)) path,
   ],
 );
 

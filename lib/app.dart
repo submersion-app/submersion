@@ -93,6 +93,8 @@ import 'package:submersion/features/settings/presentation/providers/nearby_provi
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/adopt_replaced_library_dialog.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
+import 'package:submersion/features/planner/presentation/plan_import_action.dart';
+import 'package:submersion/features/planner/presentation/services/plan_document_dispatcher.dart';
 import 'package:submersion/shared/services/file_share_handler.dart';
 import 'package:submersion/shared/services/incoming_file_handler.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
@@ -179,6 +181,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final FileShareHandler _fileShareHandler;
   late final PassportLinkDispatcher _passportLinks;
   late final SharedIncomingLinks _incomingLinks;
+  late final PlanDocumentDispatcher _planDocuments;
   late final BuddyCardLinkDispatcher _buddyCardLinks;
   late final LastDiveLinkDispatcher _lastDiveLinks;
 
@@ -254,10 +257,15 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       onFilesReceived: (paths) => shareGate.run(SharedFileBatch(paths)),
       onError: _reportShareError,
     );
-    // Passport, buddy card, last dive and no-fly links share one platform
-    // subscription, made once every dispatcher listens, so none misses the
-    // launch link.
+    // Planner documents and passport, buddy card, last dive and no-fly links
+    // share one platform subscription. Connect after all dispatchers start
+    // so none misses the launch link.
     _incomingLinks = SharedIncomingLinks(ref.read(incomingLinkSourceProvider));
+    _planDocuments = PlanDocumentDispatcher(
+      source: _incomingLinks,
+      open: (bytes, fileName) => shareGate.run(SharedFile(bytes, fileName)),
+      onError: _reportShareError,
+    );
     _buddyCardLinks = BuddyCardLinkDispatcher(
       source: _incomingLinks,
       open: _openBuddyCardLink,
@@ -358,6 +366,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         unawaited(_speciesBatchNotices.resume());
       }
       _fileShareHandler.initialize();
+      _planDocuments.start();
       _passportLinks.start();
       _buddyCardLinks.start();
       _lastDiveLinks.start();
@@ -436,6 +445,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     unawaited(_noFlyLinks.dispose());
     _surfaceStatus?.dispose();
     unawaited(_diveCables.dispose());
+    unawaited(_planDocuments.dispose());
     unawaited(_incomingLinks.dispose());
     _fileShareHandler.dispose();
     _lifecycleListener.dispose();
@@ -901,6 +911,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     if (!mounted) return false;
 
     switch (outcome) {
+      case IncomingFileOutcome.navigateToPlanImport:
+        final navContext = rootNavigatorKey.currentContext;
+        if (navContext == null || !navContext.mounted) return false;
+        await pickAndImportSubplan(navContext, ref, bytes: bytes);
       case IncomingFileOutcome.navigateToWizard:
         // PUSH (not go): the wizard is a sub-page, so system back returns
         // to wherever the drop happened instead of closing the app (#647).
@@ -1009,7 +1023,8 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// open them.
   Future<bool> _handleIncomingFiles(List<String> shared) async {
     // Buddy cards shared with other files open on their own (issue #3728).
-    final (:cards, others: paths) = splitBuddyCardPaths(shared);
+    final (:cards, others: withoutCards) = splitBuddyCardPaths(shared);
+    final (:subplans, others: paths) = splitSubplanPaths(withoutCards);
     for (final path in cards) {
       final navContext = rootNavigatorKey.currentContext;
       if (navContext == null || !navContext.mounted) return false;
@@ -1022,6 +1037,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       } on FileSystemException catch (e) {
         _reportShareError(e);
       }
+    }
+    for (final path in subplans) {
+      if (!await _handleIncomingPath(path)) return false;
     }
     if (paths.isEmpty) return true;
     final router = ref.read(appRouterProvider);
@@ -1046,6 +1064,17 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       router.push('/transfer/import-wizard');
     }
     return true;
+  }
+
+  Future<bool> _handleIncomingPath(String path) async {
+    final Uint8List bytes;
+    try {
+      bytes = await File(path).readAsBytes();
+    } catch (error) {
+      _reportShareError(error);
+      return true;
+    }
+    return _handleIncomingFile(bytes, File(path).uri.pathSegments.last);
   }
 
   Locale? _resolveLocale(String localeSetting) =>

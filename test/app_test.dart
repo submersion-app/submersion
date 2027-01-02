@@ -1,5 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/models/log_entry.dart';
+import 'helpers/test_database.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -1098,6 +1102,135 @@ void main() {
       expect(review, findsOneWidget);
     }, variant: _shareSheetPlatform);
 
+    testWidgets(
+      'iOS document launch saves the CCR plan and opens the new plan id',
+      (tester) async {
+        final db = await setUpTestDatabase();
+        addTearDown(() => DatabaseService.instance.resetForTesting());
+        final router = GoRouter(
+          navigatorKey: rootNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
+            ),
+            GoRoute(
+              path: '/planning/dive-planner/:id',
+              builder: (_, state) =>
+                  Scaffold(body: Text("Opened ${state.pathParameters['id']}")),
+            ),
+          ],
+        );
+        shareOnLaunch({
+          'trip.subplan': File(
+            'test/features/planner/multilevel_ccr.subplan',
+          ).readAsBytesSync(),
+        });
+        await pumpApp(
+          tester,
+          _DrivableSyncNotifier(const SyncState()),
+          extraOverrides: withDiver(),
+          router: router,
+        );
+        await settleShare(tester, until: find.textContaining('Opened '));
+        final saved = await db.select(db.divePlans).getSingle();
+        expect(saved.name, 'Multilevel CCR');
+        expect(find.text('Opened ${saved.id}'), findsOneWidget);
+        expect(wizard, findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'iOS Files coalesces a pending URL then accepts the same document again',
+      (tester) async {
+        final db = await setUpTestDatabase();
+        addTearDown(() => DatabaseService.instance.resetForTesting());
+        final router = GoRouter(
+          navigatorKey: rootNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Scaffold(body: SizedBox.shrink()),
+            ),
+            GoRoute(
+              path: '/planning/dive-planner/:id',
+              builder: (_, state) =>
+                  Scaffold(body: Text("Opened ${state.pathParameters['id']}")),
+            ),
+          ],
+        );
+        final links = _PushableLinks();
+        addTearDown(links.controller.close);
+        final file = File(
+          'test/features/planner/multilevel_ccr.subplan',
+        ).absolute;
+        final link = file.uri.toString();
+        shareOnLaunch({});
+        await pumpApp(
+          tester,
+          _DrivableSyncNotifier(const SyncState()),
+          extraOverrides: withDiver(),
+          router: router,
+          links: links,
+        );
+        // A failed Files delivery must not end the link subscription.
+        links.controller.addError(const FileSystemException('unreadable URL'));
+        await settleShare(tester, until: find.text('Could not read file'));
+        expect(find.text('Could not read file'), findsOneWidget);
+        expect(await db.select(db.divePlans).get(), isEmpty);
+        expect(wizard, findsNothing);
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing);
+
+        links.controller
+          ..add('file:///tmp/other.json')
+          ..add(link)
+          ..add(link);
+        await settleShare(tester, until: find.textContaining('Opened '));
+        final saved = await db.select(db.divePlans).getSingle();
+        expect(saved.name, 'Multilevel CCR');
+        expect(find.text('Opened ${saved.id}'), findsOneWidget);
+        expect(wizard, findsNothing);
+        links.controller.add(link);
+        await settleShare(tester);
+        final plans = await db.select(db.divePlans).get();
+        expect(plans, hasLength(2));
+        final other = plans.singleWhere((p) => p.id != saved.id);
+        expect(find.text('Opened ${other.id}'), findsOneWidget);
+        await tester.pumpAndSettle();
+        links.controller.add('$link.missing.subplan');
+        await settleShare(tester, until: find.byType(SnackBar));
+        expect(find.byType(SnackBar), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'a shared subplan waits for the navigator then uses planner errors',
+      (tester) async {
+        final gate = Completer<void>();
+        final router = coldStartRouter(gate);
+        shareOnLaunch({'broken.subplan': 'not a plan'.codeUnits});
+        await pumpApp(
+          tester,
+          _DrivableSyncNotifier(const SyncState()),
+          extraOverrides: withDiver(),
+          router: router,
+        );
+        final error = find.textContaining("Couldn't import plan");
+        await settleShare(tester);
+        expect(error, findsNothing);
+        gate.complete();
+        await settleShare(tester, until: error);
+        expect(error, findsOneWidget);
+        expect(wizard, findsNothing);
+      },
+      variant: _shareSheetPlatform,
+    );
+
     testWidgets('a soft restart does not open the launch share again', (
       tester,
     ) async {
@@ -1230,6 +1363,87 @@ void main() {
         'first.uddf',
         'second.uddf',
       ]);
+    }, variant: _shareSheetPlatform);
+
+    testWidgets('a shared plan and dive log use separate native routes', (
+      tester,
+    ) async {
+      shareOnLaunch({
+        'broken.subplan': 'not a plan'.codeUnits,
+        'dive.uddf': uddfBytes,
+      });
+      final router = setupRouter();
+      late _InstantBatchImport batchImport;
+      await pumpApp(
+        tester,
+        _DrivableSyncNotifier(const SyncState()),
+        router: router,
+        extraOverrides: [
+          diverCountProvider.overrideWith((ref) async => 1),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          universalImportNotifierProvider.overrideWith(
+            (ref) => batchImport = _InstantBatchImport(ref),
+          ),
+        ],
+      );
+      await settleShare(tester);
+      router.go('/');
+      await settleShare(tester, until: wizard);
+
+      expect(wizard, findsOneWidget);
+      expect(batchImport.loadedBatches.single.map(p.basename), ['dive.uddf']);
+    }, variant: _shareSheetPlatform);
+
+    testWidgets('a batched unreadable plan reports an error and keeps logs', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('share_intent_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final broken = File(p.join(dir.path, 'broken.subplan'))
+        ..writeAsBytesSync(const []);
+      Process.runSync('chmod', ['000', broken.path]);
+      addTearDown(() => Process.runSync('chmod', ['600', broken.path]));
+      final dive = File(p.join(dir.path, 'dive.uddf'))
+        ..writeAsBytesSync(uddfBytes);
+      final stream = StreamController<List<SharedMediaFile>>.broadcast();
+      addTearDown(stream.close);
+      final original = ReceiveSharingIntent.instance;
+      addTearDown(() => ReceiveSharingIntent.instance = original);
+      ReceiveSharingIntent.setMockValues(
+        initialMedia: [
+          SharedMediaFile(path: broken.path, type: SharedMediaType.file),
+          SharedMediaFile(path: dive.path, type: SharedMediaType.file),
+        ],
+        mediaStream: stream.stream,
+      );
+
+      final router = setupRouter();
+      late _InstantBatchImport batchImport;
+      final logs = <LogEntry>[];
+      final logSubscription = LoggerService.logStream.listen(logs.add);
+      addTearDown(logSubscription.cancel);
+      await pumpApp(
+        tester,
+        _DrivableSyncNotifier(const SyncState()),
+        router: router,
+        extraOverrides: [
+          diverCountProvider.overrideWith((ref) async => 1),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          universalImportNotifierProvider.overrideWith(
+            (ref) => batchImport = _InstantBatchImport(ref),
+          ),
+        ],
+      );
+      await settleShare(tester);
+      router.go('/');
+      await settleShare(tester, until: wizard);
+
+      expect(wizard, findsOneWidget);
+      expect(
+        logs.any((entry) => entry.message.contains('could not be imported')),
+        isTrue,
+      );
+      expect(batchImport.loadedBatches.single.map(p.basename), ['dive.uddf']);
     }, variant: _shareSheetPlatform);
 
     testWidgets('a file being opened when a soft restart replaces the app '

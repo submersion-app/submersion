@@ -386,8 +386,11 @@ calendar day without a dive starts a new OTU run, and two days without diving
 
 Tap the save button to keep a plan. The first save asks you to
 **Name your plan**, suggesting a name from the site, depth and date. **Saved plans** (in the
-menu, and on the Planning list) lets you open, rename, duplicate, share, import
-and delete plans. A deleted plan can be restored with **Undo** for a few
+planner menu, on the phone's Planning page, and in the wider Planning summary)
+lets you open, rename, duplicate, share, import and delete plans. You can use
+**Import** even when the list is empty. A `.subplan` received in Files or from
+another app opens the same native planner import flow. A deleted plan can be
+restored with **Undo** for a few
 seconds.
 
 To delete several plans at once, use the **Saved plans** list under

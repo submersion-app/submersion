@@ -1,3 +1,8 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import '../../../../helpers/mock_file_picker_platform.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -72,9 +77,119 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No saved plans yet'), findsOneWidget);
+    expect(find.text('Import'), findsOneWidget);
     expect(find.byIcon(SubmersionIcons.divePlanner), findsOneWidget);
   });
 
+  testWidgets('shows Import alongside populated saved plans', (tester) async {
+    await pump(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Import'), findsOneWidget);
+  });
+
+  testWidgets('reads a picker handle without a local path', (tester) async {
+    final original = FilePickerPlatform.instance;
+    addTearDown(() => FilePickerPlatform.instance = original);
+    final picker = MockFilePickerPlatform()
+      ..pickFilesResult = [
+        FakePlatformFile.contentUri(
+          Uri.parse('content://downloads/plan.subplan'),
+          name: 'plan.subplan',
+          bytes: Uint8List.fromList('{}'.codeUnits),
+        ),
+      ];
+    FilePickerPlatform.instance = picker;
+
+    final router = GoRouter(
+      initialLocation: '/plans',
+      routes: [
+        GoRoute(
+          path: '/plans',
+          builder: (_, _) => const Scaffold(body: SavedPlansList()),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          divePlanSummariesProvider.overrideWith((ref) async => summaries),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import'));
+    await tester.pumpAndSettle();
+
+    // The handle was read and rejected as an invalid document. A null-path
+    // implementation would silently return without showing this error.
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  for (final populated in [false, true]) {
+    testWidgets('Import reports picker failures for populated=$populated', (
+      tester,
+    ) async {
+      final original = FilePickerPlatform.instance;
+      addTearDown(() => FilePickerPlatform.instance = original);
+      final picker = MockFilePickerPlatform();
+      FilePickerPlatform.instance = picker;
+      final router = GoRouter(
+        initialLocation: '/plans',
+        routes: [
+          GoRoute(
+            path: '/plans',
+            builder: (_, _) => const Scaffold(
+              body: SingleChildScrollView(child: SavedPlansList()),
+            ),
+          ),
+          GoRoute(
+            path: '/planning/dive-planner',
+            builder: (_, _) => const Text('PLANNER'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+            divePlanSummariesProvider.overrideWith(
+              (ref) async => populated ? summaries : const [],
+            ),
+          ],
+          child: MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      picker.pickFileError = populated
+          ? StateError('picker failed')
+          : const FileSystemException('file missing');
+      await tester.tap(find.text('Import'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(populated ? 'picker failed' : 'file missing'),
+        findsOneWidget,
+      );
+    });
+  }
   testWidgets('the empty state opens the planner on a new plan', (
     tester,
   ) async {

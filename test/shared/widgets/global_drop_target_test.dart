@@ -203,6 +203,44 @@ void main() {
       }
     });
 
+    testWidgets(
+      'a malformed .subplan goes to the planner, not the log wizard',
+      variant: _macOS,
+      (tester) async {
+        await tester.pumpWidget(_buildTestApp());
+        await tester.pumpAndSettle();
+        await _triggerDrop(
+          tester,
+          DropDoneDetails(
+            files: [_dropItemFromBytes(_uddfBytes, 'bad.subplan')],
+            localPosition: Offset.zero,
+            globalPosition: Offset.zero,
+          ),
+        );
+        expect(find.textContaining("Couldn't import plan"), findsOneWidget);
+      },
+    );
+    testWidgets(
+      'a mixed plan and dive-log drop keeps the plan out of the log wizard',
+      variant: _macOS,
+      (tester) async {
+        await tester.pumpWidget(_buildTestApp());
+        await tester.pumpAndSettle();
+        await _triggerDrop(
+          tester,
+          DropDoneDetails(
+            files: [
+              _dropItemFromBytes(_uddfBytes, 'bad.subplan'),
+              _dropItemFromBytes(_uddfBytes, 'dive.uddf'),
+            ],
+            localPosition: Offset.zero,
+            globalPosition: Offset.zero,
+          ),
+        );
+        expect(find.text('Import Wizard'), findsOneWidget);
+        expect(find.textContaining("Couldn't import plan"), findsOneWidget);
+      },
+    );
     testWidgets('renders child content on desktop', variant: _macOS, (
       tester,
     ) async {

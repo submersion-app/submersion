@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,16 +7,14 @@ import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
-import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart'
-    show planForStorage;
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
     show planEngineConfigProvider;
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_store.dart';
+import 'package:submersion/features/planner/presentation/plan_import_action.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_actions.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_name_dialog.dart';
@@ -27,8 +22,6 @@ import 'package:submersion/features/planner/presentation/widgets/saved_series_di
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
-import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
-import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
 /// Present the saved-plans picker as a modal bottom sheet.
 Future<void> showSavedPlansSheet(BuildContext context) {
@@ -219,78 +212,7 @@ class _SavedPlansSheetState extends ConsumerState<SavedPlansSheet> {
   }
 
   Future<void> _importPlan(BuildContext context, WidgetRef ref) async {
-    if (!demoSealGuard(context, DemoSealedFeature.fileImport)) {
-      return;
-    }
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    final router = GoRouter.of(context);
-    final navigator = Navigator.of(context);
-
-    final result = await FilePicker.pickFile(type: FileType.any);
-    final path = result?.path;
-    if (path == null) return;
-
-    try {
-      final source = await File(path).readAsString();
-      // An overhead plan's generated segments are stored at the importing
-      // diver's rates, as a save stores them (issue #5534).
-      final config = ref.read(planEngineConfigProvider);
-      // A version 4 file can hold a whole series (issue #3565).
-      final series = seriesFromSubplanJson(source);
-      final String planId;
-      if (series != null) {
-        // The file leaves the sender's diver out; an imported series is a
-        // first save, so it belongs to the diver importing it.
-        final stored = await ref
-            .read(divePlanSeriesRepositoryProvider)
-            .saveSeries(
-              series.copyWith(
-                diverId: ref.read(currentDiverIdProvider),
-                dives: [
-                  for (final dive in series.dives)
-                    dive.copyWith(plan: planForStorage(dive.plan, config)),
-                ],
-              ),
-            );
-        planId = stored.dives.first.plan.id;
-      } else {
-        // As a series: the file names no diver, and an imported plan is a
-        // first save, so it belongs to the diver importing it (issue #4074).
-        final plan = planForStorage(
-          subplanFromJson(
-            source,
-          ).copyWith(diverId: ref.read(currentDiverIdProvider)),
-          config,
-        );
-        await ref.read(divePlanRepositoryProvider).savePlan(plan);
-        planId = plan.id;
-      }
-      navigator.pop();
-      // PUSH (not go): keep the canvas poppable so system back does not
-      // close the app (#647).
-      router.push('/planning/dive-planner/$planId');
-    } on FormatException catch (e) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.plannerCanvas_share_importFailed(e.message)),
-        ),
-      );
-    } on FileSystemException catch (e) {
-      // An unreadable/missing file should surface the same friendly error
-      // rather than escaping and tearing down the sheet.
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.plannerCanvas_share_importFailed(e.message)),
-        ),
-      );
-    } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l10n.plannerCanvas_share_importFailed(e.toString())),
-        ),
-      );
-    }
+    await pickAndImportSubplan(context, ref, closeCurrent: true);
   }
 }
 
