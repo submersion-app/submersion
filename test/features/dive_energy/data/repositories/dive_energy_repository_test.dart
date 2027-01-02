@@ -19,15 +19,15 @@ import 'package:submersion/features/dive_import/domain/services/health_export_se
 class _InterruptedHealth extends FakeHealthExportService {
   bool interrupt = false;
   @override
-  Future<String> saveWorkout(WorkoutPayload payload) async {
+  Future<SavedWorkout> saveWorkout(WorkoutPayload payload) async {
     final current = workouts[payload.diveId];
     if (current?.syncVersion == payload.syncVersion &&
         current?.activeKilocalories != payload.activeKilocalories) {
       throw const HealthExportException('energyVersionConflict');
     }
-    final uuid = await super.saveWorkout(payload);
+    final saved = await super.saveWorkout(payload);
     if (interrupt) throw const HealthExportException('saveFailed');
-    return uuid;
+    return saved;
   }
 }
 
@@ -36,6 +36,7 @@ void main() {
   late DiveEnergyRepository repository;
   late _InterruptedHealth health;
   late HealthExportRunner runner;
+  late HealthExportRecordStore records;
   Future<HealthExportOutcome> export() => runner.exportDive('dive-1');
 
   setUp(() async {
@@ -43,9 +44,10 @@ void main() {
     repository = DiveEnergyRepository(db);
     SharedPreferences.setMockInitialValues({});
     health = _InterruptedHealth();
+    records = HealthExportRecordStore(await SharedPreferences.getInstance());
     runner = HealthExportRunner(
       service: health,
-      records: HealthExportRecordStore(await SharedPreferences.getInstance()),
+      records: records,
       loadDive: (id) async => Dive(
         id: id,
         dateTime: DateTime.utc(2026, 1, 1, 9),
@@ -212,6 +214,85 @@ void main() {
     expect(await export(), HealthExportOutcome.removed);
     expect(health.deleteCalls, ['dive-1']);
     expect(await repository.exportedExternalRecordId('dive-1'), isNull);
+  });
+
+  group('when Health keeps the workout of a later edit', () {
+    // Saved by another of the diver's devices, before its edit synced here.
+    Future<WorkoutPayload> holdLater({double? kcal}) async {
+      final version = (await readDiveExportFacts(db, 'dive-1'))!.syncVersion;
+      return health.workouts['dive-1'] = WorkoutPayload(
+        diveId: 'dive-1',
+        start: DateTime.utc(2026, 1, 1, 9),
+        end: DateTime.utc(2026, 1, 1, 10),
+        syncVersion: version + 1000000000,
+        activeKilocalories: kcal,
+      );
+    }
+
+    test('notes its calories and looks again until they match', () async {
+      final later = await holdLater(kcal: 500);
+      await repository.setManualOverride(
+        diveId: 'dive-1',
+        activeKilocalories: 300,
+      );
+
+      expect(await export(), HealthExportOutcome.saved);
+
+      expect(health.workouts['dive-1'], later);
+      final record = records.recordFor('dive-1')!;
+      expect(record.mayHoldEnergy, isTrue);
+      expect(record.isEnergyDue('manual:1', canSaveEnergy: true), isTrue);
+      expect(
+        await repository.exportedEnergy(
+          'dive-1',
+          workoutUuid: record.workoutUuid,
+        ),
+        500,
+      );
+
+      // Still not there: asked again, at no higher a version, so the later
+      // edit is never replaced by this one.
+      expect(await export(), HealthExportOutcome.upToDate);
+      expect(await export(), HealthExportOutcome.upToDate);
+      expect(health.saveCalls, hasLength(3));
+      expect(
+        records.recordFor('dive-1')!.copyWith(exportedAt: record.exportedAt),
+        record,
+      );
+      expect(health.workouts['dive-1'], later);
+
+      // The later edit arrives, so this device's calories are right for it.
+      await db
+          .update(db.dives)
+          .write(
+            DivesCompanion(updatedAt: Value(later.syncVersion ~/ 1000000 + 1)),
+          );
+      expect(await export(), HealthExportOutcome.saved);
+      expect(health.workouts['dive-1']!.activeKilocalories, 300);
+      expect(await export(), HealthExportOutcome.upToDate);
+      expect(health.saveCalls, hasLength(4));
+    });
+
+    test('remembers energy this device has none of its own for', () async {
+      await holdLater(kcal: 500);
+
+      expect(await export(), HealthExportOutcome.saved);
+
+      expect(records.recordFor('dive-1')!.mayHoldEnergy, isTrue);
+      expect(records.recordFor('dive-1')!.energyOmitted, isTrue);
+    });
+
+    test('is done when the calories are the ones asked for', () async {
+      await holdLater(kcal: 300);
+      await repository.setManualOverride(
+        diveId: 'dive-1',
+        activeKilocalories: 300,
+      );
+
+      expect(await export(), HealthExportOutcome.saved);
+      expect(await export(), HealthExportOutcome.upToDate);
+      expect(health.saveCalls, hasLength(1));
+    });
   });
 
   test('unchanged correction keeps receipt until ownership changes', () async {

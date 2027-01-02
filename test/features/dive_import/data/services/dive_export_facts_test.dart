@@ -232,6 +232,66 @@ void main() {
     );
   });
 
+  test('names a weight logged later on the day of the dive', () async {
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion.insert(
+            id: 'ann',
+            name: 'Ann',
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    for (final (id, at) in [
+      ('older', DateTime(2026, 5, 1)),
+      ('evening', DateTime(2026, 6, 1, 18)),
+      ('next', DateTime(2026, 6, 2)),
+    ]) {
+      await db
+          .into(db.diverWeightEntries)
+          .insert(
+            DiverWeightEntriesCompanion.insert(
+              id: id,
+              diverId: 'ann',
+              measuredAt: at.millisecondsSinceEpoch,
+              weightKg: 70,
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+    }
+    await addDive('d1', diverId: 'ann');
+    await db
+        .update(db.dives)
+        .write(
+          DivesCompanion(
+            diveDateTime: Value(
+              DateTime.utc(2026, 6, 1, 10).millisecondsSinceEpoch,
+            ),
+          ),
+        );
+
+    expect(
+      (await readDiveExportFacts(db, 'd1'))!.energyRevision,
+      'weight:evening:1',
+    );
+  });
+
+  test('sees an Apple Watch whose computer was deleted, by its name', () async {
+    await addComputer('perdix', 'Shearwater', 'Perdix');
+    await addDive('d1', computerId: 'perdix');
+    await addSource('d1', 'perdix');
+    expect(
+      (await readDiveExportFacts(db, 'd1'))!.recordedByAppleWatch,
+      isFalse,
+    );
+
+    await addSource('d1', null, model: 'Apple Watch');
+
+    expect((await readDiveExportFacts(db, 'd1'))!.recordedByAppleWatch, isTrue);
+  });
+
   group('energy imported from Apple Health', () {
     setUp(() async {
       await addComputer('perdix', 'Shearwater', 'Perdix');

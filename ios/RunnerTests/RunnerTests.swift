@@ -316,6 +316,25 @@ final class DiveEnergySampleTests: XCTestCase {
       savesEnergy: false, workoutHasEnergy: false))
   }
 
+  func testTheReplyNamesTheEnergyOfTheWorkoutHealthHas() {
+    let none = HealthExportHandler.savedReply(uuid: "a", hasSample: false, kcal: nil)
+    XCTAssertEqual(none["uuid"] as? String, "a")
+    XCTAssertEqual(none["holdsEnergy"] as? Bool, false)
+    XCTAssertNil(none["activeKilocalories"])
+    let some = HealthExportHandler.savedReply(uuid: "b", hasSample: true, kcal: 300.5)
+    XCTAssertEqual(some["holdsEnergy"] as? Bool, true)
+    XCTAssertEqual(some["activeKilocalories"] as? Double, 300.5)
+  }
+
+  func testLeftoverEnergyGoesOnlyWhenTheWorkoutHasNone() {
+    let clears = HealthExportHandler.clearsLeftoverEnergy
+    XCTAssertTrue(clears(false, false, true))
+    // Kept for a later edit of the dive, calories included.
+    XCTAssertFalse(clears(false, true, true))
+    XCTAssertFalse(clears(true, true, true))
+    XCTAssertFalse(clears(false, false, false))
+  }
+
   func testVersionsCompareAsHealthStoresThem() {
     let version: Int64 = 1_798_690_377_347_000_000
     let stored = HealthExportHandler.storedVersion

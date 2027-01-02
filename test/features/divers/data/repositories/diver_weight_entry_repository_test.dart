@@ -144,6 +144,20 @@ void main() {
     },
   );
 
+  test('a weight stored with its time counts for its whole day', () async {
+    // The released version stored the time of day it was logged at.
+    await repository.createEntry(entry(DateTime(2026, 5, 1), 78.0));
+    await repository.createEntry(entry(DateTime(2026, 6, 1, 18), 82.0));
+    await repository.createEntry(entry(DateTime(2026, 6, 2), 90.0));
+
+    Future<double?> at(DateTime start) async =>
+        (await repository.entryAtOrBefore(diverId, start))?.weightKg;
+    expect(await at(DateTime(2026, 6, 1, 10)), 82.0);
+    expect(await at(DateTime(2026, 6, 1, 10).toUtc()), 82.0);
+    expect(await at(DateTime(2026, 5, 31, 23)), 78.0);
+    expect(await at(DateTime(2026, 4, 30, 23)), isNull);
+  });
+
   test('updateEntry rewrites values', () async {
     final created = await repository.createEntry(
       entry(DateTime(2026, 1, 1), 82.0),

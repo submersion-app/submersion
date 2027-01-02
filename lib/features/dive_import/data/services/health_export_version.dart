@@ -46,29 +46,22 @@ const healthExportVersionColumns =
 /// site changes the dive's version too.
 const healthExportSiteJoin = 'LEFT JOIN dive_sites s ON s.id = d.site_id';
 
-/// Whether the diver's Apple Watch is one of the dive `d`'s computers. Takes
-/// the [appleWatchVariables].
+/// Whether the diver's Apple Watch is one of the dive `d`'s computers, or was
+/// until its computer was deleted, which leaves its recording only the
+/// watch's name. Takes the [appleWatchVariables].
 const appleWatchRecordedSql =
-    'EXISTS (SELECT 1 FROM dive_computers c '
+    '(EXISTS (SELECT 1 FROM dive_computers c '
     'WHERE c.manufacturer = ? AND c.model = ? AND ('
     'c.id = d.computer_id OR c.id IN ('
     'SELECT s2.computer_id FROM dive_data_sources s2 '
-    'WHERE s2.dive_id = d.id)))';
-
-const appleWatchVariables = [
-  Variable<String>(domain.DiveComputer.appleWatchManufacturer),
-  Variable<String>(domain.DiveComputer.appleWatchModel),
-];
-
-/// Whether `dives d` has an Apple Watch recording whose computer was deleted,
-/// which leaves it only the watch's name. Follow it with the
-/// [appleWatchNameVariables].
-const appleWatchNamedSql =
-    'EXISTS (SELECT 1 FROM dive_data_sources s3 '
+    'WHERE s2.dive_id = d.id))) '
+    'OR EXISTS (SELECT 1 FROM dive_data_sources s3 '
     'WHERE s3.dive_id = d.id AND s3.computer_id IS NULL '
-    'AND s3.computer_model IN (?, ?))';
+    'AND s3.computer_model IN (?, ?)))';
 
-final appleWatchNameVariables = [
+final appleWatchVariables = [
+  const Variable<String>(domain.DiveComputer.appleWatchManufacturer),
+  const Variable<String>(domain.DiveComputer.appleWatchModel),
   for (final name in domain.DiveComputer.appleWatchNames)
     Variable<String>(name),
 ];

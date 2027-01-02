@@ -76,22 +76,30 @@ class DiverWeightEntryRepository {
     return rows.isEmpty ? null : rows.first;
   }
 
-  /// The latest measurement made on or before [at]. A later measurement is
-  /// never applied to a historical dive.
-  Future<DiverWeightEntry?> entryAtOrBefore(String diverId, DateTime at) async {
-    final rows =
-        await (_db.select(_db.diverWeightEntries)
-              ..where(
-                (t) =>
-                    t.diverId.equals(diverId) &
-                    t.measuredAt.isSmallerOrEqualValue(
-                      at.millisecondsSinceEpoch,
-                    ),
-              )
-              ..orderBy(_newestFirst)
-              ..limit(1))
-            .get();
-    return rows.isEmpty ? null : _mapRow(rows.first);
+  /// The entry of [diverId] that counts at the instant [at] (see
+  /// [inEffectAt]).
+  Future<DiverWeightEntry?> entryAtOrBefore(
+    String diverId,
+    DateTime at,
+  ) async => inEffectAt(await getEntriesForDiver(diverId), at);
+
+  /// The first of [newestFirst] whose day is the day of [at] or earlier. An
+  /// entry counts for its whole day, also one of an earlier version that
+  /// carries a time after [at]. One of a later day is never applied to a
+  /// historical dive.
+  static DiverWeightEntry? inEffectAt(
+    List<DiverWeightEntry> newestFirst,
+    DateTime at,
+  ) {
+    DateTime dayOf(DateTime instant) {
+      final local = instant.toLocal();
+      return DateTime(local.year, local.month, local.day);
+    }
+
+    final day = dayOf(at);
+    return newestFirst
+        .where((e) => !dayOf(e.measuredAt).isAfter(day))
+        .firstOrNull;
   }
 
   Future<DiverWeightEntry> createEntry(DiverWeightEntry entry) async {

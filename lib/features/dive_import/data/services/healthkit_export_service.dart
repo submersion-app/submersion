@@ -33,12 +33,20 @@ class HealthKitExportService implements HealthExportService {
   Future<bool> canSaveEnergy() => _ask('canSaveEnergy');
 
   @override
-  Future<String> saveWorkout(WorkoutPayload payload) async {
-    final uuid = await _call<String>('saveDive', payload.toChannelArguments());
-    if (uuid == null) {
+  Future<SavedWorkout> saveWorkout(WorkoutPayload payload) async {
+    final saved = await _call<Map<Object?, Object?>>(
+      'saveDive',
+      payload.toChannelArguments(),
+    );
+    final uuid = saved?['uuid'];
+    if (saved == null || uuid is! String) {
       throw const HealthExportException('saveFailed', 'No workout returned');
     }
-    return uuid;
+    return SavedWorkout(
+      uuid,
+      holdsEnergy: saved['holdsEnergy'] == true,
+      activeKilocalories: (saved['activeKilocalories'] as num?)?.toDouble(),
+    );
   }
 
   @override

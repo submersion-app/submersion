@@ -126,7 +126,7 @@ void main() {
         final current = await add(instant, 76);
         final before = await readDiveExportFacts(db, plan.id);
         expect(before!.energyRevision, startsWith('weight:${current.id}:'));
-        await add(instant.add(const Duration(hours: 1)), 99);
+        await add(instant.add(const Duration(days: 1)), 99);
         final result = await DiveEnergyService(
           energy: energy,
           weights: weights,

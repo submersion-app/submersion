@@ -34,8 +34,10 @@ class HealthExportRecord extends Equatable {
   /// Stays true until a save that was allowed to delete it.
   final bool mayHoldEnergy;
 
-  /// Whether the dive had calories that Submersion was not allowed to save,
-  /// so the workout is due again once it is.
+  /// Whether the workout lacks the dive's calories as they are here, so it is
+  /// due again once Submersion may save energy. Either it was not allowed to,
+  /// or Health kept the workout of a later edit, with that one's calories,
+  /// which has yet to sync to this device.
   final bool energyOmitted;
   final DateTime exportedAt;
 

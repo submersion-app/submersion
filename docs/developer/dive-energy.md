@@ -22,9 +22,10 @@ it is not the source of the default.
 
 The estimator uses the length of the exported workout, when that was measured,
 and the latest body-mass entry measured on or before the dive. An entry is
-stored with its day alone, so it covers every dive of that day. Of two entries
-of one day, the one changed last counts, whatever time of day an entry of an
-earlier version carries. It never applies a later weight to a historical dive.
+stored with its day alone, so it covers every dive of that day. An entry of an
+earlier version carries the time of day it was logged at. Only its day counts,
+so it covers that day's earlier dives too. Of two entries of one day, the one
+changed last counts. It never applies a later weight to a historical dive.
 If a measured length or a historical weight is unavailable, no estimate is
 written and an earlier one is deleted.
 
@@ -82,7 +83,10 @@ save workouts matters to a cleanup only while Health still holds one.
 The workout's metadata carries the dive's own version beside the sync version.
 When Health already holds a later sync version, that separates a later edit of
 the dive, from another device, which is kept, from an earlier calorie
-correction, which is replaced at a higher version.
+correction, which is replaced at a higher version. A save answers with the
+calories of the workout Health has. When a kept workout has others than this
+device asked for, the record notes what is there, and the dive's calories stay
+due until the later edit has synced here.
 
 Combining dives done one after another adds up their energy. Consolidating two
 recordings of one dive moves the candidates the kept dive lacks, but never an
@@ -93,9 +97,10 @@ it to the new dive, and removing the recording deletes it. Energy is not synced,
 so when another device takes the recording off, the energy stays on the device
 that imported it. It counts as Health's own only while the dive has the
 recording, known by its computer or, once that was deleted, by the name it kept.
-After that the dive is exported with its own estimate. Separating a combined dive
-deletes its energy, because the parts of the sum are not stored, and each dive
-is estimated again for its own length.
+A dive with such a recording is never exported, with or without imported energy.
+Once the recording has left, the dive is exported with its own estimate.
+Separating a combined dive deletes its energy, because the parts of the sum are
+not stored, and each dive is estimated again for its own length.
 
 ### Acceptance check on an isolated iPhone and paired Watch
 

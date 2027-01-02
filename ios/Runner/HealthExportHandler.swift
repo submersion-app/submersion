@@ -9,7 +9,9 @@ import UIKit
 ///   - requestAuthorization() -> Bool   true when workouts may be saved
 ///   - canSave() -> Bool                the same, without asking
 ///   - canSaveEnergy() -> Bool          true when active energy may be saved
-///   - saveDive(Dictionary) -> String   the saved workout's UUID
+///   - saveDive(Dictionary) -> Dictionary
+///                    the workout Health now has for the dive: its uuid,
+///                    holdsEnergy, and activeKilocalories when it has them
 ///       diveId       String, the workout's sync identifier
 ///       start, end   epoch milliseconds
 ///       syncVersion  the workout's version, at least the dive's own
@@ -264,6 +266,30 @@ class HealthExportHandler: NSObject {
         savesEnergy && !workoutHasEnergy
     }
 
+    /// Whether energy left behind by a replaced workout is deleted after a
+    /// save without any. Not when the workout Health kept, saved from a later
+    /// edit of the dive, has energy of its own under the same identifier.
+    static func clearsLeftoverEnergy(
+        savesEnergy: Bool, workoutHasEnergy: Bool, allowed: Bool
+    ) -> Bool {
+        allowed && !savesEnergy && !workoutHasEnergy
+    }
+
+    /// The answer to a save: the workout Health has, which may be one of a
+    /// later edit with calories other than those asked for.
+    static func savedReply(uuid: String, hasSample: Bool, kcal: NSNumber?) -> [String: Any] {
+        var reply: [String: Any] = ["uuid": uuid, "holdsEnergy": hasSample]
+        reply["activeKilocalories"] = kcal?.doubleValue
+        return reply
+    }
+
+    private func savedReply(_ workout: HKWorkout) -> [String: Any] {
+        Self.savedReply(
+            uuid: workout.uuid.uuidString,
+            hasSample: seriesTypes(of: workout).contains(Self.energyType),
+            kcal: workout.metadata?[Self.kcalKey] as? NSNumber)
+    }
+
     // MARK: - Save
 
     private func saveDive(_ args: [String: Any], result: @escaping FlutterResult) async {
@@ -322,7 +348,7 @@ class HealthExportHandler: NSObject {
                     return
                 }
                 if Self.syncVersion(of: held) > syncVersion {
-                    reply(result, held.uuid.uuidString)
+                    reply(result, savedReply(held))
                     return
                 }
                 // A workout of this version is already there when an earlier
@@ -360,10 +386,13 @@ class HealthExportHandler: NSObject {
             // Sync replacement can remove the old workout immediately. Keep
             // cleaning its series, but never delete an already-removed UUID.
             try await delete(existing.filter { $0.uuid != workout.uuid }, diveId: diveId)
-            if requested == nil && canShare(Self.energyType) {
+            if Self.clearsLeftoverEnergy(
+                savesEnergy: requested != nil,
+                workoutHasEnergy: seriesTypes(of: workout).contains(Self.energyType),
+                allowed: canShare(Self.energyType)) {
                 try await removeEnergy(diveId)
             }
-            reply(result, workout.uuid.uuidString)
+            reply(result, savedReply(workout))
         } catch {
             let code = Self.code(for: error)
             let optionalDenied = code == "notAuthorized" && canShare(Self.workoutType)

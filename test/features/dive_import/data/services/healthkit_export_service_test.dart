@@ -30,13 +30,13 @@ void main() {
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
   test('saves a dive and returns the workout id', () async {
-    handle((_) async => 'uuid-1');
+    handle((_) async => {'uuid': 'uuid-1', 'holdsEnergy': false});
 
     expect(
       await HealthKitExportService(
         isPlatformSupported: true,
       ).saveWorkout(payload),
-      'uuid-1',
+      const SavedWorkout('uuid-1'),
     );
     expect(calls.single.method, 'saveDive');
     expect((calls.single.arguments as Map)['diveId'], 'd1');
@@ -45,13 +45,26 @@ void main() {
   test(
     'sends fractional active kcal once with the original dive and series',
     () async {
-      handle((_) async => 'owned-workout');
+      handle(
+        (_) async => {
+          'uuid': 'owned-workout',
+          'holdsEnergy': true,
+          'activeKilocalories': 275.6,
+        },
+      );
       final service = HealthKitExportService(isPlatformSupported: true);
       final withEnergy = payload.copyWith(
         activeKilocalories: 275.6,
         depth: const [WorkoutSample(0, 12)],
       );
-      expect(await service.saveWorkout(withEnergy), 'owned-workout');
+      expect(
+        await service.saveWorkout(withEnergy),
+        const SavedWorkout(
+          'owned-workout',
+          holdsEnergy: true,
+          activeKilocalories: 275.6,
+        ),
+      );
       expect(calls.single.method, 'saveDive');
       final args = calls.single.arguments as Map;
       expect(args['activeKilocalories'], 275.6);

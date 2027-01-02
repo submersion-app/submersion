@@ -47,7 +47,7 @@ class FakeHealthExportService implements HealthExportService {
   Future<bool> canSaveEnergy() async => available && energyAuthorized;
 
   @override
-  Future<String> saveWorkout(WorkoutPayload payload) async {
+  Future<SavedWorkout> saveWorkout(WorkoutPayload payload) async {
     saveCalls.add(payload.diveId);
     final failure = failures[payload.diveId];
     if (failure != null) throw HealthExportException(failure);
@@ -72,11 +72,17 @@ class FakeHealthExportService implements HealthExportService {
           saved.syncVersion.toDouble().toInt(),
         );
       }
-      return 'workout-${saved.diveId}-${saved.syncVersion}';
+      return _saved(saved);
     }
     workouts[payload.diveId] = payload;
-    return 'workout-${payload.diveId}-${payload.syncVersion}';
+    return _saved(payload);
   }
+
+  static SavedWorkout _saved(WorkoutPayload workout) => SavedWorkout(
+    'workout-${workout.diveId}-${workout.syncVersion}',
+    holdsEnergy: workout.activeKilocalories != null,
+    activeKilocalories: workout.activeKilocalories,
+  );
 
   @override
   Future<bool> deleteWorkout(String diveId, {bool mayHoldEnergy = true}) async {

@@ -149,16 +149,16 @@ class HealthExportRunner {
               ),
             );
       nativeVersion = math.max(nativeVersion, _records.versionFloor(diveId));
-      Future<String> save() => _service.saveWorkout(
+      Future<SavedWorkout> save() => _service.saveWorkout(
         payload.copyWith(
           activeKilocalories: kcal,
           energyOmitted: omitted,
           syncVersion: nativeVersion,
         ),
       );
-      late final String uuid;
+      late final SavedWorkout saved;
       try {
-        uuid = await save();
+        saved = await save();
       } on HealthExportException catch (e) {
         // Health holds this dive with other calories, at this version or a
         // later one: a correction whose receipt never committed, or was lost
@@ -168,27 +168,43 @@ class HealthExportRunner {
           math.max(nativeVersion, e.heldVersion ?? 0),
         );
         await _records.reserveVersion(diveId, nativeVersion);
-        uuid = await save();
+        saved = await save();
       }
+      // Health keeps the workout of a later edit of the dive, saved by another
+      // device. Its calories are then not the ones asked for here, so these
+      // stay due, and at the version they had: a higher one could in time
+      // replace that later edit with this earlier one.
+      final kept = !omitted && !saved.hasEnergy(kcal);
       // Before the receipt below: this record is what cleanup goes by, so a
       // workout Health holds must never be left without it.
       await _records.save(
         HealthExportRecord(
           diveId: diveId,
-          workoutUuid: uuid,
-          energyRevision: facts.energyRevision,
-          workoutVersion: nativeVersion == version ? null : nativeVersion,
+          workoutUuid: saved.uuid,
+          energyRevision: kept ? record?.energyRevision : facts.energyRevision,
+          workoutVersion: kept
+              ? record?.workoutVersion
+              : nativeVersion == version
+              ? null
+              : nativeVersion,
           mayHoldEnergy:
-              kcal != null ||
+              saved.holdsEnergy ||
               (!canSaveEnergy && (record?.mayHoldEnergy ?? false)),
-          energyOmitted: omitted,
+          energyOmitted: omitted || kept,
           syncVersion: version,
           exportedAt: _clock().toUtc(),
           diverId: facts.diverId,
         ),
       );
-      await _saveReceipt(diveId, uuid, nativeVersion, kcal);
-      return HealthExportOutcome.saved;
+      await _saveReceipt(
+        diveId,
+        saved.uuid,
+        nativeVersion,
+        saved.activeKilocalories,
+      );
+      return kept && onlyEnergy
+          ? HealthExportOutcome.upToDate
+          : HealthExportOutcome.saved;
     } on HealthExportException catch (e) {
       return _refused(diveId, e);
     } catch (e, stackTrace) {
@@ -207,7 +223,7 @@ class HealthExportRunner {
     return saved == kcal;
   }
 
-  /// Notes the calories saved with workout [uuid]. Never fails the export:
+  /// Notes the calories workout [uuid] has in Health. Never fails the export:
   /// the workout is in Health and recorded, and a missing receipt only means
   /// the next energy change saves it again without comparing.
   Future<void> _saveReceipt(

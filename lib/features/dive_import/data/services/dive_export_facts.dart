@@ -23,8 +23,8 @@ class DiveExportFacts {
   /// [healthExportRowVersion]).
   final int syncVersion;
 
-  /// Whether the diver's Apple Watch is one of the dive's computers: its
-  /// workout is in Health already.
+  /// Whether the diver's Apple Watch recorded the dive, its computer since
+  /// deleted or not: its workout is in Health already.
   final bool recordedByAppleWatch;
 
   /// The diver the dive belongs to, if any.
@@ -57,7 +57,7 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
     final rows = await db
         .customSelect(
           'SELECT d.id AS id, $healthExportVersionColumns, '
-          '$appleWatchRecordedSql AS watch, $appleWatchNamedSql AS watch_named, '
+          '$appleWatchRecordedSql AS watch, '
           'EXISTS (SELECT 1 FROM dive_data_sources s4 '
           'WHERE s4.dive_id = d.id) AS has_sources, '
           'd.diver_id AS diver_id, '
@@ -70,7 +70,6 @@ Future<Map<String, DiveExportFacts>> readDiveExportFactsFor(
           'FROM dives d $healthExportSiteJoin WHERE d.id IN ($marks)',
           variables: [
             ...appleWatchVariables,
-            ...appleWatchNameVariables,
             for (final id in chunk) Variable<String>(id),
           ],
           readsFrom: {
@@ -105,9 +104,7 @@ String? _energyRevision(QueryRow row, List<DiverWeightEntry> history) {
   if (_hasExternalEnergy(row)) return 'external';
   final manualAt = row.readNullable<int>('manual_at');
   if (manualAt != null) return 'manual:$manualAt';
-  // Stored dive clocks are local wall times, and a weight's date an instant.
-  final start = _startOf(row);
-  final weight = history.where((w) => !w.measuredAt.isAfter(start)).firstOrNull;
+  final weight = DiverWeightEntryRepository.inEffectAt(history, _startOf(row));
   if (weight != null) {
     return 'weight:${weight.id}:${weight.updatedAt.millisecondsSinceEpoch}';
   }
@@ -122,10 +119,9 @@ String? _energyRevision(QueryRow row, List<DiverWeightEntry> history) {
 bool _hasExternalEnergy(QueryRow row) =>
     row.read<bool>('measured') ||
     row.read<bool>('imported') &&
-        (row.read<bool>('watch') ||
-            row.read<bool>('watch_named') ||
-            !row.read<bool>('has_sources'));
+        (row.read<bool>('watch') || !row.read<bool>('has_sources'));
 
+/// The instant the dive began: stored dive clocks are local wall times.
 DateTime _startOf(QueryRow row) {
   GeoPoint? position(String prefix) {
     final lat = row.readNullable<double>('${prefix}latitude');
