@@ -1519,8 +1519,36 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   double _bubbleBottom = 0;
   bool _followingPlace = false;
 
+  // Where the native bubble's readout belongs. Apart from
+  // [_lastPointerLocal], which ends with every pointer up because the next
+  // pan step and line highlight are measured from it: this one stays through
+  // a click, as fl_chart's bubble does. Null while nothing may be read out.
+  Offset? _readoutCursor;
+
   // Whether the chart was given new data since the readout's rows were read.
   bool _readoutStale = false;
+
+  /// Takes [position] as the pointer's. A pinch or a pan is not a readout, so
+  /// its moves leave [_readoutCursor] alone.
+  void _trackPointer(Offset position) {
+    _lastPointerLocal = position;
+    if (widget.tooltipPresentation == TooltipPresentation.nativeBubble &&
+        _activePointerCount < 2 &&
+        !_touchDragClaimed) {
+      _readoutCursor = position;
+    }
+  }
+
+  /// Ends the native bubble's readout when a pinch or pan takes the touch
+  /// over: the chart ignores fl_chart's events from there on, the one that
+  /// would end the readout among them.
+  void _endNativeReadout() {
+    if (_readoutCursor == null) return;
+    _updatePlot(() {
+      _readoutCursor = null;
+      _liveCursorTooltipRows = const [];
+    });
+  }
 
   /// Decides where the native bubble's readout goes for the rows on show.
   /// [bubbleBottom] is the plot's top edge, where fl_chart rests the bubble.
@@ -1562,13 +1590,13 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   /// arrived, so the readout neither goes nor keeps old values until the next
   /// pointer move. Called while painting, so the rows are set after the frame.
   void _refreshReadout(List<LineBarSpot> touchedSpots, double bubbleBottom) {
-    if (!_readoutStale || _lastPointerLocal == null) return;
+    if (!_readoutStale || _readoutCursor == null) return;
     _readoutStale = false;
     final touch = _resolveDepthTouch(touchedSpots, _depthBarStartIndices());
     if (touch == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
-          _lastPointerLocal == null ||
+          _readoutCursor == null ||
           touch.index >= widget.profile.length) {
         return;
       }
@@ -1766,12 +1794,13 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   /// pointer-up on a chart that was never hovered does not force an
   /// unnecessary rebuild.
   ///
-  /// [keepReadout] leaves the readout to fl_chart's touch callback, which
-  /// follows the pointer up and knows whether the native bubble stays: after
-  /// a click it does, on desktop and web.
+  /// [keepReadout] leaves the native bubble's readout to fl_chart's touch
+  /// callback, which follows the pointer up and knows whether the bubble
+  /// stays: after a click it does, on desktop and web.
   void _clearCursorHoverState({bool keepReadout = false}) {
-    if ((keepReadout ||
-            (_lastPointerLocal == null && _liveCursorTooltipRows.isEmpty)) &&
+    if (_lastPointerLocal == null &&
+        (keepReadout ||
+            (_readoutCursor == null && _liveCursorTooltipRows.isEmpty)) &&
         _hoverRightAxisMetric == null &&
         _hoverHighlightedBarIndex == null &&
         _hoverHighlightedMetric == null &&
@@ -1780,8 +1809,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       return;
     }
     _updatePlot(() {
+      _lastPointerLocal = null;
       if (!keepReadout) {
-        _lastPointerLocal = null;
+        _readoutCursor = null;
         _liveCursorTooltipRows = const [];
       }
       _hoverRightAxisMetric = null;
@@ -3914,7 +3944,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
               onPointerDown: (event) {
                 _activePointerCount++;
                 _activePointerKind = event.kind;
-                _lastPointerLocal = event.localPosition;
+                _trackPointer(event.localPosition);
                 if (event.kind == PointerDeviceKind.touch) {
                   _touchPositions[event.pointer] = event.localPosition;
                 }
@@ -3954,7 +3984,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
               onPointerMove: (event) {
                 if (_rangeDragActive) return;
                 final prev = _lastPointerLocal;
-                _lastPointerLocal = event.localPosition;
+                _trackPointer(event.localPosition);
                 if (event.kind == PointerDeviceKind.touch) {
                   _touchPositions[event.pointer] = event.localPosition;
                 }
@@ -4119,7 +4149,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 // a drag: a plain mouse hover carries no PointerDownEvent or
                 // PointerMoveEvent through this Listener, only this one.
                 if (_lastPointerLocal != event.localPosition) {
-                  _updatePlot(() => _lastPointerLocal = event.localPosition);
+                  _updatePlot(() => _trackPointer(event.localPosition));
                 }
                 // fl_chart's touch callback already handled this event; when
                 // it resolved a sample that sample is the selection, so this
@@ -4144,6 +4174,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 }
               },
               child: MouseRegion(
+                // A page scrolling the chart under a resting mouse sends an
+                // enter but no hover, and fl_chart reads a sample out for it.
+                onEnter: (event) {
+                  if (isDragCrossing(event)) return;
+                  _updatePlot(() => _trackPointer(event.localPosition));
+                },
                 onExit: (event) {
                   // Mid-drag, not a hover leaving: onPointerUp lets the mouse
                   // leave once the button is released (issue #4611).
@@ -4189,6 +4225,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   // sends the touch-end event that would clear that selection.
   void _onTouchDragClaimed() {
     _touchDragClaimed = true;
+    _endNativeReadout();
     _reportSelection(null);
   }
 
@@ -4207,6 +4244,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _pinchStartDistance = (p0 - p1).distance.clamp(1.0, double.infinity);
     _pinchStartFocal = (p0 + p1) / 2;
     _gestureStartViewport = _viewport;
+    _endNativeReadout();
     _reportSelection(null);
   }
 
@@ -5465,14 +5503,6 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 // work every pointer move.
                 if (widget.tooltipPresentation !=
                     TooltipPresentation.external) {
-                  final rows = resolvedTouch == null
-                      ? const <TooltipRow>[]
-                      : _buildTooltipRowsForIndex(
-                          resolvedTouch.index,
-                          onLeadIn: resolvedTouch.onLeadIn,
-                          units: UnitFormatter(ref.read(settingsProvider)),
-                          colorScheme: Theme.of(context).colorScheme,
-                        );
                   // fl_chart keeps its bubble after a click on desktop and
                   // web, so the readout that may stand in for it stays too.
                   final bubbleStays =
@@ -5480,6 +5510,22 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                           TooltipPresentation.nativeBubble &&
                       event.isInterestedForInteractions &&
                       spots.isNotEmpty;
+                  // A click held past the tap deadline cancels fl_chart's pan
+                  // just before its tap up, and that cleared the rows: read
+                  // them again from the spot the bubble stays on.
+                  final rowsTouch =
+                      resolvedTouch ??
+                      (bubbleStays
+                          ? _resolveDepthTouch(spots, _depthBarStartIndices())
+                          : null);
+                  final rows = rowsTouch == null
+                      ? const <TooltipRow>[]
+                      : _buildTooltipRowsForIndex(
+                          rowsTouch.index,
+                          onLeadIn: rowsTouch.onLeadIn,
+                          units: UnitFormatter(ref.read(settingsProvider)),
+                          colorScheme: Theme.of(context).colorScheme,
+                        );
                   if (rows.isNotEmpty ||
                       (_liveCursorTooltipRows.isNotEmpty && !bubbleStays)) {
                     _updatePlot(() => _liveCursorTooltipRows = rows);
@@ -6038,13 +6084,13 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         // The native bubble's readout while it has no room above the plot.
         if (widget.tooltipPresentation == TooltipPresentation.nativeBubble &&
             !_bubbleFits &&
-            _lastPointerLocal != null &&
+            _readoutCursor != null &&
             _liveCursorTooltipRows.isNotEmpty)
           Positioned.fill(
             child: IgnorePointer(
               child: VisibleCursorTooltip(
                 rows: _liveCursorTooltipRows,
-                cursorLocal: _lastPointerLocal!,
+                cursorLocal: _readoutCursor!,
                 insets: plotInsets,
                 visible: _visibleBounds,
                 highlightedMetric: _highlightedTooltipMetric,

@@ -197,6 +197,25 @@ void main() {
     expect(_card, findsOneWidget);
   });
 
+  testWidgets('a chart scrolled under a resting mouse shows its readout', (
+    tester,
+  ) async {
+    final scroll = await pumpPage(tester);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(const Offset(200, 250));
+    await tester.pump();
+    expect(_card, findsNothing);
+
+    // The chart's top edge meets the page's, so the bubble has no room.
+    scroll.jumpTo(above);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(_card, findsOneWidget);
+  });
+
   testWidgets('new data under a resting cursor keeps the readout', (
     tester,
   ) async {
@@ -249,6 +268,51 @@ void main() {
     await tester.pump();
     expect(_card, findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('a click longer than the tap deadline keeps the readout', (
+    tester,
+  ) async {
+    final scroll = await pumpPage(tester);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    final mouse = await hoverPlot(tester);
+    expect(_card, findsOneWidget);
+
+    await mouse.down(tester.getCenter(find.byType(LineChart)));
+    await tester.pump(const Duration(milliseconds: 150));
+    await mouse.up();
+    await tester.pump();
+    expect(_card, findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('a pinch ends the readout, whichever finger lifts first', (
+    tester,
+  ) async {
+    final scroll = await pumpPage(tester);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    final center = tester.getCenter(find.byType(LineChart));
+    for (final firstLiftsFirst in [true, false]) {
+      final first = await tester.startGesture(center);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump();
+      expect(_card, findsOneWidget);
+
+      final second = await tester.startGesture(center + const Offset(60, 0));
+      await tester.pump();
+      await second.moveBy(const Offset(20, 0));
+      await tester.pump();
+      await tester.pump();
+      expect(_card, findsNothing);
+
+      await (firstLiftsFirst ? first : second).up();
+      await tester.pump();
+      await (firstLiftsFirst ? second : first).up();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(_card, findsNothing);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('lifting the finger ends the readout', (tester) async {
     final scroll = await pumpPage(tester);
@@ -321,8 +385,70 @@ void main() {
     expect(find.text('Metric 39'), findsNothing);
     expect(find.text('\u2026'), findsOneWidget);
     final row = tester.renderObject<RenderBox>(find.text('Metric 0'));
-    final scale = row.getTransformTo(null).getMaxScaleOnAxis();
+    final scale = row.getTransformTo(null).entry(0, 0);
     expect(scale * tooltipBaseFontSize, greaterThanOrEqualTo(8 - 0.01));
+  });
+
+  testWidgets('a long row is shortened rather than shrinking every row below '
+      'the readable size', (tester) async {
+    const label = 'Ceiling (DC) \u00b7 Shearwater Petrel 3 backup computer';
+    for (final textScale in [1.0, 2.0]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+            child: const Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                height: 300,
+                child: VisibleCursorTooltip(
+                  rows: [
+                    TooltipRow(
+                      label: 'Depth',
+                      value: '28.0m',
+                      bulletColor: Colors.blue,
+                    ),
+                    TooltipRow(
+                      label: label,
+                      value: '12.3m',
+                      bulletColor: Colors.red,
+                    ),
+                  ],
+                  cursorLocal: Offset(150, 100),
+                  insets: (left: 45, top: 10, right: 49, bottom: 20),
+                  visible: Rect.fromLTRB(0, 0, 300, 300),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final depth = tester.renderObject<RenderBox>(find.text('Depth'));
+      final shown =
+          depth.getTransformTo(null).entry(0, 0) *
+          tooltipBaseFontSize *
+          textScale;
+      expect(shown, greaterThanOrEqualTo(8 - 0.01));
+      final card = tester.getRect(_card);
+      expect(card.left, greaterThanOrEqualTo(45));
+      expect(card.right, lessThanOrEqualTo(300 - 49));
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text(label))
+            .didExceedMaxLines,
+        isTrue,
+      );
+      // The value, which the row is there for, stays whole.
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text('12.3m'))
+            .didExceedMaxLines,
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('the card is as wide as its rows and beside the cursor', (

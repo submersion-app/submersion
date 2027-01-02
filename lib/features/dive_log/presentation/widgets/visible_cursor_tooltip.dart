@@ -87,25 +87,32 @@ class VisibleCursorTooltip extends StatelessWidget {
       ? _rowStyle.copyWith(fontWeight: FontWeight.bold)
       : _rowStyle;
 
+  /// The most a readable card may shrink: the text goes down to
+  /// [tooltipMinFontSize] and no further.
+  static double _minScale(BuildContext context) => math.min(
+    1,
+    tooltipMinFontSize /
+        MediaQuery.textScalerOf(context).scale(tooltipBaseFontSize),
+  );
+
   /// The most rows that stay readable in [height]: the text shrinks down to
   /// [tooltipMinFontSize] and no further.
   int _readableRows(BuildContext context, double height) {
-    final scaler = MediaQuery.textScalerOf(context);
     final painter = TextPainter(
       text: TextSpan(
         text: 'Ag0',
         style: DefaultTextStyle.of(context).style.merge(_rowStyle),
       ),
       textDirection: Directionality.of(context),
-      textScaler: scaler,
+      textScaler: MediaQuery.textScalerOf(context),
     )..layout();
     final rowHeight =
         math.max(painter.height, _bulletSize) + 2 * _rowVerticalPadding;
     painter.dispose();
-    final minScale = tooltipMinFontSize / scaler.scale(tooltipBaseFontSize);
     return math.max(
       1,
-      ((height / minScale - 2 * tooltipContentPadding) / rowHeight).floor(),
+      ((height / _minScale(context) - 2 * tooltipContentPadding) / rowHeight)
+          .floor(),
     );
   }
 
@@ -166,18 +173,33 @@ class VisibleCursorTooltip extends StatelessWidget {
           _cursorGap;
       final fitsBeside =
           widerSide >= _naturalWidth(context, shown) * _besideMinScale;
+      final maxWidth = fitsBeside ? widerSide : room.width;
       return CustomSingleChildLayout(
         delegate: _BesideCursor(
           cursor: cursorLocal,
           room: room,
-          maxWidth: fitsBeside ? widerSide : room.width,
+          maxWidth: maxWidth,
         ),
-        child: _card(shown, ellipsis: cut && readable > 1),
+        child: _card(
+          shown,
+          ellipsis: cut && readable > 1,
+          maxRowWidth: math.max(
+            0,
+            maxWidth / _minScale(context) - 2 * tooltipContentPadding,
+          ),
+        ),
       );
     },
   );
 
-  Widget _card(List<TooltipRow> rows, {required bool ellipsis}) => DecoratedBox(
+  /// The card with [rows], none wider than [maxRowWidth] before shrinking: one
+  /// long label is shortened rather than taking every row below the readable
+  /// size.
+  Widget _card(
+    List<TooltipRow> rows, {
+    required bool ellipsis,
+    required double maxRowWidth,
+  }) => DecoratedBox(
     key: const Key('visible_cursor_tooltip_card'),
     decoration: BoxDecoration(
       color: ChartTooltipColors.background,
@@ -197,19 +219,41 @@ class VisibleCursorTooltip extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   vertical: _rowVerticalPadding,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TooltipBullet(
-                      color: row.bulletColor,
-                      diamond: row.diamondBullet,
-                      size: _bulletSize,
-                      margin: _bulletMargin,
-                    ),
-                    Text(row.label, style: _styleOf(row), maxLines: 1),
-                    const SizedBox(width: _labelGap),
-                    Text(row.value, style: _styleOf(row), maxLines: 1),
-                  ],
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxRowWidth),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TooltipBullet(
+                        color: row.bulletColor,
+                        diamond: row.diamondBullet,
+                        size: _bulletSize,
+                        margin: _bulletMargin,
+                      ),
+                      Flexible(
+                        child: Text(
+                          row.label,
+                          style: _styleOf(row),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: _labelGap),
+                      // The value has first call on the room, short of
+                      // pushing the label out altogether.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: maxRowWidth * 0.7,
+                        ),
+                        child: Text(
+                          row.value,
+                          style: _styleOf(row),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             if (ellipsis) const Text('\u2026', style: _rowStyle),
