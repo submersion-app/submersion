@@ -291,7 +291,7 @@ void main() {
     'page header',
     (tester) async {
       // Issue #44 follow-up: moved off the page header (which now holds only
-      // the settings gear) and onto BlenderProcedureCard.
+      // the settings button) and onto BlenderProcedureCard.
       await _pump(tester);
 
       expect(

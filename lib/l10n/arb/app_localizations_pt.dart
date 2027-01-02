@@ -8576,6 +8576,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Prof. Média';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Temp. da Água\n(máx/mín/média)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Dupla';
 
   @override
@@ -10404,6 +10408,28 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count mergulhos sem nada para preencher',
       one: '$count mergulho sem nada para preencher',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sem resposta do serviço meteorológico para $count mergulhos',
+      one: 'Sem resposta do serviço meteorológico para $count mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos mudaram entretanto e ficaram como estavam',
+      one: '$count mergulho mudou entretanto e ficou como estava',
     );
     return '$_temp0';
   }
@@ -12809,15 +12835,47 @@ class AppLocalizationsPt extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Fator de RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplicador de dupla/equipe usado para calcular o gás compartilhado.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV sob estresse';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Ritmo respiratório de emergência para este plano. Escolha “Fator de RMV sob estresse” para seguir os padrões do planejador.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Fator de RMV sob estresse';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Usado quando nenhum RMV sob estresse é informado: RMV de fundo × este fator = RMV sob estresse.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Alterar em “Padrões do planejador”';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minutos passados em profundidade para resolver um problema antes de iniciar a subida. O gás respirado nesse tempo é somado ao gás de emergência.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Limites de ppO2 de descompressão separados para gases com teor de oxigênio baixo, médio e alto. Quando ativos, substituem o limite único de ppO2 de descompressão.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Um ritmo respiratório mais alto no início de um bailout em circuito aberto, causado pelo acúmulo de dióxido de carbono. Terminada a duração, o plano usa o RMV sob estresse.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Tempo de resolução do problema';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Duração mínima da parada em segundos a cada troca de gás. O valor 0 desativa a parada adicional.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13632,6 +13690,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'A consulta de localização falhou. Verifique a sua ligação e tente novamente.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Sugestão: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Com base na posição e no tipo do local. Toque para usar.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Encontrado para estas coordenadas';
 
@@ -14049,9 +14116,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count locais com coordenadas não têm país, região, cidade ou corpo de água.',
+          '$count locais com coordenadas não têm país, região, cidade, corpo de água ou tipo de água.',
       one:
-          '$count local com coordenadas não tem país, região, cidade ou corpo de água.',
+          '$count local com coordenadas não tem país, região, cidade, corpo de água ou tipo de água.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -25753,7 +25820,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Limites de profundidade, misturas, consumo de gás e enchimento';
+      'Limites de profundidade, misturas e consumo de gás';
 
   @override
   String get planning_card_gasCalculators_title => 'Calculadoras de Gás';
@@ -46457,6 +46524,57 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get reparseBatch_noneWithRawData =>
       'Nenhum dos mergulhos selecionados tem dados brutos armazenados para reanalisar.';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Definir fonte principal';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Escolha o computador cujos dados estes mergulhos mostram primeiro. Notas, avaliação e outros valores que você inseriu permanecem como estão.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'O computador de mergulho exibido em cada mergulho passa a ser o escolhido, mesmo que você tenha informado outro.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'O conservadorismo e o tempo de fundo que você alterou em uma versão anterior do app podem ser substituídos.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Serão alterados: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Ignorados, já é a principal: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Ignorados, sem dados dele: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Nenhum dos mergulhos selecionados tem outro computador para o qual mudar.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Fonte principal definida. Mergulhos alterados: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Mergulhos que não puderam ser alterados: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Fonte principal restaurada';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Fonte principal definida';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions => 'Obter condições';
@@ -74852,6 +74970,185 @@ class AppLocalizationsPt extends AppLocalizations {
       'As velocidades a partir das quais o perfil colore a subida e registra eventos de velocidade de subida.';
 
   @override
+  String get planning_card_gasBlender_title => 'Mistura de gases';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Misturar, completar e trasfegar cilindros';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_start => 'Início';
+
+  @override
+  String get gasBlender_end => 'Fim';
+
+  @override
+  String get gasBlender_addOxygen => 'Adicionar oxigénio';
+
+  @override
+  String get gasBlender_addAir => 'Adicionar ar';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas até $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'Misturador de nitrox';
+
+  @override
+  String get gasBlender_nitrox_desc => 'Oxigénio e ar para um nitrox alvo';
+
+  @override
+  String get gasBlender_topUp_title => 'Complemento';
+
+  @override
+  String get gasBlender_topUp_desc =>
+      'A mistura depois de completar um cilindro';
+
+  @override
+  String get gasBlender_transfill_title => 'Trasfega';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Pressões e mistura após encher a partir de um cilindro de armazenamento';
+
+  @override
+  String get gasBlender_topUpGas => 'Gás de complemento';
+
+  @override
+  String get gasBlender_result => 'Resultado';
+
+  @override
+  String get gasBlender_finishedMix => 'Mistura final';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'Definições partilhadas: uma alteração aplica-se a todas as calculadoras da mistura de gases.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'A temperatura de enchimento não é usada em: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'Apenas para: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD a ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Encher até, a $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Cilindro de armazenamento';
+
+  @override
+  String get gasBlender_receiver => 'Cilindro a encher';
+
+  @override
+  String get gasBlender_equalize => 'Igualar';
+
+  @override
+  String get gasBlender_increase => 'Aumentar a pressão em';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'A pressão de armazenamento é insuficiente para esse aumento. Esta é a pressão mais alta que se consegue atingir.';
+
+  @override
+  String get gasBlender_carryOver => 'Usar a pressão restante';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Introduza quanto a pressão deve aumentar.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'A pressão do cilindro de armazenamento tem de ser superior à do cilindro a encher.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'O mesmo cilindro está escolhido nos dois lados. Escolha dois cilindros diferentes.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure está acima da pressão de trabalho de $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure está acima da pressão de trabalho do cilindro a encher ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Esta mistura não é respirável à superfície: a sua ppO₂ aí é inferior a $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Entra gás com $o2 de O₂ neste cilindro. O cilindro e a torneira têm de estar limpos para oxigénio, seja qual for a mistura final.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'A mistura final contém $o2 de O₂. O cilindro e a torneira têm de estar limpos para oxigénio.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'O gás de complemento não contém oxigénio nem hélio, ou seja, seria azoto puro. Verifique a mistura.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox por pressões parciais: quanto oxigénio adicionar primeiro e quanto ar depois.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'O modelo de gás e as temperaturas são os do misturador de trimix e definem-se nas definições dele.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Introduza a pressão e o teor de oxigénio no início e no fim. O resultado indica quanto oxigénio e quanto ar adicionar. O último passo de cada mistura é analisar a mistura final.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Que mistura fica no cilindro depois de o completar com um só gás, por exemplo ar sobre um resto de trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Introduza o que está no cilindro, o gás de complemento e a pressão final. No fim, é preciso analisar a mistura.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Que pressão marcam os dois cilindros e que mistura fica no cilindro cheio depois de passar gás de um cilindro de armazenamento.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'O gás só flui da pressão mais alta para a mais baixa, por isso o cilindro de armazenamento mantém a sua mistura. As pressões são as dos dois cilindros já estabilizados; logo após o enchimento, o cilindro cheio está quente e marca mais.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Introduza o tamanho, a pressão e a mistura dos dois cilindros. Deixe-os igualar ou aumente a pressão num valor fixo. Para encher o cilindro seguinte, use a pressão restante.';
+
+  @override
   String get gasCalculators_blender_analyseNote =>
       'Analisa sempre a mistura final antes de a mergulhares.';
 
@@ -77152,6 +77449,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Substituir';
 
   @override
+  String get diveSites_moveWeather_title => 'Atualizar o tempo?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count mergulhos em $site têm o tempo obtido para a posição antiga.',
+      one: '$count mergulho em $site tem o tempo obtido para a posição antiga.',
+    );
+    return '$_temp0 Substituí-lo pelo tempo na nova posição? Os valores do tempo que introduziste ao lado desses dados também são substituídos. A tua descrição do tempo, a temperatura do ar e a pressão à superfície são mantidas.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Vinculado';
 
   @override
@@ -78424,6 +78736,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed ao longo do fundo)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Rumo: $heading (norte geográfico)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Rumos a partir do norte geográfico';
 
   @override
   String get lakeMap_sources_title => 'Fontes de dados';

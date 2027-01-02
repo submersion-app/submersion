@@ -53,11 +53,16 @@ class WeatherService {
   /// Completing [abortTrigger] cancels the request and closes its
   /// connection, so a caller that gives up on a stalled request leaves
   /// nothing in flight; an aborted fetch returns null like any failure.
+  ///
+  /// [onFailed] is called before a null that says nothing about the archive:
+  /// the request never got there, or the server was busy or broken. Asking
+  /// again may help, unlike for a day the archive has no data for.
   Future<Map<String, dynamic>?> fetchHourly({
     required double latitude,
     required double longitude,
     required DateTime date,
     Future<void>? abortTrigger,
+    void Function()? onFailed,
   }) async {
     try {
       final dateStr =
@@ -88,6 +93,7 @@ class WeatherService {
           'Weather API error: ${response.statusCode}',
           name: 'WeatherService',
         );
+        if (_isWorthRetrying(response.statusCode)) onFailed?.call();
         return null;
       }
 
@@ -95,9 +101,15 @@ class WeatherService {
       return json['hourly'] as Map<String, dynamic>?;
     } catch (e) {
       developer.log('Weather fetch failed: $e', name: 'WeatherService');
+      onFailed?.call();
       return null;
     }
   }
+
+  /// A timeout, a rate limit or a server error. Any other refusal is about
+  /// the request itself, such as a date the archive does not reach.
+  static bool _isWorthRetrying(int statusCode) =>
+      statusCode == 408 || statusCode == 429 || statusCode >= 500;
 
   /// Map a block from [fetchHourly] to the sample nearest [entryTime].
   ///

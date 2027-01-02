@@ -8737,6 +8737,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'متوسط العمق';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'حرارة الماء\n(أعلى/أدنى/متوسط)';
+
+  @override
   String get diveLog_detail_label_buddy => 'زميل الغوص';
 
   @override
@@ -10579,6 +10583,34 @@ class AppLocalizationsAr extends AppLocalizations {
       few: 'لا يوجد ما يُملأ في $count غطسات',
       two: 'لا يوجد ما يُملأ في غطستين',
       one: 'لا يوجد ما يُملأ في غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      many: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      few: 'لم ترد خدمة الطقس بشأن $count غطسات',
+      two: 'لم ترد خدمة الطقس بشأن غطستين',
+      one: 'لم ترد خدمة الطقس بشأن غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيرت $count غطسة في هذه الأثناء وتُركت كما هي',
+      many: 'تغيرت $count غطسة في هذه الأثناء وتُركت كما هي',
+      few: 'تغيرت $count غطسات في هذه الأثناء وتُركت كما هي',
+      two: 'تغيرت غطستان في هذه الأثناء وتُركتا كما هما',
+      one: 'تغيرت غطسة واحدة في هذه الأثناء وتُركت كما هي',
     );
     return '$_temp0';
   }
@@ -13016,13 +13048,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'معامل RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'مضاعف الشريك/الفريق المستخدم لمتطلبات الغاز المشترك.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV تحت الضغط';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'معدل التنفس في حالات الطوارئ لهذه الخطة. اختر «معامل RMV تحت الضغط» لاتباع الإعدادات الافتراضية للمخطط بدلًا من ذلك.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'معامل RMV تحت الضغط';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'المعامل المستخدم عند عدم إدخال RMV تحت الضغط: RMV الأساسي × هذا المعامل = RMV تحت الضغط.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'التغيير في «الإعدادات الافتراضية للمخطط»';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'الدقائق التي تُقضى في العمق لمعالجة مشكلة قبل بدء الصعود. يُضاف الغاز المستهلك خلال هذه المدة إلى غاز الطوارئ.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'حدود ppO2 منفصلة لإزالة الضغط للغازات ذات نسبة الأكسجين المنخفضة والمتوسطة والعالية. عند تفعيلها تحل محل الحد الواحد لـ ppO2 أثناء إزالة الضغط.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'معدل تنفس أعلى في بداية الخروج الطارئ OC، بسبب تراكم ثاني أكسيد الكربون. بعد انتهاء مدته تستخدم الخطة RMV تحت الضغط.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => 'زمن حل المشكلة';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'الحد الأدنى لمدة التوقف بالثواني عند كل تبديل للغاز. تعيين القيمة إلى 0 يلغي التوقف الإضافي.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'توقف تبديل الغاز';
@@ -13856,6 +13920,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'فشل البحث عن الموقع. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'اقتراح: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'بناءً على إحداثيات موقع الغوص ونوعه. اضغط لاستخدامه.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => 'وُجد لهذه الإحداثيات';
 
   @override
@@ -14281,15 +14354,15 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       many:
-          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       few:
-          '$count مواقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count مواقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       two:
-          'موقعا غوص لهما إحداثيات ينقصهما البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          'موقعا غوص لهما إحداثيات ينقصهما البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       one:
-          'موقع غوص واحد له إحداثيات ينقصه البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          'موقع غوص واحد له إحداثيات ينقصه البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -26224,7 +26297,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'حدود العمق، الخلائط، استهلاك الغاز والتعبئة';
+      'حدود العمق والخلائط واستهلاك الغاز';
 
   @override
   String get planning_card_gasCalculators_title => 'حاسبات الغاز';
@@ -47290,6 +47363,57 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reparseBatch_noneWithRawData =>
       'لا توجد بيانات أولية مخزنة لإعادة التحليل في أي من الغطسات المحددة.';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'تعيين المصدر الأساسي';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'اختر الكمبيوتر الذي تعرض هذه الغطسات بياناته أولاً. تبقى الملاحظات والتقييم والقيم الأخرى التي أدخلتها كما هي.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'يصبح حاسوب الغوص المعروض في كل غوصة هو الحاسوب المختار، حتى لو أدخلت حاسوبًا آخر.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'قد يتم استبدال درجة التحفظ ووقت القاع اللذين غيّرتهما في إصدار أقدم من التطبيق.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'سيتم تبديلها: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'تم تخطيها لأنه أساسي بالفعل: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'تم تخطيها لعدم وجود بيانات منه: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'لا تحتوي أي من الغطسات المحددة على كمبيوتر آخر للتبديل إليه.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'تم تعيين المصدر الأساسي. الغطسات المبدّلة: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'غطسات تعذّر تبديلها: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'تمت استعادة المصدر الأساسي';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'تعيين المصدر الأساسي';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions => 'جلب الظروف';
@@ -76221,6 +76345,183 @@ class AppLocalizationsAr extends AppLocalizations {
       'السرعات التي يلوّن عندها الملف الصعود ويسجّل أحداث سرعة الصعود.';
 
   @override
+  String get planning_card_gasBlender_title => 'مزج الغازات';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'مزج الأسطوانات وإكمال تعبئتها والتعبئة من أسطوانة أخرى';
+
+  @override
+  String get navShortcut_short_nitrox => 'نيتروكس';
+
+  @override
+  String get gasBlender_start => 'البداية';
+
+  @override
+  String get gasBlender_end => 'النهاية';
+
+  @override
+  String get gasBlender_addOxygen => 'إضافة الأكسجين';
+
+  @override
+  String get gasBlender_addAir => 'إضافة الهواء';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas حتى $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'خلاط نيتروكس';
+
+  @override
+  String get gasBlender_nitrox_desc => 'الأكسجين والهواء للنيتروكس المستهدف';
+
+  @override
+  String get gasBlender_topUp_title => 'تعبئة إضافية';
+
+  @override
+  String get gasBlender_topUp_desc => 'الخليط بعد إكمال تعبئة أسطوانة';
+
+  @override
+  String get gasBlender_transfill_title => 'نقل الغاز';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'الضغوط والخليط بعد التعبئة من أسطوانة تخزين';
+
+  @override
+  String get gasBlender_topUpGas => 'غاز التعبئة الإضافية';
+
+  @override
+  String get gasBlender_result => 'النتيجة';
+
+  @override
+  String get gasBlender_finishedMix => 'الخليط النهائي';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'إعدادات مشتركة: أي تغيير هنا يسري على جميع حاسبات مزج الغازات.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'لا تُستخدم درجة حرارة التعبئة في: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'فقط لـ: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD عند ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'التعبئة حتى، عند $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'أسطوانة التخزين';
+
+  @override
+  String get gasBlender_receiver => 'الأسطوانة المراد تعبئتها';
+
+  @override
+  String get gasBlender_equalize => 'معادلة الضغط';
+
+  @override
+  String get gasBlender_increase => 'رفع الضغط بمقدار';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'ضغط التخزين أقل من أن يحقق هذه الزيادة. هذا أعلى ضغط يمكن بلوغه.';
+
+  @override
+  String get gasBlender_carryOver => 'اعتماد ضغط التخزين المتبقي';
+
+  @override
+  String get gasBlender_error_increaseRequired => 'أدخل مقدار رفع الضغط.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'يجب أن يكون ضغط أسطوانة التخزين أعلى من ضغط الأسطوانة المراد تعبئتها.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'تم اختيار الأسطوانة نفسها في الجانبين. اختر أسطوانتين مختلفتين.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure أعلى من ضغط التشغيل للأسطوانة $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure أعلى من ضغط التشغيل للأسطوانة المراد تعبئتها ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'هذا الخليط غير صالح للتنفس على السطح: ppO₂ هناك أقل من $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'يدخل هذه الأسطوانة غاز يحتوي على $o2 من O₂. يجب أن تكون الأسطوانة وصمامها نظيفين للأكسجين مهما كان الخليط النهائي.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'يحتوي الخليط النهائي على $o2 من O₂. يجب أن تكون الأسطوانة وصمامها نظيفين للأكسجين.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'غاز التعبئة الإضافية لا يحتوي على أكسجين ولا هيليوم، أي أنه نيتروجين نقي. تحقق من خليطه.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'نيتروكس بالضغط الجزئي: كمية الأكسجين التي تُضاف أولًا، ثم كمية الهواء.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'نموذج الغاز ودرجات الحرارة هي نفسها في خلاط الترايمكس، وتُضبط في إعداداته.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'أدخل الضغط ونسبة الأكسجين في البداية وفي النهاية. تُظهر النتيجة كمية الأكسجين وكمية الهواء المطلوب إضافتهما. الخطوة الأخيرة في كل مزج هي تحليل الخليط النهائي.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'الخليط الموجود في الأسطوانة بعد إكمال تعبئتها بغاز واحد، مثل الهواء فوق بقايا ترايمكس.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'أدخل ما في الأسطوانة وغاز التعبئة الإضافية والضغط النهائي. حلّل الخليط النهائي.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'ضغط الأسطوانتين والخليط في الأسطوانة المعبأة بعد انتقال الغاز من أسطوانة تخزين.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'يتدفق الغاز فقط من الضغط الأعلى إلى الأدنى، لذلك يبقى خليط أسطوانة التخزين كما هو. الضغوط هي بعد استقرار حرارة الأسطوانتين؛ بعد التعبئة مباشرة تكون الأسطوانة المعبأة دافئة وتُظهر قراءة أعلى.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'أدخل الحجم والضغط والخليط للأسطوانتين. دعهما تتعادلان أو ارفع الضغط بمقدار ثابت. لتعبئة الأسطوانة التالية، اعتمد ضغط التخزين المتبقي.';
+
+  @override
   String get gasCalculators_blender_analyseNote =>
       'حلّل الخليط النهائي دائمًا قبل الغوص به.';
 
@@ -78592,6 +78893,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'استبدال';
 
   @override
+  String get diveSites_moveWeather_title => 'تحديث الطقس؟';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      many: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      few: '$count غطسات في $site لديها طقس تم جلبه للموقع القديم.',
+      two: 'غطستان في $site لديهما طقس تم جلبه للموقع القديم.',
+      one: 'غطسة واحدة في $site لديها طقس تم جلبه للموقع القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'مرتبط';
 
   @override
@@ -79846,6 +80164,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed على امتداد القاع)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'الاتجاه: $heading (الشمال الجغرافي)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'الاتجاهات نسبةً إلى الشمال الجغرافي';
 
   @override
   String get lakeMap_sources_title => 'مصادر البيانات';

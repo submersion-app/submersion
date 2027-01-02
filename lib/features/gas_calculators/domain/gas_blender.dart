@@ -187,7 +187,9 @@ void _validateMix(GasMix m) {
   }
 }
 
-GasMix _blend(GasMix a, double volA, GasMix b, double volB) {
+/// The mix that results from [volA] of [a] and [volB] of [b]. The amounts are
+/// molar, in any unit as long as it is the same one.
+GasMix blendMixes(GasMix a, double volA, GasMix b, double volB) {
   final total = volA + volB;
   if (total <= 0) return a;
   return GasMix(
@@ -417,7 +419,7 @@ BlendResult computeBlend(GasBlenderInputs inputs) {
     // A gas the blend does not need is left out rather than listed as a fill
     // to the pressure already in the cylinder.
     if (top.abs() < _densityTolerance) continue;
-    mix = _blend(mix, vol, gases[i], top);
+    mix = blendMixes(mix, vol, gases[i], top);
     vol += top;
     final bar = pressureAt(model, vol, mix, fillK);
     steps.add(

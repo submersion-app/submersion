@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/entities/plan_tissue_profile.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/bailout_cns.dart';
@@ -196,6 +197,9 @@ class BailoutOutcome {
   /// the bailout never owes deco.
   final List<DecoZoneSample> decoZoneTrace;
 
+  /// The chart's loop samples through failure and its open-circuit replay.
+  final PlanTissueProfile? tissueProfile;
+
   /// When the final ascent starts: at the worst case, or before it when that
   /// falls on the way up. Null when that is not known.
   final int? ascentStartSeconds;
@@ -245,6 +249,7 @@ class BailoutOutcome {
     required this.bailoutTankUsages,
     required this.ceilingTrace,
     this.decoZoneTrace = const [],
+    this.tissueProfile,
     this.ascentStartSeconds,
     required this.ocStops,
     this.ocTravel = const [],
@@ -455,23 +460,29 @@ class BailoutSolver {
     final cnsAtPoints = <double>[];
 
     // The seed is anchored at the plan's gradient factors.
-    var state = switch (startState) {
-      final BuhlmannState seed
+    final seed = switch (startState) {
+      final BuhlmannState planSeed
           when gf.low != config.gfLow || gf.high != config.gfHigh =>
         reanchoredSeed(
-          seed,
+          planSeed,
           gfLow: gfLow,
           gfHigh: gfHigh,
           environment: environment,
         ),
       _ => startState ?? model.initial(),
     };
+    var state = seed;
     var elapsed = 0;
     final points = <BailoutPoint>[];
     // Tissue state at each point, same index -- retained so the worst
     // case's own ceiling trace can continue from exactly where its bottom
     // phase left off instead of re-simulating it a second time.
     final states = <TissueState>[];
+    // Every chunk walked. [points] leaves out time at the surface, where a
+    // failed loop needs no bailout but the tissues still load.
+    final walked = <PlanTissueSample>[
+      (seconds: 0, depth: 0.0, state: seed as BuhlmannState),
+    ];
     // Gas authored off-loop segments have breathed from each bailout cylinder
     // so far, and its snapshot at each point, same index. It is gone by the
     // time the loop dies at that point, charged as PlanEngine charges those
@@ -556,6 +567,11 @@ class BailoutSolver {
         }
         covered += chunk;
         elapsed += chunk;
+        walked.add((
+          seconds: elapsed,
+          depth: chunkEndDepth,
+          state: state as BuhlmannState,
+        ));
         if (offLoop) {
           spent[tankId] =
               (spent[tankId] ?? 0) +
@@ -667,7 +683,18 @@ class BailoutSolver {
       capacityOf: capacityOf,
       alreadyUsed: spentAtWorst,
     );
+    // Reuse the solver's actual seed, failure state and OC replay. The
+    // nominal loop can have different stops and even a different runtime.
+    final samples = [
+      ...walked.takeWhile((s) => s.seconds <= worst.runtimeSeconds),
+    ];
+    final failure = samples.last;
     final traces = worstCaseCeilingTrace(
+      onAscentSample: (seconds, depth, tissue) => samples.add((
+        seconds: seconds,
+        depth: depth,
+        state: tissue as BuhlmannState,
+      )),
       model: model,
       points: points,
       states: states,
@@ -724,6 +751,13 @@ class BailoutSolver {
       ),
       ceilingTrace: traces.ceiling,
       decoZoneTrace: traces.decoZone,
+      tissueProfile: PlanTissueProfile(
+        samples: List.unmodifiable(samples),
+        bottom: failure,
+        environment: environment,
+        gfLow: gfLow,
+        gfHigh: gfHigh,
+      ),
       ascentStartSeconds: math.min(
         worst.runtimeSeconds,
         planAscentStartSeconds(legs) ?? worst.runtimeSeconds,

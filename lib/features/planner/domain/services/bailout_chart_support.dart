@@ -34,6 +34,7 @@ worstCaseCeilingTrace({
   required int worstIndex,
   required AscentGasPlan bailoutPlan,
   required SchedulePolicy policy,
+  void Function(int seconds, double depth, TissueState state)? onAscentSample,
 }) {
   bool owesDeco(TissueState state) => model.surfaceCeilingMeters(state) > 0;
 
@@ -92,6 +93,7 @@ worstCaseCeilingTrace({
       );
       runtime += step;
       elapsed += step;
+      onAscentSample?.call(runtime, legEnd, state);
       trace.add((runtime, owesDeco(state) ? model.ceilingMeters(state) : 0.0));
       decoZone.add((
         seconds: runtime,

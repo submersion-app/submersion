@@ -444,6 +444,7 @@ class _PinnedProfileOverlayState extends State<PinnedProfileOverlay> {
       start: _handOverStart,
       end: _plotAtTop,
     );
+    final background = condenseBackgroundOpacity(t, fadeEnd: kCondenseFadeEnd);
     // The full chart is covered well before its plot reaches the top, so
     // none of its data is seen leaving the view.
     const fadeEnd = kCondenseFadeEnd;
@@ -536,9 +537,10 @@ class _PinnedProfileOverlayState extends State<PinnedProfileOverlay> {
           // sliding up at its squashed height, header first, as the card
           // itself would; it keeps the card's width while the strip takes
           // over on top of it. It is the card the reader sees, so it is
-          // the one they use: it takes taps and hovers itself. It stays
-          // while any of the card is on screen, sliding up under the
-          // settled strip.
+          // the one they use: it takes taps and hovers itself, its plot's
+          // until the strip is the more visible there ([stripTakesOver]).
+          // It stays while any of the card is on screen, sliding up under
+          // the settled strip.
           if (card.bottom > 0)
             Positioned(
               key: const ValueKey('pinnedSquashedCard'),
@@ -557,15 +559,12 @@ class _PinnedProfileOverlayState extends State<PinnedProfileOverlay> {
               key: const ValueKey('pinnedStrip'),
               rect: stripAt,
               child: IgnorePointer(
-                ignoring: t < 1,
+                ignoring: !stripTakesOver(background),
                 child: PinnedProfileStrip(
                   dive: widget.dive,
                   layers: layers,
                   condense: morph,
-                  backgroundOpacity: condenseBackgroundOpacity(
-                    t,
-                    fadeEnd: fadeEnd,
-                  ),
+                  backgroundOpacity: background,
                   // Where the strip's line starts: the copy's, once the copy
                   // slides its plot past the top held at the top instead,
                   // so the line never leaves the view; handed so the

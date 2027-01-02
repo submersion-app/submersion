@@ -1,3 +1,5 @@
+import 'package:submersion/core/services/geocoding/water_evidence.dart';
+
 /// What a reverse geocode of one coordinate found.
 ///
 /// Every field is optional: a point in open sea has no locality, a point on
@@ -11,6 +13,7 @@ class PlaceLookup {
     this.region,
     this.locality,
     this.bodyOfWater,
+    this.water,
     this.networkFailed = false,
     this.bodyOfWaterUnknown = false,
     this.addressUnknown = false,
@@ -28,6 +31,9 @@ class PlaceLookup {
   final String? region;
   final String? locality;
   final String? bodyOfWater;
+
+  /// What the position says about the kind of water (issue #6387).
+  final WaterEvidence? water;
   final bool networkFailed;
 
   /// True when the body-of-water lookup itself failed (a throttled or
@@ -46,24 +52,29 @@ class PlaceLookup {
       country == null &&
       region == null &&
       locality == null &&
-      bodyOfWater == null;
+      bodyOfWater == null &&
+      water == null;
 
-  PlaceLookup copyWith({String? bodyOfWater, bool? bodyOfWaterUnknown}) =>
-      PlaceLookup(
-        country: country,
-        countryCode: countryCode,
-        region: region,
-        locality: locality,
-        bodyOfWater: bodyOfWater ?? this.bodyOfWater,
-        networkFailed: networkFailed,
-        bodyOfWaterUnknown: bodyOfWaterUnknown ?? this.bodyOfWaterUnknown,
-        addressUnknown: addressUnknown,
-      );
+  PlaceLookup copyWith({
+    String? bodyOfWater,
+    WaterEvidence? water,
+    bool? bodyOfWaterUnknown,
+  }) => PlaceLookup(
+    country: country,
+    countryCode: countryCode,
+    region: region,
+    locality: locality,
+    bodyOfWater: bodyOfWater ?? this.bodyOfWater,
+    water: water ?? this.water,
+    networkFailed: networkFailed,
+    bodyOfWaterUnknown: bodyOfWaterUnknown ?? this.bodyOfWaterUnknown,
+    addressUnknown: addressUnknown,
+  );
 
   @override
   String toString() =>
       'PlaceLookup(country: $country, countryCode: $countryCode, region: $region, locality: $locality, '
-      'bodyOfWater: $bodyOfWater, networkFailed: $networkFailed, '
+      'bodyOfWater: $bodyOfWater, water: $water, networkFailed: $networkFailed, '
       'bodyOfWaterUnknown: $bodyOfWaterUnknown, '
       'addressUnknown: $addressUnknown)';
 }

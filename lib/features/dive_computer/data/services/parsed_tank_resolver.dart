@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/profile/surfacing_pressure.dart';
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_log/domain/services/open_circuit_gas_role.dart';
 
 part 'parsed_tank_resolver_ccr_bailout.dart';
 part 'parsed_tank_resolver_ccr_diluent.dart';
@@ -389,15 +390,10 @@ TankRoleSource? _roleSourceOf(
       : null;
 }
 
-/// The O2 percentage at or above which a gas with no reported usage is a deco
-/// gas. Shared by [_inferRole] and [_inferSensorlessRoles] so the two never
-/// disagree on it.
-const double _decoMinO2Percent = 41.0;
-
 /// Infer a cylinder [TankRole] (returned as its `.name`). The computer's tank
 /// [usage] (libdivecomputer `dc_usage_t`: 1=oxygen, 2=diluent, 4=the Avelo
 /// Hydrotank, a fork extension) is authoritative when present; otherwise fall
-/// back to an open-circuit gas heuristic where a mix of [_decoMinO2Percent]
+/// back to an open-circuit gas heuristic where a mix of [decoMinO2Percent]
 /// O2 or more is a deco gas. Everything else is back gas.
 ///
 /// Helium does not change the answer: an accelerated-deco gas is often a
@@ -414,13 +410,6 @@ String _inferRole(int? usage, double o2Percent) {
   }
   return openCircuitGasRole(o2Percent);
 }
-
-/// The open-circuit role (as its `.name`) for a gas with no usage tag: deco at
-/// [_decoMinO2Percent] O2 or more, back gas below it. Before #2319 this was
-/// also the role of every pressureless gas on a rebreather dive, so a re-parse
-/// can tell that importer's guess from a role the diver chose (issue #3668).
-String openCircuitGasRole(double o2Percent) =>
-    o2Percent >= _decoMinO2Percent ? TankRole.deco.name : TankRole.backGas.name;
 
 /// Role for each gas in [indices] (positions into [gasMixes]) that has no
 /// transmitter: every gas on a tankless dive, or the gases left unclaimed by

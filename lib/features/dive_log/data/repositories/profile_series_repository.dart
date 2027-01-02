@@ -535,17 +535,20 @@ class ProfileSeriesRepository {
     String diveId, {
     required String? sourceId,
     required String? computerId,
-  }) async {
+  }) => ownsAnyOf(diveId, [(sourceId: sourceId, computerId: computerId)]);
+
+  /// [ownsAny] for any of several [owners].
+  Future<bool> ownsAnyOf(
+    String diveId,
+    List<({String? sourceId, String? computerId})> owners,
+  ) async {
+    if (owners.isEmpty) return false;
     final count =
         await (_db.selectOnly(_db.diveProfileSeries)
               ..addColumns([_db.diveProfileSeries.id.count()])
               ..where(
                 _db.diveProfileSeries.diveId.equals(diveId) &
-                    _ownedBy(
-                      _db.diveProfileSeries,
-                      sourceId: sourceId,
-                      computerId: computerId,
-                    ),
+                    _ownedByAny(_db.diveProfileSeries, owners),
               ))
             .map((row) => row.read(_db.diveProfileSeries.id.count()))
             .getSingle();
@@ -624,22 +627,36 @@ class ProfileSeriesRepository {
   ///
   /// The overlap test uses the stored `start_timestamp` / `end_timestamp`
   /// summary columns, so no blob is decoded: a superseding generation shares
-  /// its original's range, and two segments of one dive do not.
+  /// its original's range, and two segments of one dive do not. What counts
+  /// as overlapping is [seriesCollide].
   Future<List<String>> promoteWinnerOwnedBy(
     String diveId, {
     required String? sourceId,
     required String? computerId,
     int? now,
+  }) => promoteWinnersOwnedByAny(diveId, [
+    (sourceId: sourceId, computerId: computerId),
+  ], now: now);
+
+  /// [promoteWinnerOwnedBy] for the several source rows of one recording: a
+  /// Combine keeps a row and a series per segment, so the whole recording is
+  /// live only when each segment's series is (issue #6318).
+  ///
+  /// What the first of [owners] owns ranks above the rest, so where two rows
+  /// recorded the same time (one download stored twice) only the first's
+  /// goes live.
+  Future<List<String>> promoteWinnersOwnedByAny(
+    String diveId,
+    List<({String? sourceId, String? computerId})> owners, {
+    int? now,
   }) async {
+    if (owners.isEmpty) return const [];
     final nowMs = now ?? DateTime.now().millisecondsSinceEpoch;
     final owned =
         await (_db.select(_db.diveProfileSeries)
-              ..where(
-                (t) =>
-                    t.diveId.equals(diveId) &
-                    _ownedBy(t, sourceId: sourceId, computerId: computerId),
-              )
+              ..where((t) => t.diveId.equals(diveId) & _ownedByAny(t, owners))
               ..orderBy([
+                (t) => OrderingTerm.desc(_ownedByAny(t, owners.take(1))),
                 (t) => OrderingTerm(
                   expression: t.activatedAt,
                   mode: OrderingMode.desc,
@@ -653,9 +670,7 @@ class ProfileSeriesRepository {
     final winners = <DiveProfileSeriesRow>[];
     for (final candidate in owned) {
       final superseded = winners.any(
-        (winner) =>
-            candidate.startTimestamp <= winner.endTimestamp &&
-            winner.startTimestamp <= candidate.endTimestamp,
+        (winner) => seriesCollide(_recordedBy(candidate), _recordedBy(winner)),
       );
       if (!superseded) winners.add(candidate);
     }
@@ -781,6 +796,25 @@ class ProfileSeriesRepository {
   /// only makes a dive's depths come from the samples it shows.
   Future<Set<String>> liveEditIds(String diveId) async =>
       liveEditIdsOf(await getIdentitiesForDive(diveId));
+
+  /// The sources owning a live series of each of [diveIds], read in chunks
+  /// without the blobs. A dive whose live series name no source is absent.
+  Future<Map<String, Set<String>>> liveSourceIdsForDives(
+    Iterable<String> diveIds,
+  ) async {
+    final out = <String, Set<String>>{};
+    for (final chunk in seriesIdChunks(diveIds.toSet().toList())) {
+      for (final MapEntry(key: diveId, value: series)
+          in (await _identitiesByDive(chunk)).entries) {
+        final ids = {
+          for (final s in series)
+            if (s.isPrimary) ?s.sourceId,
+        };
+        if (ids.isNotEmpty) out[diveId] = ids;
+      }
+    }
+    return out;
+  }
 
   /// [liveEditIds] for each of [diveIds] that has a live edit, read in
   /// chunks without the blobs: a backup asks it of every dive it writes.
@@ -1510,6 +1544,20 @@ class ProfileSeriesRepository {
             : t.computerId.equals(computerId));
     return bySource | byComputer;
   }
+
+  static RecordedSpan _recordedBy(DiveProfileSeriesRow row) => (
+    sourceId: row.sourceId,
+    start: row.startTimestamp,
+    end: row.endTimestamp,
+  );
+
+  Expression<bool> _ownedByAny(
+    $DiveProfileSeriesTable t,
+    Iterable<({String? sourceId, String? computerId})> owners,
+  ) => Expression.or([
+    for (final (:sourceId, :computerId) in owners)
+      _ownedBy(t, sourceId: sourceId, computerId: computerId),
+  ]);
 
   Future<List<String>> _ids(
     Expression<bool> Function($DiveProfileSeriesTable t) where,

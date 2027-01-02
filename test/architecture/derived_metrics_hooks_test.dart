@@ -11,7 +11,9 @@ void main() {
     // Sweeps with no sensor twin. A site's water type reaches the SAC metrics
     // of the dives that take it (issue #3958) and no sensor summary.
     const derivedOnlySweeps = {
-      'lib/features/dive_sites/data/repositories/site_repository_impl.dart': 1,
+      // Twice: a saved site, and a location lookup that fills the water
+      // type in (issue #6387).
+      'lib/features/dive_sites/data/repositories/site_repository_impl.dart': 2,
       // The same water type, set on many sites at once (issue #1973).
       'lib/features/dive_sites/data/services/bulk_site_edit_service.dart': 1,
     };

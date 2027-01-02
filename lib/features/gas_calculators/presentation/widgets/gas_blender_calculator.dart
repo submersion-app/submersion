@@ -125,7 +125,7 @@ class _GasBlenderBodyState extends ConsumerState<_GasBlenderBody> {
               // always-visible screen.
               // The temperature summary that used to sit here now lives under
               // the "Fill procedure" title on BlenderProcedureCard (issue #44
-              // follow-up). The settings gear itself now lives on the
+              // follow-up). The settings button itself now lives on the
               // surrounding chrome (GasCalculatorDetailPage's AppBar/
               // PlanningToolPane actions), level with the page title instead
               // of one field lower than it (issue #1876 follow-up).
