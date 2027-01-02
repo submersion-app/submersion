@@ -25897,6 +25897,74 @@ class AppLocalizationsZh extends AppLocalizations {
       '在较宽的页面上，较短的分区显示在侧栏中。此顺序在每一栏内生效。';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return '$type的分区';
+  }
+
+  @override
+  String get equipment_typeSections_hint => '适用于此类型的所有装备。隐藏的分区会保留其记录。';
+
+  @override
+  String get equipment_typeSections_differs => '仅为此类型设置';
+
+  @override
+  String get equipment_typeSections_reset => '遵循通用选择';
+
+  @override
+  String get equipment_typeSections_applyToOthers => '应用到其他类型';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已将例外添加到 $count 个类型',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_hiddenSections_message => '部分分区已隐藏';
+
+  @override
+  String get equipment_hiddenSections_show => '显示';
+
+  @override
+  String get equipment_hiddenSections_customize => '自定义';
+
+  @override
+  String get equipment_hiddenSections_findingShown => '因存在未处理的发现而显示';
+
+  @override
+  String get equipment_typeSections_conditionHint => '需要注意的未处理发现仍会显示';
+
+  @override
+  String get settings_equipmentTypeSections_title => '按类型的例外';
+
+  @override
+  String get settings_equipmentTypeSections_none => '无例外';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      '此处列出的类型所显示的分区与通用选择不同。也可以从任一装备的菜单中打开此选项。';
+
+  @override
+  String get settings_equipmentTypeSections_choose => '选择类型';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    return '隐藏 $count 个';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    return '显示 $count 个';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections => '按类型的装备详情分区';
+
+  @override
   String get settings_appearance_header_equipmentDetails => '装备详情';
 
   @override

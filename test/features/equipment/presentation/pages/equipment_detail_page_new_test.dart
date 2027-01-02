@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/compiler/query_compiler.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -385,4 +386,63 @@ void main() {
     expect(chip, findsNothing);
     expect(find.text(details), findsWidgets);
   });
+
+  // A starter card stays closed when the type about to be set hides it, also
+  // while the item still counts as the seed's type (issue #4185).
+  for (final (opener, request) in [
+    ('a clone', const NewGearItemRequest(cloneFromId: 'src')),
+    ('a new item', const NewGearItemRequest(type: EquipmentType.mask)),
+    ('a catalogue model', const NewGearItemRequest(catalogueId: 'lumo-view')),
+  ]) {
+    testWidgets('$opener leaves a card hidden for its type on the strip', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => EquipmentRepository().createEquipment(
+          const EquipmentItem(
+            id: 'src',
+            diverId: 'd1',
+            name: 'Travel mask',
+            type: EquipmentType.mask,
+          ),
+        ),
+      );
+      await pumpNewGearItemPage(
+        tester,
+        request: request,
+        extraOverrides: [
+          equipmentCatalogueProvider.overrideWith(
+            (ref) async => EquipmentCatalogue(
+              EquipmentCatalogueFile(
+                format: 1,
+                generatedAt: DateTime.utc(2026, 11, 30),
+                records: const [
+                  EquipmentCatalogueRecord(
+                    id: 'lumo-view',
+                    manufacturer: 'Lumo',
+                    model: 'View',
+                    type: EquipmentType.mask,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+        settingsNotifier: MockSettingsNotifier(
+          AppSettings(
+            hasAcceptedPlanningDisclaimer: true,
+            equipmentTypeSections: EquipmentTypeSections.fromJson(
+              '{"mask":{"details":false}}',
+            ),
+          ),
+        ),
+      );
+      final details = find.text(l.equipment_detail_detailsTitle);
+      expect(details, findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(AddStrip), matching: details),
+        findsOneWidget,
+      );
+    });
+  }
 }

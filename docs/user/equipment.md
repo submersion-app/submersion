@@ -302,6 +302,25 @@ window that order applies within each column.
 - **History:** who used and shared the item (with more than one diver profile).
 - **Service History:** every service record.
 
+To hide cards for one type of gear only, such as the service cards on a mask,
+open an item of that type and choose **Sections for Mask** from its menu. The
+choice applies to every item of that type and comes before the shared one; the
+order stays the same for all types. Hiding a card deletes nothing:
+
+- The page ends with a line saying that sections are hidden. **Show** brings
+  them back until you leave the page.
+- A service that falls due still shows at the top of the item, and a condition
+  finding that calls for attention still shows on the page.
+
+In the choice itself:
+
+- **Follow shared selection** drops the type's own choice.
+- **Apply to other types** adds it to the types you tick. What those types
+  already set for other cards stays, also what you added earlier.
+
+**Exceptions by Type**, on the **Section Order & Visibility** page, lists the
+types that differ from the shared choice.
+
 ## Service clocks
 
 A service clock tracks one kind of maintenance on one item, such as a

@@ -26949,6 +26949,79 @@ class AppLocalizationsEn extends AppLocalizations {
       'On a wide page the shorter sections sit in a side column. This order applies within each column.';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return 'Sections for $type';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'Applies to every item of this type. Hidden sections keep their entries.';
+
+  @override
+  String get equipment_typeSections_differs => 'Set for this type only';
+
+  @override
+  String get equipment_typeSections_reset => 'Follow shared selection';
+
+  @override
+  String get equipment_typeSections_applyToOthers => 'Apply to other types';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exceptions added to $count types',
+      one: 'Exceptions added to 1 type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_hiddenSections_message => 'Some sections are hidden';
+
+  @override
+  String get equipment_hiddenSections_show => 'Show';
+
+  @override
+  String get equipment_hiddenSections_customize => 'Customize';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Shown because of an active finding';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Active findings that need attention still show';
+
+  @override
+  String get settings_equipmentTypeSections_title => 'Exceptions by Type';
+
+  @override
+  String get settings_equipmentTypeSections_none => 'No exceptions';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'Types listed here show other sections than the shared selection. You can also open this from the menu of any item.';
+
+  @override
+  String get settings_equipmentTypeSections_choose => 'Choose a type';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    return '$count hidden';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    return '$count shown';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections =>
+      'Equipment detail sections by type';
+
+  @override
   String get settings_appearance_header_equipmentDetails => 'Equipment Details';
 
   @override

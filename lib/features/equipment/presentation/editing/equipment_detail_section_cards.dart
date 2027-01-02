@@ -49,6 +49,47 @@ const Set<EquipmentDetailSectionId> _wornGearSections = {
   EquipmentDetailSectionId.components,
 };
 
+/// Whether gear of [type] can have section [id] at all, whatever the item:
+/// what the type's own choice of sections offers (issue #4185), and the part
+/// of [equipmentDetailSectionApplies] that needs no item.
+bool equipmentDetailSectionAppliesToType(
+  EquipmentDetailSectionId id,
+  EquipmentType type,
+) {
+  if (type == EquipmentType.fillCard && _wornGearSections.contains(id)) {
+    return false;
+  }
+  return switch (id) {
+    EquipmentDetailSectionId.diveComputer => type == EquipmentType.computer,
+    // Electronic gear only (issue #5104).
+    EquipmentDetailSectionId.firmware => EquipmentAttributeCatalog.hasFirmware(
+      type,
+    ),
+    EquipmentDetailSectionId.transmitter => type == EquipmentType.transmitter,
+    EquipmentDetailSectionId.twinSet => type == EquipmentType.tank,
+    EquipmentDetailSectionId.fills => type == EquipmentType.fillCard,
+    EquipmentDetailSectionId.childItems => childHostTypes.contains(type),
+    EquipmentDetailSectionId.unitConfigurations =>
+      type == EquipmentType.rebreather,
+    EquipmentDetailSectionId.details ||
+    EquipmentDetailSectionId.manufacturer ||
+    EquipmentDetailSectionId.location ||
+    EquipmentDetailSectionId.passport ||
+    EquipmentDetailSectionId.serviceClocks ||
+    EquipmentDetailSectionId.exposure ||
+    EquipmentDetailSectionId.condition ||
+    EquipmentDetailSectionId.photos ||
+    EquipmentDetailSectionId.divePhotos ||
+    EquipmentDetailSectionId.observations ||
+    EquipmentDetailSectionId.components ||
+    EquipmentDetailSectionId.linkedFiles ||
+    EquipmentDetailSectionId.sharingHistory ||
+    EquipmentDetailSectionId.serviceHistory ||
+    EquipmentDetailSectionId.notes ||
+    EquipmentDetailSectionId.documents => true,
+  };
+}
+
 /// Whether section [id] belongs on [item]'s page at all, whatever the
 /// diver's visibility setting: a dive computer's controls only on a
 /// computer, a twin set only on a cylinder. [creating] is an item not yet
@@ -60,23 +101,13 @@ bool equipmentDetailSectionApplies(
   required bool multipleDivers,
 }) {
   if (creating && !_newItemSections.contains(id)) return false;
-  if (item.isFillCard && _wornGearSections.contains(id)) return false;
+  if (!equipmentDetailSectionAppliesToType(id, item.type)) return false;
   return switch (id) {
-    EquipmentDetailSectionId.diveComputer =>
-      item.type == EquipmentType.computer,
-    // Electronic gear only (issue #5104).
-    EquipmentDetailSectionId.firmware => EquipmentAttributeCatalog.hasFirmware(
-      item.type,
-    ),
-    EquipmentDetailSectionId.transmitter =>
-      item.type == EquipmentType.transmitter,
     // Upkeep is the owner's: gear the diver does not own (#3326) has no tag,
     // no clocks and no condition of theirs to watch. A cylinder keeps its
     // card for its fills.
     EquipmentDetailSectionId.passport =>
       item.type == EquipmentType.tank || item.isOwnGear,
-    EquipmentDetailSectionId.twinSet => item.type == EquipmentType.tank,
-    EquipmentDetailSectionId.fills => item.isFillCard,
     // Wishlist gear (#2025) is out of service clocks, and so is gear the
     // diver does not own (#3326, #5838).
     EquipmentDetailSectionId.serviceClocks => item.isOwnGear,
@@ -85,10 +116,15 @@ bool equipmentDetailSectionApplies(
     EquipmentDetailSectionId.location => !item.isRental,
     // Nor are findings raised about it; its check-ins stay.
     EquipmentDetailSectionId.condition => !item.isRental,
-    EquipmentDetailSectionId.childItems => childHostTypes.contains(item.type),
-    EquipmentDetailSectionId.unitConfigurations =>
-      item.type == EquipmentType.rebreather,
     EquipmentDetailSectionId.sharingHistory => multipleDivers,
+    // Theirs by type alone.
+    EquipmentDetailSectionId.diveComputer ||
+    EquipmentDetailSectionId.firmware ||
+    EquipmentDetailSectionId.transmitter ||
+    EquipmentDetailSectionId.twinSet ||
+    EquipmentDetailSectionId.fills ||
+    EquipmentDetailSectionId.childItems ||
+    EquipmentDetailSectionId.unitConfigurations ||
     EquipmentDetailSectionId.details ||
     // Hides itself when the item has no catalogue record with links.
     EquipmentDetailSectionId.manufacturer ||

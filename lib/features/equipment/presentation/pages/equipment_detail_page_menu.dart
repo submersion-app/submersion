@@ -72,6 +72,19 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
             contentPadding: EdgeInsets.zero,
           ),
         ),
+        // Which sections this type of gear shows (issue #4185).
+        PopupMenuItem(
+          value: 'type-sections',
+          child: ListTile(
+            leading: const Icon(Icons.visibility_outlined),
+            title: Text(
+              context.l10n.equipment_typeSections_title(
+                equipment.type.localizedName(context.l10n),
+              ),
+            ),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
         // A model the catalogue lacks (issue #5301).
         if (canSuggest)
           PopupMenuItem(
@@ -109,7 +122,7 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
             ),
           ),
       ],
-      changing: const {'clone'},
+      changing: const {'clone', 'type-sections'},
     );
   }
 
@@ -126,6 +139,8 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
         );
       case 'clone':
         context.push('/equipment/new?cloneFrom=$equipmentId');
+      case 'type-sections':
+        await showEquipmentTypeSections(context, equipment.type);
       case 'suggest-catalogue':
         await suggestCatalogueModel(context, ref, item: stored);
       case 'transfer':

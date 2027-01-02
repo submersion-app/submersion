@@ -27398,6 +27398,93 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sur une page large, les sections les plus courtes s\'affichent dans une colonne latérale. Cet ordre s\'applique dans chaque colonne.';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return 'Sections pour $type';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'S\'applique à tous les éléments de ce type. Les sections masquées conservent leurs données.';
+
+  @override
+  String get equipment_typeSections_differs => 'Défini pour ce type uniquement';
+
+  @override
+  String get equipment_typeSections_reset => 'Suivre la sélection commune';
+
+  @override
+  String get equipment_typeSections_applyToOthers =>
+      'Appliquer à d\'autres types';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exceptions ajoutées à $count types',
+      one: 'Exceptions ajoutées à $count type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_hiddenSections_message =>
+      'Certaines sections sont masquées';
+
+  @override
+  String get equipment_hiddenSections_show => 'Afficher';
+
+  @override
+  String get equipment_hiddenSections_customize => 'Personnaliser';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Affiché en raison d\'un constat actif';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Les constats actifs à surveiller restent affichés';
+
+  @override
+  String get settings_equipmentTypeSections_title => 'Exceptions par type';
+
+  @override
+  String get settings_equipmentTypeSections_none => 'Aucune exception';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'Les types listés ici affichent d\'autres sections que la sélection commune. Vous pouvez aussi ouvrir ce choix depuis le menu de chaque élément.';
+
+  @override
+  String get settings_equipmentTypeSections_choose => 'Choisir un type';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count masquées',
+      one: '$count masquée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count affichées',
+      one: '$count affichée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections =>
+      'Sections du détail d\'équipement par type';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Détails de l\'équipement';
 

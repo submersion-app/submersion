@@ -33,6 +33,11 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
               (id: id, widgets: _section(context, ref, id, units)),
           ],
         ),
+        if (_hidesSections(ref))
+          HiddenEquipmentSectionsLine(
+            type: equipment.type,
+            onShow: () => host._revealHidden(equipment.type),
+          ),
       ],
     ),
   );
@@ -42,7 +47,7 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
   /// with a card the sitting has open or brought in from the strip.
   List<EquipmentDetailSectionId> _shownSections(WidgetRef ref) {
     final sections = ref.watch(
-      settingsProvider.select((s) => s.equipmentDetailSections),
+      equipmentDetailSectionsForTypeProvider(equipment.type),
     );
     final multipleDivers = ref.watch(hasMultipleDiversProvider);
     return [
@@ -53,15 +58,102 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
               creating: _creating,
               multipleDivers: multipleDivers,
             ) &&
-            (section.visible || _showsHidden(section.id)))
+            (section.visible ||
+                _showsHidden(section.id) ||
+                _revealed(ref) ||
+                _warnsOfCondition(ref, section.id)))
           section.id,
     ];
   }
 
-  /// Whether the diver has section [id] switched on.
-  bool _sectionVisible(WidgetRef ref, EquipmentDetailSectionId id) => ref
-      .watch(settingsProvider.select((s) => s.equipmentDetailSections))
-      .any((s) => s.id == id && s.visible);
+  /// Whether the diver asked this page to show what is hidden.
+  bool _revealed(WidgetRef ref) => host._revealsHidden(ref, equipment.type);
+
+  /// Whether [id] is the Condition section and the item has an active
+  /// warning, which shows however the section is set.
+  bool _warnsOfCondition(WidgetRef ref, EquipmentDetailSectionId id) =>
+      id == EquipmentDetailSectionId.condition &&
+      !_creating &&
+      ref.watch(hasActiveConditionWarningProvider(equipmentId));
+
+  /// Whether the page ends by saying that it hides sections. Only while it is
+  /// locked: unlocked, the add strip offers the cards that can be edited, and
+  /// the line is back after the sitting.
+  bool _hidesSections(WidgetRef ref) {
+    if (_creating || _session != null || _revealed(ref)) return false;
+    final multipleDivers = ref.watch(hasMultipleDiversProvider);
+    return ref
+        .watch(equipmentDetailSectionsForTypeProvider(equipment.type))
+        .any(
+          (section) =>
+              !section.visible &&
+              equipmentDetailSectionApplies(
+                section.id,
+                equipment,
+                creating: false,
+                multipleDivers: multipleDivers,
+              ) &&
+              _hasContent(ref, section.id),
+        );
+  }
+
+  /// Whether the hidden section [id] would add anything to the page. Most
+  /// cards show an empty state; these draw nothing when they have nothing to
+  /// say, and Show must not come up empty.
+  bool _hasContent(WidgetRef ref, EquipmentDetailSectionId id) {
+    switch (id) {
+      case EquipmentDetailSectionId.notes:
+        return equipment.notes.trim().isNotEmpty;
+      case EquipmentDetailSectionId.manufacturer:
+        return equipment.catalogueId != null &&
+            manufacturerRecordShown(
+                  equipment,
+                  ref.watch(equipmentCatalogueProvider).value,
+                ) !=
+                null;
+      case EquipmentDetailSectionId.linkedFiles:
+        final files = ref.watch(mediaForEquipmentProvider(equipmentId));
+        return files.hasError ||
+            (files.value?.any((m) => !m.isGearPhoto) ?? false);
+      case EquipmentDetailSectionId.condition:
+        // The findings show already for a warning: then only a trend is
+        // missing.
+        if (!_warnsOfCondition(ref, id) &&
+            hasVisibleConditionFindings(
+              ref.watch(equipmentConditionProvider(equipmentId)).value,
+              enabled: ref.watch(conditionEngineEnabledProvider),
+              disabled: ref.watch(
+                settingsProvider.select((s) => s.conditionDisabledRules),
+              ),
+            )) {
+          return true;
+        }
+        return [
+          null,
+          if (equipment.type == EquipmentType.rebreather)
+            ConditionTrendKind.scrubberMinutes,
+        ].any(
+          (kind) => switch (ref
+              .watch(
+                conditionTrendProvider((equipmentId: equipmentId, kind: kind)),
+              )
+              .value) {
+            null => false,
+            final trend => !trend.isEmpty,
+          },
+        );
+      default:
+        return true;
+    }
+  }
+
+  /// Whether the diver has section [id] switched on for this type of gear,
+  /// or asked this page to show what is hidden.
+  bool _sectionVisible(WidgetRef ref, EquipmentDetailSectionId id) =>
+      _revealed(ref) ||
+      ref
+          .watch(equipmentDetailSectionsForTypeProvider(equipment.type))
+          .any((s) => s.id == id && s.visible);
 
   /// Whether the switched-off section [id] is shown all the same: its card
   /// is open, or was brought in from the strip, in the sitting.
@@ -164,7 +256,13 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
     EquipmentDetailSectionId.condition => [
       _framed(
         GearItemCardId.conditionFindings,
-        ConditionFindingsCard(equipment: equipment),
+        ConditionFindingsCard(
+          equipment: equipment,
+          shownThoughHidden:
+              !_sectionVisible(ref, id) &&
+              !_showsHidden(id) &&
+              _warnsOfCondition(ref, id),
+        ),
         topGap: Spacing.s24,
       ),
       if (_sectionVisible(ref, id)) ...[

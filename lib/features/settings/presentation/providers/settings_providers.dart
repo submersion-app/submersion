@@ -12,6 +12,7 @@ import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/o2_cell_unit.dart';
@@ -1072,6 +1073,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Ordered list of the gear item page's card visibility (issue #4975).
   final List<EquipmentDetailSectionConfig> equipmentDetailSections;
 
+  /// Where single gear types differ from [equipmentDetailSections] (issue
+  /// #4185). Read through `equipmentDetailSectionsForTypeProvider`.
+  final EquipmentTypeSections equipmentTypeSections;
+
   /// Home dashboard gauge-strip chip types the user has hidden.
   /// Ids are [HomeChipType.name] values; empty means all chips shown.
   /// Device-local, not per-diver.
@@ -1392,6 +1397,7 @@ class AppSettings implements UnitFormatterSettings {
     this.siteDetailSections = SiteDetailSectionConfig.defaultSections,
     this.siteDetailLayout = DiveDetailLayout.detailed,
     this.equipmentDetailSections = EquipmentDetailSectionConfig.defaultSections,
+    this.equipmentTypeSections = EquipmentTypeSections.none,
     this.hiddenHomeChips = const <String>{},
     this.hiddenHomeCards = const <String>{},
     this.homePanelOrder,
@@ -1681,6 +1687,7 @@ class AppSettings implements UnitFormatterSettings {
     DiveDetailLayout? siteDetailLayout,
     List<EquipmentDetailSectionConfig>? equipmentDetailSections,
     bool clearEquipmentDetailSections = false,
+    EquipmentTypeSections? equipmentTypeSections,
     Set<String>? hiddenHomeChips,
     Set<String>? hiddenHomeCards,
     List<String>? homePanelOrder,
@@ -2033,6 +2040,8 @@ class AppSettings implements UnitFormatterSettings {
       equipmentDetailSections: clearEquipmentDetailSections
           ? EquipmentDetailSectionConfig.defaultSections
           : (equipmentDetailSections ?? this.equipmentDetailSections),
+      equipmentTypeSections:
+          equipmentTypeSections ?? this.equipmentTypeSections,
       hiddenHomeChips: hiddenHomeChips ?? this.hiddenHomeChips,
       hiddenHomeCards: hiddenHomeCards ?? this.hiddenHomeCards,
       homePanelOrder: homePanelOrder ?? this.homePanelOrder,
@@ -4236,6 +4245,15 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> resetEquipmentDetailSections() =>
       _update((s) => s.copyWith(clearEquipmentDetailSections: true));
+
+  /// Sets where single gear types differ from the shared sections (issue
+  /// #4185). [change] is given the stored value, so two quick switches both
+  /// count.
+  Future<void> changeEquipmentTypeSections(
+    EquipmentTypeSections Function(EquipmentTypeSections current) change,
+  ) => _update(
+    (s) => s.copyWith(equipmentTypeSections: change(s.equipmentTypeSections)),
+  );
 
   /// Record whether Site Details card [id] shows unfolded in the list
   /// layout. Fold state rides in the card list, so this rewrites that list

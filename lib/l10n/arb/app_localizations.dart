@@ -42637,6 +42637,114 @@ abstract class AppLocalizations {
   /// **'On a wide page the shorter sections sit in a side column. This order applies within each column.'**
   String get settings_equipmentDetailSections_wideHint;
 
+  /// Menu entry and title of the choice of gear item page sections for one type of gear
+  ///
+  /// In en, this message translates to:
+  /// **'Sections for {type}'**
+  String equipment_typeSections_title(String type);
+
+  /// No description provided for @equipment_typeSections_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to every item of this type. Hidden sections keep their entries.'**
+  String get equipment_typeSections_hint;
+
+  /// No description provided for @equipment_typeSections_differs.
+  ///
+  /// In en, this message translates to:
+  /// **'Set for this type only'**
+  String get equipment_typeSections_differs;
+
+  /// No description provided for @equipment_typeSections_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow shared selection'**
+  String get equipment_typeSections_reset;
+
+  /// No description provided for @equipment_typeSections_applyToOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to other types'**
+  String get equipment_typeSections_applyToOthers;
+
+  /// Snackbar after taking one type's sections over to others
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exceptions added to 1 type} other{Exceptions added to {count} types}}'**
+  String equipment_typeSections_applied(int count);
+
+  /// No description provided for @equipment_hiddenSections_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Some sections are hidden'**
+  String get equipment_hiddenSections_message;
+
+  /// No description provided for @equipment_hiddenSections_show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get equipment_hiddenSections_show;
+
+  /// No description provided for @equipment_hiddenSections_customize.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get equipment_hiddenSections_customize;
+
+  /// No description provided for @equipment_hiddenSections_findingShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown because of an active finding'**
+  String get equipment_hiddenSections_findingShown;
+
+  /// No description provided for @equipment_typeSections_conditionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Active findings that need attention still show'**
+  String get equipment_typeSections_conditionHint;
+
+  /// No description provided for @settings_equipmentTypeSections_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Exceptions by Type'**
+  String get settings_equipmentTypeSections_title;
+
+  /// No description provided for @settings_equipmentTypeSections_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No exceptions'**
+  String get settings_equipmentTypeSections_none;
+
+  /// No description provided for @settings_equipmentTypeSections_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Types listed here show other sections than the shared selection. You can also open this from the menu of any item.'**
+  String get settings_equipmentTypeSections_hint;
+
+  /// No description provided for @settings_equipmentTypeSections_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type'**
+  String get settings_equipmentTypeSections_choose;
+
+  /// How many sections a type of gear hides
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hidden'**
+  String settings_equipmentTypeSections_hidden(int count);
+
+  /// How many sections a type of gear shows that are otherwise hidden
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shown'**
+  String settings_equipmentTypeSections_shown(int count);
+
+  /// No description provided for @settings_conflict_field_equipmentTypeSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment detail sections by type'**
+  String get settings_conflict_field_equipmentTypeSections;
+
   /// No description provided for @settings_appearance_header_equipmentDetails.
   ///
   /// In en, this message translates to:

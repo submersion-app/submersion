@@ -415,6 +415,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'equipment_default_statuses': 'the statuses the Equipment list\'s default view shows, a JSON array of EquipmentStatus names',
     'equipment_detail_sections': 'Gear item page card order and visibility: JSON array of {id, visible}',
     'equipment_group_by_location': 'the Equipment page\'s group-by-location switch, moved here from the app-wide `equipment_group_by_location` key',
+    'equipment_type_sections': 'Where single gear types differ from equipment_detail_sections: JSON object of equipment type to {section id: visible}',
     'favourite_dive_type_ids': 'the dive types this diver starred to list first in the pickers, a sorted JSON list of ids',
     'first_day_of_week': 'the day a week starts on, a FirstDayOfWeek name',
     'gas_consumption_display': 'renamed from sacUnit',

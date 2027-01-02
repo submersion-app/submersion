@@ -26268,6 +26268,75 @@ class AppLocalizationsJa extends AppLocalizations {
       '幅の広いページでは、短いセクションはサイドの列に表示されます。この順序はそれぞれの列の中で適用されます。';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return '$typeのセクション';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'この種類のすべての器材に適用されます。非表示のセクションの記録は残ります。';
+
+  @override
+  String get equipment_typeSections_differs => 'この種類だけの設定';
+
+  @override
+  String get equipment_typeSections_reset => '共通の設定に従う';
+
+  @override
+  String get equipment_typeSections_applyToOthers => '他の種類に適用';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count種類に例外を追加しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_hiddenSections_message => '一部のセクションが非表示です';
+
+  @override
+  String get equipment_hiddenSections_show => '表示';
+
+  @override
+  String get equipment_hiddenSections_customize => 'カスタマイズ';
+
+  @override
+  String get equipment_hiddenSections_findingShown => '有効な所見があるため表示しています';
+
+  @override
+  String get equipment_typeSections_conditionHint => '注意が必要な有効な所見は引き続き表示されます';
+
+  @override
+  String get settings_equipmentTypeSections_title => '種類ごとの例外';
+
+  @override
+  String get settings_equipmentTypeSections_none => '例外なし';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'ここに表示される種類は共通の設定と異なるセクションを表示します。各器材のメニューからも開けます。';
+
+  @override
+  String get settings_equipmentTypeSections_choose => '種類を選択';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    return '$count件を非表示';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    return '$count件を表示';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections => '種類ごとの器材詳細セクション';
+
+  @override
   String get settings_appearance_header_equipmentDetails => '器材の詳細';
 
   @override

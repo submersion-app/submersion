@@ -27179,6 +27179,81 @@ class AppLocalizationsNl extends AppLocalizations {
       'Op een brede pagina staan de kortere secties in een zijkolom. Deze volgorde geldt binnen elke kolom.';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return 'Secties voor $type';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'Geldt voor alle items van dit type. Verborgen secties behouden hun gegevens.';
+
+  @override
+  String get equipment_typeSections_differs => 'Alleen voor dit type ingesteld';
+
+  @override
+  String get equipment_typeSections_reset => 'Gedeelde selectie volgen';
+
+  @override
+  String get equipment_typeSections_applyToOthers =>
+      'Toepassen op andere typen';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uitzonderingen toegevoegd aan $count typen',
+      one: 'Uitzonderingen toegevoegd aan 1 type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_hiddenSections_message =>
+      'Sommige secties zijn verborgen';
+
+  @override
+  String get equipment_hiddenSections_show => 'Tonen';
+
+  @override
+  String get equipment_hiddenSections_customize => 'Aanpassen';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Getoond vanwege een actieve bevinding';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Actieve bevindingen die aandacht vragen blijven zichtbaar';
+
+  @override
+  String get settings_equipmentTypeSections_title => 'Uitzonderingen per type';
+
+  @override
+  String get settings_equipmentTypeSections_none => 'Geen uitzonderingen';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'Typen in deze lijst tonen andere secties dan de gedeelde selectie. Je opent deze keuze ook via het menu van elk item.';
+
+  @override
+  String get settings_equipmentTypeSections_choose => 'Kies een type';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    return '$count verborgen';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    return '$count zichtbaar';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections =>
+      'Secties van uitrustingsdetails per type';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Uitrustingsdetails';
 

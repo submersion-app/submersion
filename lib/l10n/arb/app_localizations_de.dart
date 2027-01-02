@@ -27302,6 +27302,81 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf einer breiten Seite stehen die kürzeren Abschnitte in einer Seitenspalte. Diese Reihenfolge gilt innerhalb jeder Spalte.';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return 'Abschnitte für $type';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'Gilt für alle Teile dieses Typs. Einträge in ausgeblendeten Abschnitten bleiben erhalten.';
+
+  @override
+  String get equipment_typeSections_differs => 'Nur für diesen Typ festgelegt';
+
+  @override
+  String get equipment_typeSections_reset => 'Gemeinsamer Auswahl folgen';
+
+  @override
+  String get equipment_typeSections_applyToOthers =>
+      'Auf andere Typen übertragen';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ausnahmen bei $count Typen ergänzt',
+      one: 'Ausnahmen bei 1 Typ ergänzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_hiddenSections_message =>
+      'Einige Abschnitte sind ausgeblendet';
+
+  @override
+  String get equipment_hiddenSections_show => 'Anzeigen';
+
+  @override
+  String get equipment_hiddenSections_customize => 'Anpassen';
+
+  @override
+  String get equipment_hiddenSections_findingShown =>
+      'Wird wegen eines aktiven Befunds angezeigt';
+
+  @override
+  String get equipment_typeSections_conditionHint =>
+      'Aktive Befunde, die Aufmerksamkeit brauchen, bleiben sichtbar';
+
+  @override
+  String get settings_equipmentTypeSections_title => 'Ausnahmen je Typ';
+
+  @override
+  String get settings_equipmentTypeSections_none => 'Keine Ausnahmen';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'Hier aufgeführte Typen zeigen andere Abschnitte als die gemeinsame Auswahl. Du erreichst die Auswahl auch über das Menü jedes Teils.';
+
+  @override
+  String get settings_equipmentTypeSections_choose => 'Typ auswählen';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    return '$count ausgeblendet';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    return '$count eingeblendet';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections =>
+      'Abschnitte der Ausrüstungsdetails je Typ';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Ausrüstungsdetails';
 

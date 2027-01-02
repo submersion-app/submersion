@@ -27,6 +27,7 @@ mixin _EquipmentDetailPageEditing
   @override
   void didUpdateWidget(EquipmentDetailPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.equipmentId != widget.equipmentId) _revealedFor = null;
     // The list's pane can hand this page another item.
     _tellDropSlot();
   }
@@ -43,6 +44,28 @@ mixin _EquipmentDetailPageEditing
     _tellDropSlot(gone: true);
     super.disposeEditing();
   }
+
+  /// The hidden sections the diver asked this page to show, for as long as it
+  /// is open, or null.
+  String? _revealedFor;
+
+  String _hiddenFor(List<EquipmentDetailSectionConfig> sections) => [
+    for (final section in sections)
+      if (!section.visible) section.id.name,
+  ].sorted().join(',');
+
+  /// Whether the page shows what is hidden for [type]. Only while that is what
+  /// the diver asked for: a change to the choice shows on the page at once.
+  bool _revealsHidden(WidgetRef ref, EquipmentType type) =>
+      _revealedFor != null &&
+      _revealedFor ==
+          _hiddenFor(ref.watch(equipmentDetailSectionsForTypeProvider(type)));
+
+  void _revealHidden(EquipmentType type) => setState(
+    () => _revealedFor = _hiddenFor(
+      ref.read(equipmentDetailSectionsForTypeProvider(type)),
+    ),
+  );
 
   /// Where a photo drop finds this page, read once so the page's entry can
   /// still be taken away once the page has gone.
@@ -115,11 +138,17 @@ mixin _EquipmentDetailPageEditing
     final session = maybeEditController?.session;
     if (session == null) return const [];
     final sections = ref.watch(
-      settingsProvider.select((s) => s.equipmentDetailSections),
+      equipmentDetailSectionsForTypeProvider(working.type),
     );
     // What `isCreating` reads: that mixin is applied after this one, so its
     // getter is out of reach here.
     final creating = widget.newItem != null;
+    // Shown although switched off: no card to bring in.
+    final revealed = _revealsHidden(ref, working.type);
+    bool warns(EquipmentDetailSectionId id) =>
+        id == EquipmentDetailSectionId.condition &&
+        !creating &&
+        ref.watch(hasActiveConditionWarningProvider(working.id));
     return [
       for (final section in sections)
         if (equipmentDetailSectionCards[section.id] case final id?
@@ -135,7 +164,7 @@ mixin _EquipmentDetailPageEditing
                       section.id == EquipmentDetailSectionId.sharingHistory &&
                       ref.watch(hasMultipleDiversProvider),
                 ) &&
-                (!section.visible ||
+                ((!section.visible && !revealed && !warns(section.id)) ||
                     (gearItemOptionalCards.contains(id) &&
                         gearItemEditCards[id]!.isEmpty(working))))
           AddStripEntry(

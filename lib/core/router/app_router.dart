@@ -159,6 +159,7 @@ import 'package:submersion/features/settings/presentation/pages/visibility_scale
 import 'package:submersion/features/settings/presentation/pages/dive_detail_sections_page.dart';
 import 'package:submersion/features/settings/presentation/pages/site_detail_sections_page.dart';
 import 'package:submersion/features/settings/presentation/pages/equipment_detail_sections_page.dart';
+import 'package:submersion/features/settings/presentation/pages/equipment_type_sections_page.dart';
 import 'package:submersion/features/safety/presentation/pages/add_chamber_page.dart';
 import 'package:submersion/features/safety/presentation/pages/chambers_directory_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incident_edit_page.dart';
@@ -1900,6 +1901,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'equipmentDetailSections',
                 builder: (context, state) =>
                     const EquipmentDetailSectionsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'types',
+                    name: 'equipmentTypeSections',
+                    builder: (context, state) =>
+                        const EquipmentTypeSectionsPage(),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'safety',

@@ -7,7 +7,9 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/data/services/gear_item_edit_save_service.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
@@ -21,6 +23,22 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 const _log = LoggerService('GearManufacturerCard');
+
+/// The record whose pages [GearManufacturerCard] shows for [item], null when
+/// the card hides. The gear item page asks it too, before it says that a
+/// hidden section has something to show.
+EquipmentCatalogueRecord? manufacturerRecordShown(
+  EquipmentItem item,
+  EquipmentCatalogue? catalogue,
+) {
+  final id = item.catalogueId;
+  if (id == null || catalogue == null) return null;
+  final record = catalogue.byId(id);
+  if (record == null || record.links.isEmpty) return null;
+  // A rename outside the editor (an agent write, an import merge) keeps
+  // the link; the pages are shown only while the name still names it.
+  return catalogueIdAfterRename(item, catalogue) == id ? record : null;
+}
 
 /// On a linked item's page: the manufacturer's product, manual and support
 /// pages, read live from the equipment catalogue record (issue #5118).
@@ -51,15 +69,11 @@ class GearManufacturerCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = item.catalogueId;
-    final catalogue = ref.watch(equipmentCatalogueProvider).value;
-    final record = id == null ? null : catalogue?.byId(id);
-    if (record == null || record.links.isEmpty) return const SizedBox.shrink();
-    // A rename outside the editor (an agent write, an import merge) keeps
-    // the link; the pages are shown only while the name still names it.
-    if (catalogueIdAfterRename(item, catalogue!) != id) {
-      return const SizedBox.shrink();
-    }
+    final record = manufacturerRecordShown(
+      item,
+      ref.watch(equipmentCatalogueProvider).value,
+    );
+    if (record == null) return const SizedBox.shrink();
 
     final l10n = context.l10n;
     final theme = Theme.of(context);
