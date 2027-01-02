@@ -12,6 +12,7 @@ import 'package:submersion/features/insights/presentation/map/insights_map_layer
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/grid_layer_parts.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
+import 'package:submersion/features/insights/presentation/map/map_layer_option.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_grid_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -45,6 +46,16 @@ class GridLayer extends InsightsMapLayer {
 
   @override
   String title(AppLocalizations l10n) => l10n.insights_map_layer_grid;
+
+  @override
+  List<MapLayerOption<dynamic>> get savedOptions => [
+    MapLayerOption.choice(
+      'show',
+      mapGridShowProvider,
+      MapGridShow.values,
+      MapGridShow.dives,
+    ),
+  ];
 
   @override
   Widget buildMapLayer(BuildContext context) => const _GridMapLayer();

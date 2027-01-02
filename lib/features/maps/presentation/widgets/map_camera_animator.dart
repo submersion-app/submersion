@@ -76,6 +76,15 @@ class MapCameraAnimator {
     return _run(start, center, target.zoom, duration);
   }
 
+  /// Eases to [center] at exactly [zoom], turned to [rotation] degrees the
+  /// short way round: a place that was remembered, not one to be fitted.
+  Future<void> animateToView(
+    LatLng center, {
+    required double zoom,
+    required double rotation,
+    Duration duration = const Duration(milliseconds: 800),
+  }) => _run(controller.camera, center, zoom, duration, rotation: rotation);
+
   /// Jumps (no animation) to show every point: a single point at
   /// [singlePointZoom], otherwise the padded bounds, crossing the date line
   /// when that frames them tighter (see [WorldCameraFit]). Empty input and
@@ -138,8 +147,9 @@ class MapCameraAnimator {
     MapCamera start,
     LatLng targetCenter,
     double targetZoom,
-    Duration duration,
-  ) {
+    Duration duration, {
+    double? rotation,
+  }) {
     // A new move supersedes the previous one.
     dispose();
 
@@ -147,6 +157,14 @@ class MapCameraAnimator {
     final curve = CurvedAnimation(parent: animation, curve: Curves.easeInOut);
     _inFlight = animation;
     _inFlightCurve = curve;
+
+    // The short way round, as for longitude.
+    final turn = rotation == null
+        ? 0.0
+        : longitudeDelta(
+            normalizeLongitude(start.rotation),
+            normalizeLongitude(rotation),
+          );
 
     curve.addListener(() {
       final t = curve.value;
@@ -160,7 +178,15 @@ class MapCameraAnimator {
             longitudeDelta(start.center.longitude, targetCenter.longitude) * t,
       );
       final zoom = start.zoom + (targetZoom - start.zoom) * t;
-      controller.move(LatLng(lat, lng), zoom);
+      if (rotation == null) {
+        controller.move(LatLng(lat, lng), zoom);
+      } else {
+        controller.moveAndRotate(
+          LatLng(lat, lng),
+          zoom,
+          start.rotation + turn * t,
+        );
+      }
     });
 
     final done = Completer<void>();

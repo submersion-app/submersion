@@ -6,7 +6,9 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/geo_math.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/domain/map/map_view.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
@@ -173,6 +175,28 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     _camera.fitAll(points, padding: padding);
   }
 
+  /// Where the map looks, for a saved view to keep.
+  MapViewCamera _readCamera() {
+    final camera = _mapController.camera;
+    return MapViewCamera(
+      latitude: camera.center.latitude,
+      longitude: normalizeLongitude(camera.center.longitude),
+      zoom: camera.zoom,
+      rotation: camera.rotation,
+    );
+  }
+
+  /// Takes the map to a saved view's place. A reframing that was waiting
+  /// for data would only take it away again.
+  void _moveCamera(MapViewCamera to) {
+    _refitPending = false;
+    _camera.animateToView(
+      LatLng(to.latitude, to.longitude),
+      zoom: to.zoom.clamp(_worldZoom, _maxZoom),
+      rotation: to.rotation,
+    );
+  }
+
   MapOptions _mapOptions(List<LatLng> points) => MapOptions(
     initialCenter: _worldCenter,
     initialZoom: _worldZoom,
@@ -238,7 +262,11 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
           stripOpen.state = !strip;
         }
 
-        final panel = InsightsMapPanel(onClose: toggle);
+        final panel = InsightsMapPanel(
+          onClose: toggle,
+          readCamera: _readCamera,
+          moveCamera: _moveCamera,
+        );
         // [map] with the time slider under it while that is open. Under, not
         // over: the legend, a card and the fit then need not know of it.
         Widget withStrip(Widget map) => Column(

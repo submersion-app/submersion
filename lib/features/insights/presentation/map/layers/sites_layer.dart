@@ -18,7 +18,9 @@ import 'package:submersion/features/insights/presentation/map/layers/site_bubble
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_options.dart';
+import 'package:submersion/features/insights/presentation/map/map_layer_option.dart';
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_compare_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/maps/domain/map_utils.dart';
@@ -47,6 +49,27 @@ class SitesLayer extends InsightsMapLayer {
 
   @override
   String title(AppLocalizations l10n) => l10n.insights_map_layer_sites;
+
+  @override
+  List<MapLayerOption<dynamic>> get savedOptions => [
+    MapLayerOption.choice(
+      'sizeBy',
+      siteMapSizeByProvider,
+      SiteMapSizeBy.values,
+      SiteMapSizeBy.dives,
+    ),
+    MapLayerOption<SiteMapColorBy>(
+      key: 'colorBy',
+      provider: siteMapColorByProvider,
+      initial: const SiteMapColorNone(),
+      encode: encodeSiteMapColorBy,
+      decode: (json) => json is String ? decodeSiteMapColorBy(json) : null,
+    ),
+    MapLayerOption.pick('currency', siteMapCurrencyChoiceProvider),
+    MapLayerOption.pick('gearItem', siteMapGearItemChoiceProvider),
+    MapLayerOption.pick('customField', siteMapCustomFieldKeyChoiceProvider),
+    MapLayerOption.pick('compareGroup', siteMapCompareGroupChoiceProvider),
+  ];
 
   @override
   Widget buildMapLayer(BuildContext context) => const _SitesMapLayer();

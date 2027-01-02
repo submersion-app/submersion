@@ -16,6 +16,7 @@ import 'package:submersion/features/insights/presentation/map/layers/clustered_m
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_option_switch.dart';
+import 'package:submersion/features/insights/presentation/map/map_layer_option.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
@@ -74,6 +75,11 @@ class ChambersLayer extends InsightsMapLayer {
 
   @override
   String title(AppLocalizations l10n) => l10n.insights_map_layer_chambers;
+
+  @override
+  List<MapLayerOption<dynamic>> get savedOptions => [
+    MapLayerOption.flag('rings', mapChamberRingsProvider, initial: true),
+  ];
 
   @override
   Widget buildMapLayer(BuildContext context) => const _ChambersMapLayer();
