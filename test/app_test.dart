@@ -1363,6 +1363,35 @@ void main() {
       ]);
     }, variant: _shareSheetPlatform);
 
+    testWidgets('a shared plan and dive log use separate native routes', (
+      tester,
+    ) async {
+      shareOnLaunch({
+        'broken.subplan': 'not a plan'.codeUnits,
+        'dive.uddf': uddfBytes,
+      });
+      final router = setupRouter();
+      late _InstantBatchImport batchImport;
+      await pumpApp(
+        tester,
+        _DrivableSyncNotifier(const SyncState()),
+        router: router,
+        extraOverrides: [
+          diverCountProvider.overrideWith((ref) async => 1),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+          universalImportNotifierProvider.overrideWith(
+            (ref) => batchImport = _InstantBatchImport(ref),
+          ),
+        ],
+      );
+      await settleShare(tester);
+      router.go('/');
+      await settleShare(tester, until: wizard);
+
+      expect(wizard, findsOneWidget);
+      expect(batchImport.loadedBatches.single.map(p.basename), ['dive.uddf']);
+    }, variant: _shareSheetPlatform);
+
     testWidgets('a file being opened when a soft restart replaces the app '
         'root is opened by the new root', (tester) async {
       shareOnLaunch({'dive.uddf': uddfBytes});

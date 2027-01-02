@@ -132,6 +132,77 @@ void main() {
       },
     );
 
+    test('coalesces a live-first plan echo with the initial share', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+
+      final streamController =
+          StreamController<List<SharedMediaFile>>.broadcast();
+      final tempDir = await Directory.systemTemp.createTemp('share_echo_');
+      final tempFile = File('${tempDir.path}/plan.subplan');
+      await tempFile.writeAsString('{}');
+
+      try {
+        ReceiveSharingIntent.setMockValues(
+          initialMedia: [
+            SharedMediaFile(path: tempFile.path, type: SharedMediaType.file),
+          ],
+          mediaStream: streamController.stream,
+        );
+
+        var received = 0;
+        final handler = FileShareHandler(
+          onFileReceived: (bytes, name) async => received++,
+        );
+        handler.initialize();
+        streamController.add([
+          SharedMediaFile(path: tempFile.path, type: SharedMediaType.file),
+        ]);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+
+        expect(received, 1);
+        handler.dispose();
+        await streamController.close();
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    test('expires an unmatched launch echo marker', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+
+      final streamController =
+          StreamController<List<SharedMediaFile>>.broadcast();
+      final tempDir = await Directory.systemTemp.createTemp('share_echo_');
+      final tempFile = File('${tempDir.path}/plan.subplan');
+      await tempFile.writeAsString('{}');
+
+      try {
+        ReceiveSharingIntent.setMockValues(
+          initialMedia: [
+            SharedMediaFile(path: tempFile.path, type: SharedMediaType.file),
+          ],
+          mediaStream: streamController.stream,
+        );
+
+        var received = 0;
+        final handler = FileShareHandler(
+          onFileReceived: (bytes, name) async => received++,
+        );
+        handler.initialize();
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+
+        expect(received, 1);
+        handler.dispose();
+        await streamController.close();
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+        await tempDir.delete(recursive: true);
+      }
+    });
+
     group('handleMediaFiles', () {
       test('returns early for empty file list', () async {
         var callbackCalled = false;
