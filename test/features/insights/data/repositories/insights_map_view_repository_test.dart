@@ -47,13 +47,14 @@ void main() {
   });
 
   test("lists the diver's own views by name, whatever their case", () async {
-    for (final name in ['wrecks', 'Alps', 'reefs', 'Zebra']) {
+    for (final name in ['wrecks', 'Alps', 'reefs', 'Zebra', 'ÎLES', 'îlot']) {
       await repository.create(diverId: me, name: name, config: '{}');
     }
     await repository.create(diverId: other, name: 'Theirs', config: '{}');
     expect(
       [for (final v in await repository.getAll(me)) v.name],
-      ['Alps', 'reefs', 'wrecks', 'Zebra'],
+      // Case is folded in any script, so these two sit together.
+      ['Alps', 'reefs', 'wrecks', 'Zebra', 'ÎLES', 'îlot'],
     );
   });
 

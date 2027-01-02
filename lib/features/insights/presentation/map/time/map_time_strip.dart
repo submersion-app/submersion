@@ -222,8 +222,7 @@ class _MapTimeStripState extends ConsumerState<MapTimeStrip> {
     final steps = _current(track);
     final count = track.stepCount;
     final whole = steps.first == 0 && steps.last == count - 1;
-    String label(DateTime day) =>
-        mapTimeLabel(day, track.stepSize, l10n, units);
+    String label(DateTime day) => mapTimeLabel(day, track.stepSize, units);
 
     final total = track.totalDives;
     final readout = whole

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -27,7 +28,7 @@ class InsightsMapViewRepository {
       (_db.select(_db.insightsMapViews)
             ..where((t) => t.diverId.equals(diverId))
             ..orderBy([
-              (t) => OrderingTerm(expression: t.name.lower()),
+              (t) => OrderingTerm(expression: t.name.unicodeLower()),
               (t) => OrderingTerm(expression: t.id),
             ]))
           .get();

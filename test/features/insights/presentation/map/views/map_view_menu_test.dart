@@ -10,6 +10,7 @@ import 'package:submersion/features/insights/presentation/map/views/map_view_men
 import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_view_providers.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/mock_providers.dart';
 import '../../../../../helpers/test_app.dart';
 
@@ -202,7 +203,7 @@ void main() {
       tester,
     ) async {
       ViewOnlyMode.instance.debugActive = true;
-      addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+      addTearDown(applyGlobalTestDefaults);
       store('Cells', only('grid'));
       final c = await pump(tester);
       await tester.tap(menu);
