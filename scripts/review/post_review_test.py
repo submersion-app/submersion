@@ -258,6 +258,7 @@ class ProblemsTest(unittest.TestCase):
             "see %2Ftmp%2Fwork%2Fx",
             "see C:\\w\\someone and no more",
             "see D:\\b/someone",
+            "see D:\\b\\x\\client-checkout",
             post.defuse_mentions("ask jane.doe-@example.org"),
             "see D:\\dev\\x and C:\\d-drive\\x",
             "<b>/home/someone/x</b>",
