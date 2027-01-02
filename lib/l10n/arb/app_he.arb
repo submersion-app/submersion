@@ -22286,6 +22286,8 @@
   "lakeMap_measure_straight": "קו ישר: {distance}",
   "lakeMap_measure_difference": "הפרש עומק: {depth}",
   "lakeMap_measure_sectionBed": "{distance} ({bed} לאורך הקרקעית)",
+  "lakeMap_measure_heading": "כיוון: {heading} (צפון גאוגרפי)",
+  "lakeMap_measure_headingsTrueNorth": "כיוונים ביחס לצפון הגאוגרפי",
   "lakeMap_sources_title": "מקורות הנתונים",
   "lakeMap_sources_show": "מציג את מקורות הנתונים",
   "lakeMap_sources_licence": "רישיון: {licence}",

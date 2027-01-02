@@ -22285,6 +22285,8 @@
   "lakeMap_measure_straight": "直線距離: {distance}",
   "lakeMap_measure_difference": "水深差: {depth}",
   "lakeMap_measure_sectionBed": "{distance}（水底沿い {bed}）",
+  "lakeMap_measure_heading": "方位: {heading}（真北基準）",
+  "lakeMap_measure_headingsTrueNorth": "方位は真北基準",
   "lakeMap_sources_title": "データソース",
   "lakeMap_sources_show": "データソースを表示します",
   "lakeMap_sources_licence": "ライセンス: {licence}",

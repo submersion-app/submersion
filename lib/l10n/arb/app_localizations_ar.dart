@@ -80095,6 +80095,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'الاتجاه: $heading (الشمال الجغرافي)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'الاتجاهات نسبةً إلى الشمال الجغرافي';
+
+  @override
   String get lakeMap_sources_title => 'مصادر البيانات';
 
   @override

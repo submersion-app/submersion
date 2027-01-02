@@ -73704,6 +73704,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return '航向：$heading（真北）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '航向以真北为准';
+
+  @override
   String get lakeMap_sources_title => '数据来源';
 
   @override

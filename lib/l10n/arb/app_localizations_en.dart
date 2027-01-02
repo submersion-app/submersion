@@ -77532,6 +77532,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Heading: $heading (true north)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => 'Headings from true north';
+
+  @override
   String get lakeMap_sources_title => 'Data sources';
 
   @override

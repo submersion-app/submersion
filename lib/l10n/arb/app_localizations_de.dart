@@ -78546,6 +78546,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Kurs: $heading (geografisch Nord)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => 'Kurse ab geografisch Nord';
+
+  @override
   String get lakeMap_sources_title => 'Datenquellen';
 
   @override

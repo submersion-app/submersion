@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,20 +27,137 @@ void main() {
     ];
   }
 
-  test('an arrow says deeper or shallower, and level ground has none', () {
+  test('an arrow says deeper or shallower than the first point, and none is '
+      'level with it', () {
     final labels = lakeSectionLabels(
       const LakeProfile(
         stops: [0, 100, 200, 300],
         samples: [
           (distance: 0, elevation: -50),
           (distance: 100, elevation: -60),
-          (distance: 200, elevation: -60.01),
+          (distance: 200, elevation: -50.01),
           (distance: 300, elevation: -40),
         ],
       ),
       const UnitFormatter(AppSettings()),
     );
-    expect(labels.map((l) => l.drop), ['↓ 10.0m', '0.0m', '↑ 20.0m']);
+    expect(labels.map((l) => l.drop), [
+      '1–2: ↓ 10.0m',
+      '1–3: 0.0m',
+      '1–4: ↑ 10.0m',
+    ]);
+  });
+
+  test('two points need no numbers to say which two are compared', () {
+    final labels = lakeSectionLabels(
+      const LakeProfile(
+        stops: [0, 100],
+        samples: [
+          (distance: 0, elevation: -50),
+          (distance: 100, elevation: -60),
+        ],
+      ),
+      const UnitFormatter(AppSettings()),
+    );
+    expect(labels.single.drop, '↓ 10.0m');
+  });
+
+  test('with more than two points a difference is beside its point, not on '
+      'the line down from the highest one', () {
+    // Depths of 10, 2 and 6 m: the line down to point 3 is as long as the
+    // difference to point 1, but goes down where that goes up.
+    const points = [Offset(20, 180), Offset(200, 20), Offset(380, 100)];
+    const figure = LakeMeasureFigure(
+      points: points,
+      levels: [Offset(20, 20), Offset(200, 20), Offset(380, 20)],
+    );
+    const labels = <LakeSectionLabels>[
+      (level: '', straight: null, drop: '1–2: ↑ 8.0m'),
+      (level: '', straight: null, drop: '1–3: ↑ 4.0m'),
+    ];
+    for (final (beside, dot) in [(false, 0.0), (true, 11.0)]) {
+      final dots = [
+        for (final p in points) Rect.fromCircle(center: p, radius: dot),
+      ];
+      final shown = plates(
+        (canvas) => figure.paintLabels(
+          canvas,
+          labels,
+          placer(taken: dots),
+          beside: beside,
+        ),
+      ).where((plate) => plate.width > 20).toList();
+      expect(shown, hasLength(2), reason: '$beside');
+      for (final (i, plate) in shown.indexed) {
+        final point = points[i + 1];
+        final nearest = Offset(
+          point.dx.clamp(plate.left, plate.right),
+          point.dy.clamp(plate.top, plate.bottom),
+        );
+        final off = (nearest - point).distance;
+        expect(off, inInclusiveRange(math.max(1, dot), 12), reason: '$beside');
+      }
+      expect(shown.last.contains(const Offset(380, 60)), isFalse);
+    }
+  });
+
+  test('a difference may be wider than its section, which it names', () {
+    List<Rect> of(double section) => plates(
+      (canvas) =>
+          LakeMeasureFigure(
+            points: [for (var i = 0; i < 3; i++) Offset(100 + i * section, 60)],
+            levels: [for (var i = 0; i < 3; i++) Offset(100 + i * section, 60)],
+          ).paintLabels(canvas, const [
+            (level: '', straight: null, drop: null),
+            (level: '', straight: null, drop: '1–3: ↑ 4.0m'),
+          ], placer()),
+    ).where((plate) => plate.width > 20).toList();
+    final shown = of(80);
+    expect(shown, hasLength(1));
+    expect(shown.single.width, inInclusiveRange(80, 160));
+    expect(of(20), isEmpty, reason: 'seen from far away');
+  });
+
+  test('beside a point at the edge a label does not cover it', () {
+    for (final point in const [
+      Offset(0, 199),
+      Offset(400, 199),
+      Offset(400, 1),
+      Offset(200, 199),
+    ]) {
+      final shown = plates(
+        (canvas) => placer().write(
+          canvas,
+          '1–3: ↑ 4.0m',
+          point,
+          room: 300,
+          around: true,
+        ),
+      );
+      expect(shown, hasLength(1), reason: '$point');
+      expect(shown.single.contains(point), isFalse, reason: '$point');
+      expect(shown.single.left, greaterThanOrEqualTo(0));
+      expect(shown.single.right, lessThanOrEqualTo(400));
+    }
+  });
+
+  test('the differences add up from the first point, the straight ways do '
+      'not', () {
+    LakeProfile of(double? first) => LakeProfile(
+      stops: const [0, 40, 100],
+      samples: [
+        (distance: 0, elevation: first),
+        (distance: 40, elevation: -12),
+        (distance: 100, elevation: -20),
+      ],
+    );
+    const units = UnitFormatter(AppSettings());
+    expect(lakeSectionLabels(of(-5), units), [
+      (level: '40 m', straight: '41 m', drop: '1–2: ↓ 7.0m'),
+      (level: '60 m', straight: '61 m', drop: '1–3: ↓ 15.0m'),
+    ]);
+    // Without a depth at the first point there is nothing to compare with.
+    expect(lakeSectionLabels(of(null), units).map((l) => l.drop), [null, null]);
   });
 
   test('labels give way to each other, and stay inside', () {

@@ -22286,6 +22286,8 @@
   "lakeMap_measure_straight": "Linha reta: {distance}",
   "lakeMap_measure_difference": "Diferença de profundidade: {depth}",
   "lakeMap_measure_sectionBed": "{distance} ({bed} ao longo do fundo)",
+  "lakeMap_measure_heading": "Rumo: {heading} (norte geográfico)",
+  "lakeMap_measure_headingsTrueNorth": "Rumos a partir do norte geográfico",
   "lakeMap_sources_title": "Fontes de dados",
   "lakeMap_sources_show": "Mostra as fontes de dados",
   "lakeMap_sources_licence": "Licença: {licence}",

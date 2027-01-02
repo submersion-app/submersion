@@ -121440,6 +121440,18 @@ abstract class AppLocalizations {
   /// **'{distance} ({bed} along the bottom)'**
   String lakeMap_measure_sectionBed(String distance, String bed);
 
+  /// Lake map measurement with one section: its compass heading, e.g. 042° NE, relative to true (not magnetic) north
+  ///
+  /// In en, this message translates to:
+  /// **'Heading: {heading} (true north)'**
+  String lakeMap_measure_heading(String heading);
+
+  /// Lake map measurement with several sections: says that the headings listed after it are relative to true (not magnetic) north
+  ///
+  /// In en, this message translates to:
+  /// **'Headings from true north'**
+  String get lakeMap_measure_headingsTrueNorth;
+
   /// Lake map: title of the sheet listing the sources of the depth data on screen
   ///
   /// In en, this message translates to:

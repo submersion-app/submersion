@@ -22286,6 +22286,8 @@
   "lakeMap_measure_straight": "Rechte lijn: {distance}",
   "lakeMap_measure_difference": "Diepteverschil: {depth}",
   "lakeMap_measure_sectionBed": "{distance} ({bed} langs de bodem)",
+  "lakeMap_measure_heading": "Koers: {heading} (geografisch noorden)",
+  "lakeMap_measure_headingsTrueNorth": "Koersen vanaf het geografische noorden",
   "lakeMap_sources_title": "Gegevensbronnen",
   "lakeMap_sources_show": "Toont de gegevensbronnen",
   "lakeMap_sources_licence": "Licentie: {licence}",

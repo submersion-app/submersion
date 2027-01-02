@@ -78853,6 +78853,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Cap : $heading (nord géographique)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Caps depuis le nord géographique';
+
+  @override
   String get lakeMap_sources_title => 'Sources des données';
 
   @override
