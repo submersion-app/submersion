@@ -11,6 +11,7 @@ import 'package:submersion/features/media/presentation/providers/media_health_pr
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_sweep_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/photos_copies_provider.dart';
+import 'package:submersion/features/media_store/presentation/widgets/library_thumbnails_settings.dart';
 import 'package:submersion/features/media_store/presentation/widgets/photos_quality_settings.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
 import 'package:submersion/features/settings/domain/data_health/media_health.dart';
@@ -66,7 +67,10 @@ class _PhotosAdvancedSectionState extends ConsumerState<PhotosAdvancedSection> {
             l10n.settings_data_header_advanced,
           ),
         ),
-        if (attached) const PhotosQualitySettings(),
+        if (attached) ...const [
+          PhotosQualitySettings(),
+          LibraryThumbnailsSettings(),
+        ],
         if (attached && canWrite) ...[
           ListTile(
             key: const Key('media-s3-backfill'),

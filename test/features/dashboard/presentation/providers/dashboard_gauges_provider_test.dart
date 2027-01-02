@@ -118,6 +118,7 @@ ProviderContainer makeContainer({
   PreDiveSession? activeSession,
   List<ActiveCourseProgress> courses = const [],
   int uploads = 0,
+  int removing = 0,
   DateTime? lastBackup,
   bool syncEnabled = false,
   int syncPending = 0,
@@ -147,7 +148,9 @@ ProviderContainer makeContainer({
       preDiveActiveSessionProvider.overrideWith((ref) async => activeSession),
       activeCoursesProgressProvider.overrideWith((ref) async => courses),
       mediaTransferSummaryProvider.overrideWith(
-        (ref) => Stream.value(MediaTransferSummary(queued: uploads)),
+        (ref) => Stream.value(
+          MediaTransferSummary(queued: uploads, removing: removing),
+        ),
       ),
       lastBackupTimeProvider.overrideWithValue(lastBackup),
       sharedPreferencesProvider.overrideWithValue(_prefs),
@@ -296,6 +299,14 @@ void main() {
       expect(gauges.syncEnabled, isFalse);
       expect(gauges.dataQualityFindings, 0);
       expect(gauges.medicalClearance, isNull);
+    });
+
+    test('full copies being removed are not pending uploads', () async {
+      final container = makeContainer(uploads: 2, removing: 1200);
+      container.listen(mediaTransferSummaryProvider, (_, _) {});
+      await container.read(mediaTransferSummaryProvider.future);
+      final gauges = await container.read(dashboardGaugesProvider.future);
+      expect(gauges.uploadsPending, 2);
     });
 
     test('carries the diver\'s current medical clearance (#4994)', () async {

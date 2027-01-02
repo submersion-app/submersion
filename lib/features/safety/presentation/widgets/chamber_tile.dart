@@ -59,7 +59,7 @@ class ChamberTile extends ConsumerWidget {
     final isElective = chamber.capability == ChamberCapability.elective;
     // Empty for an unknown availability, which is the single place that decides
     // whether the label is worth showing.
-    final availability = _availabilityLabel(l10n, chamber.availability);
+    final availability = chamberAvailabilityLabel(l10n, chamber.availability);
 
     return Card(
       child: ListTile(
@@ -78,7 +78,7 @@ class ChamberTile extends ConsumerWidget {
               children: [
                 if (chamber.isBuiltIn)
                   _CapabilityLabel(
-                    text: _capabilityLabel(l10n, chamber.capability),
+                    text: chamberCapabilityLabel(l10n, chamber.capability),
                     emphasized: isElective,
                   ),
                 if (availability.isNotEmpty)
@@ -99,7 +99,12 @@ class ChamberTile extends ConsumerWidget {
   }
 }
 
-String _capabilityLabel(AppLocalizations l10n, ChamberCapability capability) {
+/// What a listed chamber can treat, in the directory's words. Shared with
+/// the Insights map, so the two never describe one chamber differently.
+String chamberCapabilityLabel(
+  AppLocalizations l10n,
+  ChamberCapability capability,
+) {
   return switch (capability) {
     ChamberCapability.divingEmergency =>
       l10n.emergencyCard_chamberCapability_divingEmergency,
@@ -110,7 +115,8 @@ String _capabilityLabel(AppLocalizations l10n, ChamberCapability capability) {
   };
 }
 
-String _availabilityLabel(
+/// When a listed chamber is staffed; empty when the directory does not say.
+String chamberAvailabilityLabel(
   AppLocalizations l10n,
   ChamberAvailability availability,
 ) {

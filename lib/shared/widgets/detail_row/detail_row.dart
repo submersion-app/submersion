@@ -32,6 +32,7 @@ class DetailRow extends StatefulWidget {
     this.iconColor,
     this.padding = const EdgeInsets.symmetric(vertical: Spacing.s8),
     this.copyValue,
+    this.valueOnOneLine = false,
   });
 
   /// A row whose value is plain text. A [copyable] row copies [value].
@@ -97,6 +98,11 @@ class DetailRow extends StatefulWidget {
   /// Defaults to the primary colour.
   final Color? iconColor;
   final EdgeInsetsGeometry padding;
+
+  /// Keeps the value on one line, for one that reads as a unit such as three
+  /// temperatures: where it does not fit beside the label it goes below it,
+  /// and shrinks only where a whole line is not enough.
+  final bool valueOnOneLine;
 
   /// When set, the row can be copied, for a value worth pasting elsewhere
   /// such as a card or serial number (issue #3362). See [CopyableDetailRow].
@@ -194,13 +200,20 @@ class _DetailRowState extends State<DetailRow> {
             top: textTop,
             end: copyValue == null ? 0 : CopyableDetailRow.buttonWidth,
           ),
-          child: widget.value,
+          child: widget.valueOnOneLine
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.topStart,
+                  child: widget.value,
+                )
+              : widget.value,
         ),
         column: DetailRowGroup.maybeOf(context),
         ownLabelWidth:
             textWidth + (hasIcon ? widget.iconSize + widget.iconGap : 0),
         gap: DetailRow.gap,
         maxLabelShare: DetailRow.maxLabelShare,
+        valueOnOneLine: widget.valueOnOneLine,
       ),
     );
     if (copyValue == null) return row;

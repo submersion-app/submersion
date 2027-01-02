@@ -1,4 +1,4 @@
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 
 /// The ids of the built-in dive types, mirroring `kSeedBuiltInDiveTypesSql`
 /// in lib/core/database/tables/tag_tables.dart.
@@ -47,7 +47,6 @@ final RegExp _ice = RegExp(r'\bice\b');
 final RegExp _minesOrSumps = RegExp(r'\b(mines?|sumps?)\b');
 final RegExp _technical = RegExp(r'\btec');
 final RegExp _fun = RegExp(r'\bfun\b');
-final RegExp _hasWordCharacter = RegExp(r'[a-z0-9]');
 
 /// Maps a free-text dive type string to a dive type id (issue #2203).
 ///
@@ -63,6 +62,10 @@ final RegExp _hasWordCharacter = RegExp(r'[a-z0-9]');
 /// function exists to prevent: "Cenote" and "Sidemount" now survive import as
 /// themselves. `DiveTypeExtractor` turns the preserved slug into a real
 /// custom dive type, so the id is never left dangling.
+///
+/// A name in another script, whose letters a slug drops, is preserved as the
+/// key of its characters (issue #6232). The review then matches "ナイト" with
+/// the built-in Night, as it does a translated name in Latin letters.
 ///
 /// Only a cell with no word in it yields 'recreational': null, blank, or
 /// punctuation alone. A slug carrying no letter or digit is not a usable id,
@@ -151,12 +154,9 @@ String mapDiveType(String? raw) {
     return 'recreational';
   }
 
-  // `generateSlug` strips everything outside [a-z0-9\s-], so punctuation
-  // alone slugs to nothing. Hyphens survive it, though, so a slug can be
-  // non-empty and still carry no word: a CSV that writes "-" or "--" for an
-  // empty cell would mint a dive type named "-". Require a word character.
-  final slug = DiveTypeEntity.generateSlug(s);
-  return _hasWordCharacter.hasMatch(slug) ? slug : 'recreational';
+  // Null for a cell with no word in it: a CSV that writes "-" or "--" for an
+  // empty cell would otherwise mint a dive type named "-".
+  return importedDiveTypeId(s) ?? 'recreational';
 }
 
 /// [mapDiveType] for a CSV cell, which two built-in presets fill from a

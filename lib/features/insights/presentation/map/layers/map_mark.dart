@@ -7,7 +7,25 @@ import 'package:submersion/core/theme/spacing.dart';
 
 /// The shapes the Insights map's record layers draw (issue #6086). Each
 /// layer has its own, so two layers are never told apart by hue alone.
-enum MapMarkShape { diamond, square, ring, triangleDown, triangleUp, glyph }
+///
+/// The places layers (issue #6306) add a hexagon for near-misses, a pill
+/// for a count of safety findings, a house-shaped pentagon for a dive
+/// centre, a cross for a chamber, a star for a wished site and a small
+/// ring with a dot for a site not dived.
+enum MapMarkShape {
+  diamond,
+  square,
+  ring,
+  triangleDown,
+  triangleUp,
+  glyph,
+  hexagon,
+  pill,
+  pentagon,
+  cross,
+  star,
+  dotRing,
+}
 
 /// The outline around a mark, and around the selected one.
 const double _outline = 2;
@@ -27,12 +45,12 @@ typedef MapMarkPlacement = Alignment Function(Size box);
 /// one would hide the rest and take every tap, so each layer has a place:
 ///
 /// ```
-///            GPS track
-///   photos   track   records flag
-///           (site)
-///   planned          sightings
+///                         GPS track
+///   near-misses  photos   track   records flag
+///                        (site)
+///   findings     planned          sightings   wish
 ///
-///            trip name
+///                         trip name
 /// ```
 ///
 /// Every place starts [gap] clear of the position, which is the smallest
@@ -53,6 +71,12 @@ abstract final class MapMarkSlot {
   /// How far above the position the second row starts: clear of the mark
   /// directly above it (its box and the gap under it).
   static const double _secondRow = 44;
+
+  /// How far from the position's axis the outer columns start: clear of
+  /// the photo and planned marks on the left and of the largest sightings
+  /// diamond on the right. The ground nearer the site is taken, and the
+  /// records flag covers everything above right.
+  static const double _farInset = 62;
 
   /// The alignment that puts the centre of [box] at [centre] from the
   /// position. flutter_map places a marker's centre at half its size times
@@ -92,6 +116,18 @@ abstract final class MapMarkSlot {
   /// Below, under the two lower marks.
   static Alignment trips(Size box) =>
       _at(Offset(0, _nameDrop + box.height / 2), box);
+
+  /// Far above left: a site's near-misses.
+  static Alignment incidents(Size box) =>
+      _at(Offset(-(_farInset + box.width / 2), -(gap + box.height / 2)), box);
+
+  /// Far below left: a site's safety findings.
+  static Alignment findings(Size box) =>
+      _at(Offset(-(_farInset + box.width / 2), gap + box.height / 2), box);
+
+  /// Far below right: a site on a wish list.
+  static Alignment wishes(Size box) =>
+      _at(Offset(_farInset + box.width / 2, gap + box.height / 2), box);
 }
 
 /// One point mark of a record layer: a shape in the layer's fixed hue with
@@ -111,6 +147,7 @@ class MapMark extends StatelessWidget {
     this.size = 22,
     this.label,
     this.icon,
+    this.hollow = false,
     this.selected = false,
     this.onTap,
   });
@@ -125,8 +162,12 @@ class MapMark extends StatelessWidget {
   /// A count: inside a square or a diamond, as a corner badge otherwise.
   final String? label;
 
-  /// Drawn inside a [MapMarkShape.glyph].
+  /// Drawn inside the shape when it carries no count inside.
   final IconData? icon;
+
+  /// Filled with the outline colour and edged in [color]: a quieter form
+  /// of the same shape, for a chamber not confirmed for diving emergencies.
+  final bool hollow;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -135,7 +176,9 @@ class MapMark extends StatelessWidget {
   static double extentFor(double size) => size + 2 * (_selectedOutline + 1);
 
   bool get _labelInside =>
-      shape == MapMarkShape.square || shape == MapMarkShape.diamond;
+      shape == MapMarkShape.square ||
+      shape == MapMarkShape.diamond ||
+      shape == MapMarkShape.pill;
 
   @override
   Widget build(BuildContext context) {
@@ -150,6 +193,7 @@ class MapMark extends StatelessWidget {
         color: color,
         outline: selected ? scheme.primary : MapDataColors.outline,
         outlineWidth: selected ? _selectedOutline : _outline,
+        hollow: hollow,
       ),
       child: SizedBox.square(
         dimension: size,
@@ -226,12 +270,14 @@ class _MapMarkPainter extends CustomPainter {
     required this.color,
     required this.outline,
     required this.outlineWidth,
+    this.hollow = false,
   });
 
   final MapMarkShape shape;
   final Color color;
   final Color outline;
   final double outlineWidth;
+  final bool hollow;
 
   /// How many dashes a planned ring is cut into, and the share of each
   /// step that is drawn.
@@ -276,6 +322,37 @@ class _MapMarkPainter extends CustomPainter {
       return;
     }
 
+    if (shape == MapMarkShape.dotRing) {
+      // Solid, where a planned dive's ring is dashed, with a dot at the
+      // centre: a site that is there and has not been dived.
+      final band = math.max(2.0, w * 0.14);
+      final radius = (w - band) / 2 - outlineWidth / 2;
+      canvas
+        ..drawCircle(
+          center,
+          radius,
+          Paint()
+            ..color = outline
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = band + outlineWidth,
+        )
+        ..drawCircle(
+          center,
+          radius,
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = band,
+        )
+        ..drawCircle(
+          center,
+          w * 0.11 + outlineWidth / 2,
+          Paint()..color = outline,
+        )
+        ..drawCircle(center, w * 0.11, fill);
+      return;
+    }
+
     final inset = outlineWidth / 2;
     final Path path;
     switch (shape) {
@@ -309,12 +386,115 @@ class _MapMarkPainter extends CustomPainter {
       case MapMarkShape.glyph:
         path = Path()
           ..addOval(Rect.fromLTWH(inset, inset, w - 2 * inset, h - 2 * inset));
+      case MapMarkShape.hexagon:
+        // Flat on top, a point to each side.
+        path = _polygon(center, w / 2 - inset, 6, startDegrees: 0);
+      case MapMarkShape.pill:
+        final height = (h - 2 * inset) * 0.7;
+        path = Path()
+          ..addRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(
+                center: center,
+                width: w - 2 * inset,
+                height: height,
+              ),
+              Radius.circular(height / 2),
+            ),
+          );
+      case MapMarkShape.pentagon:
+        // A house: the roof's apex on top, the walls from the eaves down.
+        final eaves = h * 0.4;
+        path = Path()
+          ..moveTo(w / 2, inset)
+          ..lineTo(w - inset, eaves)
+          ..lineTo(w - inset, h - inset)
+          ..lineTo(inset, h - inset)
+          ..lineTo(inset, eaves)
+          ..close();
+      case MapMarkShape.cross:
+        // A plus whose arms are a third of the side.
+        final a = w / 3, b = w * 2 / 3;
+        path = Path()
+          ..moveTo(a, inset)
+          ..lineTo(b, inset)
+          ..lineTo(b, a)
+          ..lineTo(w - inset, a)
+          ..lineTo(w - inset, b)
+          ..lineTo(b, b)
+          ..lineTo(b, h - inset)
+          ..lineTo(a, h - inset)
+          ..lineTo(a, b)
+          ..lineTo(inset, b)
+          ..lineTo(inset, a)
+          ..lineTo(a, a)
+          ..close();
+      case MapMarkShape.star:
+        final outer = w / 2 - inset;
+        path = Path();
+        for (var i = 0; i < 10; i++) {
+          final radius = i.isEven ? outer : outer * 0.45;
+          final angle = -math.pi / 2 + i * math.pi / 5;
+          final point =
+              center + Offset(math.cos(angle), math.sin(angle)) * radius;
+          if (i == 0) {
+            path.moveTo(point.dx, point.dy);
+          } else {
+            path.lineTo(point.dx, point.dy);
+          }
+        }
+        path.close();
       case MapMarkShape.ring:
+      case MapMarkShape.dotRing:
         return;
+    }
+    if (hollow) {
+      // The same shape, quieter: the outline colour inside, the hue as a
+      // thin edge, and the outline (or the selection ring) around that.
+      canvas
+        ..drawPath(
+          path,
+          Paint()
+            ..color = outline
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = outlineWidth + 2 * _outline
+            ..strokeJoin = StrokeJoin.round,
+        )
+        ..drawPath(path, Paint()..color = MapDataColors.outline)
+        ..drawPath(
+          path,
+          Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = _outline
+            ..strokeJoin = StrokeJoin.round,
+        );
+      return;
     }
     canvas
       ..drawPath(path, fill)
       ..drawPath(path, edge);
+  }
+
+  /// A regular polygon of [sides] around [center], its first corner at
+  /// [startDegrees] clockwise from the right.
+  static Path _polygon(
+    Offset center,
+    double radius,
+    int sides, {
+    required double startDegrees,
+  }) {
+    final path = Path();
+    for (var i = 0; i < sides; i++) {
+      final angle = startDegrees * math.pi / 180 + i * 2 * math.pi / sides;
+      final point = center + Offset(math.cos(angle), math.sin(angle)) * radius;
+      if (i == 0) {
+        path.moveTo(point.dx, point.dy);
+      } else {
+        path.lineTo(point.dx, point.dy);
+      }
+    }
+    return path..close();
   }
 
   @override
@@ -322,7 +502,8 @@ class _MapMarkPainter extends CustomPainter {
       old.shape != shape ||
       old.color != color ||
       old.outline != outline ||
-      old.outlineWidth != outlineWidth;
+      old.outlineWidth != outlineWidth ||
+      old.hollow != hollow;
 }
 
 /// A text label on the map: a record's flag, a trip's name. One line, cut

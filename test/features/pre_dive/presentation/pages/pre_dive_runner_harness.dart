@@ -207,6 +207,7 @@ PreDiveSessionItem step(
   PreDiveItemState? state,
   int? minutesAgo,
   bool required = true,
+  bool valueOptional = false,
   PreDiveItemType type = PreDiveItemType.check,
   String? sectionId,
   String? label,
@@ -224,6 +225,7 @@ PreDiveSessionItem step(
   sectionId: sectionId,
   itemType: type,
   isRequired: required,
+  valueOptional: valueOptional,
   state:
       state ??
       (minutesAgo == null ? PreDiveItemState.pending : PreDiveItemState.done),

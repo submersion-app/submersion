@@ -240,10 +240,15 @@ class DiveConsolidationBuilder {
   /// [ConsolidationReady.realignedIds] for `build` to align. An overlapping
   /// secondary whose clock disagrees with the primary's is listed there with
   /// or without a mode, and in [ConsolidationReady.clockMismatchIds].
+  ///
+  /// [placements] are secondary ids whose place on the primary's timeline the
+  /// caller knows, in seconds to add to their timestamps (issue #6392).
+  /// Neither their clock nor [alignment] is asked.
   DiveConsolidationClassification classify(
     List<Dive> dives, {
     String? primaryDiveId,
     ConsolidationAlignment? alignment,
+    Map<String, int> placements = const {},
   }) {
     if (dives.length < 2) {
       return const ConsolidationInvalid(ConsolidationInvalidReason.tooFewDives);
@@ -310,6 +315,7 @@ class DiveConsolidationBuilder {
     final clockMismatch = <String>{};
     final overlapFits = <String, ProfileAlignmentResult>{};
     for (final s in secondaries) {
+      if (placements.containsKey(s.id)) continue;
       if (_overlaps(primary, s)) {
         final fit = overlapFits[s.id] = const ProfileAligner().align(
           primary.profile,
@@ -454,11 +460,17 @@ class DiveConsolidationBuilder {
     List<Dive> dives, {
     String? primaryDiveId,
     ConsolidationAlignment? alignment,
+    Map<String, int> placements = const {},
     DiveConsolidationClassification? classified,
   }) {
     final classification =
         classified ??
-        classify(dives, primaryDiveId: primaryDiveId, alignment: alignment);
+        classify(
+          dives,
+          primaryDiveId: primaryDiveId,
+          alignment: alignment,
+          placements: placements,
+        );
     if (classification is! ConsolidationReady) {
       throw ArgumentError(
         'build() requires a consolidatable selection; got $classification',
@@ -486,6 +498,7 @@ class DiveConsolidationBuilder {
       primary.id: 0,
       for (final s in secondaries)
         s.id:
+            placements[s.id] ??
             alignments[s.id]?.offsetSeconds ??
             s.effectiveEntryTime
                 .difference(primary.effectiveEntryTime)

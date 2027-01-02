@@ -9,6 +9,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_bundle.da
 import 'package:submersion/features/import_wizard/presentation/widgets/import_target_chip.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_trip_line.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/needs_decision_pill.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/profile_match_line.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A collapsed/expandable card summarising one duplicate item.
@@ -179,15 +180,17 @@ class _DuplicateActionCardState extends State<DuplicateActionCard> {
       // A copy of another row in this import has no stored dive to fold
       // into, and neither has a download waiting for its draft to be chosen
       // (issue #637), so Consolidate is never offered for either.
-      availableActions:
-          widget.matchResult.inBatchIndex == null &&
-              widget.matchResult.fillCandidates.isEmpty
-          ? widget.availableActions
-          : widget.availableActions.difference({DuplicateAction.consolidate}),
+      availableActions: widget.availableActions.difference({
+        if (widget.matchResult.inBatchIndex != null ||
+            widget.matchResult.fillCandidates.isNotEmpty)
+          DuplicateAction.consolidate,
+        if (!widget.matchResult.canReplaceSource) DuplicateAction.replaceSource,
+      }),
       isPending: widget.isPending,
       showFillPlanned: widget.matchResult.isFill,
       fillsDraft: widget.matchResult.fillTarget?.kind == FillTargetKind.draft,
       inBatchPartner: widget.inBatchPartner,
+      incomingOffsetSeconds: widget.matchResult.profilePlacementSeconds ?? 0,
     );
   }
 }
@@ -292,6 +295,8 @@ class _CollapsedHeader extends StatelessWidget {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
+                      if (matchResult.profileClockOffset case final offset?)
+                        ProfileMatchLine(clockOffset: offset),
                       if (tripName case final trip?)
                         ImportTripLine(tripName: trip),
                       if (item.target case final target?)

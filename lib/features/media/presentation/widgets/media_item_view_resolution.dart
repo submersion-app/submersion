@@ -37,5 +37,8 @@ typedef _Resolution = ({
   bool videoPosterMissing,
   bool documentRenderable,
   bool storeFallbackUsed,
+
+  /// The store has no more of this photo library item (issue #5815).
+  bool libraryThumbnail,
   UnavailableKind? nativeFailure,
 });

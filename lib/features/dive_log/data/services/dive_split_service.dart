@@ -9,6 +9,7 @@ import 'package:submersion/core/services/database_repair/unlinked_dives.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/dive_energy/data/services/departing_watch_energy.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
@@ -266,6 +267,13 @@ class DiveSplitService {
         entityType: 'diveDataSources',
         recordId: source.id,
       );
+
+      // 2b. An Apple Watch recording takes its active energy along.
+      await DepartingWatchEnergy(
+        _db,
+        leaving: source,
+        sources: sources,
+      ).moveTo(newDiveId);
 
       // 3. Tanks (clone-on-demand, inherited from the retired
       // unlinkComputer path). A tank owned by the departing source moves

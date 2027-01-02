@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_energy/data/services/dive_energy_fold.dart';
 import 'package:submersion/features/media/data/repositories/media_dive_relink.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
@@ -37,6 +38,7 @@ class DiveMergeSnapshot {
     required this.dataSourceRows,
     required this.tideRows,
     this.healthRows = const [],
+    this.energyRows = const [],
     required this.mediaDiveIds,
     this.documentDiveIds = const {},
     this.diverRoleRows = const [],
@@ -78,6 +80,10 @@ class DiveMergeSnapshot {
 
   /// The dives' Apple Health readings (issue #637).
   final List<DiveHealthRecord> healthRows;
+
+  /// The dives' active energy candidates. Device-local, so an undo restores
+  /// them without marking them for sync.
+  final List<DiveEnergyRecordRow> energyRows;
 
   /// The role junction rows of the captured dives (issue #1221).
   final List<DiveDiverRole> diverRoleRows;
@@ -250,6 +256,7 @@ class DiveMergeSnapshot {
       healthRows: await (db.select(
         db.diveHealthRecords,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
+      energyRows: await DiveEnergyFold.read(db, diveIds),
       diverRoleRows: await (db.select(
         db.diveDiverRoles,
       )..where((t) => t.diveId.isIn(diveIds))).get(),

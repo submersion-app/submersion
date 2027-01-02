@@ -4,6 +4,7 @@ import 'package:submersion/features/media/data/services/media_serving_recorder.d
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 
 /// Whether the row's own source can still produce this item's bytes here.
@@ -130,6 +131,8 @@ class BackupFacts {
     required this.eligible,
     required this.tier,
     required this.backedUp,
+    required this.thumbnailIsEnough,
+    required this.standsInForOriginal,
     required this.originalUploadedAt,
     required this.thumbUploadedAt,
     required this.renditionUploadedAt,
@@ -149,10 +152,19 @@ class BackupFacts {
   ///
   /// NOT derivable from [tier] being non-none: a thumb-only stamp yields
   /// [BackupTier.thumbOnly] while [isBackedUp] stays false for ordinary
-  /// media, because a thumbnail cannot stand in for the original. Callers
-  /// deciding whether the store can cover for a missing local file must use
-  /// this, not the tier, or they will promise bytes that are not there.
+  /// media, because a thumbnail cannot stand in for the original.
   final bool backedUp;
+
+  /// Whether the diver keeps only a thumbnail of this photo library item in
+  /// the store (issue #5815), so there is no full copy to offer to make.
+  final bool thumbnailIsEnough;
+
+  /// Whether the store can cover for a missing source. Callers deciding
+  /// that must use this and not the tier, or they will promise bytes that
+  /// are not there. It is [backedUp] for everything but an item with
+  /// [thumbnailIsEnough]: its thumbnail counts as copied, yet the original
+  /// lives only in the photo library.
+  final bool standsInForOriginal;
 
   final DateTime? originalUploadedAt;
   final DateTime? thumbUploadedAt;
@@ -162,23 +174,34 @@ class BackupFacts {
 
   /// [storeId] is the attached store when known: stamps made in another
   /// store say nothing about it (issue #3482). Connector rows of accounts
-  /// outside [lightroomAccountIds] are thumb-only.
+  /// outside [lightroomAccountIds] are thumb-only, as are photo library
+  /// items that [library] covers.
   factory BackupFacts.from(
     MediaItem raw, {
     required bool storeAttached,
     required QueueFacts? queue,
     String? storeId,
     Set<String> lightroomAccountIds = const {},
+    LibraryThumbnailRule library = LibraryThumbnailRule.off,
   }) {
     final item = stampsInStore(raw, storeId);
     final eligible = kUploadableSources.contains(item.sourceType);
+    final backedUp =
+        eligible &&
+        isBackedUp(
+          item,
+          lightroomAccountIds: lightroomAccountIds,
+          library: library,
+        );
+    final thumbnailIsEnough = library.covers(item);
     return BackupFacts(
       storeAttached: storeAttached,
       eligible: eligible,
       tier: eligible ? _tierFor(item) : BackupTier.none,
-      backedUp:
-          eligible &&
-          isBackedUp(item, lightroomAccountIds: lightroomAccountIds),
+      backedUp: backedUp,
+      thumbnailIsEnough: thumbnailIsEnough,
+      standsInForOriginal:
+          backedUp && (!thumbnailIsEnough || hasFullCopyStamp(item)),
       originalUploadedAt: item.remoteUploadedAt,
       thumbUploadedAt: item.remoteThumbUploadedAt,
       renditionUploadedAt: item.remoteCompressedUploadedAt,
@@ -265,6 +288,7 @@ class MediaProvenance {
     required QueueFacts? queue,
     String? storeId,
     Set<String> lightroomAccountIds = const {},
+    LibraryThumbnailRule library = LibraryThumbnailRule.off,
   }) => MediaProvenance(
     origin: OriginFacts.from(item),
     backup: BackupFacts.from(
@@ -273,6 +297,7 @@ class MediaProvenance {
       queue: queue,
       storeId: storeId,
       lightroomAccountIds: lightroomAccountIds,
+      library: library,
     ),
   );
 }

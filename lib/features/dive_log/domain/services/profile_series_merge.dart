@@ -9,10 +9,10 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series.dart
 /// The same ranking `ProfileSeriesRepository.promoteWinnerOwnedBy` applies
 /// when a source becomes primary: the most recently activated series first
 /// (issue #3189), then the null-computer series (a manual edit), then the
-/// greatest id, and a lower-ranked series is dropped only where it overlaps
-/// a winner in time. A demoted source that was edited owns its original and
-/// its edit over the same timestamps; reading both would interleave two
-/// generations of one profile (issue #3066).
+/// greatest id, and a lower-ranked series is dropped only where it
+/// [seriesCollide]s with a winner. A demoted source that was edited owns its
+/// original and its edit over the same timestamps; reading both would
+/// interleave two generations of one profile (issue #3066).
 List<ProfileSeries> liveSeriesOf(List<ProfileSeries> owned) {
   if (owned.length < 2) return owned;
   final ranked = [...owned]
@@ -29,9 +29,7 @@ List<ProfileSeries> liveSeriesOf(List<ProfileSeries> owned) {
   final winners = <ProfileSeries>[];
   for (final candidate in ranked) {
     final superseded = winners.any(
-      (winner) =>
-          candidate.summary.startTimestamp <= winner.summary.endTimestamp &&
-          winner.summary.startTimestamp <= candidate.summary.endTimestamp,
+      (winner) => seriesCollide(_recordedBy(candidate), _recordedBy(winner)),
     );
     if (!superseded) winners.add(candidate);
   }
@@ -42,6 +40,27 @@ List<ProfileSeries> liveSeriesOf(List<ProfileSeries> owned) {
       if (winnerIds.contains(s.id)) s,
   ];
 }
+
+/// The source row a series belongs to and the seconds it covers.
+typedef RecordedSpan = ({String? sourceId, int start, int end});
+
+RecordedSpan _recordedBy(ProfileSeries series) => (
+  sourceId: series.sourceId,
+  start: series.summary.startTimestamp,
+  end: series.summary.endTimestamp,
+);
+
+/// Whether only one of two series of one recording can be live, because they
+/// cover the same time.
+///
+/// Two that only meet at one second collide when one source row owns both:
+/// they are revisions of its profile, say a crop to either half. The parts
+/// of a combined dive have a row each, and Combine takes a dive that starts
+/// the second the one before it ends, so those follow one another (issue
+/// #6318).
+bool seriesCollide(RecordedSpan a, RecordedSpan b) => a.sourceId == b.sourceId
+    ? a.start <= b.end && b.start <= a.end
+    : _spansOverlap((a.start, a.end), (b.start, b.end));
 
 /// Every sample of every series in [series], interleaved by timestamp.
 ///

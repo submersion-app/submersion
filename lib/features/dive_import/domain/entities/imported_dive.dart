@@ -117,6 +117,10 @@ class ImportedDive extends Equatable {
   final double? minTemperature;
   final double? maxTemperature;
   final double? avgHeartRate;
+
+  /// Active energy reported by the source workout, in kilocalories. This is
+  /// imported provenance, never a MET estimate.
+  final double? activeEnergyKcal;
   final double? latitude;
   final double? longitude;
   final double? exitLatitude;
@@ -160,6 +164,7 @@ class ImportedDive extends Equatable {
     this.minTemperature,
     this.maxTemperature,
     this.avgHeartRate,
+    this.activeEnergyKcal,
     this.latitude,
     this.longitude,
     this.exitLatitude,
@@ -202,6 +207,7 @@ class ImportedDive extends Equatable {
     minTemperature,
     maxTemperature,
     avgHeartRate,
+    activeEnergyKcal,
     latitude,
     longitude,
     exitLatitude,
