@@ -4382,33 +4382,18 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
 /// Bailout reserve policy setters kept as extensions so existing lightweight
 /// SettingsNotifier test doubles do not need to implement optional policy
-/// controls (#6347). The real notifier still persists through [_update].
+/// controls (#6347). Production calls dispatch to the real notifier's
+/// persistence seam, [_update].
 extension PlannerBailoutSettings on SettingsNotifier {
   Future<void> setPlannerBailoutResidualPressure(double value) =>
-      _setPlannerBailoutSetting(
-        this,
-        (s) => s.copyWith(plannerBailoutResidualPressure: value),
-      );
+      _update((s) => s.copyWith(plannerBailoutResidualPressure: value));
 
-  Future<void> setPlannerBailoutDemandMarginPercent(double? value) =>
-      _setPlannerBailoutSetting(
-        this,
-        (s) => s.copyWith(
-          plannerBailoutDemandMarginPercent: value,
-          clearPlannerBailoutDemandMarginPercent: value == null,
-        ),
-      );
-}
-
-Future<void> _setPlannerBailoutSetting(
-  SettingsNotifier notifier,
-  AppSettings Function(AppSettings) update,
-) {
-  if (notifier.runtimeType == SettingsNotifier) {
-    return notifier._update(update);
-  }
-  notifier.state = update(notifier.state);
-  return Future.value();
+  Future<void> setPlannerBailoutDemandMarginPercent(double? value) => _update(
+    (s) => s.copyWith(
+      plannerBailoutDemandMarginPercent: value,
+      clearPlannerBailoutDemandMarginPercent: value == null,
+    ),
+  );
 }
 
 /// Settings provider

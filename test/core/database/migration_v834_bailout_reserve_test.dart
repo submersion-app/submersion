@@ -7,13 +7,13 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
 void main() {
-  test('v795 advances the schema for the bailout reserve columns', () {
-    expect(AppDatabase.migrationVersions, contains(795));
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(795));
+  test('v834 advances the schema for the bailout reserve columns', () {
+    expect(AppDatabase.migrationVersions, contains(834));
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(834));
   });
 
-  test('v790 settings and plans retain their ordinary reserve on upgrade', () async {
-    final dir = Directory.systemTemp.createTempSync('v795_bailout');
+  test('v830 settings and plans retain their ordinary reserve on upgrade', () async {
+    final dir = Directory.systemTemp.createTempSync('v834_bailout');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File(p.join(dir.path, 'plans.db'));
     AppDatabase open() =>
@@ -39,7 +39,7 @@ void main() {
           'ALTER TABLE diver_settings DROP COLUMN planner_$column',
         );
       }
-      await old.customStatement('PRAGMA user_version = 790');
+      await old.customStatement('PRAGMA user_version = 830');
     } finally {
       await old.close();
     }

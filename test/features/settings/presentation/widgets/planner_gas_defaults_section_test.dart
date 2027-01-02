@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/planner_gas_defaults_section.dart';
@@ -142,8 +143,31 @@ void main() {
   testWidgets('saving bailout residual and demand margin writes defaults', (
     tester,
   ) async {
-    final notifier = MockSettingsNotifier(const AppSettings());
-    await tester.pumpWidget(_app(notifier));
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    late SettingsNotifier notifier;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          settingsProvider.overrideWith((ref) {
+            notifier = SettingsNotifier.preloaded(
+              ref.watch(diverSettingsRepositoryProvider),
+              ref,
+              settings: const AppSettings(),
+              diverId: null,
+            );
+            return notifier;
+          }),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: PlannerGasDefaultsSection()),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     Future<void> edit(String label, String value) async {
