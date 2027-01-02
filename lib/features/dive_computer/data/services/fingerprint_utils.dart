@@ -35,22 +35,12 @@ String? selectNewestFingerprint(List<DownloadedDive> dives) {
 /// oldest run of new dives. A newest-first backend that stopped part way
 /// delivered the newest dives and missed older ones, and resuming from the
 /// newest of them hid those older dives for good (issue #2902).
-///
-/// [mustInclude] is the saved fingerprint when the download was limited to a
-/// date (issue #6420). Unless its dive is among [importedDives], dives
-/// between it and the date may be missing, or the dives are all older than
-/// it, so the saved one stays.
 String? selectResumeFingerprint(
   List<DownloadedDive> importedDives, {
   required bool downloadComplete,
   required bool deliversOldestFirst,
-  String? mustInclude,
 }) {
   if (!downloadComplete && !deliversOldestFirst) return null;
-  if (mustInclude != null &&
-      !importedDives.any((d) => d.fingerprint == mustInclude)) {
-    return null;
-  }
   return selectNewestFingerprint(importedDives);
 }
 

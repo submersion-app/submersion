@@ -44078,15 +44078,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Relógio sincronizado';
 
   @override
-  String get diveComputer_downloadStep_downloadAfterDate =>
-      'Baixar mergulhos após esta data';
-
-  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Baixar todos os mergulhos';
 
   @override
   String get diveComputer_downloadStep_downloadFailed => 'Falha no download';
+
+  @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'Baixar mergulhos a partir desta data';
 
   @override
   String get diveComputer_downloadStep_downloadNew => 'Baixar novos mergulhos';
@@ -44137,8 +44137,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'Apenas mergulhos a partir de $date';
+  }
+
+  @override
   String get diveComputer_downloadStep_reimportBody =>
-      'Baixe novamente todos os mergulhos do computador ou apenas os posteriores a uma data. Os mergulhos que já estão no seu diário são marcados como duplicados.';
+      'Baixe novamente todos os mergulhos do computador ou apenas os realizados a partir de uma data. Os mergulhos que já estão no seu diário são marcados como duplicados.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Tentar Novamente';
@@ -62561,6 +62566,15 @@ class AppLocalizationsPt extends AppLocalizations {
   ) {
     return 'O $model que respondeu informou o número de série $reported, não $stored, então é outro computador e os mergulhos dele não foram importados. Desligue o Bluetooth desse computador, aproxime $name deste dispositivo e baixe novamente.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'Nenhum mergulho a partir de $date';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'Para reimportar mergulhos mais antigos, escolha uma data anterior.';
 
   @override
   String get importWizard_dc_noNewDives => 'Nenhum mergulho novo para baixar';

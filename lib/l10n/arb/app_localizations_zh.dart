@@ -41397,13 +41397,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => '时钟已同步';
 
   @override
-  String get diveComputer_downloadStep_downloadAfterDate => '下载此日期之后的潜水记录';
-
-  @override
   String get diveComputer_downloadStep_downloadAll => '下载所有潜水记录';
 
   @override
   String get diveComputer_downloadStep_downloadFailed => '下载失败';
+
+  @override
+  String get diveComputer_downloadStep_downloadFromDate => '下载此日期起的潜水记录';
 
   @override
   String get diveComputer_downloadStep_downloadNew => '下载新的潜水记录';
@@ -41453,8 +41453,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return '仅$date起的潜水记录';
+  }
+
+  @override
   String get diveComputer_downloadStep_reimportBody =>
-      '重新下载电脑表中的所有潜水记录，或仅下载某个日期之后的潜水记录。已在您的潜水日志中的记录会标记为重复。';
+      '重新下载电脑表中的所有潜水记录，或仅下载某个日期起的潜水记录。已在您的潜水日志中的记录会标记为重复。';
 
   @override
   String get diveComputer_downloadStep_retry => '重试';
@@ -58678,6 +58683,14 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '应答的 $model 报告的序列号为 $reported，而不是 $stored，因此这是另一台电脑，其潜水记录未导入。请关闭那台电脑的蓝牙，将 $name 靠近此设备，然后重新下载。';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return '没有$date起的潜水记录';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody => '如需重新导入更早的潜水记录，请选择更早的日期。';
 
   @override
   String get importWizard_dc_noNewDives => '没有可下载的新潜水记录';

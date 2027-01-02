@@ -26215,9 +26215,9 @@
   "diveComputer_downloadStep_clockSyncFailed": "Clock sync failed",
   "diveComputer_downloadStep_clockSyncUnsupported": "Clock sync is not supported by this model",
   "diveComputer_downloadStep_clockSynced": "Clock synced",
-  "diveComputer_downloadStep_downloadAfterDate": "Download dives after this date",
   "diveComputer_downloadStep_downloadAll": "Download all dives",
   "diveComputer_downloadStep_downloadFailed": "Download failed",
+  "diveComputer_downloadStep_downloadFromDate": "Download dives from this date on",
   "diveComputer_downloadStep_downloadNew": "Download new dives",
   "diveComputer_downloadStep_downloadedDives": "Downloaded Dives",
   "diveComputer_downloadStep_errorOccurred": "An error occurred",
@@ -26267,7 +26267,15 @@
       }
     }
   },
-  "diveComputer_downloadStep_reimportBody": "Download every dive on the computer again, or only the dives after a date. Dives already in your log are marked as duplicates.",
+  "diveComputer_downloadStep_onlyFromDate": "Only dives from {date} on",
+  "@diveComputer_downloadStep_onlyFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "diveComputer_downloadStep_reimportBody": "Download every dive on the computer again, or only the dives from a date on. Dives already in your log are marked as duplicates.",
   "diveComputer_downloadStep_retry": "Retry",
   "diveComputer_downloadStep_importPartialCount": "{count, plural, =1{Import 1 downloaded dive} other{Import {count} downloaded dives}}",
   "@diveComputer_downloadStep_importPartialCount": {
@@ -36495,6 +36503,15 @@
   "importWizard_dc_couldNotScanBody": "Submersion could not search over Bluetooth. Check that Bluetooth is on and that Submersion is allowed to use it, then tap Try Again.",
   "importWizard_dc_anotherUnit": "That was not {name}",
   "importWizard_dc_anotherUnitBody": "The {model} that answered reported serial number {reported}, not {stored}, so it is another computer and its dives were not imported. Turn off that computer's Bluetooth, keep {name} close to this device and download again.",
+  "importWizard_dc_noDivesFromDate": "No dives from {date} on",
+  "@importWizard_dc_noDivesFromDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importWizard_dc_noDivesFromDateBody": "To import older dives again, choose an earlier date.",
   "importWizard_dc_noNewDives": "No new dives to download",
   "importWizard_dc_noNewDivesBody": "All dives from this computer have already been imported.",
   "importWizard_dc_noUsbOnThisPlatformBody": "{name} connects with a USB cable, which Submersion cannot use on iPhone or iPad. Download its dives with Submersion on a Mac, Windows or Linux computer, or import them from a file.",

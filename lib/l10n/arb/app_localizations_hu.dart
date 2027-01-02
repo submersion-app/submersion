@@ -43861,16 +43861,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Óra szinkronizálva';
 
   @override
-  String get diveComputer_downloadStep_downloadAfterDate =>
-      'A dátum utáni merülések letöltése';
-
-  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Összes merülés letöltése';
 
   @override
   String get diveComputer_downloadStep_downloadFailed =>
       'A letöltés sikertelen';
+
+  @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'Merülések letöltése ettől a dátumtól';
 
   @override
   String get diveComputer_downloadStep_downloadNew => 'Új merülések letöltése';
@@ -43921,8 +43921,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'Csak a merülések ettől: $date';
+  }
+
+  @override
   String get diveComputer_downloadStep_reimportBody =>
-      'Töltsd le újra a komputeren lévő összes merülést, vagy csak az egy adott dátum utániakat. A naplódban már szereplő merülések ismétlődőként jelennek meg.';
+      'Töltsd le újra a komputeren lévő összes merülést, vagy csak az egy adott dátumtól kezdődőket. A naplódban már szereplő merülések ismétlődőként jelennek meg.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Újrapróba';
@@ -62227,6 +62232,15 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return 'A válaszoló $model a(z) $reported sorozatszámot jelentette, nem a(z) $stored számot, tehát egy másik számítógép, és a merülései nem lettek importálva. Kapcsolja ki annak a számítógépnek a Bluetooth-át, tartsa közel ezt: $name ehhez az eszközhöz, és töltse le újra.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'Nincs merülés ettől: $date';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'Régebbi merülések újraimportálásához válassz korábbi dátumot.';
 
   @override
   String get importWizard_dc_noNewDives => 'Nincs letöltendő új merülés';

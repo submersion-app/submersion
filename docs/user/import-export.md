@@ -188,7 +188,7 @@ When you download from a dive computer, Submersion normally fetches only dives i
 has not seen before. If you deleted a dive by mistake, or an earlier download was
 interrupted, open that computer from **Transfer**, choose **Re-import all
 dives**, confirm, and choose **Download all dives**. Submersion pulls *every*
-dive off the device (or, with a date, only the dives after it)
+dive off the device (or, with a date, only the dives from it on)
 and routes them through the same Review step, where each dive already in your log
 is flagged as a duplicate for you to **Skip**, **Import as New**, or
 **Consolidate**. Nothing is duplicated unless you say so. This applies to dive

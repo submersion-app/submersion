@@ -75,7 +75,7 @@ By default Submersion downloads **only the dives added since your last download*
 
 - The **first** download from a computer has no previous point to stop at. If your logbook already has dives, Submersion asks how to start (**First download from this computer**): **Download all dives**, **Download new dives**, or **Only download dives after** a date you choose, so you can skip dives you logged some other way.
 - If there is genuinely nothing new, the download tells you so.
-- To pull every dive again from scratch (for example after a problem, or to recover dives you deleted in the app), open the computer's detail page and choose **Re-import all dives**. This option appears only once the computer has a saved download history. Before the download starts, choose **Download all dives**, or tap the date and choose **Download dives after this date** to fetch only the more recent part. A re-import never makes the next normal download skip dives it has not fetched yet.
+- To pull every dive again from scratch (for example after a problem, or to recover dives you deleted in the app), open the computer's detail page and choose **Re-import all dives**. This option appears only once the computer has a saved download history. Before the download starts, choose **Download all dives**, or tap the date and choose **Download dives from this date on** to fetch only the more recent part. A re-import from a date does not change where the next normal download starts. A connected Garmin watch has no date choice: all its activities are read.
 
 ### Keeping the computer's clock right
 
@@ -133,7 +133,7 @@ Tap any saved computer to open its detail page. It shows the model, serial numbe
 
 - **Download Dives**: pull new dives from this computer, over the connection this device used for it last.
 - **View Dives from This Computer**: open the [Dives](dive-logging.md) list filtered to this computer.
-- **Re-import all dives**: download every dive again, or only those after a date you choose (shown once a download history exists).
+- **Re-import all dives**: download every dive again, or only those from a date you choose on (shown once a download history exists).
 - **Re-parse all dives**: rebuild the dives from the raw data Submersion kept from each download, without connecting to the computer. Useful after an update that reads more from your model. On a rebreather dive every open-circuit cylinder becomes a **Bailout**, except one whose role you set yourself. A role set before v1.8.9 stays only if it differs from what an earlier import gave that cylinder.
 - **Merge with another computer**: when the same physical computer ended up as two entries (for example, after a reinstall, or one entry from a file import and one from a Bluetooth download), fold one into the other. A banner offers **Merge** when two entries share a serial number. The kept entry gets both entries' connections.
 - Mark it as a favorite with the star, **Edit** its name and notes, or **Delete** it.

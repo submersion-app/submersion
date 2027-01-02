@@ -155,15 +155,19 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
 
     await _computerRepository.updateLastDownload(comp.id);
 
-    // A download limited to a date may not reach back to the saved marker
-    // (issue #6420).
-    final mustInclude = _sinceCutoff == null ? null : comp.resumeMarker;
-    final resumeFingerprint = selectResumeFingerprint(
-      importedDives,
-      downloadComplete: !_downloadInterrupted,
-      deliversOldestFirst: _deliversOldestFirst,
-      mustInclude: mustInclude,
-    );
+    // A re-import limited to a date leaves the saved marker alone (issue
+    // #6420): its dives can all be older than the marker, or start after
+    // dives newer than the marker that were never downloaded. At worst the
+    // next download offers some of them again, as duplicates.
+    final keepsMarker =
+        _forceFullDownload && _sinceCutoff != null && comp.resumeMarker != null;
+    final resumeFingerprint = keepsMarker
+        ? null
+        : selectResumeFingerprint(
+            importedDives,
+            downloadComplete: !_downloadInterrupted,
+            deliversOldestFirst: _deliversOldestFirst,
+          );
     // Say what the next download will resume from (issue #5820).
     if (resumeFingerprint != null) {
       await _computerRepository.updateLastFingerprint(
@@ -177,12 +181,12 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
     } else {
       // importedDives is every downloaded dive, or after a cancelled import
       // only those processed before the cancel.
-      final reason = _downloadInterrupted && !_deliversOldestFirst
+      final reason = keepsMarker
+          ? 'a re-import from a date leaves it alone'
+          : _downloadInterrupted && !_deliversOldestFirst
           ? 'the download was interrupted before older dives arrived'
           : importedDives.isEmpty
           ? 'no dives were processed to take one from'
-          : mustInclude != null
-          ? 'the dives after the chosen date do not include the saved marker'
           : 'no downloaded dive had a fingerprint';
       DiveComputerAdapter._log.info(
         'Fingerprint: no new marker saved on computer ${comp.id} (it holds '

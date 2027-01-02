@@ -68114,12 +68114,6 @@ abstract class AppLocalizations {
   /// **'Clock synced'**
   String get diveComputer_downloadStep_clockSynced;
 
-  /// No description provided for @diveComputer_downloadStep_downloadAfterDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Download dives after this date'**
-  String get diveComputer_downloadStep_downloadAfterDate;
-
   /// No description provided for @diveComputer_downloadStep_downloadAll.
   ///
   /// In en, this message translates to:
@@ -68131,6 +68125,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download failed'**
   String get diveComputer_downloadStep_downloadFailed;
+
+  /// No description provided for @diveComputer_downloadStep_downloadFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Download dives from this date on'**
+  String get diveComputer_downloadStep_downloadFromDate;
 
   /// No description provided for @diveComputer_downloadStep_downloadNew.
   ///
@@ -68201,10 +68201,16 @@ abstract class AppLocalizations {
     Object percent,
   );
 
+  /// No description provided for @diveComputer_downloadStep_onlyFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only dives from {date} on'**
+  String diveComputer_downloadStep_onlyFromDate(String date);
+
   /// No description provided for @diveComputer_downloadStep_reimportBody.
   ///
   /// In en, this message translates to:
-  /// **'Download every dive on the computer again, or only the dives after a date. Dives already in your log are marked as duplicates.'**
+  /// **'Download every dive on the computer again, or only the dives from a date on. Dives already in your log are marked as duplicates.'**
   String get diveComputer_downloadStep_reimportBody;
 
   /// No description provided for @diveComputer_downloadStep_retry.
@@ -97191,6 +97197,18 @@ abstract class AppLocalizations {
     String reported,
     String stored,
   );
+
+  /// No description provided for @importWizard_dc_noDivesFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No dives from {date} on'**
+  String importWizard_dc_noDivesFromDate(String date);
+
+  /// No description provided for @importWizard_dc_noDivesFromDateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To import older dives again, choose an earlier date.'**
+  String get importWizard_dc_noDivesFromDateBody;
 
   /// No description provided for @importWizard_dc_noNewDives.
   ///

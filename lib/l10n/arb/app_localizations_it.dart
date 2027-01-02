@@ -44121,15 +44121,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Orologio sincronizzato';
 
   @override
-  String get diveComputer_downloadStep_downloadAfterDate =>
-      'Scarica le immersioni dopo questa data';
-
-  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Scarica tutte le immersioni';
 
   @override
   String get diveComputer_downloadStep_downloadFailed => 'Download fallito';
+
+  @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'Scarica le immersioni da questa data in poi';
 
   @override
   String get diveComputer_downloadStep_downloadNew =>
@@ -44183,8 +44183,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'Solo immersioni dal $date in poi';
+  }
+
+  @override
   String get diveComputer_downloadStep_reimportBody =>
-      'Scarica di nuovo tutte le immersioni del computer o solo quelle successive a una data. Le immersioni già presenti nel tuo diario vengono segnalate come duplicati.';
+      'Scarica di nuovo tutte le immersioni del computer o solo quelle da una data in poi. Le immersioni già presenti nel tuo diario vengono segnalate come duplicati.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Riprova';
@@ -62588,6 +62593,15 @@ class AppLocalizationsIt extends AppLocalizations {
   ) {
     return 'Il $model che ha risposto ha indicato il numero di serie $reported, non $stored: è quindi un altro computer e le sue immersioni non sono state importate. Disattiva il Bluetooth di quel computer, tieni $name vicino a questo dispositivo e scarica di nuovo.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'Nessuna immersione dal $date in poi';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'Per reimportare immersioni più vecchie, scegli una data precedente.';
 
   @override
   String get importWizard_dc_noNewDives =>

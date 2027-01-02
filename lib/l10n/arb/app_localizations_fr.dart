@@ -44209,16 +44209,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => 'Horloge synchronisée';
 
   @override
-  String get diveComputer_downloadStep_downloadAfterDate =>
-      'Télécharger les plongées après cette date';
-
-  @override
   String get diveComputer_downloadStep_downloadAll =>
       'Télécharger toutes les plongées';
 
   @override
   String get diveComputer_downloadStep_downloadFailed =>
       'Échec du téléchargement';
+
+  @override
+  String get diveComputer_downloadStep_downloadFromDate =>
+      'Télécharger les plongées à partir de cette date';
 
   @override
   String get diveComputer_downloadStep_downloadNew =>
@@ -44272,8 +44272,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return 'Uniquement les plongées à partir du $date';
+  }
+
+  @override
   String get diveComputer_downloadStep_reimportBody =>
-      'Téléchargez à nouveau toutes les plongées de l\'ordinateur, ou seulement celles après une date. Les plongées déjà présentes dans votre carnet sont signalées comme doublons.';
+      'Téléchargez à nouveau toutes les plongées de l\'ordinateur, ou seulement celles à partir d\'une date. Les plongées déjà présentes dans votre carnet sont signalées comme doublons.';
 
   @override
   String get diveComputer_downloadStep_retry => 'Réessayer';
@@ -62694,6 +62699,15 @@ class AppLocalizationsFr extends AppLocalizations {
   ) {
     return 'Le $model qui a répondu a indiqué le numéro de série $reported, et non $stored : c\'est donc un autre ordinateur, et ses plongées n\'ont pas été importées. Désactivez le Bluetooth de cet ordinateur, approchez $name de cet appareil et relancez le téléchargement.';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return 'Aucune plongée à partir du $date';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      'Pour réimporter des plongées plus anciennes, choisissez une date antérieure.';
 
   @override
   String get importWizard_dc_noNewDives =>

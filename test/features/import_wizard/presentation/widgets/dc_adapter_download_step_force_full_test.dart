@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_step_widget.dart';
@@ -110,6 +111,55 @@ void main() {
       expect(step.forceFullDownload, isTrue);
     },
   );
+
+  // Issue #6420: a newest-first computer sends a dive or two from before the
+  // date. Finding only those is an empty re-import, and not proof that the
+  // log holds them.
+  testWidgets('a re-import from a date drops the dives before it', (
+    tester,
+  ) async {
+    final deps = FakeImportAdapterDeps();
+    final adapter = DiveComputerAdapter(
+      importService: deps.importService,
+      computerRepository: deps.computerRepo,
+      diveRepository: deps.diveRepo,
+      consolidationService: deps.consolidationService,
+      diverId: 'diver-1',
+      forceFullDownload: true,
+    );
+    await tester.pumpWidget(
+      _buildDownloadStep(
+        adapter: adapter,
+        deps: deps,
+        knownComputer: _computerWithAddress(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(_pastScanTimeout);
+    await tester.pump();
+    await tester.pump();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DcAdapterDownloadStep)),
+    );
+    container.read(downloadNotifierProvider.notifier).state = DownloadState(
+      phase: DownloadPhase.complete,
+      sinceCutoff: DateTime.utc(2026, 10, 1),
+      downloadedDives: [
+        DownloadedDive(
+          startTime: DateTime.utc(2026, 9, 28, 10),
+          durationSeconds: 3000,
+          maxDepth: 20,
+          profile: const [],
+        ),
+      ],
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(DcNoNewDivesView), findsOneWidget);
+    expect(find.textContaining('No dives from'), findsOneWidget);
+  });
 
   testWidgets(
     'adapter forceFullDownload=false (default) propagates to DownloadStepWidget',

@@ -96,6 +96,11 @@ Two tiers, sharing one cutoff concept:
 
 ### Cutoff semantics
 
+> Since issue #6420, "Re-import all dives" (`forceFullDownload`) offers the
+> date too: it shows the prompt with "Download all dives" as the main action
+> and a date three months back, whatever the log or the saved fingerprint
+> holds. A re-import with a date leaves the saved fingerprint as it is.
+
 - Active only when the selected computer has **no** `lastDiveFingerprint`,
   the active diver's log has at least one dive, and the full-download path
   (`forceFullDownload`) was not chosen.

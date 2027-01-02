@@ -8,6 +8,7 @@ import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart'
     hide DiscoveredDevice;
 
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
+import 'package:submersion/features/dive_computer/domain/services/first_sync_cutoff.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_step_widget.dart';
@@ -421,7 +422,7 @@ void main() {
     testWidgets('the date starts three months back, not at the newest dive', (
       tester,
     ) async {
-      final before = DateTime.now();
+      final expected = reimportCutoffDefault(DateTime.now());
       await _pump(
         tester,
         container,
@@ -433,13 +434,11 @@ void main() {
       await tester.pump();
 
       await tester.tap(
-        find.widgetWithText(OutlinedButton, 'Download dives after this date'),
+        find.widgetWithText(OutlinedButton, 'Download dives from this date on'),
       );
       await tester.pump();
 
-      expect(sentCutoffs(), [
-        DateTime.utc(before.year, before.month - 3, before.day),
-      ]);
+      expect(sentCutoffs(), [expected]);
       expect(container.read(downloadNotifierProvider).newDivesOnly, isFalse);
     });
 
@@ -457,7 +456,14 @@ void main() {
       await tester.tap(find.text('15').first);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Download dives after this date'));
+      // A picked date makes its download the main action.
+      expect(
+        find.widgetWithText(OutlinedButton, 'Download all dives'),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Download dives from this date on'),
+      );
       await tester.pump();
 
       final sent = sentCutoffs().single! as DateTime;

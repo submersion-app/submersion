@@ -20,6 +20,23 @@ void main() {
     expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
   });
 
+  testWidgets('an empty re-import from a date says so (issue #6420)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        home: DcNoNewDivesView(fromDate: 'Oct 2, 2026', onDone: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No dives from Oct 2, 2026 on'), findsOneWidget);
+    expect(
+      find.text('All dives from this computer have already been imported.'),
+      findsNothing,
+    );
+  });
+
   testWidgets('tapping Done invokes onDone', (tester) async {
     var tapped = 0;
     await tester.pumpWidget(

@@ -42105,14 +42105,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveComputer_downloadStep_clockSynced => '時計を同期しました';
 
   @override
-  String get diveComputer_downloadStep_downloadAfterDate =>
-      'この日付より後のダイブをダウンロード';
-
-  @override
   String get diveComputer_downloadStep_downloadAll => 'すべてのダイブをダウンロード';
 
   @override
   String get diveComputer_downloadStep_downloadFailed => 'ダウンロードに失敗しました';
+
+  @override
+  String get diveComputer_downloadStep_downloadFromDate => 'この日付以降のダイブをダウンロード';
 
   @override
   String get diveComputer_downloadStep_downloadNew => '新しいダイブをダウンロード';
@@ -42162,8 +42161,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveComputer_downloadStep_onlyFromDate(String date) {
+    return '$date以降のダイブのみ';
+  }
+
+  @override
   String get diveComputer_downloadStep_reimportBody =>
-      'コンピューター内のすべてのダイブ、または指定した日付より後のダイブのみを再度ダウンロードします。すでにログブックにあるダイブは重複として表示されます。';
+      'コンピューター内のすべてのダイブ、または指定した日付以降のダイブのみを再度ダウンロードします。すでにログブックにあるダイブは重複として表示されます。';
 
   @override
   String get diveComputer_downloadStep_retry => '再試行';
@@ -59969,6 +59973,15 @@ class AppLocalizationsJa extends AppLocalizations {
   ) {
     return '応答した$modelのシリアル番号は$storedではなく$reportedでした。別のダイブコンピューターのため、ダイブはインポートされていません。そのダイブコンピューターのBluetoothをオフにし、$nameをこのデバイスに近づけてからもう一度ダウンロードしてください。';
   }
+
+  @override
+  String importWizard_dc_noDivesFromDate(String date) {
+    return '$date以降のダイブはありません';
+  }
+
+  @override
+  String get importWizard_dc_noDivesFromDateBody =>
+      '古いダイブを再インポートするには、より前の日付を選択してください。';
 
   @override
   String get importWizard_dc_noNewDives => 'ダウンロードする新しいダイブはありません';

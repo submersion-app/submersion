@@ -8,6 +8,18 @@
 /// any plugin API changes.
 library;
 
+/// The date a "Re-import all dives" prompt starts on (issue #6420): the start
+/// of the day three months before [now], or the last day of that month when
+/// it is shorter.
+///
+/// Not the newest logged dive, the first-sync default, which would leave
+/// nothing to import again.
+DateTime reimportCutoffDefault(DateTime now) {
+  final sameDay = DateTime.utc(now.year, now.month - 3, now.day);
+  final monthEnd = DateTime.utc(now.year, now.month - 2, 0);
+  return sameDay.isAfter(monthEnd) ? monthEnd : sameDay;
+}
+
 /// Ticks for [t]'s wallclock fields, independent of its isUtc flag.
 ///
 /// Downloaded dive times are reassembled as DateTime.utc from the device's

@@ -6,6 +6,7 @@ import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_computer/data/services/fingerprint_utils.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
@@ -68,6 +69,9 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
   DiscoveredDevice? _downloadDevice;
   bool _searchingForKnownDevice = false;
   bool _noDives = false;
+
+  /// The date the finished re-import was limited to, if any (issue #6420).
+  DateTime? _reimportedFrom;
 
   /// Whether a search by make and model for a saved Bluetooth computer with
   /// no address on this device found no device, or several (issue #3710).
@@ -382,7 +386,13 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
 
     // No new dives to import — show a terminal message.
     if (_noDives) {
-      return DcNoNewDivesView(onDone: () => context.pop());
+      final from = _reimportedFrom;
+      return DcNoNewDivesView(
+        fromDate: from == null
+            ? null
+            : ref.watch(unitFormatterProvider).formatDate(from),
+        onDone: () => context.pop(),
+      );
     }
 
     // Wait for computer resolution before creating the download widget.
@@ -613,9 +623,20 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
       if (mounted) setState(() => _anotherUnitSerial = reported);
       return;
     }
+    // A newest-first computer sends a dive or two from before the date. A
+    // first sync lists them as already logged; on a re-import they may have
+    // been deleted from the log, and the diver did not ask for them.
+    final from = widget.adapter.forceFullDownload ? state.sinceCutoff : null;
+    _reimportedFrom = from;
+    final dives = from == null
+        ? state.downloadedDives
+        : [
+            for (final dive in state.downloadedDives)
+              if (dive.startTime.isAfter(from)) dive,
+          ];
     widget.adapter.setSinceCutoff(state.sinceCutoff);
     widget.adapter.setDownloadedDives(
-      state.downloadedDives,
+      dives,
       interrupted: interrupted,
       deliversOldestFirst: deliversOldestFirst,
     );
@@ -626,7 +647,7 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     // exactly what makes it worth remembering for next time. Returning early
     // here used to strand a working computer as unknown whenever the diver's
     // first download had nothing new on it (issue #865).
-    final hasDives = state.downloadedDives.isNotEmpty;
+    final hasDives = dives.isNotEmpty;
     if (!hasDives && mounted) {
       setState(() => _noDives = true);
     }
