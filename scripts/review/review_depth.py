@@ -35,6 +35,7 @@ Output: JSON with the counts, the fixed risks and the depth.
 import argparse
 import json
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -103,6 +104,12 @@ MIGRATIONS = re.compile(r"^lib/core/database/migrations/")
 # Files that hold only table definitions: a column can span several lines, so
 # there every changed line counts, except comments and blank lines.
 TABLES = re.compile(r"^lib/core/database/(tables/|local_cache_(\w+_tables?|database)\.dart$)")
+# Steps of a migration by name, for one this checkout does not know yet: a PR
+# is read from GitHub, and the local folder may lag behind.
+STEP_NAME = re.compile(
+    r"^lib/core/database/\w*(repairs?|backfill|heal|upgrade|scrub|shift|move|fill|relink|seed|stamp|"
+    r"uniqueness|adoption|identity|staging|schema)\.dart$"
+)
 COMMENT = re.compile(r"^\s*(//|$)")
 
 
@@ -124,29 +131,38 @@ def submodule_paths(root):
     return {m.strip() for m in re.findall(r"^\s*path\s*=\s*(.+)$", text, re.MULTILINE)}
 
 
+def imported_files(root, path):
+    """The repository files a Dart file imports."""
+    try:
+        with open(os.path.join(root, path), encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return set()
+    found = set()
+    for target in re.findall(r"^\s*import\s+['\"]([^'\"]+)['\"]", text, re.MULTILINE):
+        if target.startswith("package:submersion/"):
+            found.add("lib/" + target[len("package:submersion/"):])
+        elif ":" not in target:
+            found.add(posixpath.normpath(posixpath.join(posixpath.dirname(path), target)))
+    return found
+
+
 def migration_steps(root):
-    """The database files the migrations import. The steps that rewrite stored
-    rows live there, mostly without a schema keyword in the changed line."""
-    steps, folder = set(), os.path.join(root, "lib", "core", "database", "migrations")
-    for base, _, names in os.walk(folder):
-        for name in names:
-            if not name.endswith(".dart"):
-                continue
-            try:
-                with open(os.path.join(base, name), encoding="utf-8") as fh:
-                    text = fh.read()
-            except OSError:
-                continue
-            for target in re.findall(r"^\s*import\s+['\"]([^'\"]+)['\"]", text, re.MULTILINE):
-                if target.startswith("package:submersion/"):
-                    path = "lib/" + target[len("package:submersion/"):]
-                elif ":" not in target:
-                    path = os.path.relpath(os.path.normpath(os.path.join(base, target)), root).replace(os.sep, "/")
-                else:
-                    continue
-                # database.dart is mostly other things; its lines are scanned.
-                if DATABASE.search(path) and path != "lib/core/database/database.dart":
-                    steps.add(path)
+    """The database files the migrations import, directly or through another
+    step. The steps that rewrite stored rows live there, mostly without a
+    schema keyword in the changed line."""
+    folder = "lib/core/database/migrations"
+    try:
+        pending = ["%s/%s" % (folder, n) for n in os.listdir(os.path.join(root, folder)) if n.endswith(".dart")]
+    except OSError:
+        return set()
+    steps = set()
+    while pending:
+        for path in imported_files(root, pending.pop()):
+            # database.dart is mostly other things; its lines are scanned.
+            if DATABASE.search(path) and path != "lib/core/database/database.dart" and path not in steps:
+                steps.add(path)
+                pending.append(path)
     return steps
 
 
@@ -231,7 +247,7 @@ def summarize(files, truncated=False):
         ):
             native.append(path)
         code_lines += changes
-        if any(MIGRATIONS.search(p) or p in MIGRATION_STEPS for p in paths) or (
+        if any(MIGRATIONS.search(p) or STEP_NAME.search(p) or p in MIGRATION_STEPS for p in paths) or (
             dart and any(is_schema_line(p, x) for p in paths for x in lines)
         ):
             schema.append(path)

@@ -265,6 +265,8 @@ class SummarizeTest(unittest.TestCase):
             ("dive_rating_repair", True),
             ("profile_series_pack", True),
             ("legacy_owner_columns", True),
+            ("profile_series_pack_rows", True),  # only through another step
+            ("not_here_yet_repair", True),
             ("statement_trace_interceptor", False),
             ("database", False),
         ):
