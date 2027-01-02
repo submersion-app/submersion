@@ -5,6 +5,8 @@ import 'package:submersion/core/router/back_navigation.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_conditions_fetcher_provider.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_site_linker_provider.dart';
@@ -351,6 +353,19 @@ class _UnifiedImportWizardBodyState
     await notifier.performImport();
     if (!mounted) return;
     await _animateToPage(_summaryIndex);
+    if (!mounted) return;
+    // Weather fetched for the wrong time a dive had is that of another hour
+    // (issue #6272).
+    final corrected = ref
+        .read(importWizardNotifierProvider)
+        .importResult
+        ?.timesCorrectedDiveIds;
+    if (corrected == null || corrected.isEmpty) return;
+    await offerWeatherForNewTimes(
+      context: context,
+      service: ref.read(bulkConditionsServiceProvider),
+      diveIds: corrected,
+    );
   }
 
   /// Leaves the wizard. Opened from Transfer there is a page to pop back

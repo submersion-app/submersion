@@ -393,13 +393,26 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
         )) {
           return;
         }
-        await withUndo(
-          () => executor.setPrimarySource(
+        if (!mounted) return;
+        final conditions = ref.read(bulkConditionsServiceProvider);
+        await withUndo(() async {
+          final before = await readWeatherTimes(conditions, {diveId});
+          final result = await executor.setPrimarySource(
             diveId: diveId,
             sourceId: sourceId,
             findingId: f.id,
-          ),
-        );
+          );
+          // The dive takes the time of its new primary source. Asked before
+          // the message shows, as after a time shift (issue #6272).
+          if (mounted) {
+            await offerWeatherForMovedDives(
+              context: context,
+              service: conditions,
+              before: before,
+            );
+          }
+          return result;
+        });
       case SplitSourceRepair(:final diveId, :final sourceId):
         // Split does not return a RepairResult, so withUndo cannot wrap it.
         // It still has to report a failure: it refuses a source that no

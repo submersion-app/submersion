@@ -24,6 +24,11 @@ class UnifiedImportResult {
   /// dives saved as the real instant before #2811 (issue #2812).
   final int timesCorrectedCount;
 
+  /// The dives [timesCorrectedCount] counts. Weather fetched for the time they
+  /// had before is that of another hour, so the wizard asks about it (issue
+  /// #6272).
+  final Set<String> timesCorrectedDiveIds;
+
   /// Planned dives filled from a download and promoted (issue #2002).
   final int filledCount;
 
@@ -101,6 +106,7 @@ class UnifiedImportResult {
     required this.consolidatedCount,
     this.updatedCount = 0,
     this.timesCorrectedCount = 0,
+    this.timesCorrectedDiveIds = const {},
     this.filledCount = 0,
     this.fillOutcomes = const [],
     required this.skippedCount,

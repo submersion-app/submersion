@@ -2293,6 +2293,151 @@ void main() {
       expect(find.text('Repair applied'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 6));
     });
+
+    /// A dive with a wind of 1 m/s fetched for [entry], recorded by 'first',
+    /// its primary, and by 'second', which entered the water [apart] later.
+    /// Opens the inbox on a finding about [about], with an archive that
+    /// answers 5 m/s from noon.
+    Future<void> openTwoRecordings(
+      WidgetTester tester, {
+      required String about,
+      Duration apart = const Duration(hours: 2),
+    }) async {
+      await DiveRepository().createDive(
+        domain.Dive(
+          id: 'd1',
+          dateTime: entry,
+          entryTime: entry,
+          entryLocation: const GeoPoint(21.1, -86.7),
+          windSpeed: 1,
+          weatherSource: WeatherSource.openMeteo,
+        ),
+      );
+      final db = DatabaseService.instance.database;
+      for (final (id, primary, at) in [
+        ('first', true, entry),
+        ('second', false, entry.add(apart)),
+      ]) {
+        await db
+            .into(db.diveDataSources)
+            .insert(
+              DiveDataSourcesCompanion(
+                id: Value(id),
+                diveId: const Value('d1'),
+                isPrimary: Value(primary),
+                computerModel: Value('Computer $id'),
+                entryTime: Value(at),
+                importedAt: Value(entry),
+                createdAt: Value(entry),
+              ),
+            );
+      }
+      final client = MockClient(
+        (request) async => http.Response(
+          jsonEncode({
+            'hourly': {
+              'time': ['2026-07-01T10:00', '2026-07-01T12:00'],
+              'wind_speed_10m': [3.6, 18.0],
+            },
+          }),
+          200,
+        ),
+      );
+      await tester.pumpWidget(
+        _scope(
+          await _prefs(),
+          findings: [
+            _f(
+              id: 'r-two-recordings',
+              detectorId: 'source_conflict',
+              category: QualityCategory.source,
+              params: {
+                'sourceId': about,
+                'primarySeconds': 1390,
+                'sourceSeconds': 4050,
+              },
+            ),
+          ],
+          conditions: BulkConditionsService(
+            diveRepository: DiveRepository(),
+            weatherService: WeatherService(client: client),
+            requestDelay: Duration.zero,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> makePrimary(WidgetTester tester) async {
+      await tester.tap(find.byType(FilledButton).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Make primary'));
+      await tester.pumpAndSettle();
+    }
+
+    /// Answers Replace, and closes the summary of the fetch.
+    Future<void> replaceWeather(WidgetTester tester) async {
+      await tester.tap(find.text('Replace'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is replaced when another recording becomes primary', (
+      tester,
+    ) async {
+      await openTwoRecordings(tester, about: 'second');
+      await makePrimary(tester);
+      expect(find.text('Weather for the new times?'), findsOneWidget);
+      expect(find.text('Repair applied'), findsNothing);
+
+      await replaceWeather(tester);
+      expect(find.text('Repair applied'), findsOneWidget);
+      expect(await stored(), (entry.add(const Duration(hours: 2)), 5.0));
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+    });
+
+    testWidgets('is not asked about when the new primary recording started '
+        'in the same hour', (tester) async {
+      await openTwoRecordings(
+        tester,
+        about: 'second',
+        apart: const Duration(minutes: 2),
+      );
+      await makePrimary(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Repair applied'), findsOneWidget);
+      expect(await stored(), (entry.add(const Duration(minutes: 2)), 1.0));
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+    });
+
+    testWidgets('is replaced when removing the primary recording leaves the '
+        'other, and Undo takes both back', (tester) async {
+      await openTwoRecordings(tester, about: 'first');
+      // Every action after the first shows on the expanded card.
+      await tester.tap(find.textContaining('Sources disagree'));
+      await tester.pumpAndSettle();
+      final remove = find.textContaining(RegExp(r'^Remove '));
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+      expect(find.text('Weather for the new times?'), findsOneWidget);
+      expect(find.text('Undo'), findsNothing);
+
+      await replaceWeather(tester);
+      expect(await stored(), (entry.add(const Duration(hours: 2)), 5.0));
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle(const Duration(seconds: 12));
+      expect(await stored(), (entry, 1.0));
+    });
   });
 
   testWidgets('a failed source read before the clock fix is reported, '

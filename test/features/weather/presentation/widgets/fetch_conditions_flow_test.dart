@@ -14,6 +14,7 @@ import 'package:submersion/features/weather/presentation/widgets/fetch_condition
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 
+import '../../../../helpers/fake_moved_weather.dart';
 import '../../../../helpers/test_database.dart';
 
 String _payload() {
@@ -46,6 +47,18 @@ class _CountFailsService extends BulkConditionsService {
   @override
   Future<int> countCandidates({String? diverId, Set<String>? diveIds}) async =>
       throw StateError('count exploded');
+}
+
+/// Fails the read of when the dives with fetched weather were entered.
+class _TimesFailService extends BulkConditionsService {
+  _TimesFailService({
+    required super.diveRepository,
+    required super.weatherService,
+  });
+
+  @override
+  Future<Map<String, DateTime>> fetchedTimes(Set<String> diveIds) async =>
+      throw StateError('database is locked');
 }
 
 /// Counts fine, then fails the run itself.
@@ -912,6 +925,45 @@ void main() {
 
       expect(outcomes, [BulkActionOutcome.failed, BulkActionOutcome.failed]);
     });
+  });
+
+  test('a failed read of the times never stops the change it precedes '
+      '(#6272)', () async {
+    final service = _TimesFailService(
+      diveRepository: DiveRepository(),
+      weatherService: WeatherService(),
+    );
+    expect(await readWeatherTimes(service, {'d1'}), isEmpty);
+  });
+
+  testWidgets('of several dives, only those moved to another hour are asked '
+      'about (#6272)', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
+        home: Scaffold(body: Text('page')),
+      ),
+    );
+    final noon = DateTime.utc(2026, 7, 1, 12);
+    final weather = FakeMovedWeather({'moved', 'stayed'}, entry: noon);
+    unawaited(
+      offerWeatherForMovedDives(
+        context: tester.element(find.text('page')),
+        service: weather,
+        before: {
+          'moved': noon.subtract(const Duration(hours: 2)),
+          'stayed': noon.subtract(const Duration(minutes: 5)),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+    expect(weather.refetched, [
+      {'moved'},
+    ]);
   });
 
   testWidgets('without a way to run them again, unreached dives get no '

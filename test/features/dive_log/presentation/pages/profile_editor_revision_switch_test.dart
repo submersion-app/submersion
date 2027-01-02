@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mockito/mockito.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series_revision.dart';
 import 'package:submersion/features/dive_log/presentation/pages/profile_editor_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/fake_moved_weather.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../weather/data/repositories/weather_repository_test.mocks.dart';
 
@@ -95,6 +98,96 @@ void main() {
       ).called(1);
     },
   );
+
+  for (final deleting in [false, true]) {
+    testWidgets('${deleting ? 'deleting' : 'switching'} a revision that moves '
+        'the dive to another hour asks about its weather', (tester) async {
+      tester.view.physicalSize = const Size(2000, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final dive = diveWithProfile();
+      final weather = FakeMovedWeather({
+        dive.id,
+      }, entry: DateTime.utc(2026, 5, 7, 10));
+      Future<void> move(Invocation _) async =>
+          weather.entry = DateTime.utc(2026, 5, 7, 12);
+      final mockRepo = MockDiveRepository();
+      when(mockRepo.setActiveProfileSeries(any, any)).thenAnswer(move);
+      when(
+        mockRepo.deleteProfileSeriesWithHistoryForDive(any, any),
+      ).thenAnswer(move);
+      ProfileSeriesRevision revision(String id, {required bool isActive}) =>
+          ProfileSeriesRevision(
+            seriesId: id,
+            diveId: dive.id,
+            parentSeriesId: null,
+            rootSeriesId: id,
+            contentHash: 'hash-$id',
+            revisionKind: isActive ? 'Edit: profile_editor' : 'computer_import',
+            createdAt: isActive ? 2000 : 1000,
+            isActive: isActive,
+          );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...await getBaseOverrides(),
+            diveRepositoryProvider.overrideWithValue(mockRepo),
+            bulkConditionsServiceProvider.overrideWithValue(weather),
+            diveProvider(dive.id).overrideWith((ref) async => dive),
+            profileSeriesHistoryProvider(dive.id).overrideWith(
+              (ref) async => [
+                revision('series-edit', isActive: true),
+                revision('series-import', isActive: false),
+              ],
+            ),
+          ],
+          child: MaterialApp.router(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: GoRouter(
+              initialLocation: '/edit',
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (_, _) => const Scaffold(body: Text('dive page')),
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      builder: (_, _) => ProfileEditorPage(diveId: dive.id),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      if (deleting) {
+        await tester.tap(find.text('Cleanup'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete Entire Profile'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete Permanently Now'));
+      } else {
+        await tester.tap(find.byIcon(Icons.history));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Computer Import').last);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Weather for the new times?'), findsOneWidget);
+
+      await tester.tap(find.text('Keep'));
+      await tester.pumpAndSettle();
+      expect(weather.refetched, isEmpty);
+      // Deleting leaves the editor, switching stays in it.
+      expect(find.text('dive page'), deleting ? findsOneWidget : findsNothing);
+    });
+  }
 
   testWidgets('hides selector when history is empty', (tester) async {
     final dive = diveWithProfile();

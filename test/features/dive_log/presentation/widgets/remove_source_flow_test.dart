@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/data/services/dive_source_removal_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/remove_source_flow.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
+import '../../../../helpers/fake_moved_weather.dart';
 import '../../../../helpers/test_app.dart';
 
 class _FakeRemoval implements DiveSourceRemovalService {
@@ -13,7 +15,11 @@ class _FakeRemoval implements DiveSourceRemovalService {
     this.shares = false,
     this.sharesThrows = false,
     this.removeThrows = false,
+    this.onRemove,
   });
+
+  /// What the removal does to the dive.
+  final VoidCallback? onRemove;
 
   final bool shares;
   final bool sharesThrows;
@@ -36,6 +42,7 @@ class _FakeRemoval implements DiveSourceRemovalService {
   }) async {
     if (removeThrows) throw StateError('database is locked');
     removed.add(sourceId);
+    onRemove?.call();
     return const SourceRemoval(operationId: 'op-1');
   }
 
@@ -46,6 +53,7 @@ class _FakeRemoval implements DiveSourceRemovalService {
 /// The Remove source flow the dive page and the inbox share (issue #4393).
 void main() {
   late _FakeRemoval removal;
+  late FakeMovedWeather weather;
   late int changes;
   late List<String> hooks;
 
@@ -64,6 +72,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           diveSourceRemovalServiceProvider.overrideWithValue(removal),
+          bulkConditionsServiceProvider.overrideWithValue(weather),
         ],
         child: Consumer(
           builder: (context, ref, _) => TextButton(
@@ -91,6 +100,7 @@ void main() {
   }
 
   setUp(() {
+    weather = FakeMovedWeather({'d1'}, entry: DateTime.utc(2026, 7, 1, 10));
     changes = 0;
     hooks = [];
     results = [];
@@ -154,6 +164,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(hooks, ['removed', 'undone']);
     expect(changes, 2);
+  });
+
+  testWidgets('a removal that moves the dive to another hour asks about its '
+      'weather before the message (#6272)', (tester) async {
+    removal = _FakeRemoval(
+      onRemove: () => weather.entry = DateTime.utc(2026, 7, 1, 12),
+    );
+    await pump(tester);
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Weather for the new times?'), findsOneWidget);
+    expect(find.text('Source removed'), findsNothing);
+    expect(results, isEmpty);
+
+    await tester.tap(find.text('Keep'));
+    await tester.pumpAndSettle();
+    expect(weather.refetched, isEmpty);
+    expect(find.text('Source removed'), findsOneWidget);
+    expect(results, [true]);
   });
 
   testWidgets('a removal on a page that offers editing has no Undo', (

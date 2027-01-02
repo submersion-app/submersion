@@ -276,6 +276,14 @@ class BulkConditionsService {
   Future<int> countFetched(Set<String> diveIds) async =>
       (await _diveRepository.getFetchedConditions(diveIds)).length;
 
+  /// When each of [diveIds] that [countFetched] counts was entered: the time
+  /// its weather is fetched for. Read it on either side of a change that may
+  /// move a dive.
+  Future<Map<String, DateTime>> fetchedTimes(Set<String> diveIds) async => {
+    for (final f in await _diveRepository.getFetchedConditions(diveIds))
+      f.candidate.id: f.candidate.dateTime,
+  };
+
   /// The weather of [diveIds] as stored now, for [restoreConditions].
   Future<Map<String, StoredConditions>> storedConditions(Set<String> diveIds) =>
       _diveRepository.getStoredConditions(diveIds);
