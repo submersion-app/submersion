@@ -14,14 +14,18 @@
    dive and pins that it costs no more than itself:
    - a gas the diver edits during the dive (the same slot, another mix) is a
      new gas and a switch to it, as upstream reads it, and editing it back
-     finds the first gas again;
+     finds the first gas again. A tank seen before the edit keeps the mix it
+     was dived with, also one seen ahead of the gas list. An edit ahead of the
+     first depth record is no switch, and the list has room for eight slots
+     and several edits;
    - a tank transmitter naming a slot the gas list does not hold keeps its
-     pressure readings;
-   - a record of an unexpected size is passed over, since its own length says
-     where the next one starts.
+     pressure readings, and does not undo a gas switch;
+   - a record type of an unexpected size is passed over, with one warning,
+     since its own length says where the next one starts.
 
-   A log whose records cannot be followed any further (a zero length, or a
-   length past the end) still fails, so a re-parse never replaces a stored
+   A log whose records cannot be followed any further (a zero length, a length
+   past the end, or a record type that changes size within the log, which
+   means a damaged length) still fails, so a re-parse never replaces a stored
    profile with part of one. But the summary of what was read is reported,
    which a download keeps. A size mismatch in a record the clock depends on
    (header, log version, depth) fails the same way, since passing it over
@@ -48,6 +52,7 @@
 #define ID_LOG_VERSION 0x0F
 #define ID_TRIM 0x10
 #define ID_GAS_CONFIG 0x11
+#define ID_SGC 0x14
 
 #define MAX_LOG 65536
 #define INTERVAL 5
@@ -79,15 +84,25 @@ static void put_gas(log_t *log, unsigned char slot, unsigned char o2, unsigned c
     put(log, record, sizeof(record));
 }
 
-static void put_transmitter(log_t *log, unsigned char slot, unsigned int pressure) {
+static void put_transmitter_id(log_t *log, unsigned char slot, unsigned int pressure,
+                               unsigned int id) {
     const unsigned char record[] = {ID_GAS_TRANSMITTER, 12, slot, 0, 0x78, 0x0b,
                                     pressure & 0xFF, (pressure >> 8) & 0xFF,
-                                    0x5c, 0x04, 0, 0};
+                                    id & 0xFF, (id >> 8) & 0xFF, 0, 0};
     put(log, record, sizeof(record));
 }
 
-/* Log version 1.13, a header on UTC+2, GAS1 32/0 on and GAS2 50/0 off. */
-static void put_start(log_t *log) {
+static void put_transmitter(log_t *log, unsigned char slot, unsigned int pressure) {
+    put_transmitter_id(log, slot, pressure, 0x045c);
+}
+
+static void put_depth(log_t *log) {
+    const unsigned char record[] = {ID_DEPTH, 4, 0xD0, 0x07}; /* 20 m */
+    put(log, record, sizeof(record));
+}
+
+/* Log version 1.13 and a header on UTC+2. */
+static void put_header(log_t *log) {
     const unsigned char version[] = {ID_LOG_VERSION, 4, 1, 13};
     unsigned char header[64] = {ID_HEADER, 64};
     log->size = 0;
@@ -98,6 +113,11 @@ static void put_start(log_t *log) {
     set_uint32_le(header + 24, TIME_START);
     put(log, version, sizeof(version));
     put(log, header, sizeof(header));
+}
+
+/* The header, then GAS1 32/0 on and GAS2 50/0 off. */
+static void put_start(log_t *log) {
+    put_header(log);
     put_gas(log, 0, 32, 1);
     put_gas(log, 1, 50, 0);
 }
@@ -244,11 +264,92 @@ static void test_transmitter_on_an_unlisted_slot_keeps_its_pressure(void) {
     printf("  PASS: a transmitter on an unlisted slot keeps its pressure\n");
 }
 
+static void test_gas_edit_leaves_an_early_tank_on_its_gas(void) {
+    for (int early = 0; early < 2; early++) {
+        put_header(&g_log);
+        if (early) put_transmitter(&g_log, 0, 2200); /* ahead of the gas list */
+        put_gas(&g_log, 0, 32, 1);
+        put_depth(&g_log);
+        put_transmitter(&g_log, 0, 2100);
+        put_depth(&g_log);
+        put_gas(&g_log, 0, 28, 1);
+        put_transmitter(&g_log, 0, 2000);
+        put_depth(&g_log);
+
+        libdc_parsed_dive_t dive;
+        assert(parse(&g_log, &dive) == 0);
+        assert(dive.tank_count == 1);
+        assert(near(dive.gasmixes[dive.tanks[0].gasmix].oxygen, 0.32));
+        release(&dive);
+    }
+    printf("  PASS: a gas edit leaves an early tank on its gas\n");
+}
+
+static void test_gas_edited_before_the_dive_is_no_switch(void) {
+    put_header(&g_log);
+    put_gas(&g_log, 0, 32, 1);
+    put_gas(&g_log, 1, 50, 1);
+    put_gas(&g_log, 1, 45, 1); /* GAS2 again, still ahead of the first depth */
+    put_depth(&g_log);
+    put_depth(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[1].oxygen, 0.45));
+    assert(dive.samples[0].gasmix == UINT32_MAX);
+    release(&dive);
+    printf("  PASS: a gas edited before the dive is no switch\n");
+}
+
+static void test_full_gas_list_has_room_for_edits(void) {
+    put_header(&g_log);
+    for (unsigned char slot = 0; slot < 8; slot++) put_gas(&g_log, slot, 21 + slot, 0);
+    put_depth(&g_log);
+    for (unsigned char i = 0; i < 6; i++) {
+        put_gas(&g_log, 0, 40 + i, 1);
+        put_depth(&g_log);
+    }
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    assert(dive.sample_count == 7);
+    assert(dive.gasmix_count == 14);
+    assert(near(dive.gasmixes[dive.samples[6].gasmix].oxygen, 0.45));
+    release(&dive);
+    printf("  PASS: a full gas list has room for edits\n");
+}
+
+static void test_transmitter_on_an_unlisted_slot_keeps_the_gas_switch(void) {
+    put_header(&g_log);
+    put_gas(&g_log, 0, 32, 1);
+    put_gas(&g_log, 1, 50, 1);
+    for (unsigned int i = 0; i < 6; i++) {
+        put_depth(&g_log);
+        if (i == 3) put_gas(&g_log, 1, 50, 1); /* switch to GAS2 */
+        put_transmitter(&g_log, 0, 2200 - i);
+        put_transmitter_id(&g_log, 3, 1900 - i, 0x0777); /* GAS4: not listed */
+    }
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    assert(dive.sample_count == 6);
+    for (unsigned int i = 0; i < 6; i++) {
+        assert(dive.samples[i].gasmix == (i < 3 ? 0u : 1u));
+        assert(near(dive.samples[i].tank_pressure[1], 190.0 - i / 10.0));
+    }
+    assert(dive.tank_count == 2);
+    assert(dive.tanks[0].gasmix == 0);
+    assert(dive.tanks[1].gasmix == UINT32_MAX);
+    release(&dive);
+    printf("  PASS: a transmitter on an unlisted slot keeps the gas switch\n");
+}
+
 static void test_record_of_another_size_is_passed_over(void) {
-    const unsigned char trim[] = {ID_TRIM, 6, 45, 0, 0, 0};
+    const unsigned char sgc[] = {ID_SGC, 6, 45, 0, 0, 0};
     put_start(&g_log);
     put_samples(&g_log, 0, NBEFORE);
-    put(&g_log, trim, sizeof(trim));
+    put(&g_log, sgc, sizeof(sgc));
     put_samples(&g_log, NBEFORE, NSAMPLES);
     put_footer(&g_log);
 
@@ -266,6 +367,13 @@ static void put_unreadable(log_t *log, const unsigned char *bytes, size_t n) {
     put(log, bytes, n);
     put_samples(log, NBEFORE, NSAMPLES);
     put_footer(log);
+}
+
+static void count_warnings(dc_context_t *context, dc_loglevel_t loglevel, const char *file,
+                           unsigned int line, const char *function, const char *message,
+                           void *userdata) {
+    (void)context; (void)file; (void)line; (void)function; (void)message;
+    if (loglevel == DC_LOGLEVEL_WARNING) (*(unsigned int *)userdata)++;
 }
 
 static dc_descriptor_t *symbios_descriptor(dc_context_t *context) {
@@ -316,8 +424,54 @@ static void expect_summary_of_what_was_read(const log_t *log) {
     dc_context_free(context);
 }
 
+static void test_record_type_of_another_size_warns_once(void) {
+    const unsigned char sgc[] = {ID_SGC, 6, 45, 0, 0, 0};
+    put_start(&g_log);
+    for (unsigned int i = 0; i < 100; i++) {
+        put_samples(&g_log, i, i + 1);
+        put(&g_log, sgc, sizeof(sgc));
+    }
+
+    unsigned int warnings = 0;
+    dc_context_t *context = NULL;
+    dc_parser_t *parser = NULL;
+    assert(dc_context_new(&context) == DC_STATUS_SUCCESS);
+    dc_context_set_loglevel(context, DC_LOGLEVEL_WARNING);
+    dc_context_set_logfunc(context, count_warnings, &warnings);
+    dc_descriptor_t *descriptor = symbios_descriptor(context);
+    assert(dc_parser_new2(&parser, context, descriptor, g_log.data, g_log.size) ==
+           DC_STATUS_SUCCESS);
+    assert(dc_parser_samples_foreach(parser, NULL, NULL) == DC_STATUS_SUCCESS);
+    assert(warnings == 1);
+    dc_parser_destroy(parser);
+    dc_descriptor_free(descriptor);
+    dc_context_free(context);
+    printf("  PASS: a record type of another size warns once\n");
+}
+
+/* One damaged length byte, tried at every record with every value. The size
+   of a type is fixed within a log, so a length that differs is damage: the
+   parse may not succeed with samples missing. */
+static void test_damaged_length_never_loses_samples_silently(void) {
+    static log_t whole, damaged;
+    put_start(&whole);
+    put_samples(&whole, 0, 20);
+    put_footer(&whole);
+    for (size_t offset = 0; offset < whole.size; offset += whole.data[offset + 1]) {
+        for (unsigned int length = 0; length < 256; length++) {
+            damaged = whole;
+            damaged.data[offset + 1] = (unsigned char)length;
+            libdc_parsed_dive_t dive;
+            if (parse(&damaged, &dive) == 0) assert(dive.sample_count == 20);
+            release(&dive);
+        }
+    }
+    printf("  PASS: a damaged length never loses samples silently\n");
+}
+
 static void test_unreadable_log_keeps_its_summary(void) {
     const unsigned char zero[] = {0x00, 0x00};
+    const unsigned char trim[] = {ID_TRIM, 6, 45, 0, 0, 0}; /* was 4 until now */
     const unsigned char depth[] = {ID_DEPTH, 6, 0xD0, 0x07, 0, 0};
 
     put_unreadable(&g_log, zero, sizeof(zero));
@@ -327,6 +481,9 @@ static void test_unreadable_log_keeps_its_summary(void) {
     release(&dive);
 
     put_unreadable(&g_log, depth, sizeof(depth));
+    expect_summary_of_what_was_read(&g_log);
+
+    put_unreadable(&g_log, trim, sizeof(trim));
     expect_summary_of_what_was_read(&g_log);
 
     /* Cut off inside the record that follows 36 minutes. */
@@ -343,8 +500,14 @@ int main(void) {
     test_gas_edited_during_the_dive();
     test_gas_edited_back_is_the_first_gas();
     test_gas_edited_before_the_dive_is_one_gas();
+    test_gas_edited_before_the_dive_is_no_switch();
+    test_gas_edit_leaves_an_early_tank_on_its_gas();
+    test_full_gas_list_has_room_for_edits();
     test_transmitter_on_an_unlisted_slot_keeps_its_pressure();
+    test_transmitter_on_an_unlisted_slot_keeps_the_gas_switch();
     test_record_of_another_size_is_passed_over();
+    test_record_type_of_another_size_warns_once();
+    test_damaged_length_never_loses_samples_silently();
     test_unreadable_log_keeps_its_summary();
     return 0;
 }
