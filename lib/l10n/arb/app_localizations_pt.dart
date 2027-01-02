@@ -12825,15 +12825,47 @@ class AppLocalizationsPt extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Fator de RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplicador de dupla/equipe usado para calcular o gás compartilhado.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV sob estresse';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Ritmo respiratório de emergência para este plano. Escolha “Fator de RMV sob estresse” para seguir os padrões do planejador.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Fator de RMV sob estresse';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Usado quando nenhum RMV sob estresse é informado: RMV de fundo × este fator = RMV sob estresse.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Alterar em “Padrões do planejador”';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minutos passados em profundidade para resolver um problema antes de iniciar a subida. O gás respirado nesse tempo é somado ao gás de emergência.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Limites de ppO2 de descompressão separados para gases com teor de oxigênio baixo, médio e alto. Quando ativos, substituem o limite único de ppO2 de descompressão.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Um ritmo respiratório mais alto no início de um bailout em circuito aberto, causado pelo acúmulo de dióxido de carbono. Terminada a duração, o plano usa o RMV sob estresse.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Tempo de resolução do problema';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Duração mínima da parada em segundos a cada troca de gás. O valor 0 desativa a parada adicional.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>

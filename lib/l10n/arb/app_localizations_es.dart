@@ -12825,15 +12825,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Factor de RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplicador de compañero/equipo para calcular el gas compartido.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV en estrés';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Ritmo respiratorio de emergencia para este plan. Elige «Factor de RMV en estrés» para seguir los valores predeterminados del planificador.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Factor de RMV en estrés';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Se usa cuando no se introduce un RMV en estrés: RMV base × este factor = RMV en estrés.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Cambiar en «Valores predeterminados del planificador»';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minutos en profundidad para resolver un problema antes de iniciar el ascenso. El gas respirado en ese tiempo se suma al gas de emergencia.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Límites de ppO2 de descompresión distintos para gases con contenido de oxígeno bajo, medio y alto. Cuando están activos, sustituyen al límite único de ppO2 de descompresión.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Un ritmo respiratorio más alto al inicio de un bailout en circuito abierto, causado por la acumulación de dióxido de carbono. Cuando termina su duración, el plan usa el RMV en estrés.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Tiempo de resolución del problema';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Duración mínima de la parada en segundos en cada cambio de gas. El valor 0 desactiva la parada adicional.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>

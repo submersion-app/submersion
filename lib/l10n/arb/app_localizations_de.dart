@@ -12813,15 +12813,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'AMV-Faktor';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplikator für Partner-/Teamgas bei gemeinsamem Gasbedarf.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'AMV unter Stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Atemminutenvolumen im Notfall für diesen Plan. „Gestresster AMV-Faktor“ wählen, um stattdessen den Planer-Standardwerten zu folgen.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Gestresster AMV-Faktor';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Wird verwendet, wenn kein Stress-AMV eingegeben ist: Grund-AMV × dieser Faktor = Stress-AMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'In „Planer-Standardwerte“ ändern';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minuten auf Tiefe, um ein Problem zu lösen, bevor der Aufstieg beginnt. Das in dieser Zeit veratmete Gas kommt zum Notfallgas hinzu.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Getrennte Deko-ppO2-Grenzen für Gase mit niedrigem, mittlerem und hohem Sauerstoffanteil. Wenn aktiv, ersetzen sie die einzelne Deko-ppO2-Grenze.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Ein erhöhtes Atemminutenvolumen zu Beginn eines Bailouts mit offenem Kreislauf, verursacht durch angereichertes Kohlendioxid. Nach Ablauf der Dauer rechnet der Plan mit dem AMV unter Stress.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Zeit zur Problemlösung';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Mindeststoppzeit in Sekunden bei jedem Gaswechsel. Bei 0 entfällt der zusätzliche Stopp.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>

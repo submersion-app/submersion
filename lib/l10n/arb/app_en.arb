@@ -8000,9 +8000,20 @@
   "divePlanner_gasOptions_sacBottom": "Bottom RMV",
   "divePlanner_gasOptions_sacDeco": "Deco RMV",
   "divePlanner_gasOptions_sacFactor": "RMV factor",
+  "divePlanner_gasOptions_sacFactorHelp": "Buddy/team multiplier used for shared-gas requirements.",
   "divePlanner_gasOptions_sacStressed": "Stressed RMV",
+  "divePlanner_gasOptions_sacStressedHelp": "Emergency breathing rate for this plan. Choose Stressed RMV factor to follow your planner defaults instead.",
   "divePlanner_gasOptions_sacStressedFactor": "Stressed RMV factor",
+  "divePlanner_gasOptions_sacStressedFactorHelp": "Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.",
+  "divePlanner_gasOptions_stressedChangeDefault": "Change in Planner Defaults",
+  "divePlanner_gasOptions_problemSolvingHelp": "Minutes spent at depth dealing with a problem before the ascent starts. The gas breathed in that time is added to the emergency gas.",
+  "divePlanner_gasOptions_ppO2BandsHelp": "Separate deco ppO2 limits for gases with low, medium and high oxygen content. When on, they replace the single deco ppO2 limit.",
+  "divePlanner_gasOptions_hypercapniaHelp": "A higher breathing rate at the start of an open-circuit bailout, caused by carbon dioxide build-up. Once its duration is over, the plan uses the stressed RMV.",
   "divePlanner_gasOptions_problemSolvingMinutes": "Problem solving time",
+  "divePlanner_gasOptions_gasSwitchStopHelp": "Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.",
+  "@divePlanner_gasOptions_gasSwitchStopHelp": {
+    "description": "About Gas explanation of the minimum gas switch stop time in the planner"
+  },
   "divePlanner_gasOptions_gasSwitchStopSeconds": "Gas switch stop",
   "@divePlanner_gasOptions_gasSwitchStopSeconds": {
     "description": "Minimum stop time enforced at every gas switch, main plan and bailout alike; 0 means no floor"

@@ -12551,13 +12551,45 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'מקדם RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'מכפיל בן זוג/צוות לחישוב דרישות גז משותפות.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV בלחץ';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'קצב הנשימה לחירום בתוכנית הזו. בחרו \"מקדם RMV בלחץ\" כדי להשתמש במקום זאת בברירות המחדל של המתכנן.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'מקדם RMV בלחץ';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'משמש כשלא הוזן RMV במצב לחץ: RMV תחתית × המקדם הזה = RMV במצב לחץ.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'שינוי תחת \"ברירות מחדל למתכנן\"';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'הדקות שעוברות בעומק בטיפול בתקלה לפני תחילת העלייה. הגז שנושמים בזמן הזה מתווסף לגז החירום.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'מגבלות ppO2 נפרדות לדקומפרסיה עבור גזים עם תכולת חמצן נמוכה, בינונית וגבוהה. כשהן פעילות, הן מחליפות את מגבלת ה-ppO2 היחידה לדקומפרסיה.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'קצב נשימה גבוה יותר בתחילת יציאת חירום OC, עקב הצטברות פחמן דו-חמצני. בתום משך הזמן שנקבע, התוכנית משתמשת ב-RMV בלחץ.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => 'זמן לפתרון תקלה';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'משך העצירה המזערי בשניות בכל החלפת גז. ערך של 0 מבטל את העצירה הנוספת.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'עצירת החלפת גז';

@@ -20114,11 +20114,23 @@ abstract class AppLocalizations {
   /// **'RMV factor'**
   String get divePlanner_gasOptions_sacFactor;
 
+  /// No description provided for @divePlanner_gasOptions_sacFactorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy/team multiplier used for shared-gas requirements.'**
+  String get divePlanner_gasOptions_sacFactorHelp;
+
   /// No description provided for @divePlanner_gasOptions_sacStressed.
   ///
   /// In en, this message translates to:
   /// **'Stressed RMV'**
   String get divePlanner_gasOptions_sacStressed;
+
+  /// No description provided for @divePlanner_gasOptions_sacStressedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency breathing rate for this plan. Choose Stressed RMV factor to follow your planner defaults instead.'**
+  String get divePlanner_gasOptions_sacStressedHelp;
 
   /// No description provided for @divePlanner_gasOptions_sacStressedFactor.
   ///
@@ -20126,11 +20138,47 @@ abstract class AppLocalizations {
   /// **'Stressed RMV factor'**
   String get divePlanner_gasOptions_sacStressedFactor;
 
+  /// No description provided for @divePlanner_gasOptions_sacStressedFactorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.'**
+  String get divePlanner_gasOptions_sacStressedFactorHelp;
+
+  /// No description provided for @divePlanner_gasOptions_stressedChangeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Change in Planner Defaults'**
+  String get divePlanner_gasOptions_stressedChangeDefault;
+
+  /// No description provided for @divePlanner_gasOptions_problemSolvingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes spent at depth dealing with a problem before the ascent starts. The gas breathed in that time is added to the emergency gas.'**
+  String get divePlanner_gasOptions_problemSolvingHelp;
+
+  /// No description provided for @divePlanner_gasOptions_ppO2BandsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate deco ppO2 limits for gases with low, medium and high oxygen content. When on, they replace the single deco ppO2 limit.'**
+  String get divePlanner_gasOptions_ppO2BandsHelp;
+
+  /// No description provided for @divePlanner_gasOptions_hypercapniaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A higher breathing rate at the start of an open-circuit bailout, caused by carbon dioxide build-up. Once its duration is over, the plan uses the stressed RMV.'**
+  String get divePlanner_gasOptions_hypercapniaHelp;
+
   /// No description provided for @divePlanner_gasOptions_problemSolvingMinutes.
   ///
   /// In en, this message translates to:
   /// **'Problem solving time'**
   String get divePlanner_gasOptions_problemSolvingMinutes;
+
+  /// About Gas explanation of the minimum gas switch stop time in the planner
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.'**
+  String get divePlanner_gasOptions_gasSwitchStopHelp;
 
   /// Minimum stop time enforced at every gas switch, main plan and bailout alike; 0 means no floor
   ///

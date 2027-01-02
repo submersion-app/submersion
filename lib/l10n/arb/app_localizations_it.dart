@@ -12828,15 +12828,47 @@ class AppLocalizationsIt extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Fattore RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Moltiplicatore del compagno/team per il calcolo del gas condiviso.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV in stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Ritmo respiratorio di emergenza per questo piano. Scegli «Fattore RMV in stress» per seguire invece i valori predefiniti del pianificatore.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Fattore RMV in stress';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Usato quando non è inserito un RMV sotto stress: RMV di fondo × questo fattore = RMV sotto stress.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Modifica in «Valori predefiniti del pianificatore»';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minuti trascorsi in profondità per risolvere un problema prima di iniziare la risalita. Il gas respirato in quel tempo si aggiunge al gas di emergenza.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Limiti di ppO2 in decompressione distinti per gas con contenuto di ossigeno basso, medio e alto. Quando sono attivi, sostituiscono il limite unico di ppO2 in decompressione.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Un ritmo respiratorio più alto all’inizio di un bailout in circuito aperto, causato dall’accumulo di anidride carbonica. Trascorsa la sua durata, il piano usa l’RMV in stress.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Tempo di risoluzione del problema';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Durata minima della sosta in secondi a ogni cambio di gas. Il valore 0 disattiva la sosta aggiuntiva.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
