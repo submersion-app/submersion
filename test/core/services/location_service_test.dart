@@ -13,10 +13,12 @@ import 'package:geocoding/geocoding.dart';
 // platform-interface class of the same name that fakes must extend.
 import 'package:geocoding_platform_interface/geocoding_platform_interface.dart'
     as gpi;
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/geocoding/water_evidence.dart';
+import 'package:submersion/core/services/geocoding/water_lookup.dart';
 import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
@@ -55,6 +57,32 @@ SeaArea _seaArea(String name, double lon, double lat, double size) => SeaArea(
     ),
   ],
 );
+
+/// A device at 47.03, 8.40 that may use its location.
+class _FixedGeolocator extends GeolocatorPlatform {
+  @override
+  Future<bool> isLocationServiceEnabled() async => true;
+
+  @override
+  Future<LocationPermission> checkPermission() async =>
+      LocationPermission.whileInUse;
+
+  @override
+  Future<Position> getCurrentPosition({
+    LocationSettings? locationSettings,
+  }) async => Position(
+    latitude: 47.027631,
+    longitude: 8.400640,
+    timestamp: DateTime.utc(2027),
+    accuracy: 5,
+    altitude: 0,
+    altitudeAccuracy: 0,
+    heading: 0,
+    headingAccuracy: 0,
+    speed: 0,
+    speedAccuracy: 0,
+  );
+}
 
 void main() {
   // The code under test calls Nominatim; it answers as offline, as it
@@ -912,33 +940,62 @@ void main() {
       expect(uri.path, '/reverse');
       expect(uri.queryParameters['layer'], 'natural');
       expect(uri.queryParameters['extratags'], '1');
-      expect(uri.queryParameters['polygon_geojson'], '1');
+      expect(uri.queryParameters.keys, isNot(contains('polygon_geojson')));
       expect(uri.queryParameters['zoom'], '14');
       expect(uri.queryParameters['accept-language'], 'de');
       expect(uri.queryParameters['format'], 'json');
     });
 
+    test('the outline is requested only when asked for (#6387)', () {
+      final uri = LocationService.buildNaturalFeatureUri(
+        47.027631,
+        8.400640,
+        languageCode: 'de',
+        outline: NaturalOutline.simplified,
+      );
+      expect(uri.queryParameters['layer'], 'natural');
+      expect(uri.queryParameters['extratags'], '1');
+      expect(uri.queryParameters['polygon_geojson'], '1');
+      expect(uri.queryParameters['polygon_threshold'], '0.001');
+      expect(uri.queryParameters['accept-language'], 'de');
+
+      final full = LocationService.buildNaturalFeatureUri(
+        47.027631,
+        8.400640,
+        languageCode: 'de',
+        outline: NaturalOutline.full,
+      );
+      expect(full.queryParameters['polygon_geojson'], '1');
+      expect(full.queryParameters.keys, isNot(contains('polygon_threshold')));
+    });
+
+    bool withOutline(Uri uri) => uri.queryParameters['polygon_geojson'] == '1';
+
+    /// A lake around 47.03, 8.40, its outline sent only when asked for.
+    Map<String, dynamic> lake(Uri uri, {String? salt}) => {
+      'class': 'water',
+      'type': 'lake',
+      'name': 'Lake Lucerne',
+      'extratags': {'salt': ?salt},
+      if (withOutline(uri))
+        'geojson': {
+          'type': 'Polygon',
+          'coordinates': [
+            [
+              [8.27, 46.88],
+              [8.62, 46.88],
+              [8.62, 47.08],
+              [8.27, 47.08],
+              [8.27, 46.88],
+            ],
+          ],
+        },
+    };
+
     test('the salt tag of the lake found comes along (#6387)', () async {
       final server = FakeNominatim(
         body: jsonEncode(address()),
-        bodyFor: (uri) => natural(uri, {
-          'class': 'water',
-          'type': 'lake',
-          'name': 'Lake Lucerne',
-          'geojson': {
-            'type': 'Polygon',
-            'coordinates': [
-              [
-                [8.27, 46.88],
-                [8.62, 46.88],
-                [8.62, 47.08],
-                [8.27, 47.08],
-                [8.27, 46.88],
-              ],
-            ],
-          },
-          'extratags': {'salt': 'no'},
-        }),
+        bodyFor: (uri) => natural(uri, lake(uri, salt: 'no')),
       );
       const fresh = WaterEvidence(
         type: WaterType.fresh,
@@ -949,15 +1006,150 @@ void main() {
       final full = await server.run(
         () => service.reverseGeocode(47.027631, 8.400640, languageCode: 'en'),
       );
-      expect(full.water, fresh);
+      expect(full.water!.type, WaterType.fresh);
+      expect(full.water!.isCertain, isFalse, reason: 'outline not asked for');
       expect(server.requestedUris, hasLength(2));
+      expect(server.requestedUris.where(withOutline), isEmpty);
+
+      final checked = await server.run(
+        () =>
+            service.confirmWater(full, 47.027631, 8.400640, languageCode: 'en'),
+      );
+      expect(checked.water, fresh);
+      expect(checked.locality, 'Weggis', reason: 'the address is kept');
+      expect(server.requestedUris, hasLength(3));
+      expect(withOutline(server.lastUri), isTrue);
 
       final waterOnly = await server.run(
         () => service.lookUpWater(47.027631, 8.400640, languageCode: 'en'),
       );
       expect(waterOnly.water, fresh);
       expect(waterOnly.bodyOfWater, 'Lake Lucerne');
-      expect(server.requestedUris, hasLength(3), reason: 'no address request');
+      expect(server.requestedUris, hasLength(5), reason: 'no address request');
+    });
+
+    test('a lake that says nothing of its water is asked about once '
+        '(#6387)', () async {
+      // The outlines of the largest lakes take the service longer than a
+      // request may, and here nothing would be read from one.
+      final server = FakeNominatim(
+        body: jsonEncode(address()),
+        bodyFor: (uri) => natural(uri, lake(uri)),
+      );
+      final result = await server.run(
+        () => service.lookUpWater(47.027631, 8.400640, languageCode: 'en'),
+      );
+      expect(result.bodyOfWater, 'Lake Lucerne');
+      expect(result.water, isNull);
+      expect(server.requestedUris, hasLength(1));
+      expect(server.requestedUris.where(withOutline), isEmpty);
+    });
+
+    test(
+      'a tagged lake in reach of a sea speaks for the water (#6387)',
+      () async {
+        // The table holds the point in one, and only reaches it in the other.
+        for (final sea in [
+          _seaArea('North Sea', 0.0, 40.0, 20.0),
+          _seaArea('North Sea', 8.42, 46.0, 2.0),
+        ]) {
+          SeaAreaService.setIndexForTesting(SeaAreaIndex([sea]));
+          final server = FakeNominatim(
+            body: jsonEncode(address()),
+            bodyFor: (uri) => natural(uri, lake(uri, salt: 'no')),
+          );
+          final found = await server.run(
+            () =>
+                service.reverseGeocode(47.027631, 8.400640, languageCode: 'en'),
+          );
+          expect(found.water!.type, WaterType.salt);
+          expect(
+            server.requestedUris,
+            hasLength(1),
+            reason: 'the address only',
+          );
+
+          final checked = await server.run(
+            () => service.confirmWater(
+              found,
+              47.027631,
+              8.400640,
+              languageCode: 'en',
+            ),
+          );
+          expect(checked.water!.type, WaterType.fresh);
+          expect(checked.water!.isCertain, isTrue);
+          expect(checked.bodyOfWater, 'North Sea', reason: 'the name is kept');
+          expect(server.requestedUris, hasLength(3));
+        }
+      },
+    );
+
+    test(
+      'an outline too slow to simplify is asked for in full (#6387)',
+      () async {
+        // Nominatim answers 503 for Lake Huron's simplified outline, every
+        // time, and sends the full one in two seconds.
+        final server = FakeNominatim(
+          bodyFor: (uri) => natural(uri, lake(uri, salt: 'no')),
+          statusFor: (uri) =>
+              uri.queryParameters.containsKey('polygon_threshold') ? 503 : null,
+        );
+        final result = await server.run(
+          () => service.lookUpWater(47.027631, 8.400640, languageCode: 'en'),
+        );
+        expect(result.water!.type, WaterType.fresh);
+        expect(result.water!.isCertain, isTrue);
+        expect(server.requestedUris, hasLength(3));
+      },
+    );
+
+    test(
+      'an outline that cannot be had keeps what was found (#6387)',
+      () async {
+        // Refused is not too slow: asking for more would not help.
+        final refused = FakeNominatim(
+          bodyFor: (uri) => natural(uri, lake(uri, salt: 'no')),
+          statusFor: (uri) => withOutline(uri) ? 429 : null,
+        );
+        final result = await refused.run(
+          () => service.lookUpWater(47.027631, 8.400640, languageCode: 'en'),
+        );
+        expect(result.bodyOfWaterUnknown, isTrue);
+        expect(result.networkFailed, isFalse, reason: 'the lake was named');
+        expect(result.water!.type, WaterType.fresh);
+        expect(result.water!.isCertain, isFalse);
+        expect(result.bodyOfWater, 'Lake Lucerne');
+        expect(refused.requestedUris, hasLength(2));
+      },
+    );
+
+    test('the water at the device position comes along (#6387)', () async {
+      final original = GeolocatorPlatform.instance;
+      addTearDown(() => GeolocatorPlatform.instance = original);
+      GeolocatorPlatform.instance = _FixedGeolocator();
+      final server = FakeNominatim(
+        body: jsonEncode(address()),
+        bodyFor: (uri) => natural(uri, lake(uri, salt: 'no')),
+      );
+
+      final result = await server.run(
+        () => service.getCurrentLocation(languageCode: 'en'),
+      );
+
+      expect(result!.latitude, 47.027631);
+      expect(result.place.bodyOfWater, 'Lake Lucerne');
+      expect(result.place.water!.type, WaterType.fresh);
+    });
+
+    test('a lookup with no water to check asks nothing (#6387)', () async {
+      final server = FakeNominatim(body: '{"error": "Unable to geocode"}');
+      const found = PlaceLookup(country: 'Switzerland');
+      final checked = await server.run(
+        () => service.confirmWater(found, 47, 8, languageCode: 'en'),
+      );
+      expect(checked, same(found));
+      expect(server.requestedUris, isEmpty);
     });
 
     test('a sea is confirmed by one request (#6387)', () async {

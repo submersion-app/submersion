@@ -56,6 +56,12 @@ void main() {
         ('Lake Maracaibo', 9.8, -71.5),
         ('Gatun Lake', 9.2, -79.9),
         ('the IJsselmeer', 52.8, 5.4),
+        ('the IJsselmeer off Makkum', 53.055, 5.38),
+        ('the Markermeer at Hoorn', 52.62, 5.04),
+        ('the IJmeer', 52.36, 5.02),
+        ('the Hollands Diep', 51.70, 4.55),
+        ('the Potomac at Washington', 38.85, -77.03),
+        ('the Delaware at Philadelphia', 39.9, -75.13),
         ('Lake Pontchartrain', 30.2, -90.1),
       ]) {
         expect(at(latitude, longitude).type, isNull, reason: name);
@@ -65,7 +71,12 @@ void main() {
     test('a sea is never certain before it is confirmed', () {
       expect(at(24, 36).isCertain, isFalse);
       expect(at(24, 36).canBeConfirmed, isTrue);
-      expect(at(56.8, 11.5).canBeConfirmed, isFalse);
+    });
+
+    test('a sea of no known kind can still be asked about', () {
+      // A tagged lake there says what the sea cannot.
+      expect(at(56.8, 11.5).canBeConfirmed, isTrue);
+      expect(at(52.8, 5.4).canBeConfirmed, isTrue);
     });
 
     test('no fresh-water site of the catalogue is taken for the sea', () {
@@ -175,6 +186,109 @@ void main() {
       final lake = confirm(water(_around, salt: 'no'));
       expect(lake.type, WaterType.fresh);
       expect(lake.isCertain, isTrue);
+    });
+
+    test('it does so where the sea is only near or of no known kind', () {
+      for (final found in const [
+        WaterEvidence(type: WaterType.salt, isSea: true, contained: false),
+        WaterEvidence(type: null, isSea: true, contained: true),
+      ]) {
+        final lake = confirmSea(found, water(_around, salt: 'no'), 47, 8);
+        expect(lake.type, WaterType.fresh, reason: '$found');
+        expect(lake.isCertain, isTrue, reason: '$found');
+      }
+    });
+
+    test('a sea that is only near is never certain', () {
+      const near = WaterEvidence(
+        type: WaterType.salt,
+        isSea: true,
+        contained: false,
+      );
+      final asked = confirmSea(near, {'error': 'Unable to geocode'}, 47, 8);
+      expect(asked.type, WaterType.salt);
+      expect(asked.isCertain, isFalse);
+      expect(asked.canBeConfirmed, isFalse, reason: 'it has been asked');
+    });
+
+    test('salt=yes does not turn a brackish sea into salt water', () {
+      // The tag knows yes and no only, so brackish water carries yes.
+      const brackish = WaterEvidence(
+        type: WaterType.brackish,
+        isSea: true,
+        contained: true,
+      );
+      final lagoon = confirmSea(brackish, water(_around, salt: 'yes'), 47, 8);
+      expect(lagoon.type, WaterType.brackish);
+      expect(lagoon.isCertain, isFalse, reason: 'a lagoon may differ');
+
+      final bay = confirmSea(
+        brackish,
+        {
+          'class': 'natural',
+          'type': 'bay',
+          'geojson': _around,
+          'extratags': {'salt': 'yes'},
+        },
+        47,
+        8,
+      );
+      expect(bay.type, WaterType.brackish);
+      expect(bay.isCertain, isTrue);
+
+      expect(
+        confirmSea(brackish, water(_around, salt: 'no'), 47, 8).type,
+        WaterType.fresh,
+      );
+    });
+
+    test('a position just outside a simplified outline is not ruled out', () {
+      // The outline may cut a shore off by its tolerance, and a dive is
+      // often recorded on the shore.
+      for (final (edge, certain) in [
+        (0.0005, false),
+        (0.0015, false),
+        (0.003, true),
+      ]) {
+        final beside = confirm(water(_square(8 + edge, 46)));
+        expect(beside.isCertain, certain, reason: '$edge degrees away');
+        expect(beside.type, certain ? WaterType.salt : null);
+      }
+    });
+
+    test('an island in a lake is not the sea', () {
+      final island = {
+        'type': 'Polygon',
+        'coordinates': [
+          ...(_square(7, 46)['coordinates']! as List),
+          ...(_square(7.5, 46.5, 1)['coordinates']! as List),
+        ],
+      };
+      expect(confirm(water(island)).type, isNull);
+      expect(confirm(water(island)).isCertain, isFalse);
+    });
+
+    test('the outline is asked for only where it decides', () {
+      const bay = {'class': 'natural', 'type': 'bay'};
+      expect(outlineDecides(water(null)), isTrue);
+      expect(outlineDecides({'class': 'waterway', 'type': 'river'}), isTrue);
+      expect(
+        outlineDecides({
+          ...bay,
+          'extratags': {'salt': 'no'},
+        }),
+        isTrue,
+      );
+      expect(outlineDecides(bay), isFalse);
+      expect(
+        outlineDecides({
+          ...bay,
+          'extratags': {'salt': 'yes'},
+        }),
+        isFalse,
+      );
+      expect(outlineDecides({'class': 'natural', 'type': 'peak'}), isFalse);
+      expect(outlineDecides({'error': 'Unable to geocode'}), isFalse);
     });
   });
 

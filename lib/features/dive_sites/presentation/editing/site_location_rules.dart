@@ -18,7 +18,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 /// written country keeps its code. Returns whether anything changed.
 ///
 /// What it found about the water at [at], by default where the site is now,
-/// is kept for the water type's suggestion.
+/// is kept for the water type's suggestion. Not with [overwrite]: that is the
+/// same lookup again, and [checkWaterAt] may have learned more meanwhile.
 bool applyPlaceLookup(
   EditSession<DiveSite> session,
   PlaceLookup lookup, {
@@ -26,7 +27,10 @@ bool applyPlaceLookup(
   GeoPoint? at,
 }) {
   final point = at ?? session.valueOf(siteLocationField);
-  if (point != null && !lookup.networkFailed && !lookup.bodyOfWaterUnknown) {
+  if (!overwrite &&
+      point != null &&
+      !lookup.networkFailed &&
+      !lookup.bodyOfWaterUnknown) {
     rememberWaterEvidence(session, point, lookup.water);
   }
   final merged = mergeLocationDetails(
@@ -55,6 +59,31 @@ bool applyPlaceLookup(
   put(siteCityField, merged.city);
   put(siteBodyOfWaterField, merged.bodyOfWater);
   return changed;
+}
+
+/// Has the water [lookup] found at [point] checked against OpenStreetMap, for
+/// the water type's suggestion (issue #6387): the sea table takes in some
+/// lakes, and reaches a few kilometres inland. It runs beside the sitting,
+/// which shows the place names meanwhile, and changes nothing in it.
+///
+/// Nothing is asked for a site that has a water type, or where no water was
+/// found. An answer for a place the site has left is dropped, and a check
+/// that fails leaves the suggestion as it was.
+Future<void> checkWaterAt(
+  EditSession<DiveSite> session,
+  GeoPoint point,
+  PlaceLookup lookup,
+  Future<PlaceLookup> Function(PlaceLookup lookup, GeoPoint point) check,
+) async {
+  if (session.isDisposed ||
+      lookup.water == null ||
+      session.valueOf(siteWaterTypeField) != null) {
+    return;
+  }
+  final checked = await check(lookup, point);
+  if (session.isDisposed || checked.bodyOfWaterUnknown) return;
+  if (session.valueOf(siteLocationField) != point) return;
+  rememberWaterEvidence(session, point, checked.water);
 }
 
 /// The place names [lookup] found that differ from [current], by the label
