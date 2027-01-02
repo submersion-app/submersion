@@ -89,7 +89,9 @@ class CountryFlag extends StatelessWidget {
 
 /// The part of the app a flag belongs to. Each has its own switch on its
 /// appearance page (issues #5001 and #5333): a flag follows the switch of
-/// the record it stands for, wherever it is drawn.
+/// the record it stands for, wherever it is drawn. The country borders card
+/// on Insights (issue #4850) is the exception: its flags are the data itself
+/// and stand for no record, so no switch hides them.
 enum FlagSection {
   sites,
   dives,

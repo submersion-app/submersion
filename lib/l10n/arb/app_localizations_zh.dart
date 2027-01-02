@@ -36113,6 +36113,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_geographic_countries_title => '已访问的国家';
 
   @override
+  String get insights_geographic_crossings_empty => '没有在已设置国家的潜点的潜水';
+
+  @override
+  String get insights_geographic_crossings_error => '加载国界数据失败';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      '每年的第一个国家，此后每次更换国家添加一面国旗';
+
+  @override
+  String get insights_geographic_crossings_title => '跨越的国界';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year：$countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => '暂无探索的区域';
 
   @override

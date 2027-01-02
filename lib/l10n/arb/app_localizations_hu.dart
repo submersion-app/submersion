@@ -38220,6 +38220,26 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_geographic_countries_title => 'Látogatott országok';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'Nincs merülés országgal megadott helyszínen';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Nem sikerült az országhatárok betöltése';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Minden év első országa, majd egy zászló minden országváltáshoz';
+
+  @override
+  String get insights_geographic_crossings_title => 'Átlépett országhatárok';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty =>
       'Nincsenek felfedezett régiók';
 

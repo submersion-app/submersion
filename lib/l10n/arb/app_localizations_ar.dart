@@ -39015,6 +39015,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_geographic_countries_title => 'الدول التي تمت زيارتها';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'لا توجد غطسات في موقع له دولة';
+
+  @override
+  String get insights_geographic_crossings_error => 'فشل تحميل حدود الدول';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'أول دولة في كل سنة، ثم علم عند كل انتقال إلى دولة أخرى';
+
+  @override
+  String get insights_geographic_crossings_title => 'حدود الدول التي تم عبورها';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'لم يتم استكشاف أي مناطق';
 
   @override

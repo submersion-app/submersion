@@ -37813,6 +37813,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_geographic_countries_title => 'Countries Visited';
 
   @override
+  String get insights_geographic_crossings_empty =>
+      'No dives at a site with a country';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Failed to load country borders';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'The first country of each year, then a flag for every change of country';
+
+  @override
+  String get insights_geographic_crossings_title => 'Country Borders Crossed';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
+
+  @override
   String get insights_geographic_regions_empty => 'No regions explored';
 
   @override
