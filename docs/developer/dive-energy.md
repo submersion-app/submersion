@@ -23,9 +23,10 @@ it is not the source of the default.
 The estimator uses the length of the exported workout, when that was measured,
 and the latest body-mass entry measured on or before the dive. An entry is
 stored with its day alone, so it covers every dive of that day. Of two entries
-at the same time, the one changed last counts. It never applies a later weight
-to a historical dive. If a measured length or a historical weight is
-unavailable, no estimate is written and an earlier one is deleted.
+of one day, the one changed last counts, whatever time of day an entry of an
+earlier version carries. It never applies a later weight to a historical dive.
+If a measured length or a historical weight is unavailable, no estimate is
+written and an earlier one is deleted.
 
 ```text
 active kcal = (MET - 1) * 3.5 * body mass (kg) / 200 * duration (minutes)
@@ -84,12 +85,15 @@ the dive, from another device, which is kept, from an earlier calorie
 correction, which is replaced at a higher version.
 
 Combining dives done one after another adds up their energy. Consolidating two
-recordings of one dive moves the candidates the kept dive lacks. Undo and the
-change log put every candidate back.
+recordings of one dive moves the candidates the kept dive lacks, but never an
+estimate, which is made again. Undo and the change log put every candidate back.
 
 Imported energy leaves a dive with its last Apple Watch recording: a split moves
-it to the new dive, and removing the recording deletes it. Left behind, it would
-keep marking the dive as one Health already has. Separating a combined dive
+it to the new dive, and removing the recording deletes it. Energy is not synced,
+so when another device takes the recording off, the energy stays on the device
+that imported it. It counts as Health's own only while the dive has the
+recording, known by its computer or, once that was deleted, by the name it kept.
+After that the dive is exported with its own estimate. Separating a combined dive
 deletes its energy, because the parts of the sum are not stored, and each dive
 is estimated again for its own length.
 

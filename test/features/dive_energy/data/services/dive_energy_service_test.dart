@@ -207,6 +207,39 @@ void main() {
     expect(await energy.candidatesForDive('dive-1'), isEmpty);
   });
 
+  test('an export leaves out energy of a recording that is gone', () async {
+    await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+      DivesCompanion(
+        diverId: const Value('diver-1'),
+        // A wall clock as UTC, as dives are stored, after the weight's day.
+        diveDateTime: Value(DateTime.utc(2026, 1, 2, 9).millisecondsSinceEpoch),
+      ),
+    );
+    await db
+        .into(db.diveDataSources)
+        .insert(
+          DiveDataSourcesCompanion.insert(
+            id: 'src-1',
+            diveId: 'dive-1',
+            importedAt: DateTime.utc(2026),
+            createdAt: DateTime.utc(2026),
+          ),
+        );
+    await energy.upsertImported(
+      diveId: 'dive-1',
+      activeKilocalories: 150,
+      sourceId: 'workout-1',
+      sourceName: 'Apple Watch',
+    );
+
+    final revision = (await readDiveExportFacts(db, 'dive-1'))!.energyRevision;
+    expect(revision, startsWith('weight:'));
+    expect(
+      await DiveEnergyExporter(energy).resolve(dive(), revision),
+      closeTo(330.75, 0.0001),
+    );
+  });
+
   test('clearing an estimate keeps the diver\'s own value', () async {
     final service = DiveEnergyService(energy: energy, weights: weights);
     await service.recalculate(dive());

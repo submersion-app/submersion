@@ -1531,6 +1531,29 @@ void main() {
       expect(await rows(), before);
     });
 
+    test('leaves an estimate behind, which is made again', () async {
+      await seedConsolidatableFixture();
+      final energy = DiveEnergyRepository();
+      await energy.upsertEstimate(
+        diveId: 's',
+        activeKilocalories: 200,
+        method: 'met',
+        algorithmVersion: 'met-v1',
+        inputs: const {},
+        parameters: const {},
+      );
+      final before = await db.select(db.diveEnergyRecords).get();
+
+      final outcome = await service.apply(
+        targetDiveId: 't',
+        secondaryDiveIds: ['s'],
+      );
+      expect(await energy.candidatesForDive('t'), isEmpty);
+
+      await service.undo(outcome.snapshot);
+      expect(await db.select(db.diveEnergyRecords).get(), before);
+    });
+
     test(
       'unions role sets per person and undo restores them (#1221)',
       () async {

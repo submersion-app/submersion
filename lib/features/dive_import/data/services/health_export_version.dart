@@ -60,6 +60,19 @@ const appleWatchVariables = [
   Variable<String>(domain.DiveComputer.appleWatchModel),
 ];
 
+/// Whether `dives d` has an Apple Watch recording whose computer was deleted,
+/// which leaves it only the watch's name. Follow it with the
+/// [appleWatchNameVariables].
+const appleWatchNamedSql =
+    'EXISTS (SELECT 1 FROM dive_data_sources s3 '
+    'WHERE s3.dive_id = d.id AND s3.computer_id IS NULL '
+    'AND s3.computer_model IN (?, ?))';
+
+final appleWatchNameVariables = [
+  for (final name in domain.DiveComputer.appleWatchNames)
+    Variable<String>(name),
+];
+
 /// The later of the dive's and its site's versions, from a row with the
 /// [healthExportVersionColumns].
 int readHealthExportVersion(QueryRow row) {

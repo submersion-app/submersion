@@ -1129,10 +1129,13 @@ class DiveConsolidationService {
       // Keep the original provenance and timestamps. For duplicate keys
       // (including manual overrides) the target wins. Export receipts belong
       // to their original workouts and must never follow the candidates.
+      // An estimate stays behind: one is made again when the dive is saved to
+      // Apple Health, and deleting it then must not stop an undo of this.
       for (final source in secondaryDiveIds) {
         await _db.customUpdate(
           '''UPDATE dive_energy_records SET dive_id = ?
-             WHERE dive_id = ? AND candidate_key NOT IN (
+             WHERE dive_id = ? AND provenance <> 'estimated'
+             AND candidate_key NOT IN (
                SELECT candidate_key FROM dive_energy_records WHERE dive_id = ?
              )''',
           variables: [

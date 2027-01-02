@@ -6,6 +6,7 @@ import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
@@ -982,6 +983,18 @@ void main() {
       expect(facts?.energyRevision, isNot('external'));
       expect(facts?.recordedByAppleWatch, isFalse);
     });
+
+    test(
+      'goes too when the Apple Watch was deleted from the computers first',
+      () async {
+        await DiveComputerRepository().deleteComputer('dc-w');
+
+        final newId = await service.split(diveId: 'dive-1', sourceId: 'src-w');
+
+        expect(await provenances(newId), ['imported']);
+        expect(await provenances('dive-1'), ['estimated']);
+      },
+    );
 
     test('stays when another source is the one that leaves', () async {
       final newId = await service.split(diveId: 'dive-1', sourceId: 'src-a');

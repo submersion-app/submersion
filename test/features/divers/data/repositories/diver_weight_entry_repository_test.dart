@@ -93,6 +93,39 @@ void main() {
     expect((await repository.latestEntry(diverId))!.weightKg, 83.5);
   });
 
+  test(
+    'a weight of a day wins over one stored earlier with its time',
+    () async {
+      // The released version stored the time of day, as a device still on it
+      // does.
+      await db
+          .into(db.diverWeightEntries)
+          .insert(
+            DiverWeightEntriesCompanion.insert(
+              id: 'zz-released',
+              diverId: diverId,
+              measuredAt: DateTime(2026, 6, 1, 8).millisecondsSinceEpoch,
+              weightKg: 80,
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+      await repository.createEntry(entry(DateTime(2026, 6, 1), 82.0));
+      await repository.createEntry(entry(DateTime(2026, 5, 31), 79.0));
+
+      final entries = await repository.getEntriesForDiver(diverId);
+      expect(entries.map((e) => e.weightKg), [82.0, 80.0, 79.0]);
+      expect((await repository.latestEntry(diverId))!.weightKg, 82.0);
+      expect(
+        (await repository.entryAtOrBefore(
+          diverId,
+          DateTime(2026, 6, 1, 14),
+        ))!.weightKg,
+        82.0,
+      );
+    },
+  );
+
   test('latestEntry returns null with no entries', () async {
     expect(await repository.latestEntry(diverId), isNull);
   });

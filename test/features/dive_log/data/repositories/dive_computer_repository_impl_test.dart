@@ -436,6 +436,32 @@ void main() {
       },
     );
 
+    test('leaves an Apple Watch recording its name', () async {
+      final watch = await insertComputer(
+        id: 'watch',
+        name: 'Apple Watch',
+        manufacturer: 'Apple',
+        model: 'Apple Watch',
+        serialNumber: null,
+      );
+      final merged = await insertDive();
+      await insertDataSource(diveId: merged, computerId: watch);
+      final named = await insertDive();
+      await insertDataSource(
+        diveId: named,
+        computerId: watch,
+        computerModel: 'Ultra',
+      );
+
+      await repository.deleteComputer(watch);
+
+      final models = {
+        for (final s in await db.select(db.diveDataSources).get())
+          s.diveId: s.computerModel,
+      };
+      expect(models, {merged: 'Apple Watch', named: 'Ultra'});
+    });
+
     test('handles deletion when no FK references exist', () async {
       final computerId = await insertComputer(id: 'standalone-computer');
 

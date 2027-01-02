@@ -6,6 +6,7 @@ import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/dive_source_removal_service.dart';
@@ -596,6 +597,17 @@ void main() {
       final imported = (await energy.candidatesForDive('dive-1')).last;
       expect(imported.activeKilocalories, 160);
     });
+
+    test(
+      'goes too when the Apple Watch was deleted from the computers first',
+      () async {
+        await DiveComputerRepository().deleteComputer('dc-b');
+
+        await service.remove(diveId: 'dive-1', sourceId: 'src-b');
+
+        expect(await provenances(), ['manual']);
+      },
+    );
 
     test('stays when another source is removed', () async {
       await service.remove(diveId: 'dive-1', sourceId: 'src-a');

@@ -376,6 +376,41 @@ void main() {
       expect(await fkViolations(), isEmpty);
     });
 
+    test('reverted from History is whole after its estimate went', () async {
+      await seedDownload(
+        't',
+        entry: DateTime.utc(2026, 7, 1, 9),
+        computerId: 'dc-a',
+      );
+      await seedDownload(
+        's',
+        entry: DateTime.utc(2026, 7, 1, 9, 1),
+        computerId: 'dc-b',
+      );
+      final energy = DiveEnergyRepository();
+      await energy.upsertEstimate(
+        diveId: 's',
+        activeKilocalories: 200,
+        method: 'met',
+        algorithmVersion: 'met-v1',
+        inputs: const {},
+        parameters: const {},
+      );
+
+      await DiveConsolidationService(
+        diveRepo,
+      ).apply(targetDiveId: 't', secondaryDiveIds: ['s']);
+      // As the next save to Apple Health does without a weight.
+      await energy.clearEstimate('t');
+
+      expect(
+        await undo(await operationLabelled(ChangeLogLabels.merge)),
+        isTrue,
+      );
+      expect(await diveIds(), {'t', 's'});
+      expect((await energy.resolvedForDive('s'))?.activeKilocalories, 200);
+    });
+
     test('undone keeps no copy of energy that is back in place', () async {
       await seedDownload(
         't',

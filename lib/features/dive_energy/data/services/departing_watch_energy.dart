@@ -9,8 +9,12 @@ import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
 /// that is split off or removed.
 ///
 /// A combine moves a watch dive's imported energy onto the dive it joins,
-/// where it marks the dive as one Apple Health already has. Left behind once
-/// the recording goes, it would keep the dive out of Health for good.
+/// where it marks the dive as one Apple Health already has. It goes along, so
+/// that it still does for the dive the recording is on.
+///
+/// Only the device the workout was imported on has the energy. When another
+/// device takes the recording off, the energy stays, and `readDiveExportFacts`
+/// stops counting it.
 class DepartingWatchEnergy {
   const DepartingWatchEnergy(
     this._db, {
@@ -60,7 +64,10 @@ class DepartingWatchEnergy {
             ))
             .map((c) => c.id)
             .get();
-    bool isWatch(DiveDataSourcesData s) => watches.contains(s.computerId);
+    // With its computer deleted, a recording is known by the name it kept.
+    bool isWatch(DiveDataSourcesData s) => s.computerId == null
+        ? domain.DiveComputer.appleWatchNames.contains(s.computerModel)
+        : watches.contains(s.computerId);
     return isWatch(_leaving) &&
         !_sources.any((s) => s.id != _leaving.id && isWatch(s));
   }
