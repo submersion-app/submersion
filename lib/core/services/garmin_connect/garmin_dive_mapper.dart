@@ -142,6 +142,7 @@ class GarminDiveMapper {
       profile: profile,
       tanks: tanks,
       gasSwitches: gasSwitches,
+      events: _mapAlerts(imported.alerts),
       // A Garmin activity ID is stable and unique per dive, so it makes an
       // exact-match fingerprint for detectDuplicate -- re-running the import
       // skips already-imported dives instantly instead of relying solely on
@@ -216,6 +217,17 @@ class GarminDiveMapper {
         ),
     ];
   }
+
+  /// The watch's own alerts as download events, named by the event type they
+  /// are stored as (issue #5447).
+  static List<DownloadedEvent> _mapAlerts(List<ImportedDiveAlert> alerts) => [
+    for (final alert in alerts)
+      DownloadedEvent(
+        timeSeconds: alert.timeSeconds,
+        type: alert.alert.eventType.name,
+        value: alert.alert.nativeCode,
+      ),
+  ];
 
   /// Maps profile samples 1:1. A sample with more than one simultaneous
   /// tank-pressure reading (multiple air-integration transmitters) carries

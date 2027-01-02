@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/domain/entities/fit_dive_alert.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
 import 'package:submersion/features/dive_log/domain/entities/suunto_native_event.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/profile_event_label.dart';
@@ -31,6 +32,22 @@ void main() {
       ProfileEventType.bookmark.localizedName(fr),
       isNot(equals(ProfileEventType.bookmark.localizedName(en))),
     );
+  });
+
+  test('a Garmin alert that shares a type is named for what it is (#5447)', () {
+    String label(FitDiveAlert alert) => ProfileEvent(
+      id: 'e',
+      diveId: 'd',
+      timestamp: 60,
+      eventType: alert.eventType,
+      value: alert.nativeCode.toDouble(),
+      createdAt: DateTime.utc(2026),
+    ).markerLabel(en);
+
+    expect(label(FitDiveAlert.otuWarning), 'OTU Warning');
+    expect(label(FitDiveAlert.otuCritical), 'OTU Alarm');
+    expect(label(FitDiveAlert.safetyStopBroken), 'Safety Stop Broken');
+    expect(label(FitDiveAlert.cnsWarning), 'CNS Warning');
   });
 
   group('markerLabel (#1523)', () {

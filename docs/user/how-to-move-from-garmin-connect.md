@@ -9,9 +9,10 @@ You can come back and run the same import whenever you have new dives; Submersio
 | Comes across | Does not come across |
 |---|---|
 | Dives, including freedives, with their full profiles | The activity name you gave in Connect |
-| Heart rate, temperature, NDL, ceiling and CNS through the dive | Event and alarm markers |
-| Cylinders, gases, pressures and gas switches | Dive sites: dives carry GPS, and Submersion can match them to sites |
-| Entry and exit GPS positions | Gear, buddies, certifications and photos |
+| Heart rate, temperature, NDL, ceiling and CNS through the dive | Dive sites: dives carry GPS, and Submersion can match them to sites |
+| The watch's own alerts: safety stops, no-deco time, ceiling, ascent rate, CNS, OTU and ppO2 | Gear, buddies, certifications and photos |
+| Cylinders, gases, pressures and gas switches | Battery, tank pressure, and your own depth and time alerts |
+| Entry and exit GPS positions | |
 | Deco model, gradient factors and tissue loading | |
 | Notes and weight you added in Connect | |
 | Your watch, as a dive computer | |

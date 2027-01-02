@@ -15314,6 +15314,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => '减压潜水';
 
   @override
+  String get enum_profileEvent_fit_otuCritical => 'OTU 警报';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'OTU 警告';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken => '安全停留中断';
+
+  @override
   String get enum_profileEvent_gasSwitch => '气体切换';
 
   @override

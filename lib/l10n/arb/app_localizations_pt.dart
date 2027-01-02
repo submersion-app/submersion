@@ -16108,6 +16108,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mergulho com Descompressão';
 
   @override
+  String get enum_profileEvent_fit_otuCritical => 'Alarme de OTU';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'Aviso de OTU';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken =>
+      'Parada de Segurança Interrompida';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'Troca de Gás';
 
   @override

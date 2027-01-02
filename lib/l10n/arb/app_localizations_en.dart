@@ -15881,6 +15881,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => 'Decompression Dive';
 
   @override
+  String get enum_profileEvent_fit_otuCritical => 'OTU Alarm';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'OTU Warning';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken => 'Safety Stop Broken';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'Gas Switch';
 
   @override

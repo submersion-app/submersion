@@ -184,6 +184,35 @@ List<ProfileEvent> profileEventsFromParsed({
         );
         break;
 
+      // A computer's own alerts that carry no measured value: a FIT file's
+      // (issue #5447), and a backup's of a dive imported from a cloud
+      // account. `value` may hold the computer's own code for the alert.
+      case 'safetyStopEnd':
+      case 'decoStopEnd':
+      case 'ascentRateCritical':
+      case 'missedStop':
+      case 'lowGas':
+      case 'cnsWarning':
+      case 'cnsCritical':
+      case 'lowNoDecoTime':
+      case 'decompressionDive':
+        final type = ProfileEventType.values.byName(eventTypeStr);
+        final depth = m['depth'];
+        add(
+          ProfileEvent(
+            id: id,
+            diveId: diveId,
+            timestamp: timestamp,
+            eventType: type,
+            severity: EventSeverity.values.byName(type.defaultSeverity),
+            depth: depth is num ? depth.toDouble() : null,
+            value: value,
+            description: description,
+            createdAt: now,
+          ),
+        );
+        break;
+
       default:
         onSkipped?.call(
           'Skipping unknown profile event type from parser: $eventTypeStr',

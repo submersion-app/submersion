@@ -16071,6 +16071,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => 'Dekompressziós merülés';
 
   @override
+  String get enum_profileEvent_fit_otuCritical => 'OTU riasztás';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'OTU figyelmeztetés';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken =>
+      'Biztonsági megállás megszakítva';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'Gázcserélés';
 
   @override

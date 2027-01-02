@@ -60,9 +60,9 @@ const safetyStopExitDeep = 8.0;
 /// [ProfileEvent.countsFor]), since an analysis keeps every computer's events
 /// for the chart to filter. [events] is sorted by timestamp.
 ///
-/// Only a calculated stop has an end. Every import writes a computer's stop as
-/// a lone start, so a start with no end of its own runs to the end of its hold
-/// on [profile].
+/// A calculated stop has an end, and so has one a Garmin watch saw completed
+/// (issue #5447). Every other import writes a computer's stop as a lone start,
+/// so a start with no end of its own runs to the end of its hold on [profile].
 List<StopWindow> safetyStopWindows(
   List<ProfileEvent> events, {
   required List<DiveProfilePoint> profile,

@@ -8,6 +8,7 @@ import 'package:logger/logger.dart' show Level, Logger;
 import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_import/data/services/fit/fit_constants.dart';
 import 'package:submersion/features/dive_import/data/services/fit/fit_device_mapper.dart';
+import 'package:submersion/features/dive_import/data/services/fit/fit_dive_alert_extractor.dart';
 import 'package:submersion/features/dive_import/data/services/fit/fit_gas_extractor.dart';
 import 'package:submersion/features/dive_import/data/services/fit/fit_gas_switch_extractor.dart';
 import 'package:submersion/features/dive_import/data/services/fit/fit_profile_extractor.dart';
@@ -221,6 +222,10 @@ class FitParserService {
       computerSerial: serial != 0 ? '$serial' : null,
       tanks: tanks,
       gasSwitches: gasSwitches,
+      alerts: _buildAlerts(
+        FitDiveAlertExtractor.extract(messages),
+        sessionStartMs,
+      ),
       profile: profile,
       sourceFileName: fileName,
       sourceFileFormat: 'fit',
@@ -377,6 +382,22 @@ class FitParserService {
     }
     return switches;
   }
+
+  /// Places the watch's alerts on the dive's own timeline. One logged before
+  /// the session started counts from the start, as a gas switch does.
+  List<ImportedDiveAlert> _buildAlerts(
+    List<FitDiveAlertEvent> events,
+    int startMs,
+  ) => [
+    for (final event in events)
+      ImportedDiveAlert(
+        timeSeconds: math.max(
+          0,
+          ((event.timestampMs - startMs) / 1000).round(),
+        ),
+        alert: event.alert,
+      ),
+  ];
 
   /// Builds the tank list, pairing air-integration pressure (when present) with
   /// gas mixes by order, and ensuring every enabled gas is represented even

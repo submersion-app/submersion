@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:submersion/core/profile/event_depth_at_time.dart';
 import 'package:submersion/features/dive_import/data/services/fit_parser_service.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
@@ -146,6 +147,23 @@ class FitImportParser implements ImportParser {
         if (s.depth != null) gs['depth'] = s.depth;
         return gs;
       }).toList();
+    }
+
+    if (dive.alerts.isNotEmpty) {
+      diveData['events'] = [
+        for (final alert in dive.alerts)
+          <String, dynamic>{
+            'timestamp': alert.timeSeconds,
+            'eventType': alert.alert.eventType.name,
+            'value': alert.alert.nativeCode.toDouble(),
+            'depth': ?eventDepthAtTime(
+              dive.profile,
+              alert.timeSeconds,
+              time: (s) => s.timeSeconds,
+              depth: (s) => s.depth,
+            ),
+          },
+      ];
     }
 
     if (dive.profile.isNotEmpty) {

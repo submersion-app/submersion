@@ -15775,6 +15775,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => 'צלילת דקומפרסיה';
 
   @override
+  String get enum_profileEvent_fit_otuCritical => 'אזעקת OTU';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'אזהרת OTU';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken => 'עצירת ביטחון הופרה';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'החלפת גז';
 
   @override

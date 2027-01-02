@@ -16406,6 +16406,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => 'غوصة تخفيف ضغط';
 
   @override
+  String get enum_profileEvent_fit_otuCritical => 'إنذار OTU';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'تحذير OTU';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken => 'كسر توقف الأمان';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'تبديل الغاز';
 
   @override

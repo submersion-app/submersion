@@ -37,6 +37,33 @@ void main() {
     },
   );
 
+  test('a computer alert with no measured value is kept (#5447)', () {
+    const severities = {
+      ProfileEventType.safetyStopEnd: EventSeverity.info,
+      ProfileEventType.decoStopEnd: EventSeverity.info,
+      ProfileEventType.ascentRateCritical: EventSeverity.alert,
+      ProfileEventType.missedStop: EventSeverity.alert,
+      ProfileEventType.lowGas: EventSeverity.warning,
+      ProfileEventType.cnsWarning: EventSeverity.warning,
+      ProfileEventType.cnsCritical: EventSeverity.alert,
+      ProfileEventType.lowNoDecoTime: EventSeverity.warning,
+      ProfileEventType.decompressionDive: EventSeverity.info,
+    };
+    for (final MapEntry(key: type, value: severity) in severities.entries) {
+      final e = map({
+        'eventType': type.name,
+        'timestamp': 90,
+        'value': 14351.0,
+        'depth': 5,
+      }).single;
+      expect(e.eventType, type);
+      expect(e.severity, severity);
+      expect(e.source, EventSource.imported);
+      expect(e.value, 14351.0);
+      expect(e.depth, 5.0);
+    }
+  });
+
   test('an annotation without an id gets a fresh one', () {
     final e = map({'eventType': 'annotation', 'timestamp': 600}).single;
     expect(e.id, hasLength(36));

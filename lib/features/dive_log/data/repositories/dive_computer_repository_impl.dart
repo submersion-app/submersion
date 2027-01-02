@@ -3360,7 +3360,14 @@ class DiveComputerRepository {
         // mean the gas supply is running short at the current rate.
         return 'lowGas';
       // The Suunto Cloud parser (suunto_cloud_event_map) names these
-      // ProfileEventType values directly -- no libdivecomputer equivalent.
+      // ProfileEventType values directly -- no libdivecomputer equivalent --
+      // and the Garmin import (FitDiveAlert) names all of its own.
+      case 'safetyStopStart':
+      case 'safetyStopEnd':
+      case 'decoStopEnd':
+      case 'decoViolation':
+      case 'ascentRateCritical':
+      case 'ppO2High':
       case 'cnsWarning':
       case 'cnsCritical':
       case 'missedStop':
@@ -3378,6 +3385,7 @@ class DiveComputerRepository {
   /// Uses the default severity from [ProfileEventType] where possible.
   String _eventSeverity(String eventType) {
     switch (eventType) {
+      case 'ascentRateCritical':
       case 'decoViolation':
       case 'ppO2High':
       case 'ppO2Low':

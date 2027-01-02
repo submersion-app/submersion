@@ -25294,6 +25294,24 @@ abstract class AppLocalizations {
   /// **'Decompression Dive'**
   String get enum_profileEvent_decompressionDive;
 
+  /// No description provided for @enum_profileEvent_fit_otuCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'OTU Alarm'**
+  String get enum_profileEvent_fit_otuCritical;
+
+  /// No description provided for @enum_profileEvent_fit_otuWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'OTU Warning'**
+  String get enum_profileEvent_fit_otuWarning;
+
+  /// No description provided for @enum_profileEvent_fit_safetyStopBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety Stop Broken'**
+  String get enum_profileEvent_fit_safetyStopBroken;
+
   /// No description provided for @enum_profileEvent_gasSwitch.
   ///
   /// In en, this message translates to:

@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/domain/entities/fit_dive_alert.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
 import 'package:submersion/features/dive_log/domain/entities/suunto_native_event.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -89,12 +90,25 @@ extension SuuntoNativeEventDisplay on SuuntoNativeEvent {
   };
 }
 
+/// Localized label for a Garmin watch's own alert (issue #5447), or null where
+/// the event type's label already says the same.
+extension FitDiveAlertDisplay on FitDiveAlert {
+  String? localizedName(AppLocalizations l10n) => switch (this) {
+    FitDiveAlert.safetyStopBroken =>
+      l10n.enum_profileEvent_fit_safetyStopBroken,
+    FitDiveAlert.otuWarning => l10n.enum_profileEvent_fit_otuWarning,
+    FitDiveAlert.otuCritical => l10n.enum_profileEvent_fit_otuCritical,
+    _ => null,
+  };
+}
+
 /// The text a profile-chart marker shows for one event.
 extension ProfileEventMarkerLabel on ProfileEvent {
   /// The watch's own wording when the event carries a Suunto native code
-  /// (a tank-pressure alarm rather than "Low Gas Warning"), otherwise the
-  /// event type's label.
+  /// (a tank-pressure alarm rather than "Low Gas Warning") or a Garmin one (an
+  /// OTU alert rather than "CNS Warning"), otherwise the event type's label.
   String markerLabel(AppLocalizations l10n) =>
       SuuntoNativeEvent.of(this)?.localizedName(l10n) ??
+      FitDiveAlert.of(this)?.localizedName(l10n) ??
       eventType.localizedName(l10n);
 }
