@@ -196,7 +196,7 @@ void main() {
     await tester.tap(find.byTooltip('Edit Cylinders'));
     await settle(tester);
 
-    await tester.tap(find.text('OC'));
+    await tester.tap(find.text('Open Circuit'));
     await settle(tester);
     await tapSave(tester);
 

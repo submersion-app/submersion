@@ -230,7 +230,7 @@ void main() {
   ) async {
     final c = await pumpEditor(tester, oc);
 
-    await tester.tap(find.text('CCR'));
+    await tester.tap(find.text('Closed Circuit Rebreather'));
     await tester.pumpAndSettle();
 
     expect(find.byType(CcrSettingsPanel), findsOneWidget);
