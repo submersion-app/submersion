@@ -73,11 +73,14 @@ starts.
    - `subagent_type: general-purpose`, `model: opus` (always, whatever the
      session's model, so every review is run the same way; the alias without
      a version always means the newest opus), in the background
-   - `description: "PR review <target> <HHMM>"`, with the current time, so two
-     reviews of the same target never read each other's logs
+   - `<RUN>`: an ID for this run, made with
+     `<PY> -c "import time, uuid; print(time.strftime('%H%M%S') + '-' + uuid.uuid4().hex[:6])"`.
+     It is part of every name this review uses, so two reviews of the same
+     target, even started at the same moment, never share a log or a file.
+   - `description: "PR review <target> <RUN>"`
    - prompt: "Read `<SKILL>/workflow.md` and follow it exactly. Target:
      <PR number or branch>. Arguments: <--depth/--model or none>. Your
-     description: PR review <target> <HHMM>. SKILL=<...> SCRIPTS=<...> PY=<...>
+     description: PR review <target> <RUN>. RUN=<...> SKILL=<...> SCRIPTS=<...> PY=<...>
      MAIN=<...> REPO=<...> REMOTE=<...> WORK=<...> LANG=<...>"
 3. Tell the user briefly: which branch in which folder (or which PR) is
    reviewed, that uncommitted changes are not part of it, the expected duration (depth `low`: about 1 to
@@ -94,10 +97,10 @@ ends as incomplete.
 - Wait for the notification; do not poll with `sleep`.
 - When the user asks for the status, or the expected duration is exceeded
   more than twice: run `<PY> -I <SCRIPTS>/agent_status.py --hours 1` and
-  explain the rows for "PR review <target> <HHMM>" and its sub-agents: working,
+  explain the rows for "PR review <target> <RUN>" and its sub-agents: working,
   waiting on sub-agent (not stuck), done, or silent since, with the last step.
   Silent for more than 10 minutes: offer to stop it. After stopping, delete
-  its temporary diff file (`submersion-review-<slug>-<head7>.diff` in the
+  its temporary diff file (`submersion-review-<slug>-<head7>-<RUN>.diff` in the
   system temp folder) and new refs under `refs/remotes/review/` that name the
   target; the review creates no worktree or branch of its own.
 
@@ -117,9 +120,8 @@ ends as incomplete.
 - **Target is a PR (number or link):** the request is to post the review on
   the PR. Go on with step 6 without asking, unless `--local-only` is set or
   nothing can be posted (then post nothing and say so at the end). With a
-  `status` other than `ok` nothing is posted automatically: a partial review
-  would look like a complete one on GitHub. Show the problems and ask
-  whether to post anyway.
+  `status` other than `ok` nothing is posted automatically. Show the problems
+  and ask whether to post anyway; the header then says "incomplete review".
 - **Target is a branch or the current worktree:** never post; go to step 7.
 
 ## 6. Post
@@ -132,8 +134,10 @@ ends as incomplete.
    It reads the PR's diff and puts findings outside it into the review text,
    because GitHub refuses a review with a single comment outside the diff.
    It never includes pre-existing findings or points already raised.
-   Exit code 2 ("Nothing to post"): send nothing, not even an older payload
-   file of the same name. Exit code 3 (the diff could not be read, after one
+   Exit code 4 ("Nothing to post"): send nothing, not even an older payload
+   file of the same name. Exit code 2 means the call itself was wrong, not
+   that the review is clean: correct the call. A line "Note: not a file of
+   this PR" names a finding in an unchanged file, or a misspelt path. Exit code 3 (the diff could not be read, after one
    retry): send nothing either and go on as without GitHub access (5.).
 3. It reports a PROBLEM (personal data, tool attribution, no full head SHA):
    do not send, and do not offer the text for pasting either. Show the

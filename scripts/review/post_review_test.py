@@ -46,6 +46,7 @@ def result(findings, **extra):
         "files_changed": 3,
         "xhigh_files": [],
         "xhigh_run": False,
+        "status": "ok",
         "findings": findings,
     }
     base.update(extra)
@@ -59,6 +60,12 @@ class CommentBodyTest(unittest.TestCase):
             "**Medium**: The list can be empty here.\n\n"
             "Example: A diver with no dives opens the screen.",
         )
+
+    def test_without_an_example(self):
+        for empty in (None, ""):
+            self.assertEqual(
+                post.comment_body(finding(example=empty)), "**Medium**: The list can be empty here."
+            )
 
     def test_raised(self):
         body = post.comment_body(finding(severity="nit", raised="changes a count"))
@@ -84,6 +91,19 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(built["inline"], [])
         self.assertEqual(len(built["outside"]), 2)
         self.assertIn("Findings outside the changed lines", built["body"])
+        self.assertIn("here.\n  \n  Example:", built["body"])
+
+    def test_a_finding_without_a_line(self):
+        built = post.build(result([finding(line=None)]))
+        self.assertIn("- `lib/a.dart`: ", built["body"])
+        self.assertIn("`lib/a.dart`\n", post.as_text(built))
+
+    def test_header_marks_an_incomplete_review(self):
+        for status in ("partial", "failed", None):
+            with self.subTest(status=status):
+                built = post.build(result([finding()], status=status))
+                self.assertTrue(built["header"].endswith(" · incomplete review"))
+        self.assertNotIn("incomplete", post.build(result([finding()]))["header"])
 
     def test_only_selects_by_number(self):
         built = post.build(
@@ -196,6 +216,26 @@ class HelpersTest(unittest.TestCase):
 
 
 class ProblemsTest(unittest.TestCase):
+    def test_tool_names_joined_to_other_words(self):
+        tool, vendor = "Cla" + "ude", "Anth" + "ropic"  # the repository never names them
+        for text in (tool, tool + "Code", tool + "_Code", "My" + tool, tool + "'s", "x_" + vendor + "_y", vendor + "AI"):
+            with self.subTest(text=text):
+                self.assertTrue(post.problems(["found by " + text]))
+        self.assertEqual(post.problems(["a philanthropic dive club"]), [])
+
+    def test_home_folders_without_a_drive_and_network_paths(self):
+        for text in (
+            "see \\\\wsl$\\Ubuntu\\home\\someone\\repo",
+            "see \\\\nas\\share\\repo",
+            "see \\Users\\someone\\repo",
+            "see \\\\home\\\\someone",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(post.problems([text]))
+        for text in ("lib\\features\\home\\home_page.dart", "the pattern `\\\\d+\\\\s`"):
+            with self.subTest(text=text):
+                self.assertEqual(post.problems([text]), [])
+
     def test_flags_tool_names_paths_mails_and_mentions(self):
         for text in (
             "co-authored-by: x",
@@ -237,6 +277,20 @@ class ProblemsTest(unittest.TestCase):
             post.defuse_mentions("add @override, ask @someone; keep `@x` and a.b@example.org"),
             "add `@override`, ask `@someone`; keep `@x` and a.b@example.org",
         )
+
+    def test_a_login_that_starts_with_a_digit_is_defused(self):
+        self.assertEqual(post.defuse_mentions("ask @3rdparty about @2x and @1.5x"), "ask `@3rdparty` about @2x and @1.5x")
+
+    def test_a_stray_backtick_protects_no_later_paragraph(self):
+        self.assertEqual(
+            post.defuse_mentions("a stray ` here\n\nask @someone, then `code`"),
+            "a stray ` here\n\nask `@someone`, then `code`",
+        )
+        self.assertEqual(post.defuse_mentions("one ` and ``two`` @someone"), "one ` and ``two`` `@someone`")
+
+    def test_a_fenced_block_stays_as_it_is(self):
+        text = "see\n\n```dart\n@override\n\n@JsonKey()\n```\n\n"
+        self.assertEqual(post.defuse_mentions(text + "@someone"), text + "`@someone`")
 
     def test_mentions_before_a_dot_and_inside_code_spans(self):
         self.assertEqual(
@@ -361,6 +415,30 @@ class MainTest(unittest.TestCase):
         self.assertEqual([c["line"] for c in payload["comments"]], [10])
         self.assertIn("`lib/a.dart:90`", payload["body"])
 
+    def test_other_spellings_of_a_path_keep_their_inline_comment(self):
+        files = [{"filename": "lib/a.dart", "patch": "@@ -9,0 +10 @@\n+x"}]
+        for spelling in ("lib\\a.dart", "./lib/a.dart", ".\\lib\\a.dart"):
+            with self.subTest(path=spelling):
+                with mock.patch.object(post, "files_from_pr", return_value=(files, False)):
+                    with tempfile.TemporaryDirectory() as folder:
+                        path = self._write(folder, result([finding(path=spelling), finding(path="lib/c.dart")]))
+                        out = io.StringIO()
+                        with contextlib.redirect_stdout(out):
+                            self.assertEqual(post.main([path, "--repo", "o/n"]), 0)
+                        with open(os.path.join(folder, "12-abc1234.payload.json"), encoding="utf-8") as fh:
+                            comments = json.load(fh)["comments"]
+                self.assertEqual([c["path"] for c in comments], ["lib/a.dart"])
+                self.assertIn("not a file of this PR: lib/c.dart", out.getvalue())
+                self.assertNotIn("not a file of this PR: lib/a.dart", out.getvalue())
+
+    def test_a_result_without_a_pr_number(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self._write(folder, result([finding()], pr=None))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(post.main([path, "--repo", "o/n"]), 1)
+            self.assertIn("incomplete: pr", out.getvalue())
+
     def test_a_short_github_error_is_retried(self):
         files = [{"filename": "lib/a.dart", "patch": "@@ -9,0 +10 @@\n+x"}]
         error = subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502")
@@ -391,7 +469,19 @@ class MainTest(unittest.TestCase):
             self.assertIn("findings is not a list", out.getvalue())
 
     def test_absolute_paths_are_refused(self):
-        for bad in ("/srv/checkout-1/lib/a.dart", "C:/checkout/lib/a.dart", "../other/lib/a.dart"):
+        for bad in (
+            "/srv/checkout-1/lib/a.dart",
+            "C:/checkout/lib/a.dart",
+            "../other/lib/a.dart",
+            "lib\\..\\secret.dart",
+            "\\srv\\a.dart",
+            "lib//a.dart",
+            "",
+            " ",
+            ".",
+            None,
+            7,
+        ):
             with self.subTest(path=bad):
                 with tempfile.TemporaryDirectory() as folder:
                     path = self._write(folder, result([finding(path=bad)]))
@@ -449,13 +539,13 @@ class MainTest(unittest.TestCase):
             self.assertNotIn("model:", text)
             self.assertFalse(os.path.exists(os.path.join(folder, "12-abc1234.payload.json")))
 
-    def test_nothing_to_post_exits_with_2(self):
+    def test_nothing_to_post_has_its_own_exit_code(self):
         with tempfile.TemporaryDirectory() as folder:
             path = self._write(folder, result([finding("Pre-existing")]))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = post.main([path])
-            self.assertEqual(code, 2)
+            self.assertEqual(code, 4)  # 2 is argparse's usage error
 
 
 if __name__ == "__main__":

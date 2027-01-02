@@ -56,6 +56,16 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(depth.classify("integration_test/app_test.dart"), "test")
         self.assertEqual(depth.classify("packages/p/test/a_test.dart"), "test")
         self.assertEqual(depth.classify("scripts/review/post_review_test.py"), "test")
+        for path in (
+            "macos/RunnerTests/QuitWatchdogTests.swift",
+            "ios/RunnerTests/Info.plist",
+            "packages/p/android/src/androidTest/kotlin/ParseTest.kt",
+            "packages/p/android/src/main/kotlin/ParseTest.kt",
+            "packages/p/darwin/Tests/PacketReadBufferTests/main.swift",
+            "scripts/release/fastlane_beta_changelog_test.rb",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(depth.classify(path), "test")
         self.assertEqual(depth.classify("docs/README.md"), "docs")
         self.assertEqual(depth.classify("README.md"), "docs")
 
@@ -82,6 +92,14 @@ class ClassifyTest(unittest.TestCase):
             ".github/workflows/ci.yaml",
             "android/app/build.gradle",
             "hooks/pre-push",
+            ".gitmodules",
+            "web/manifest.json",
+            "web_hosting/Caddyfile",
+            "web_hosting/_headers",
+            "web_hosting/nginx.conf",
+            "assets/materials/lake_terrain.fmat",
+            "lib/features/gas_calculators/domain/tank_spec.dart",
+            "packages/p/android/src/main/kotlin/Latest.kt",
             SUBMODULE,
         ):
             with self.subTest(path=path):
@@ -275,13 +293,14 @@ class FilesFromGitTest(unittest.TestCase):
         def fake_run(args):
             seen.append(args)
             if "--numstat" in args:
-                return "3\t1\tlib/a.dart\0-\t-\tassets/b.png\0bad\0"
+                return "3\t1\tlib/a.dart\0-\t-\tassets/b.png\0bad\x001\t0\t\0lib/old.dart\0lib/new.dart\x000\t0\t\0"
             return "+patch of %s" % args[-1]
 
         files = depth.files_from_git("main...HEAD", run=fake_run)
-        self.assertEqual([f["filename"] for f in files], ["lib/a.dart", "assets/b.png"])
+        self.assertEqual([f["filename"] for f in files], ["lib/a.dart", "assets/b.png", "lib/new.dart"])
         self.assertEqual(files[0]["patch"], "+patch of :(top)lib/a.dart")
-        self.assertIn("--no-renames", seen[0])
+        self.assertEqual(seen[3][-2:], [":(top)lib/old.dart", ":(top)lib/new.dart"])
+        self.assertIn("--find-renames", seen[0])
         self.assertIn("-z", seen[0])
 
     def test_a_real_repository(self):
@@ -292,6 +311,7 @@ class FilesFromGitTest(unittest.TestCase):
             git("init", "-q")
             git("config", "user.email", "test@example.org")
             git("config", "user.name", "test")
+            git("config", "commit.gpgsign", "false")
             os.makedirs(os.path.join(repo, "android"))
             with open(os.path.join(repo, "android", "Main.kt"), "w", encoding="utf-8") as fh:
                 fh.write("fun a() = 1\n" * 20)
@@ -308,9 +328,11 @@ class FilesFromGitTest(unittest.TestCase):
                 files = depth.files_from_git("HEAD~1...HEAD")
             finally:
                 os.chdir(cwd)
-        names = sorted(f["filename"] for f in files)
-        self.assertEqual(names, ["android/Main.kt", "android/Start.kt"])
-        self.assertEqual(depth.summarize(files)["risk_fixed"]["native"], ["android/Main.kt", "android/Start.kt"])
+        self.assertEqual([f["filename"] for f in files], ["android/Start.kt"])
+        summary = depth.summarize(files)
+        self.assertEqual(summary["risk_fixed"]["native"], ["android/Start.kt"])
+        self.assertEqual(summary["code_lines"], 1)  # as GitHub counts the rename
+        self.assertEqual(depth.changed_lines(files[0]["patch"]), ["fun b() = 2"])
 
 
 class MainTest(unittest.TestCase):

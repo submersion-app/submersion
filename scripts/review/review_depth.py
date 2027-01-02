@@ -48,15 +48,20 @@ GENERATED = re.compile(
     r"generated_plugin|GeneratedPluginRegistrant|\.lock$|drift_schemas/|"
     r"^lib/l10n/arb/app_localizations.*\.dart$)"
 )
-TEST = re.compile(r"((^|/)(test|integration_test|test_driver)/|_test\.(dart|py|sh)$)")
+# Native tests too: RunnerTests/, androidTest/ and a plugin's Tests/ folder.
+TEST = re.compile(
+    r"((^|/)(test|integration_test|test_driver|androidTest|\w*Tests)/|"
+    r"_test\.(dart|py|sh|rb|cc|cpp)$|[a-z0-9]Tests?\.(swift|kt|java)$)"
+)
 CODE = re.compile(
     r"(\.(dart|kt|kts|java|aidl|swift|m|mm|c|cc|cpp|h|hpp|py|sh|rb|js|ya?ml|"
     r"gradle|cmake|pro|xml|plist|entitlements|xcconfig|pbxproj|podspec|iss|"
-    r"frag|vert|glsl|patch|storyboard|xib|xcprivacy|xcscheme|properties|rc|"
+    r"frag|vert|glsl|fmat|patch|storyboard|xib|xcprivacy|xcscheme|properties|rc|"
     r"manifest)$|"
     r"(^|/)(CMakeLists\.txt|Podfile|Fastfile|Appfile|Gemfile|Dockerfile|Makefile)$|"
-    r"^hooks/|"
-    r"^web/[^/]+\.html$)"
+    r"^hooks/|^\.gitmodules$|"
+    r"^web_hosting/(Caddyfile|_headers|[^/]+\.conf)$|"
+    r"^web/([^/]+\.html|manifest\.json)$)"
 )
 NATIVE = re.compile(
     r"(\.(kt|java|aidl|swift|m|mm|c|cc|cpp|h|hpp|patch)$|"
@@ -206,23 +211,30 @@ def _run(args):
 
 
 # Plain output whatever the user's git config says: no colour, no external
-# diff tool, no quoted non-ASCII paths, and a rename as delete plus add so
-# every path is a real path.
+# diff tool, no quoted non-ASCII paths. Renames are found as GitHub finds them,
+# so a moved file counts the same for a branch as for its PR.
 _GIT = ["git", "-c", "core.quotePath=false", "-c", "color.ui=never"]
-_DIFF = ["diff", "--no-color", "--no-ext-diff", "--no-renames"]
+_DIFF = ["diff", "--no-color", "--no-ext-diff", "--find-renames"]
 
 
 def files_from_git(rng, run=None):
     run = run or (lambda args: _run(_GIT + args))
     files = []
-    for row in run(_DIFF + ["--numstat", "-z", rng]).split("\0"):
+    rows = iter(run(_DIFF + ["--numstat", "-z", rng]).split("\0"))
+    for row in rows:
         parts = row.strip("\n").split("\t")
-        if len(parts) != 3 or not parts[2]:
+        if len(parts) != 3:
             continue
         additions, deletions, path = parts
+        paths = [path]
+        if not path:  # a rename: the old and the new path follow as own fields
+            paths = [next(rows, ""), next(rows, "")]
+            path = paths[1]
+        if not path:
+            continue
         # numstat names paths from the top of the repository; :(top) reads
         # them from there too when the script runs in a subfolder.
-        patch = run(_DIFF + ["-U0", rng, "--", ":(top)" + path])
+        patch = run(_DIFF + ["-U0", rng, "--"] + [":(top)" + p for p in paths])
         files.append(
             {"filename": path, "additions": additions, "deletions": deletions, "patch": patch}
         )

@@ -35,8 +35,9 @@ Usage:
 Writes RESULT.payload.json next to the result file. --as-text prints one
 Markdown comment to paste by hand instead, for sessions without GitHub
 access. Exit code 0 when fine, 1 when a problem was found (the payload is
-still written, but must not be sent), 2 when there is nothing to post, 3 when
-the PR's diff could not be read (no payload is written).
+still written, but must not be sent), 2 when the call itself was wrong, 3 when
+the PR's diff could not be read (no payload is written), 4 when there is
+nothing to post.
 """
 
 import argparse
@@ -55,29 +56,39 @@ WEIGHTS = ("Critical", "Medium", "Low")
 # Tool and vendor names in any case, except the repository's own names that
 # contain them: the instruction file CLAUDE.md, the .claude/ folder and the
 # CLAUDE_CONFIG_DIR variable. After a dot the name is that folder, unless the
-# dot belongs to a host name.
+# dot belongs to a host name. Joined to another word it still counts.
 FORBIDDEN_NAMES = re.compile(
-    r"((?<![.\w$])claude\b(?!\.md)|(?<=[\w-]\.)claude\b(?!\.md)|\banthropic\b|co-authored-by)", re.IGNORECASE
+    r"(((?<!\.)|(?<=[\w-]\.))claude(?!\.md\b|_CONFIG_DIR\b)|(?<![a-z])anthropic|co-authored-by)", re.IGNORECASE
 )
 # Local absolute paths, which show where and under which name a checkout
 # lives, and e-mail addresses. Any drive-letter path, also in its /c/ form;
 # POSIX paths only below folders that hold checkouts, because the app's own
 # routes (`/settings/diver-profile/new`) look like paths too. A home folder
 # names a person, so it counts wherever it starts (`HOME=/home/x`,
-# `file:///home/x`) and without anything after the name, except CI's
-# /home/runner/. An image for a pixel density (`icon@2x.png`) is no address.
+# `file:///home/x`), in either slash style and without anything after the
+# name, except CI's /home/runner/. Windows network paths (`\\server\share\x`)
+# cover a checkout inside WSL. An image for a pixel density (`icon@2x.png`) is
+# no address.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
     r"(?<![\w.:/~-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
-    r"(?<![\w.~-])/(?:Users|home)/(?!runner(?![\w-]))\w|"
+    r"(?<![\w.~-])[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
+    r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
     r"\b[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
 )
 # A bare @name would notify a GitHub user; Dart annotations look the same.
 # Wrapping it in a code span keeps the text and notifies nobody. The
-# lookbehind leaves e-mail addresses alone.
-MENTION = re.compile(r"(?<![\w.+-])@([A-Za-z][\w-]*)")
-CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.DOTALL)
-REQUIRED = ("head", "model", "depth", "files_changed", "findings")
+# lookbehind leaves e-mail addresses alone, the lookahead a pixel density (@2x).
+MENTION = re.compile(r"(?<![\w.+-])@(?!\d(?:\.\d)?x\b)([A-Za-z0-9][\w-]*)")
+# A fenced block, or an inline span between two equally long runs of backticks.
+# An inline span ends with its paragraph, so a stray backtick protects nothing
+# beyond the next blank line.
+CODE_SPAN = re.compile(
+    r"^ {0,3}(?P<fence>`{3,})[^`\n]*\n.*?^ {0,3}(?P=fence)`*[ \t]*$|"
+    r"(?<!`)(?P<ticks>`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)(?P=ticks)(?!`)",
+    re.DOTALL | re.MULTILINE,
+)
+REQUIRED = ("head", "model", "depth", "files_changed", "status", "findings")
 FINDING_KEYS = ("path", "line", "comment", "example", "weight")
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -115,9 +126,15 @@ def comment_body(finding):
     head = "**%s**" % weight_of(finding)
     if finding.get("raised"):
         head += " (raised from %s: %s)" % (finding.get("severity") or "unknown", finding["raised"])
-    return defuse_mentions(
-        "%s: %s\n\nExample: %s" % (head, finding["comment"], finding["example"])
-    )
+    text = "%s: %s" % (head, finding["comment"])
+    if finding["example"]:
+        text += "\n\nExample: %s" % finding["example"]
+    return defuse_mentions(text)
+
+
+def place_of(finding):
+    line = finding.get("line")
+    return "`%s%s`" % (finding.get("path"), "" if line is None else ":%s" % line)
 
 
 def _plural(count, word):
@@ -147,6 +164,9 @@ def header(result, selected, with_model=False):
     # The files are listed also when no extra run took place.
     if result.get("xhigh_run") is True and result.get("xhigh_files"):
         text += ", plus xhigh on %s" % _plural(len(result["xhigh_files"]), "risk-flagged file")
+    # Posted only after the user agreed; readers must see it too.
+    if result.get("status", "ok") != "ok":
+        text += " · incomplete review"
     return text
 
 
@@ -209,7 +229,8 @@ def build(result, only=None, with_model=False, diff_lines=None):
                 {"path": finding["path"], "line": finding["line"], "side": "RIGHT", "body": body}
             )
         else:
-            outside.append("- `%s:%s`: %s" % (finding.get("path"), finding.get("line"), body))
+            # Indented, so the example stays part of the list item.
+            outside.append("- %s: %s" % (place_of(finding), body.replace("\n", "\n  ")))
     head = header(result, selected, with_model) if selected else ""
     body = head
     if outside:
@@ -243,21 +264,36 @@ def missing_keys(result):
     return missing
 
 
+def normal_path(path):
+    """`lib\\a.dart` and `./lib/a.dart` as GitHub spells them: `lib/a.dart`.
+    Anything that is not text stays, for relative_path_problems()."""
+    if not isinstance(path, str):
+        return path
+    path = path.strip().replace("\\", "/")
+    while path.startswith("./"):
+        path = path[2:]
+    return path
+
+
 def relative_path_problems(findings):
     """GitHub needs repository-relative paths, and an absolute one would show
     where the reviewer's checkout lives."""
     found = []
     for number, finding in enumerate(findings, 1):
-        path = str(finding.get("path") or "")
-        if path.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", path) or ".." in path.split("/"):
-            found.append("finding %d: path is not repository-relative: %s" % (number, path))
+        path = normal_path(finding.get("path"))
+        if (
+            not isinstance(path, str)
+            or re.match(r"^[A-Za-z]:", path)
+            or any(part in ("", ".", "..") for part in path.split("/"))
+        ):
+            found.append("finding %d: path is not repository-relative: %r" % (number, finding.get("path")))
     return found
 
 
 def as_text(built):
     parts = [built["header"]]
     for finding in built["selected"]:
-        parts.append("`%s:%s`\n\n%s" % (finding.get("path"), finding.get("line"), comment_body(finding)))
+        parts.append("%s\n\n%s" % (place_of(finding), comment_body(finding)))
     return "\n\n---\n\n".join(parts)
 
 
@@ -279,6 +315,7 @@ def main(argv=None):
     if not isinstance(result, dict) or missing_keys(result):
         print("PROBLEM: result file incomplete: %s" % (missing_keys(result) if isinstance(result, dict) else "not an object"))
         return 1
+    result["findings"] = [dict(f, path=normal_path(f["path"])) for f in result["findings"]]
     only = None
     if args.only:
         try:
@@ -287,18 +324,21 @@ def main(argv=None):
             parser.error("--only takes finding numbers separated by commas, such as 1,3")
     diff_lines = None
     if args.repo and not args.as_text:
+        if not result.get("pr"):
+            print("PROBLEM: result file incomplete: pr")
+            return 1
         diff_lines = read_diff_lines(args.repo, result.get("pr"))
         if diff_lines is None:
             return 3
     built = build(result, only, with_model=args.with_model, diff_lines=diff_lines)
     if not built["selected"]:
         print("Nothing to post.")
-        return 2
+        return 4
     if not SHA.match(str(result.get("head", ""))):
         print("PROBLEM: head is not a full commit SHA: %r" % result.get("head"))
         return 1
     found = relative_path_problems(built["selected"]) + problems(
-        [built["body"]] + [c["body"] for c in built["inline"]] + [c["path"] for c in built["inline"]]
+        [built["body"]] + [c["body"] for c in built["inline"]] + [str(c["path"]) for c in built["inline"]]
     )
 
     if args.as_text:
@@ -321,6 +361,10 @@ def main(argv=None):
     print("Payload:", target)
     print("Header:", built["header"])
     print("Inline: %d, in the review body: %d" % (len(built["inline"]), len(built["outside"])))
+    if diff_lines is not None:
+        # Fine for a caller the PR breaks, but a misspelt path ends up here too.
+        for path in sorted({f["path"] for f in built["selected"]} - set(diff_lines)):
+            print("Note: not a file of this PR: %s" % path)
     for problem in found:
         print("PROBLEM:", problem)
     return 1 if found else 0

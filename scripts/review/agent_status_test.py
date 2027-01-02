@@ -24,8 +24,12 @@ def assistant(tools=(), stop="tool_use", ts="2026-12-22T10:00:00.000Z"):
     return {"type": "assistant", "timestamp": ts, "message": {"content": content, "stop_reason": stop}}
 
 
-def user(ts="2026-12-22T10:00:01.000Z"):
-    return {"type": "user", "timestamp": ts, "message": {"content": "ok"}}
+def user(ts="2026-12-22T10:00:01.000Z", content="ok"):
+    return {"type": "user", "timestamp": ts, "message": {"content": content}}
+
+
+TOOL_RESULT = [{"type": "tool_result", "tool_use_id": "other", "content": "ok"}]
+PATCH = "diff --git a/x b/x\n@@ -1 +1 @@\n+y"
 
 
 def agent(id_, parent=None, state="done", description=None, calls=()):
@@ -62,7 +66,7 @@ class ParseLogTest(unittest.TestCase):
             extra="not json\n",
         )
         calls, done, first = status.parse_log(path)
-        self.assertEqual(calls, ["Bash gh pr diff 12"])
+        self.assertEqual(calls, ["NO ANSWER: Bash gh pr diff 12"])
         self.assertTrue(done)
         self.assertAlmostEqual(first, status.parse_timestamp("2026-12-22T10:00:00.000Z"))
 
@@ -78,13 +82,63 @@ class ParseLogTest(unittest.TestCase):
         self.assertFalse(status.parse_log(self._log(entries))[1])
 
     def test_hand_back_stays_finished_after_its_tool_result(self):
-        path = self._log([assistant([("SubagentHandback", {})]), user()])
+        path = self._log([assistant([("SubagentHandback", {})]), user(content=TOOL_RESULT)])
         self.assertTrue(status.parse_log(path)[1])
+
+    def test_a_follow_up_after_the_hand_back_reopens(self):
+        for content in ("Look once more.", [{"type": "text", "text": "Look once more."}]):
+            with self.subTest(content=content):
+                entries = [assistant([("SubagentHandback", {})]), user(content=TOOL_RESULT), user(content=content)]
+                self.assertFalse(status.parse_log(self._log(entries))[1])
+                entries.append(assistant([("SubagentHandback", {})]))
+                self.assertTrue(status.parse_log(self._log(entries))[1])
 
     def test_long_commands_are_kept_whole(self):
         command = "cd " + "x" * 200 + " && git diff a...b"
-        path = self._log([assistant([("Bash", {"command": command})])])
-        self.assertEqual(status.parse_log(path)[0], ["Bash " + command])
+        calls = status.parse_log(self._bash(command, PATCH))[0]
+        self.assertEqual(calls, ["Bash " + command])
+        self.assertTrue(status.fetched_diff(calls[0]))
+
+    def test_a_diff_without_an_answer_is_no_evidence(self):
+        for entry in (
+            assistant([("Bash", {"command": "git diff a...b"})]),
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "git diff a...b"}}]}},
+        ):
+            calls = status.parse_log(self._log([entry]))[0]
+            self.assertEqual(calls, ["NO ANSWER: Bash git diff a...b"])
+            self.assertFalse(status.fetched_diff(calls[0]))
+
+    def test_a_diff_that_printed_no_patch_is_no_evidence(self):
+        for command, output, mark in (
+            ("git diff a...b", "", "NO PATCH: "),
+            ("gh pr diff 12 | head -50", "error connecting to api.github.com", "FAILED: "),
+            ("gh pr diff 12 | head -50", "some new message", "NO PATCH: "),
+            ("git diff a...b ; echo done > log.txt", "", "NO PATCH: "),
+            ("git diff a...b > /dev/null", "", "NO PATCH: "),
+            ("gh api repos/o/n/pulls/5/files --jq '.[] | .patch'", "", "NO PATCH: "),
+        ):
+            with self.subTest(command=command, output=output):
+                calls = status.parse_log(self._bash(command, output))[0]
+                self.assertEqual(calls, [mark + "Bash " + command])
+                self.assertFalse(status.fetched_diff(calls[0]))
+
+    def test_patches_are_seen_in_every_form(self):
+        for output in (
+            PATCH,
+            "     1\tdiff --git a/x b/x",
+            "@@ -3,4 +3,5 @@ void main() {",
+            "diff --cc lib/a.dart\n@@@ -1,2 -1,2 +1,3 @@@",
+            '[{"patch": "@@ -1 +1 @@"}]',
+            "<persisted-output>\nOutput too large (60.7KB). Full output saved to: x\n\nPreview:\n a.dart | 9 +",
+        ):
+            with self.subTest(output=output):
+                calls = status.parse_log(self._bash("git diff a...b", output))[0]
+                self.assertTrue(status.fetched_diff(calls[0]))
+
+    def test_names_filtered_for_patch_are_no_diff(self):
+        command = "gh api repos/o/n/pulls/5/files --jq '.[].filename' | grep patch > names.txt"
+        calls = status.parse_log(self._bash(command, ""))[0]
+        self.assertFalse(status.fetched_diff(calls[0]))
 
     def _bash(self, command, output, error=False):
         return self._log(
@@ -128,7 +182,8 @@ class ParseLogTest(unittest.TestCase):
     def test_a_diff_written_to_a_file_is_evidence(self):
         cases = (
             ("gh pr diff 12 > x.diff", "", False),
-            ("gh pr diff 12 > x.diff; grep -n TODO x.diff", "Exit code 1", True),
+            ("gh pr diff 12 > x.diff; wc -l x.diff", "40 x.diff", False),
+            ("gh pr diff 12 > x.diff; head x.diff; grep -n TODO x.diff", "Exit code 1\n" + PATCH, True),
         )
         for command, output, error in cases:
             with self.subTest(command=command):
@@ -139,16 +194,24 @@ class ParseLogTest(unittest.TestCase):
         for command, output in (
             ("gh pr diff 12 > x.diff", "Exit code 1\ncould not find pull request diff: HTTP 406: x"),
             ("gh pr diff 12 2>/dev/null", "Exit code 1"),
+            ("gh pr diff 12 > x.diff", "Exit code 127"),
+            ("gh pr diff 12 > x.diff; grep -n TODO x.diff", "Exit code 1"),
             ("gh api repos/o/n/pulls/5/files", '{"message":"Not Found"}gh: Not Found (HTTP 404)'),
         ):
             with self.subTest(command=command):
                 calls = status.parse_log(self._bash(command, output, True))[0]
                 self.assertFalse(status.fetched_diff(calls[0]))
 
+    def test_an_error_behind_a_diff_sent_to_a_file(self):
+        for output in ("bash: gh: command not found", "error connecting to api.github.com", "gh: Forbidden (HTTP 403)"):
+            with self.subTest(output=output):
+                calls = status.parse_log(self._bash("gh pr diff 12 > x.diff; wc -l x.diff", output + "\n0 x.diff"))[0]
+                self.assertFalse(status.fetched_diff(calls[0]))
+
     def test_error_texts_inside_a_patch_are_no_error(self):
         for command, output in (
             ("gh api repos/o/n/pulls/5/files", '[{"filename":"a","patch":"@@ -1 +1 @@\\n+// (HTTP 404)"}]'),
-            ("git diff a...b | cat -n", "     1\t+// answers with HTTP 404"),
+            ("git diff a...b | cat -n", "     1\t@@ -1 +1 @@\n     2\t+// answers with HTTP 404"),
         ):
             with self.subTest(command=command):
                 calls = status.parse_log(self._bash(command, output))[0]
@@ -164,7 +227,7 @@ class ParseLogTest(unittest.TestCase):
             ("# don't stop\ngit diff a...b\ngit diff --stat a...b", True),
         ):
             with self.subTest(command=command):
-                calls = status.parse_log(self._bash(command, "x"))[0]
+                calls = status.parse_log(self._bash(command, PATCH))[0]
                 self.assertEqual(status.fetched_diff(calls[0]), read)
 
     def test_odd_lines_are_skipped(self):
@@ -247,6 +310,13 @@ class TreeTest(unittest.TestCase):
             "Bash gh api repos/o/n/pulls/5/files --jq '.[].filename'",
             "Bash gh api 'repos/o/n/pulls/5/files?per_page=100&page=1' --jq '.[] | .filename'",
             "Bash gh api repos/o/n/pulls/5/files | jq -r '.[].filename'",
+            "Bash gh api repos/o/n/pulls/5/files --jq '.[].filename' | grep patch",
+            "Bash git diff --no-patch a...b",
+            "Bash git show --no-patch abc123",
+            "Bash git show -s abc123",
+            "Bash git diff --quiet a...b",
+            "Bash git diff --raw a...b",
+            "Bash git diff --check a...b",
         ):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]
@@ -260,6 +330,9 @@ class TreeTest(unittest.TestCase):
             "Bash gh pr diff 5 --name-only ; gh pr diff 5",
             "Bash gh api 'repos/o/n/pulls/5/files?per_page=100&page=1'",
             "Bash gh api repos/o/n/pulls/5/files --jq '.[] | {filename, patch}'",
+            'Bash gh api repos/o/n/pulls/5/files --jq ".[] | \\"\\(.filename) \\(.patch)\\""',
+            "Bash gh api repos/o/n/pulls/5/files | jq -r '.[].patch'",
+            "Bash git diff a...b -- lib/x-s.dart",
         ):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]
@@ -343,7 +416,7 @@ class LoadTest(unittest.TestCase):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 status.main(["--root", root])
-            self.assertIn("PR review 12 / Bash gh pr diff 12", out.getvalue())
+            self.assertIn("PR review 12 / NO ANSWER: Bash gh pr diff 12", out.getvalue())
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 status.main(["--root", root, "--newest-child", "PR review 12"])
