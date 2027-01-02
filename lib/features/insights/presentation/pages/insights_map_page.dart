@@ -118,22 +118,28 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     return EdgeInsets.fromLTRB(across, down, across, down + _bottomInset);
   }
 
-  /// Frames a tapped cluster's sites, but only to zoom in. A cluster that
+  /// Frames a tapped cluster's sites, always by zooming in. A cluster that
   /// still holds past the zoom a fit stops at would otherwise zoom the map
   /// out; left alone, the cluster plugin spreads its sites where they are.
-  void _zoomToCluster(LatLngBounds bounds) {
-    final padding = _padded(_clusterPadding);
-    final camera = _mapController.camera;
-    final target = CameraFit.bounds(
-      bounds: bounds,
-      padding: padding,
-      maxZoom: kInsightsClusterMaxZoom,
-    ).fit(camera);
-    if (target.zoom <= camera.zoom) return;
+  ///
+  /// Nearer than that it comes in by a whole zoom level at least, as the
+  /// plugin regroups once a level. On a short map the fit may not zoom in
+  /// at all: sites merged at a wide distance can span more than the room it
+  /// keeps, which is half the map's. One level more still shows most of
+  /// them.
+  void _zoomToCluster(
+    LatLngBounds bounds, {
+    double maxZoom = kInsightsClusterMaxZoom,
+    double worldCentre = 0,
+  }) {
+    final zoom = _mapController.camera.zoom;
+    if (zoom >= maxZoom) return;
     _camera.animateToBounds(
       bounds,
-      padding: padding,
-      maxZoom: kInsightsClusterMaxZoom,
+      padding: _padded(_clusterPadding),
+      minZoom: math.min(zoom + 1, maxZoom),
+      maxZoom: maxZoom,
+      worldCentre: worldCentre,
     );
   }
 

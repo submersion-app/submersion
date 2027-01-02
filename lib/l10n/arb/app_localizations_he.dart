@@ -8991,6 +8991,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => 'כיוון זרם';
 
   @override
+  String get diveLog_edit_hint_currentDirection => 'הכיוון שאליו המים זורמים';
+
+  @override
   String get diveLog_edit_label_currentStrength => 'עוצמת זרם';
 
   @override
@@ -36348,6 +36351,253 @@ class AppLocalizationsHe extends AppLocalizations {
       one: 'נקודת ציון אחת לא ניתנת למיקום על המפה',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get insights_map_layer_seasons => 'עונות';
+
+  @override
+  String get insights_map_layer_buddies => 'שותפים';
+
+  @override
+  String get insights_map_layer_current => 'זרם';
+
+  @override
+  String get insights_map_layer_wind => 'רוח';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing => 'ינואר למעלה, עם כיוון השעון';
+
+  @override
+  String get insights_map_seasons_legendStrength =>
+      'מפחות ליותר צלילות, ביחס לחודש הפעיל ביותר בכל אתר';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives ב-$count חודשים',
+      one: '$dives בחודש אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return 'החודש הפעיל ביותר: $month, $dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'שותף';
+
+  @override
+  String get insights_map_buddies_all => 'כל השותפים';
+
+  @override
+  String get insights_map_buddies_noneToPick => 'אין שותפים בתצוגה זו';
+
+  @override
+  String get insights_map_buddies_others => 'אחרים';
+
+  @override
+  String get insights_map_buddies_noLinked => 'ללא שותף מקושר';
+
+  @override
+  String get insights_map_buddies_legendShare => 'חלק מהצלילות בכל אתר';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות מציינות שותף רק בטקסט',
+      one: 'צלילה אחת מציינת שותף רק בטקסט',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count צלילות עם שותף אין אתר על המפה',
+      one: 'לצלילה אחת עם שותף אין אתר על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות ללא שותף מקושר',
+      one: 'צלילה אחת ללא שותף מקושר',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count מתוך $total צלילות עם $name',
+      one: '$count מתוך צלילה אחת עם $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => 'אין כיוון יחיד';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'עד שני כיוונים לאתר. הקישו על חץ כדי לראות את כולם.';
+
+  @override
+  String get insights_map_current_legendPoints =>
+      'החצים מצביעים לכיוון שאליו המים זורמים';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count צלילות בתצוגה זו לא נרשם זרם',
+      one: 'לצלילה אחת בתצוגה זו לא נרשם זרם',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הזרם ב-$count צלילות ללא אתר על המפה אינו מצויר',
+      one: 'הזרם בצלילה אחת ללא אתר על המפה אינו מצויר',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'זרם נרשם ב-$count מתוך $total צלילות',
+      one: 'זרם נרשם ב-$count מתוך צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives, לרוב קל';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives, לרוב מתון';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives, לרוב חזק';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives, העוצמה לא נרשמה';
+  }
+
+  @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (העוצמה נרשמה ב-$count)';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => 'עוצמה בלבד';
+
+  @override
+  String get insights_map_wind_legendPoints =>
+      'החצים מצביעים לכיוון שאליו הרוח נושבת. רוח צפונית מצביעה דרומה.';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count צלילות בתצוגה זו לא נרשמה רוח',
+      one: 'לצלילה אחת בתצוגה זו לא נרשמה רוח',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הרוח ב-$count צלילות ללא אתר על המפה אינה מצוירת',
+      one: 'הרוח בצלילה אחת ללא אתר על המפה אינה מצוירת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'רוח נרשמה ב-$count מתוך $total צלילות',
+      one: 'רוח נרשמה ב-$count מתוך צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives, $speed בממוצע';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives, המהירות לא נרשמה';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (המהירות נרשמה ב-$count)';
+  }
+
+  @override
+  String get insights_map_wind_calm => 'ללא רוח';
+
+  @override
+  String get insights_map_wind_speedOnly => 'מהירות בלבד';
+
+  @override
+  String insights_map_wind_stepBelow(String speed) {
+    return 'פחות מ-$speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from עד פחות מ-$to';
+  }
+
+  @override
+  String insights_map_wind_stepFrom(String speed) {
+    return '$speed ומעלה';
   }
 
   @override

@@ -532,6 +532,30 @@ void main() {
       expect(opened, 1);
     });
 
+    testWidgets('its title, facts and body start on one line, in either '
+        'reading direction', (tester) async {
+      for (final direction in TextDirection.values) {
+        await pump(
+          tester,
+          Directionality(
+            textDirection: direction,
+            child: const MapRecordCard(
+              title: 'Salt Pier',
+              facts: ['12 dives'],
+              body: Text('body'),
+            ),
+          ),
+        );
+        double start(String text) {
+          final rect = tester.getRect(find.text(text));
+          return direction == TextDirection.ltr ? rect.left : rect.right;
+        }
+
+        expect(start('12 dives'), start('Salt Pier'), reason: '$direction');
+        expect(start('body'), start('Salt Pier'), reason: '$direction');
+      }
+    });
+
     testWidgets('a long title does not overflow at phone width', (
       tester,
     ) async {

@@ -34,7 +34,9 @@ void main() {
       testApp(
         locale: const Locale('en'),
         child: InsightsMapFrame(
-          zoomToBounds: onFrame ?? (_) {},
+          zoomToBounds:
+              (bounds, {maxZoom = kInsightsClusterMaxZoom, worldCentre = 0}) =>
+                  onFrame?.call(bounds),
           child: FlutterMap(
             options: MapOptions(
               initialCenter: const LatLng(0, 0),
