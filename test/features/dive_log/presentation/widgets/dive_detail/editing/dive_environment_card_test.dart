@@ -234,6 +234,24 @@ void main() {
       }
     });
 
+    testWidgets('Current Direction says which way a direction means, set or '
+        'not', (tester) async {
+      for (final dive in [bare, full]) {
+        await pumpEditor(tester, dive);
+        final hint = find.text('The way the water flows');
+        expect(hint, findsOneWidget);
+        final y = tester.getTopLeft(hint).dy;
+        expect(
+          y,
+          greaterThan(tester.getTopLeft(find.text('Current Direction')).dy),
+        );
+        expect(
+          y,
+          lessThan(tester.getTopLeft(find.text('Current Strength')).dy),
+        );
+      }
+    });
+
     testWidgets('values show in the diver\'s units and the sitting is clean', (
       tester,
     ) async {

@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 835;
+  static const int currentSchemaVersion = 843;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2398,10 +2398,15 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 830: main holds 820, and open
     // PRs claim up to 810.
     830,
-    // v835: dive_plans.setpoint_switch_at_bottom, an additive per-plan CCR
+    // v840: dive_computers.is_backup, whether a computer is only carried as a
+    // backup, so a merge leaves out the cylinders only it lists (issue
+    // #6410). Defaulted off, no backfill; the floor does not move. Numbered
+    // 840: main holds 830, and open PRs claim up to 837 and 850.
+    840,
+    // v843: dive_plans.setpoint_switch_at_bottom, an additive per-plan CCR
     // switch mode (issue #6259). Default false preserves legacy behaviour.
-    // Renumbered above v830 while this PR was open.
-    835,
+    // Renumbered above v840 while this PR was open.
+    843,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

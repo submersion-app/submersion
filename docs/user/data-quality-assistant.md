@@ -157,6 +157,16 @@ way.
 > dialog (consolidating duplicates, combining a split pair) use that dialog's own
 > confirmation instead.
 
+After **Shift time by** or **Shift all dives from this import**, Submersion asks
+whether to replace weather that was fetched for the old times, also on dives
+where you wrote a weather description of your own, which is kept. **Undo** then
+restores the old weather together with the old times, and so does reverting the
+shift later from the [change log](change-log.md).
+
+**Make this source primary** and **Remove** can move a dive too, as it takes the
+time of its new primary source. Submersion asks the same question then, but only
+when that time falls in another hour of the weather data.
+
 ### Merging dives recorded by two computers
 
 A second computer with a wrong clock can fill your log with dives you already

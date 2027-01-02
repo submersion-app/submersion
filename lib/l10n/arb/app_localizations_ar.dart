@@ -9355,6 +9355,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => 'اتجاه التيار';
 
   @override
+  String get diveLog_edit_hint_currentDirection =>
+      'الجهة التي يتدفق إليها الماء';
+
+  @override
   String get diveLog_edit_label_currentStrength => 'قوة التيار';
 
   @override
@@ -16900,6 +16904,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'تعديل الوسوم';
+
+  @override
+  String get equipment_bulkType_action => 'تغيير النوع';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يحتفظ $count حاسوب غوص أو جهاز إرسال متصل بنوعه',
+      many: 'يحتفظ $count حاسوب غوص أو جهاز إرسال متصل بنوعه',
+      few: 'تحتفظ $count حواسيب غوص أو أجهزة إرسال متصلة بنوعها',
+      two: 'يحتفظ حاسوبا غوص أو جهازا إرسال متصلان بنوعهما',
+      one: 'يحتفظ حاسوب غوص أو جهاز إرسال متصل واحد بنوعه',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'من النوع $type بالفعل';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -37785,6 +37811,298 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get insights_map_layer_seasons => 'المواسم';
+
+  @override
+  String get insights_map_layer_buddies => 'زملاء الغوص';
+
+  @override
+  String get insights_map_layer_current => 'التيار';
+
+  @override
+  String get insights_map_layer_wind => 'الرياح';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing =>
+      'يناير في الأعلى، باتجاه عقارب الساعة';
+
+  @override
+  String get insights_map_seasons_legendStrength =>
+      'من غطسات أقل إلى أكثر، نسبةً إلى أكثر شهور كل موقع نشاطًا';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives في $count شهر',
+      many: '$dives في $count شهرًا',
+      few: '$dives في $count أشهر',
+      two: '$dives في شهرين',
+      one: '$dives في شهر واحد',
+      zero: '$dives دون أي شهر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return 'الشهر الأكثر نشاطًا: $month، $dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'زميل الغوص';
+
+  @override
+  String get insights_map_buddies_all => 'كل زملاء الغوص';
+
+  @override
+  String get insights_map_buddies_noneToPick => 'لا زملاء غوص في هذا العرض';
+
+  @override
+  String get insights_map_buddies_others => 'آخرون';
+
+  @override
+  String get insights_map_buddies_noLinked => 'لا زميل غوص مرتبط';
+
+  @override
+  String get insights_map_buddies_legendShare => 'الحصة من غطسات كل موقع';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة تذكر زميلًا في النص فقط',
+      many: '$count غطسة تذكر زميلًا في النص فقط',
+      few: '$count غطسات تذكر زميلًا في النص فقط',
+      two: 'غطستان تذكران زميلًا في النص فقط',
+      one: 'غطسة واحدة تذكر زميلًا في النص فقط',
+      zero: 'لا غطسات تذكر زميلًا في النص فقط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة مع زميل بلا موقع على الخريطة',
+      many: '$count غطسة مع زميل بلا موقع على الخريطة',
+      few: '$count غطسات مع زميل بلا موقع على الخريطة',
+      two: 'غطستان مع زميل بلا موقع على الخريطة',
+      one: 'غطسة واحدة مع زميل بلا موقع على الخريطة',
+      zero: 'لا غطسات مع زميل بلا موقع على الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة بلا زميل مرتبط',
+      many: '$count غطسة بلا زميل مرتبط',
+      few: '$count غطسات بلا زميل مرتبط',
+      two: 'غطستان بلا زميل مرتبط',
+      one: 'غطسة واحدة بلا زميل مرتبط',
+      zero: 'لا غطسات بلا زميل مرتبط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count من $total غطسة مع $name',
+      many: '$count من $total غطسة مع $name',
+      few: '$count من $total غطسات مع $name',
+      two: '$count من غطستين مع $name',
+      one: '$count من غطسة واحدة مع $name',
+      zero: 'لا غطسات مع $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => 'لا اتجاه واحد';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'حتى اتجاهين لكل موقع. اضغط على سهم لعرضها كلها.';
+
+  @override
+  String get insights_map_current_legendPoints =>
+      'تشير الأسهم إلى الجهة التي يتدفق إليها الماء';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في هذا العرض بلا تيار مسجل',
+      many: '$count غطسة في هذا العرض بلا تيار مسجل',
+      few: '$count غطسات في هذا العرض بلا تيار مسجل',
+      two: 'غطستان في هذا العرض بلا تيار مسجل',
+      one: 'غطسة واحدة في هذا العرض بلا تيار مسجل',
+      zero: 'لا غطسات بلا تيار مسجل في هذا العرض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تيار $count غطسة بلا موقع على الخريطة غير مرسوم',
+      many: 'تيار $count غطسة بلا موقع على الخريطة غير مرسوم',
+      few: 'تيار $count غطسات بلا موقع على الخريطة غير مرسوم',
+      two: 'تيار غطستين بلا موقع على الخريطة غير مرسوم',
+      one: 'تيار غطسة واحدة بلا موقع على الخريطة غير مرسوم',
+      zero: 'لا تيار لغطسات بلا موقع على الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'سُجل التيار في $count من $total غطسة',
+      many: 'سُجل التيار في $count من $total غطسة',
+      few: 'سُجل التيار في $count من $total غطسات',
+      two: 'سُجل التيار في $count من غطستين',
+      one: 'سُجل التيار في $count من غطسة واحدة',
+      zero: 'لا غطسات سُجل فيها التيار',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives، خفيف غالبًا';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives، معتدل غالبًا';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives، قوي غالبًا';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives، القوة غير مسجلة';
+  }
+
+  @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (القوة مسجلة في $count)';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => 'القوة فقط';
+
+  @override
+  String get insights_map_wind_legendPoints =>
+      'تشير الأسهم إلى الجهة التي تهب إليها الرياح. الرياح الشمالية تشير إلى الجنوب.';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في هذا العرض بلا رياح مسجلة',
+      many: '$count غطسة في هذا العرض بلا رياح مسجلة',
+      few: '$count غطسات في هذا العرض بلا رياح مسجلة',
+      two: 'غطستان في هذا العرض بلا رياح مسجلة',
+      one: 'غطسة واحدة في هذا العرض بلا رياح مسجلة',
+      zero: 'لا غطسات بلا رياح مسجلة في هذا العرض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'رياح $count غطسة بلا موقع على الخريطة غير مرسومة',
+      many: 'رياح $count غطسة بلا موقع على الخريطة غير مرسومة',
+      few: 'رياح $count غطسات بلا موقع على الخريطة غير مرسومة',
+      two: 'رياح غطستين بلا موقع على الخريطة غير مرسومة',
+      one: 'رياح غطسة واحدة بلا موقع على الخريطة غير مرسومة',
+      zero: 'لا رياح لغطسات بلا موقع على الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'سُجلت الرياح في $count من $total غطسة',
+      many: 'سُجلت الرياح في $count من $total غطسة',
+      few: 'سُجلت الرياح في $count من $total غطسات',
+      two: 'سُجلت الرياح في $count من غطستين',
+      one: 'سُجلت الرياح في $count من غطسة واحدة',
+      zero: 'لا غطسات سُجلت فيها الرياح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives، بمعدل $speed';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives، السرعة غير مسجلة';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (السرعة مسجلة في $count)';
+  }
+
+  @override
+  String get insights_map_wind_calm => 'هادئة';
+
+  @override
+  String get insights_map_wind_speedOnly => 'السرعة فقط';
+
+  @override
+  String insights_map_wind_stepBelow(String speed) {
+    return 'أقل من $speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return 'من $from إلى أقل من $to';
+  }
+
+  @override
+  String insights_map_wind_stepFrom(String speed) {
+    return '$speed أو أكثر';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'رصد الأنواع';
 
   @override
@@ -39020,6 +39338,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'الدول التي تمت زيارتها';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'لا توجد غطسات في موقع له دولة';
+
+  @override
+  String get insights_geographic_crossings_error => 'فشل تحميل حدود الدول';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'أول دولة في كل سنة، ثم علم عند كل انتقال إلى دولة أخرى';
+
+  @override
+  String get insights_geographic_crossings_title => 'حدود الدول التي تم عبورها';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'لم يتم استكشاف أي مناطق';
@@ -46506,7 +46843,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة';
+      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة، ويُجلب الطقس للغوصات المعروفة الموقع';
 
   @override
   String get settings_siteMatch_usePhone_title => 'استخدام موقع الهاتف';
@@ -78936,6 +79273,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'بحيرات بلا اتصال';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => 'الطقس للأوقات الجديدة؟';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      many: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      few: 'تم جلب طقس $count غطسات لأوقاتها القديمة.',
+      two: 'تم جلب طقس غطستين لوقتيهما القديمين.',
+      one: 'تم جلب طقس غطسة واحدة لوقتها القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الوقت المصحح؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => 'الطقس للوقت الجديد؟';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'تم جلب طقس هذه الغطسة لوقتها القديم. هل تريد استبداله بالطقس في الوقت المصحح؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'الطقس في موقع الغوص الجديد؟';
 
@@ -81310,4 +81671,80 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'لم يصل رد على آخر إرسال، لذا قد يكون هذا البلاغ علنيًا بالفعل. إذا تجاهلته فلن تتمكن من متابعته أو إزالته هنا.';
+
+  @override
+  String get diveComputer_backup_title => 'كمبيوتر احتياطي';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'عند دمج غطساته مع غطسات كمبيوتر آخر، تُترك الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'إزالة الأسطوانات الزائدة من الغطسات السابقة';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'إزالة الأسطوانات الزائدة؟';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'هذا الكمبيوتر وحده يدرج هذه الأسطوانات، في غطسات كمبيوترها الأساسي مختلف.';
+
+  @override
+  String get diveComputer_backup_unused => 'بلا ضغوط أو تبديل غاز';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'إزالة الأسطوانات التي لها ضغوط أو تبديل غاز أيضًا';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. تُزال قراءاتها أيضًا.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'إزالة';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'لم يتم العثور على أسطوانات زائدة';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'تمت إزالة: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'تعذرت استعادة كل شيء';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'أسطوانات على الكمبيوتر الآخر فقط';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'تُضاف الأسطوانات المحددة إلى الغطسة.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => 'لها ضغوط أو تبديل غاز';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'عدّلتها أنت';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'ترك الأسطوانات الزائدة';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'لكمبيوتر احتياطي: عند دمج غطسة، لا تُضاف الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'أُزيلت الأسطوانات الزائدة لكمبيوتر احتياطي';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    return 'الأسطوانات: $cylinders، الغطسات: $dives';
+  }
 }

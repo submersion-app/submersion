@@ -400,10 +400,14 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
     final failureMessage = context.l10n.common_error_tryAgain;
+    final repository = ref.read(diveRepositoryProvider);
+    final conditions = ref.read(bulkConditionsServiceProvider);
+    final before = await readWeatherTimes(conditions, {diveId});
     try {
-      await ref
-          .read(diveRepositoryProvider)
-          .setPrimaryDataSource(diveId: diveId, computerReadingId: readingId);
+      await repository.setPrimaryDataSource(
+        diveId: diveId,
+        computerReadingId: readingId,
+      );
     } catch (_) {
       // Nothing awaits this callback, so a failure must not escape, and the
       // chip staying as it was would explain nothing.
@@ -417,6 +421,15 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
     scheduleSensorSummaryRefresh([diveId], force: true);
     scheduleDerivedMetricsRefresh([diveId], force: true);
     _refreshDive(container, diveId);
+    // The dive takes the time of its new primary source, and weather fetched
+    // for the old one may be of another hour (issue #6272).
+    if (!mounted) return true;
+    final replaced = await offerWeatherForMovedDives(
+      context: context,
+      service: conditions,
+      before: before,
+    );
+    if (replaced != null) _refreshDive(container, diveId);
     return true;
   }
 

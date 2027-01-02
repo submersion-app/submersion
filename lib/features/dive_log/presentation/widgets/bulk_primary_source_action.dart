@@ -10,6 +10,9 @@ import 'package:submersion/features/dive_log/domain/services/primary_source_choi
 import 'package:submersion/features/dive_log/presentation/providers/bulk_primary_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/bulk_primary_source_dialog.dart';
+import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 
@@ -32,15 +35,22 @@ BulkAction setPrimarySourceBulkAction(
   onInvoke: () => showSetPrimarySourceFlow(
     context,
     service: ref.read(bulkPrimarySourceServiceProvider),
+    conditions: ref.read(bulkConditionsServiceProvider),
     diveIds: selected(),
   ),
 );
 
 /// Asks for the computer, switches the dives and offers one Undo for all of
 /// them. Selection mode ends once something was switched.
+///
+/// A switched dive takes the entry time of its new primary source, so weather
+/// fetched for another hour is asked about before the message. Its replacement
+/// is part of the switch, so the Undo, or a later revert from the change log,
+/// takes back both or neither (issue #6272).
 Future<BulkActionOutcome> showSetPrimarySourceFlow(
   BuildContext context, {
   required BulkPrimarySourceService service,
+  required BulkConditionsService conditions,
   required Set<String> diveIds,
 }) async {
   final l10n = context.l10n;
@@ -83,8 +93,12 @@ Future<BulkActionOutcome> showSetPrimarySourceFlow(
     builder: (_) => _ProgressDialog(done: done, total: chosen.switches.length),
   );
   unawaited(navigator.push(progress));
+  final Map<String, DateTime> weatherTimes;
   final PrimarySourceSwitchResult result;
   try {
+    weatherTimes = await readWeatherTimes(conditions, {
+      for (final (:diveId, sourceId: _) in chosen.switches) diveId,
+    });
     result = await service.apply(
       chosen.switches,
       onProgress: (count) => done.value = count,
@@ -102,7 +116,17 @@ Future<BulkActionOutcome> showSetPrimarySourceFlow(
   }
   _refreshDives(container);
 
+  // Before the question, which reports its own errors in a snackbar.
   messenger.clearSnackBars();
+  if (context.mounted) {
+    final replaced = await offerWeatherForMovedDives(
+      context: context,
+      service: conditions,
+      before: weatherTimes,
+      operationId: result.operationId,
+    );
+    if (replaced != null) _refreshDives(container);
+  }
   messenger.showSnackBar(
     SnackBar(
       duration: _undoWindow,

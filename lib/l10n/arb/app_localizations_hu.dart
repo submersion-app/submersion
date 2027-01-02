@@ -9159,6 +9159,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => 'Áramlat iránya';
 
   @override
+  String get diveLog_edit_hint_currentDirection => 'Amerre a víz áramlik';
+
+  @override
   String get diveLog_edit_label_currentStrength => 'Áramlat erőssége';
 
   @override
@@ -16562,6 +16565,26 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'Címkék szerkesztése';
+
+  @override
+  String get equipment_bulkType_action => 'Típus módosítása';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count csatlakoztatott búvárcomputer vagy jeladó megtartja a típusát',
+      one: '1 csatlakoztatott búvárcomputer vagy jeladó megtartja a típusát',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Már $type típusú';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -37042,6 +37065,257 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get insights_map_layer_seasons => 'Évszakok';
+
+  @override
+  String get insights_map_layer_buddies => 'Búvártársak';
+
+  @override
+  String get insights_map_layer_current => 'Áramlat';
+
+  @override
+  String get insights_map_layer_wind => 'Szél';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing =>
+      'Január felül, az óramutató járása szerint';
+
+  @override
+  String get insights_map_seasons_legendStrength =>
+      'Kevesebbtől több merülésig, az egyes helyek legaktívabb hónapjához képest';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives $count hónapban',
+      one: '$dives $count hónapban',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return 'Legaktívabb hónap: $month, $dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'Búvártárs';
+
+  @override
+  String get insights_map_buddies_all => 'Minden búvártárs';
+
+  @override
+  String get insights_map_buddies_noneToPick =>
+      'Ebben a nézetben nincs búvártárs';
+
+  @override
+  String get insights_map_buddies_others => 'Többiek';
+
+  @override
+  String get insights_map_buddies_noLinked => 'Nincs társított búvártárs';
+
+  @override
+  String get insights_map_buddies_legendShare =>
+      'Arány az egyes helyek merüléseiből';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés csak a szövegben nevez meg búvártársat',
+      one: '$count merülés csak a szövegben nevez meg búvártársat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvártársas merülésnek nincs helye a térképen',
+      one: '$count búvártársas merülésnek nincs helye a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés társított búvártárs nélkül',
+      one: '$count merülés társított búvártárs nélkül',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total merülésből $count vele: $name',
+      one: '$total merülésből $count vele: $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => 'Nincs egyértelmű irány';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'Helyenként legfeljebb két irány. Koppints egy nyílra az összes megtekintéséhez.';
+
+  @override
+  String get insights_map_current_legendPoints =>
+      'A nyilak arra mutatnak, amerre a víz áramlik';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ebben a nézetben $count merüléshez nincs rögzített áramlat',
+      one: 'Ebben a nézetben $count merüléshez nincs rögzített áramlat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count, a térképen hely nélküli merülés áramlata nincs kirajzolva',
+      one: '$count, a térképen hely nélküli merülés áramlata nincs kirajzolva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Áramlat rögzítve: $total merülésből $count',
+      one: 'Áramlat rögzítve: $total merülésből $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives, többnyire gyenge';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives, többnyire mérsékelt';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives, többnyire erős';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives, erősség nincs rögzítve';
+  }
+
+  @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (erősség rögzítve: $count)';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => 'Csak erősség';
+
+  @override
+  String get insights_map_wind_legendPoints =>
+      'A nyilak arra mutatnak, amerre a szél fúj. Az északi szél délre mutat.';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ebben a nézetben $count merüléshez nincs rögzített szél',
+      one: 'Ebben a nézetben $count merüléshez nincs rögzített szél',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count, a térképen hely nélküli merülés szele nincs kirajzolva',
+      one: '$count, a térképen hely nélküli merülés szele nincs kirajzolva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Szél rögzítve: $total merülésből $count',
+      one: 'Szél rögzítve: $total merülésből $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives, átlagosan $speed';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives, sebesség nincs rögzítve';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (sebesség rögzítve: $count)';
+  }
+
+  @override
+  String get insights_map_wind_calm => 'Szélcsend';
+
+  @override
+  String get insights_map_wind_speedOnly => 'Csak sebesség';
+
+  @override
+  String insights_map_wind_stepBelow(String speed) {
+    return '$speed alatt';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from vagy több, de $to alatt';
+  }
+
+  @override
+  String insights_map_wind_stepFrom(String speed) {
+    return 'Legalább $speed';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Fajok észlelések';
 
   @override
@@ -38225,6 +38499,26 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'Látogatott országok';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'Nincs merülés országgal megadott helyszínen';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Nem sikerült az országhatárok betöltése';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Minden év első országa, majd egy zászló minden országváltáshoz';
+
+  @override
+  String get insights_geographic_crossings_title => 'Átlépett országhatárok';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty =>
@@ -45452,7 +45746,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül';
+      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül, és lekéri az időjárást az ismert helyű merülésekhez';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77025,6 +77319,29 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline tavak';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Időjárás az új időpontokhoz?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés időjárása a régi időpontra lett lekérve.',
+      one: '1 merülés időjárása a régi időpontra lett lekérve.',
+    );
+    return '$_temp0 Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Időjárás az új időponthoz?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Ennek a merülésnek az időjárása a régi időpontra lett lekérve. Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Időjárás az új merülőhelyhez?';
 
@@ -79386,4 +79703,94 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Az utolsó küldésre nem érkezett válasz, ezért a bejelentés már nyilvános lehet. Ha elveti, itt többé nem követheti és nem távolíthatja el.';
+
+  @override
+  String get diveComputer_backup_title => 'Tartalék komputer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Amikor a merüléseit egy másik komputerével egyesíted, a csak ezen szereplő palackok kimaradnak. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Felesleges palackok eltávolítása a korábbi merülésekből';
+
+  @override
+  String get diveComputer_backup_removeTitle =>
+      'Eltávolítod a felesleges palackokat?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Ezek a palackok csak ezen a komputeren szerepelnek, olyan merüléseknél, ahol másik komputer az elsődleges.';
+
+  @override
+  String get diveComputer_backup_unused => 'Nyomásadat és gázváltás nélkül';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'A nyomásadattal vagy gázváltással rendelkező palackok eltávolítása is';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. A mért adataik is törlődnek.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Eltávolítás';
+
+  @override
+  String get diveComputer_backup_noneFound => 'Nincs felesleges palack';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Eltávolítva: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Nem sikerült mindent visszaállítani';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Csak a másik komputeren szereplő palackok';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'A bejelölt palackok bekerülnek a merülésbe.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Van nyomásadata vagy gázváltása';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Te szerkesztetted';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Felesleges palackok kihagyása';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Tartalék komputerhez: egyesítéskor a csak ezen a komputeren szereplő palackok nem kerülnek be. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Tartalék komputer felesleges palackjai eltávolítva';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders palack',
+      one: '$cylinders palack',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives merülésnél',
+      one: '$dives merülésnél',
+    );
+    return '$_temp0, $_temp1';
+  }
 }

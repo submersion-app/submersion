@@ -6,10 +6,13 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_anchored_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
@@ -17,16 +20,13 @@ import 'package:submersion/features/insights/presentation/map/layers/sites_optio
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
+import 'package:submersion/features/maps/domain/map_utils.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The Sites layer's id in the catalogue and the on/off state.
 const String kSitesLayerId = 'sites';
-
-/// How close two bubbles get, in pixels, before they merge. Small enough
-/// that sized bubbles stay apart at regional zoom.
-const int _clusterRadius = 36;
 
 /// One bubble per site, sized by one choice and colored by another.
 class SitesLayer extends InsightsMapLayer {
@@ -102,11 +102,17 @@ class _SitesMapLayer extends ConsumerStatefulWidget {
 class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
   /// What the cached [_options] were built from. The cluster plugin rebuilds
   /// its whole tree when it gets a new marker list, so the list is reused
-  /// until the data, the paint or the language changes; a selection change
+  /// until the data, the paint, the language or the merge distance changes
+  /// (the plugin reads the distance only with a new list); a selection change
   /// reaches only the bubbles, which watch it themselves.
   List<SiteMapAggregate>? _sites;
   SiteMapPaint? _paint;
   AppLocalizations? _l10n;
+  int? _clusterRadius;
+
+  /// Where the longitudes of [_markers] count from, so that sites merge
+  /// across the date line. The layers drawn around a site do the same.
+  double _worldCentre = 0;
   bool? _spiderfy;
   List<Marker>? _markers;
   MarkerClusterLayerOptions? _options;
@@ -119,21 +125,31 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
+    final clusterRadius = ref.watch(
+      enabledInsightsMapLayersProvider.select(
+        (on) => siteClusterRadius(on, largestBubble: paint.largestRadius),
+      ),
+    );
+    final closestZoom = siteClosestZoom(clusterRadius);
     // Below the zoom a tapped cluster frames to, a tap always zooms in, so
     // the plugin must not also fan the cluster's sites out (it would build
     // every one of them, then fold them back as the camera moves). From
     // there in, spreading them in place is the only way to reach them.
-    final spiderfy = MapCamera.of(context).zoom >= kInsightsClusterMaxZoom;
+    final spiderfy = MapCamera.of(context).zoom >= closestZoom;
     // The plugin re-clusters every marker whenever it gets a new marker
-    // list, so the list is rebuilt only for new data, paint or language;
-    // crossing the spread-in-place zoom swaps the options, not the list.
+    // list, so the list is rebuilt only for new data, paint, language or
+    // merge distance; crossing the spread-in-place zoom swaps the options,
+    // not the list.
     if (!identical(sites, _sites) ||
         !identical(paint, _paint) ||
         l10n != _l10n ||
+        clusterRadius != _clusterRadius ||
         _markers == null) {
       _sites = sites;
       _paint = paint;
       _l10n = l10n;
+      _clusterRadius = clusterRadius;
+      _worldCentre = worldCentreFor([for (final s in sites) s.longitude]);
       _markers = _buildMarkers(sites, paint, l10n);
       _options = null;
     }
@@ -144,10 +160,15 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
         paint,
         l10n,
         _markers!,
+        clusterRadius: clusterRadius,
+        closestZoom: closestZoom,
         spiderfy: spiderfy,
       );
     }
-    return WorldWrappedMarkerClusterLayer(options: _options!);
+    return WorldWrappedMarkerClusterLayer(
+      options: _options!,
+      worldCentre: _worldCentre,
+    );
   }
 
   /// One marker per site, each holding its own selectable bubble.
@@ -159,7 +180,10 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
     for (final site in sites)
       Marker(
         key: ValueKey(site.siteId),
-        point: LatLng(site.latitude, site.longitude),
+        point: aroundWorldCentre(
+          LatLng(site.latitude, site.longitude),
+          _worldCentre,
+        ),
         width: SiteBubble.extentFor(paint.radiusOf(site.values)),
         height: SiteBubble.extentFor(paint.radiusOf(site.values)),
         child: _SelectableSiteBubble(
@@ -179,6 +203,8 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
     SiteMapPaint paint,
     AppLocalizations l10n,
     List<Marker> markers, {
+    required int clusterRadius,
+    required double closestZoom,
     required bool spiderfy,
   }) {
     final byId = {for (final s in sites) s.siteId: s};
@@ -198,7 +224,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
 
     return MarkerClusterLayerOptions(
       markers: markers,
-      maxClusterRadius: _clusterRadius,
+      maxClusterRadius: clusterRadius,
       size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
       computeSize: (markers) {
         final m = merged(membersOf(markers));
@@ -213,19 +239,37 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       // like every other map in the app.
       zoomToBoundsOnClick: false,
       spiderfyCluster: spiderfy,
-      onClusterTap: (node) =>
-          InsightsMapFrame.maybeOf(context)?.zoomToBounds(node.bounds),
+      onClusterTap: (node) => InsightsMapFrame.maybeOf(context)?.zoomToBounds(
+        node.bounds,
+        maxZoom: closestZoom,
+        worldCentre: _worldCentre,
+      ),
       builder: (context, markers) {
         final members = membersOf(markers);
         final m = merged(members);
-        return SiteBubble(
-          radius: paint.radiusOfMerged(m.values),
+        final radius = paint.radiusOfMerged(m.values);
+        final bubble = SiteBubble(
+          radius: radius,
           color: paint.colorOf(m.values, m.keys),
           siteCount: members.length,
           semanticsLabel: l10n.insights_map_semantics_site(
             l10n.insights_map_cluster_sites(members.length),
             l10n.insights_map_card_dives(m.values.diveCount),
           ),
+        );
+        // Further out a tap anywhere in the box zooms to the sites, as one
+        // on the ring does. Here the two differ.
+        if (!spiderfy) return bubble;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            MergedBubbleRingTaps(
+              siteIds: [for (final s in members) s.siteId],
+              bubbleRadius: radius,
+              extent: SiteBubble.extentFor(radius),
+            ),
+            bubble,
+          ],
         );
       },
     );

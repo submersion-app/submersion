@@ -48,20 +48,32 @@ class MapCameraAnimator {
   }
 
   /// Eases to a camera that shows [bounds] with [padding], never closer
-  /// than [maxZoom].
+  /// than [maxZoom], and never further out than [minZoom] even where that
+  /// leaves some of [bounds] outside the view. The longitudes of [bounds]
+  /// count from [worldCentre] (see [aroundWorldCentre]), which is how they
+  /// can lie across the date line.
   Future<void> animateToBounds(
     LatLngBounds bounds, {
     EdgeInsets padding = const EdgeInsets.all(120),
+    double minZoom = 0,
     double maxZoom = 14.0,
+    double worldCentre = 0,
     Duration duration = const Duration(milliseconds: 800),
   }) {
     final start = controller.camera;
     final target = CameraFit.bounds(
       bounds: bounds,
       padding: padding,
+      minZoom: minZoom,
       maxZoom: maxZoom,
     ).fit(start);
-    return _run(start, target.center, target.zoom, duration);
+    final center = worldCentre == 0
+        ? target.center
+        : LatLng(
+            target.center.latitude,
+            normalizeLongitude(target.center.longitude + worldCentre),
+          );
+    return _run(start, center, target.zoom, duration);
   }
 
   /// Jumps (no animation) to show every point: a single point at

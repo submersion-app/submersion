@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_log/domain/services/unreadable_series_e
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
+import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_phase.dart';
@@ -130,6 +131,8 @@ void main() {
     final morning = makeDownloadedDive(startTime: DateTime(2026, 7, 1, 9));
     final afternoon = makeDownloadedDive(startTime: DateTime(2026, 7, 1, 14));
 
+    late UnifiedImportResult lastResult;
+
     Future<String?> newestAfter(
       Set<int> selected, {
       Map<int, DuplicateAction> actions = const {},
@@ -166,6 +169,7 @@ void main() {
       );
       // What lets the wizard link the dives to a site at all.
       expect(result.fromDeviceDownload, isTrue);
+      lastResult = result;
       return result.newestDownloadedDiveId;
     }
 
@@ -209,6 +213,8 @@ void main() {
       expect(await newestAfter({0}, downloaded: [undated]), isNull);
       // Nor is the newest dated one known to be the newest of all.
       expect(await newestAfter({0, 1}, downloaded: [undated, morning]), isNull);
+      // And it is named, so nothing is looked up by its date (issue #6272).
+      expect(lastResult.undatedDiveIds, {'afternoon'});
     });
   });
 

@@ -29,10 +29,12 @@ class ImportConditionsTile extends ConsumerStatefulWidget {
     required List<String> importedDiveIds,
     required List<DiverImportOutcome> diverOutcomes,
     required Iterable<String> filledDiveIds,
+    Set<String> undatedDiveIds = const {},
   }) : importedDiveIds = conditionsDiveIds(
          importedDiveIds: importedDiveIds,
          diverOutcomes: diverOutcomes,
          filledDiveIds: filledDiveIds,
+         undatedDiveIds: undatedDiveIds,
        );
 
   /// The dives to count and fill; [forImport] builds them with
@@ -97,14 +99,16 @@ class _ImportConditionsTileState extends ConsumerState<ImportConditionsTile> {
 /// saved as new, in whichever profile ([importedDiveIds] holds only the
 /// active profile's; a download filed under another profile reports its
 /// dives through [diverOutcomes] alone), plus the planned dives it filled,
-/// which are logged dives now and as likely to lack weather. In first-seen
-/// order, each once.
+/// which are logged dives now and as likely to lack weather. Without the
+/// [undatedDiveIds]: filed at the moment of the download, they would get the
+/// weather of that moment (issue #6272). In first-seen order, each once.
 List<String> conditionsDiveIds({
   required List<String> importedDiveIds,
   required List<DiverImportOutcome> diverOutcomes,
   required Iterable<String> filledDiveIds,
+  Set<String> undatedDiveIds = const {},
 }) => {
   ...importedDiveIds,
   for (final outcome in diverOutcomes) ...outcome.diveIds,
   ...filledDiveIds,
-}.toList();
+}.difference(undatedDiveIds).toList();
