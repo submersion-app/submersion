@@ -113,8 +113,9 @@ class OtherGearRetypeService {
   /// or by a sync, is skipped rather than overwritten: Undo reverses only
   /// its own change, and so with the service clocks a retype cleared. Each
   /// item is written in its own transaction, as in [apply]; History shows
-  /// them as one change. An item only taken off its host goes back on it
-  /// only when the host got its own type back.
+  /// them as one change. An item goes back on its host only when the host is
+  /// still there and, if it was retyped too, got its own type back; one that
+  /// was only taken off its host is otherwise skipped.
   Future<RetypeUndoResult> undo(RetypeReceipt receipt) => ChangeLogScope.bulk(
     DatabaseService.instance.databaseOrNull,
     label: ChangeLogLabels.bulkEdit,
@@ -122,6 +123,7 @@ class OtherGearRetypeService {
   );
 
   Future<RetypeUndoResult> _undo(RetypeReceipt receipt) async {
+    final retyped = {for (final change in receipt.retyped) change.id};
     final restored = <String>{};
     var skipped = 0;
     var failed = 0;
@@ -135,8 +137,15 @@ class OtherGearRetypeService {
         final undone = await _repository.transaction(() async {
           final current = await _repository.getEquipmentById(change.id);
           if (current != change.after) return false;
+          final hostId = change.before.parentEquipmentId;
+          // A bulk change lists a host before what came off it, so the
+          // host's own undo is settled by now.
+          final onHost =
+              hostId != null &&
+              (!retyped.contains(hostId) || restored.contains(hostId)) &&
+              await _repository.getEquipmentById(hostId) != null;
           await _repository.updateEquipment(
-            _restorable(change),
+            _restorable(change, onHost: onHost),
             moveClocks: false,
           );
           await _restoreClocks(change);
@@ -165,9 +174,16 @@ class OtherGearRetypeService {
 
   /// [change]'s item as it was. The name of a linked seller or buyer stays
   /// as the retype refreshed it: the old one would read as typed by hand and
-  /// drop the link (issue #5140).
-  static EquipmentItem _restorable(RetypedItem change) {
-    var item = change.before;
+  /// drop the link (issue #5140). Unless [onHost], it stays fitted to what
+  /// the retype left it fitted to.
+  static EquipmentItem _restorable(RetypedItem change, {required bool onHost}) {
+    final fittedTo = change.after.parentEquipmentId;
+    var item = onHost
+        ? change.before
+        : change.before.copyWith(
+            parentEquipmentId: fittedTo,
+            clearParentEquipmentId: fittedTo == null,
+          );
     for (final role in GearContactRole.values) {
       final linked =
           role.buddyIdOf(item) != null || role.diveCenterIdOf(item) != null;

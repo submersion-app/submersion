@@ -247,6 +247,92 @@ void main() {
     });
   });
 
+  group('Undo of a battery that stopped being one', () {
+    late EquipmentItem light;
+    late EquipmentItem battery;
+
+    setUp(() async {
+      light = await add('Torch', type: EquipmentType.light);
+      battery = await add(
+        'Cell pack',
+        type: EquipmentType.battery,
+        parentId: light.id,
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: '',
+            key: 'battery_type',
+            valueText: 'lithium_ion',
+          ),
+        ],
+      );
+    });
+
+    test('puts it back on a host that was not in the change', () async {
+      final result = await change(
+        [battery],
+        EquipmentType.fins,
+        active: [light],
+      );
+
+      final undone = await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect(undone.restored, 1);
+      expect((await stored(battery)).parentEquipmentId, light.id);
+    });
+
+    test('puts it back on a host that got its type back too', () async {
+      final result = await change(
+        [battery, light],
+        EquipmentType.fins,
+        active: [light],
+      );
+
+      final undone = await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect(undone.restored, 2);
+      expect((await stored(light)).type, EquipmentType.light);
+      expect((await stored(battery)).parentEquipmentId, light.id);
+    });
+
+    test('leaves it off a host that kept the new type', () async {
+      final result = await change(
+        [battery, light],
+        EquipmentType.fins,
+        active: [light],
+      );
+      await repo.updateEquipment(
+        (await stored(light)).copyWith(notes: 'edited since'),
+      );
+
+      final undone = await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect(undone.restored, 1);
+      expect(undone.skipped, 1);
+      expect((await stored(light)).type, EquipmentType.fins);
+      final back = await stored(battery);
+      expect(back.type, EquipmentType.battery);
+      expect(back.parentEquipmentId, isNull);
+    });
+
+    test('brings it back without a host deleted since', () async {
+      final result = await change(
+        [battery],
+        EquipmentType.fins,
+        active: [light],
+      );
+      await repo.deleteEquipment(light.id);
+
+      final undone = await OtherGearRetypeService(repo).undo(result.receipt);
+
+      expect(undone.restored, 1);
+      expect(undone.failed, 0);
+      final back = await stored(battery);
+      expect(back.type, EquipmentType.battery);
+      expect(back.parentEquipmentId, isNull);
+      expect(back.attrText('battery_type'), 'lithium_ion');
+    });
+  });
+
   group('service clocks', () {
     final inspected = DateTime(2024, 1, 15);
     final schedules = ServiceScheduleRepository();
