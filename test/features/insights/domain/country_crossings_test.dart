@@ -80,6 +80,24 @@ void main() {
     }
   });
 
+  test('the dive that ties two spellings together may come last', () {
+    final south = row(2025, 'South Korea', 'KR');
+    final codeOnly = row(2025, null, 'KR');
+    final typed = row(2025, 'Korea');
+    final geocoded = row(2025, 'Korea', 'KR');
+    final japan = row(2025, 'Japan', 'JP');
+    List<String?> codes(List<CountryCrossingRow> rows) => [
+      for (final c in countryCrossingsByYear(rows).single.countries) c.code,
+    ];
+
+    expect(codes([south, typed, geocoded]), ['KR']);
+    expect(codes([codeOnly, typed, geocoded]), ['KR']);
+    expect(codes([typed, south, geocoded]), ['KR']);
+    expect(codes([typed, south, typed, geocoded]), ['KR']);
+    // Only dives in a row are tied together, never across another country.
+    expect(codes([south, japan, typed, geocoded]), ['KR', 'JP', 'KR']);
+  });
+
   test('a name from before the last border does not join two countries', () {
     final years = countryCrossingsByYear([
       row(2025, 'Congo', 'CD'),

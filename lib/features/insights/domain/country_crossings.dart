@@ -53,15 +53,22 @@ List<CountryCrossingYear> countryCrossingsByYear(
   Iterable<CountryCrossingRow> rows,
 ) {
   final byYear = <int, List<_CountryRun>>{};
+  // A logbook repeats a few country texts over thousands of dives, so each
+  // distinct text is folded once.
+  final keys = <String, String>{};
+  String keyOf(String name) => keys[name] ??= countryLookupKey(name);
   for (final row in rows) {
     final country = _crossedCountry(row);
     if (country == null) continue;
     final runs = byYear.putIfAbsent(row.year, () => []);
-    if (runs.isEmpty || !runs.last.includes(country)) {
-      runs.add(_CountryRun.of(country));
-    } else {
-      runs.last = runs.last.joinedBy(country);
+    final name = country.name;
+    var run = _CountryRun(country, {if (name != null) keyOf(name)});
+    // Joining a run can give it the code or name that ties it to the run
+    // before it, so look back until the neighbours differ.
+    while (runs.isNotEmpty && runs.last.isSameCountryAs(run)) {
+      run = runs.removeLast().mergedWith(run);
     }
+    runs.add(run);
   }
   // By year rather than by first dive: a dive can start in one year and be
   // dated in another.
@@ -78,48 +85,37 @@ List<CountryCrossingYear> countryCrossingsByYear(
 }
 
 /// Dives in a row in one country: the [country] to show for them, and every
-/// name their sites give it.
+/// name their sites give it, folded by [countryLookupKey].
 ///
 /// All the names are kept because a code can tie together names that differ:
 /// after "South Korea" and "Korea", both coded KR, a site that says only
 /// "Korea" is still no border.
 class _CountryRun {
-  const _CountryRun(this.country, this._names);
-
-  _CountryRun.of(CrossedCountry country) : this(country, {?country.name});
+  const _CountryRun(this.country, this._nameKeys);
 
   final CrossedCountry country;
-  final Set<String> _names;
+  final Set<String> _nameKeys;
 
-  /// Whether a dive in [next] continues this run, however its site spells
-  /// the country.
+  /// Whether both runs are in one country, however their sites spell it.
   ///
   /// Two codes decide. When one is missing, such as for a country typed as
-  /// "Korea" beside one a geocoder coded, the names are compared as the
-  /// country lookup folds them, so an accent, a hyphen or casing is no border.
-  bool includes(CrossedCountry next) {
-    if (country.code != null && next.code != null) {
-      return country.code == next.code;
-    }
-    final name = next.name;
-    if (name == null) return false;
-    if (_names.contains(name)) return true;
-    final key = countryLookupKey(name);
-    return _names.any((known) => countryLookupKey(known) == key);
-  }
+  /// "Korea" beside one a geocoder coded, one shared name is enough. Names are
+  /// folded, so an accent, a hyphen or casing is no border.
+  bool isSameCountryAs(_CountryRun other) =>
+      country.code != null && other.country.code != null
+      ? country.code == other.country.code
+      : _nameKeys.any(other._nameKeys.contains);
 
-  /// This run with a dive in [next], which takes over when it brings the
-  /// code that gives the country a flag.
-  _CountryRun joinedBy(CrossedCountry next) {
-    final gainsCode = country.code == null && next.code != null;
-    final name = next.name;
-    final isNewName = name != null && !_names.contains(name);
-    if (!gainsCode && !isNewName) return this;
-    return _CountryRun(
-      gainsCode ? next : country,
-      isNewName ? {..._names, name} : _names,
-    );
-  }
+  /// This run and the [later] one as a single run. It shows this run's
+  /// country, unless only the later one has the code that gives it a flag.
+  _CountryRun mergedWith(_CountryRun later) => _CountryRun(
+    country.code == null && later.country.code != null
+        ? later.country
+        : country,
+    _nameKeys.containsAll(later._nameKeys)
+        ? _nameKeys
+        : {..._nameKeys, ...later._nameKeys},
+  );
 }
 
 CrossedCountry? _crossedCountry(CountryCrossingRow row) {

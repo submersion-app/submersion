@@ -29,7 +29,7 @@ country between consecutive dives.
 | Dive without a country | Skipped | Breaking the run: two dives in one country would show its flag twice |
 | Country text with no known code | A question mark with the text as tooltip; compared by folded text (`countryLookupKey`) | Dropping it: the crossing would be lost |
 | Same country spelt differently | Compared by ISO code (`siteFlagCode`) | Comparing text: "Mexico" and "México" would read as a border |
-| Same country, one site with a code and one without | Compared by name, with every name seen since the last border | By code alone: "Korea" typed beside a geocoded "Korea" would read as a border |
+| Same country, one site with a code and one without | Compared by name, with every name the run of dives goes by, whichever dive brings it | By code alone: "Korea" typed beside a geocoded "Korea" would read as a border |
 | Countries Visited groups by stored text, this card by country | Left as it is | Changing that card: its rows filter the dive list by the stored text |
 | Order of dives | Entry time, else the dive's date, as the dive list orders them | `dive_date_time` alone: disagrees with the list when the two differ |
 | Same start on several dives | Dive number, then id | Id alone: date-only imports would be shuffled |
