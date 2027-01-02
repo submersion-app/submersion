@@ -6,6 +6,10 @@ import 'package:submersion/features/insights/presentation/map/layers/buddy_choic
 import '../../../../helpers/test_app.dart';
 
 void main() {
+  /// What the dialog gave once it closed; the outer null while it is open.
+  ({BuddyChoice? choice})? closed;
+  setUp(() => closed = null);
+
   Future<void> open(
     WidgetTester tester,
     Size size, {
@@ -23,14 +27,17 @@ void main() {
         locale: const Locale('en'),
         child: Builder(
           builder: (context) => TextButton(
-            onPressed: () => showBuddyChoice(
-              context,
-              buddies: [
-                for (var i = 0; i < 50; i++)
-                  MapBuddy(id: '$i', label: 'Buddy $i', dives: 50 - i),
-              ],
-              current: null,
-            ),
+            onPressed: () async {
+              final choice = await showBuddyChoice(
+                context,
+                buddies: [
+                  for (var i = 0; i < 50; i++)
+                    MapBuddy(id: '$i', label: 'Buddy $i', dives: 50 - i),
+                ],
+                current: null,
+              );
+              closed = (choice: choice);
+            },
             child: const Text('open'),
           ),
         ),
@@ -65,5 +72,26 @@ void main() {
     await open(tester, const Size(360, 640));
     expect(find.text('Buddy'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
+  });
+
+  testWidgets('Cancel is no choice, where All buddies is one', (tester) async {
+    await open(tester, const Size(360, 640));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(closed, (choice: null));
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All buddies'));
+    await tester.pumpAndSettle();
+    expect(closed, (choice: (id: null)));
+  });
+
+  testWidgets('a search nobody matches says so', (tester) async {
+    await open(tester, const Size(360, 640));
+    await tester.enterText(find.byType(TextField), 'nobody');
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNothing);
+    expect(find.text('No buddies found'), findsOneWidget);
   });
 }

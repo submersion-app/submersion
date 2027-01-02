@@ -83,9 +83,9 @@ Finder ringMarkOf(String id) => find.byWidgetPredicate(
       w is SiteAnchoredMark && w.siteIds.length == 1 && w.siteIds.single == id,
 );
 
-/// Taps "View dives" on [layer]'s card for [selection], over the real
-/// repository, and returns the dives the list was opened on.
-Future<List<String>?> openedFromCard(
+/// Pumps [layer]'s card for [selection] in a router that has the pages its
+/// buttons open.
+Future<void> pumpRoutedCard(
   WidgetTester tester,
   InsightsMapLayer layer,
   InsightsMapSelection selection, {
@@ -102,6 +102,11 @@ Future<List<String>?> openedFromCard(
             Scaffold(body: layer.buildCardFor(context, selection)),
       ),
       GoRoute(path: '/dives', builder: (_, _) => const Text('dive list')),
+      GoRoute(
+        path: '/sites/:siteId',
+        builder: (_, state) =>
+            Text('page of ${state.pathParameters['siteId']}'),
+      ),
     ],
   );
   addTearDown(router.dispose);
@@ -115,6 +120,17 @@ Future<List<String>?> openedFromCard(
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+/// Taps "View dives" on [layer]'s card for [selection], over the real
+/// repository, and returns the dives the list was opened on.
+Future<List<String>?> openedFromCard(
+  WidgetTester tester,
+  InsightsMapLayer layer,
+  InsightsMapSelection selection, {
+  List<Object> overrides = const [],
+}) async {
+  await pumpRoutedCard(tester, layer, selection, overrides: overrides);
   final container = ProviderScope.containerOf(
     tester.element(find.text('View dives')),
   );

@@ -248,14 +248,19 @@ void main() {
     });
 
     testWidgets('offers Retry when the read fails', (tester) async {
+      var broken = true;
       await pumpMapLayer(
         tester,
         layer,
         overrides: [
           ...ringOverrides(sites: [ringSite('a')], on: {kCurrentLayerId}),
-          mapCurrentsProvider.overrideWith(
-            (ref) async => throw StateError('no'),
-          ),
+          mapCurrentsProvider.overrideWith((ref) async {
+            if (broken) throw StateError('no');
+            return const MapArrows(
+              diverId: null,
+              bySite: {'a': MapArrowTally(none: 1)},
+            );
+          }),
         ],
       );
       expect(inLegend("Couldn't load this layer"), findsOneWidget);
@@ -267,7 +272,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Retry'), findsOneWidget);
+      broken = false;
+      await settleMap(tester);
+      expect(partsOf(tester), isEmpty);
+      await tester.tap(find.text('Retry'));
+      await settleMap(tester);
+      expect(find.text('Retry'), findsNothing);
+      expect(partsOf(tester).whereType<RoundMarkPart>(), hasLength(1));
     });
   });
 
@@ -303,6 +314,35 @@ void main() {
         above = y;
       }
       expect(find.text('Open site'), findsOneWidget);
+    });
+
+    testWidgets('names each strength a heading mostly had', (tester) async {
+      await pump(tester, {
+        'a': MapArrowTally(
+          headings: {
+            CurrentDirection.north: heading(5, CurrentStrength.light),
+            CurrentDirection.south: heading(4, CurrentStrength.strong),
+          },
+        ),
+      }, selection: open);
+      expect(inCard('North: 5 dives, mostly light'), findsOneWidget);
+      expect(inCard('South: 4 dives, mostly strong'), findsOneWidget);
+    });
+
+    testWidgets('opens its site', (tester) async {
+      await pumpRoutedCard(
+        tester,
+        layer,
+        open,
+        overrides: ringOverrides(
+          sites: [ringSite('a'), ringSite('b')],
+          on: {kCurrentLayerId},
+          currents: MapArrows(diverId: null, bySite: {'a': full}),
+        ),
+      );
+      await tester.tap(find.text('Open site'));
+      await settleMap(tester);
+      expect(find.text('page of a'), findsOneWidget);
     });
 
     testWidgets('fits a narrow phone with large text', (tester) async {

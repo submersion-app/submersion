@@ -420,14 +420,16 @@ void main() {
     });
 
     testWidgets('offers Retry when the read fails', (tester) async {
+      var broken = true;
       await pumpMapLayer(
         tester,
         layer,
         overrides: [
           ...ringOverrides(sites: [ringSite('a')], on: {kBuddiesLayerId}),
-          mapBuddiesProvider.overrideWith(
-            (ref) async => throw StateError('no'),
-          ),
+          mapBuddiesProvider.overrideWith((ref) async {
+            if (broken) throw StateError('no');
+            return data(const {});
+          }),
         ],
       );
       expect(inLegend("Couldn't load this layer"), findsOneWidget);
@@ -439,7 +441,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Retry'), findsOneWidget);
+      broken = false;
+      await settleMap(tester);
+      expect(inLegend("Couldn't load this layer"), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await settleMap(tester);
+      expect(find.text('Retry'), findsNothing);
+      expect(inLegend('None in this view'), findsOneWidget);
     });
   });
 

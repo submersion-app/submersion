@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
@@ -13,9 +14,10 @@ import 'map_test_seed_buddies.dart';
 void main() {
   late InsightsRepository repository;
   late MapTestSeed seed;
+  late AppDatabase db;
 
   setUp(() async {
-    final db = await setUpTestDatabase();
+    db = await setUpTestDatabase();
     repository = InsightsRepository();
     seed = MapTestSeed(db);
   });
@@ -321,5 +323,19 @@ void main() {
       expect(withKim.toSet(), hasLength(withKim.length));
     }
     expect(await repository.getMapSitesDiveIds(siteIds: const []), isEmpty);
+  });
+
+  // A read that failed must not come back empty: the legend would say "None
+  // in this view" where it should offer Retry.
+  test('a read that fails says so', () async {
+    await db.customStatement('ALTER TABLE dive_sites RENAME TO moved_sites');
+    for (final read in <Future<Object?> Function()>[
+      repository.getMapSiteMonths,
+      repository.getMapBuddies,
+      repository.getMapCurrents,
+      repository.getMapWinds,
+    ]) {
+      await expectLater(read(), throwsException);
+    }
   });
 }

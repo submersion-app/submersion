@@ -12,6 +12,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_anchor
 import 'package:submersion/features/insights/presentation/map/layers/site_arrow_painters.dart';
 import 'package:submersion/features/insights/presentation/map/layers/wind_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_arrow_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -146,6 +147,63 @@ void main() {
     expect(inCard('Calm: 5 dives'), findsOneWidget);
     expect(inCard('Variable: 1 dive'), findsOneWidget);
     expect(inCard('Speed only: 3 dives'), findsOneWidget);
+  });
+
+  testWidgets("a merged mark's card adds up its sites", (tester) async {
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: ringOverrides(
+        sites: [ringSite('a'), ringSite('b')],
+        on: {kWindLayerId},
+        winds: MapArrows(
+          diverId: null,
+          bySite: {
+            'a': MapArrowTally(
+              headings: {CurrentDirection.north: blowing(3, 4)},
+            ),
+            'b': MapArrowTally(
+              headings: {CurrentDirection.north: blowing(1, 8)},
+              notRecorded: 2,
+            ),
+          },
+        ),
+      ),
+      size: const Size(900, 1400),
+    );
+    container.read(selectedMapItemProvider.notifier).state =
+        InsightsMapSelection.group(kWindLayerId, const ['a', 'b']);
+    await settleMap(tester);
+    expect(inCard('2 sites'), findsOneWidget);
+    expect(inCard('Wind recorded on 4 of 6 dives'), findsOneWidget);
+    // (3 x 4 + 8) / 4 = 5 m/s.
+    expect(inCard('North: 4 dives, 18 km/h on average'), findsOneWidget);
+  });
+
+  testWidgets('Retry reads the wind again', (tester) async {
+    var broken = true;
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: [
+        ...ringOverrides(sites: [ringSite('a')], on: {kWindLayerId}),
+        mapWindsProvider.overrideWith((ref) async {
+          if (broken) throw StateError('no');
+          return const MapArrows(
+            diverId: null,
+            bySite: {'a': MapArrowTally(none: 1)},
+          );
+        }),
+      ],
+    );
+    expect(inLegend("Couldn't load this layer"), findsOneWidget);
+    broken = false;
+    await settleMap(tester);
+    expect(partsOf(tester), isEmpty);
+    await tester.tap(find.text('Retry'));
+    await settleMap(tester);
+    expect(find.text('Retry'), findsNothing);
+    expect(partsOf(tester).whereType<RoundMarkPart>(), hasLength(1));
   });
 
   testWidgets('with Current also on, one mark carries both, in separate '
