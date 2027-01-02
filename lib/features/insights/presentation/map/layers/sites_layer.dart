@@ -24,10 +24,6 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The Sites layer's id in the catalogue and the on/off state.
 const String kSitesLayerId = 'sites';
 
-/// How close two bubbles get, in pixels, before they merge. Small enough
-/// that sized bubbles stay apart at regional zoom.
-const int _clusterRadius = 36;
-
 /// One bubble per site, sized by one choice and colored by another.
 class SitesLayer extends InsightsMapLayer {
   const SitesLayer();
@@ -198,7 +194,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
 
     return MarkerClusterLayerOptions(
       markers: markers,
-      maxClusterRadius: _clusterRadius,
+      maxClusterRadius: kSiteClusterRadius,
       size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
       computeSize: (markers) {
         final m = merged(membersOf(markers));
