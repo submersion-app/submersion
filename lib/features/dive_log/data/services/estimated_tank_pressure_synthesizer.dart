@@ -67,7 +67,8 @@ EstimatedTankPressures synthesizeEstimatedTankPressures({
       onLoop || tanks.any((t) => rebreatherRoles.contains(t.role));
   // A switch at the very end of the dive leaves its tank without a window.
   final switchedTankIds = {
-    for (final s in breathingGasSwitches(gasSwitches, tanks)) s.tankId,
+    for (final s in breathingGasSwitches(gasSwitches, tanks))
+      if (s.timestamp >= 0 && s.timestamp <= diveDurationSeconds) s.tankId,
   };
   for (final tank in tanks) {
     if (measured[tank.id]?.isNotEmpty ?? false) continue;

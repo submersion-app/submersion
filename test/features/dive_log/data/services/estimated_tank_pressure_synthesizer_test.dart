@@ -422,6 +422,31 @@ void main() {
         expect(line(result, 'stage'), [(0, 200.0), (3000, 50.0)]);
       });
 
+      test('a switch outside the dive does not count as its own', () {
+        for (final outside in [-10, 9000]) {
+          final result = synthesizeEstimatedTankPressures(
+            existing: const {},
+            tanks: [
+              _tank(id: 'air', start: 200, end: 100),
+              _tank(id: 'stage', start: 200, end: 50, order: 1),
+              _tank(id: 'ean', start: 200, end: 80, order: 2, gasMix: ean50),
+            ],
+            gasSwitches: [
+              _switch(tankId: 'stage', timestamp: outside),
+              _switch(tankId: 'ean', timestamp: 1800),
+            ],
+            diveDurationSeconds: 3000,
+            onLoop: false,
+          );
+
+          expect(line(result, 'stage'), [
+            (0, 200.0),
+            (1800, 50.0),
+            (3000, 50.0),
+          ]);
+        }
+      });
+
       test('a dive with a loop cylinder keeps the whole dive', () {
         // A rebreather dive saved as open circuit: the role still says what
         // the cylinder fed, and the gas breathed from it came off the loop.
