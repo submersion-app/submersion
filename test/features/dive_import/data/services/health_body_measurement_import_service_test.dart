@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/buoyancy/body_composition.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_import/data/services/health_body_measurement_import_service.dart';
@@ -12,6 +15,9 @@ import '../../../../helpers/test_database.dart';
 class _Health extends Fake implements HealthImportService {
   HealthPermissionStatus status = HealthPermissionStatus.granted;
   List<HealthBodyMeasurement> measurements = [];
+  Completer<void>? fetchStarted;
+  Completer<void>? fetchRelease;
+  int fetchCalls = 0;
 
   @override
   Future<HealthPermissionStatus> permissionStatus() async => status;
@@ -20,7 +26,14 @@ class _Health extends Fake implements HealthImportService {
   Future<List<HealthBodyMeasurement>> fetchBodyMeasurements({
     required DateTime start,
     required DateTime end,
-  }) async => measurements;
+  }) async {
+    fetchCalls++;
+    final started = fetchStarted;
+    if (started != null && !started.isCompleted) started.complete();
+    final release = fetchRelease;
+    if (release != null) await release.future;
+    return measurements;
+  }
 }
 
 void main() {
@@ -32,16 +45,20 @@ void main() {
   const diverId = 'diver-1';
   final measuredAt = DateTime.utc(2026, 12, 20, 8);
 
-  HealthBodyMeasurement measurement(String id) => HealthBodyMeasurement(
+  HealthBodyMeasurement measurement(
+    String id, {
+    double value = 82,
+    String sourceName = 'Example Scale',
+  }) => HealthBodyMeasurement(
     id: id,
     type: HealthBodyMeasurementType.bodyMass,
-    value: 82,
+    value: value,
     canonicalUnit: 'kg',
     sourceUnit: 'kg',
     measuredAt: measuredAt,
     endedAt: measuredAt,
     sourceId: 'scale-source',
-    sourceName: 'Example Scale',
+    sourceName: sourceName,
     sourceDeviceId: 'watch-device',
     deviceModel: 'Watch',
   );
@@ -107,10 +124,44 @@ void main() {
     expect(rows, hasLength(1));
     expect(rows.single.id, '$diverId:bodyMass:sample-1');
     expect(rows.single.sourceName, 'Example Scale');
+
+    final before = await (db.select(
+      db.diverHealthMeasurements,
+    )..where((t) => t.id.equals('$diverId:bodyMass:sample-1'))).getSingle();
+    await importer.run(
+      diverId: diverId,
+      start: measuredAt.subtract(const Duration(days: 1)),
+      end: measuredAt.add(const Duration(days: 1)),
+    );
+    final after = await (db.select(
+      db.diverHealthMeasurements,
+    )..where((t) => t.id.equals('$diverId:bodyMass:sample-1'))).getSingle();
+    expect(after.createdAt, before.createdAt);
+    expect(after.updatedAt, before.updatedAt);
+    expect(after.hlc, before.hlc);
+
+    await importer.run(
+      diverId: diverId,
+      start: measuredAt.subtract(const Duration(days: 1)),
+      end: measuredAt.add(const Duration(days: 1)),
+    );
+    health.measurements = [
+      measurement('bodyMass:sample-1', sourceName: 'Updated Scale'),
+    ];
+    await importer.run(
+      diverId: diverId,
+      start: measuredAt.subtract(const Duration(days: 1)),
+      end: measuredAt.add(const Duration(days: 1)),
+    );
+    final changed = await (db.select(
+      db.diverHealthMeasurements,
+    )..where((t) => t.id.equals('$diverId:bodyMass:sample-1'))).getSingle();
+    expect(changed.createdAt, before.createdAt);
+    expect(changed.sourceName, 'Updated Scale');
   });
 
   test(
-    'an explicitly granted empty read reconciles deleted source rows',
+    'an empty read preserves history without a positive source identity',
     () async {
       health.measurements = [measurement('bodyMass:sample-1')];
       final start = measuredAt.subtract(const Duration(days: 1));
@@ -126,9 +177,95 @@ void main() {
 
       expect(result.authoritative, isTrue);
       expect(result.permissionAmbiguous, isFalse);
-      expect(await repository.getForDiver(diverId), isEmpty);
+      expect(await repository.getForDiver(diverId), hasLength(1));
     },
   );
+
+  test('serializes body reads across separate importer instances', () async {
+    final firstFetch = Completer<void>();
+    final releaseFirst = Completer<void>();
+    final gatedHealth = _Health()
+      ..fetchStarted = firstFetch
+      ..fetchRelease = releaseFirst;
+    final first = HealthBodyMeasurementImportService(
+      health: gatedHealth,
+      measurements: repository,
+    );
+    final second = HealthBodyMeasurementImportService(
+      health: gatedHealth,
+      measurements: repository,
+    );
+    final rangeStart = measuredAt.subtract(const Duration(days: 1));
+    final rangeEnd = measuredAt.add(const Duration(days: 1));
+
+    final firstRun = first.run(
+      diverId: diverId,
+      start: rangeStart,
+      end: rangeEnd,
+    );
+    await firstFetch.future;
+    final secondRun = second.run(
+      diverId: diverId,
+      start: rangeStart,
+      end: rangeEnd,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(gatedHealth.fetchCalls, 1);
+
+    releaseFirst.complete();
+    await Future.wait([firstRun, secondRun]);
+    expect(gatedHealth.fetchCalls, 2);
+  });
+
+  test('latest returns the newest plausible sample', () async {
+    final older = measuredAt;
+    final newer = measuredAt.add(const Duration(days: 1));
+    await db.batch((batch) {
+      batch.insertAll(db.diverHealthMeasurements, [
+        DiverHealthMeasurementsCompanion.insert(
+          id: '$diverId:height:older',
+          diverId: diverId,
+          measurementType: HealthBodyMeasurementType.height.name,
+          value: 180,
+          canonicalUnit: 'cm',
+          sourceUnit: 'cm',
+          measuredAt: older.millisecondsSinceEpoch,
+          endedAt: older.millisecondsSinceEpoch,
+          sourceId: 'scale-source',
+          sourceName: 'Scale',
+          sourceDeviceId: 'watch-device',
+          createdAt: older.millisecondsSinceEpoch,
+          updatedAt: older.millisecondsSinceEpoch,
+        ),
+        DiverHealthMeasurementsCompanion.insert(
+          id: '$diverId:height:newer',
+          diverId: diverId,
+          measurementType: HealthBodyMeasurementType.height.name,
+          value: 1810,
+          canonicalUnit: 'cm',
+          sourceUnit: 'cm',
+          measuredAt: newer.millisecondsSinceEpoch,
+          endedAt: newer.millisecondsSinceEpoch,
+          sourceId: 'scale-source',
+          sourceName: 'Scale',
+          sourceDeviceId: 'watch-device',
+          createdAt: newer.millisecondsSinceEpoch,
+          updatedAt: newer.millisecondsSinceEpoch,
+        ),
+      ]);
+    });
+
+    final result = await repository.latest(
+      diverId,
+      HealthBodyMeasurementType.height,
+      isPlausible: BodyComposition.isPlausibleHeight,
+    );
+    expect(result?.value, 180);
+    expect(
+      result?.measuredAt.millisecondsSinceEpoch,
+      older.millisecondsSinceEpoch,
+    );
+  });
 
   test('an undetermined empty read preserves existing history', () async {
     health.measurements = [measurement('bodyMass:sample-1')];
@@ -171,15 +308,24 @@ void main() {
         isNull,
       );
 
-      await repository.removeMissingSourceRows(
-        diverId: diverId,
-        start: start,
-        end: end,
-        retainedIds: {'$diverId:bodyMass:sample-1'},
-      );
       expect(await repository.getForDiver(diverId), hasLength(1));
     },
   );
+
+  test('partial same-source reads preserve omitted measurements', () async {
+    health.measurements = [
+      measurement('bodyMass:sample-1'),
+      measurement('bodyMass:sample-2'),
+    ];
+    final start = measuredAt.subtract(const Duration(days: 1));
+    final end = measuredAt.add(const Duration(days: 1));
+    await importer.run(diverId: diverId, start: start, end: end);
+
+    health.measurements = [measurement('bodyMass:sample-1')];
+    await importer.run(diverId: diverId, start: start, end: end);
+
+    expect(await repository.getForDiver(diverId), hasLength(2));
+  });
 
   test('unknown stored measurement types fall back to body mass', () async {
     await db

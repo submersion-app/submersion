@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:submersion/features/dive_import/data/services/healthkit_service.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
 import 'package:submersion/features/divers/data/repositories/diver_health_measurement_repository.dart';
 
-/// Result of one historical Health body-measurement reconciliation.
+/// Result of one historical Health body-measurement import.
 class HealthBodyMeasurementImportResult {
   const HealthBodyMeasurementImportResult({
     required this.measurementCount,
@@ -16,8 +18,9 @@ class HealthBodyMeasurementImportResult {
 }
 
 /// Reads Apple Health body measurements into the platform-independent diver
-/// history. It never writes manual weight entries and never treats an empty
-/// undetermined read as proof that previously imported rows were deleted.
+/// history. It never writes manual weight entries or deletes omitted rows:
+/// [HealthImportService] does not provide positive evidence that an absent
+/// sample was deleted rather than unreadable, partial, or on another device.
 class HealthBodyMeasurementImportService {
   const HealthBodyMeasurementImportService({
     required HealthImportService health,
@@ -32,7 +35,7 @@ class HealthBodyMeasurementImportService {
     required String diverId,
     required DateTime start,
     required DateTime end,
-  }) async {
+  }) => _HealthBodyMeasurementImportCoordinator.run(diverId, () async {
     final permission = await _health.permissionStatus();
     if (!permission.canAttemptRead) {
       return const HealthBodyMeasurementImportResult(
@@ -54,16 +57,6 @@ class HealthBodyMeasurementImportService {
         measurements: measurements,
       );
     }
-    if (authoritative) {
-      await _measurements.removeMissingSourceRows(
-        diverId: diverId,
-        start: start,
-        end: end,
-        retainedIds: {
-          for (final measurement in measurements) '$diverId:${measurement.id}',
-        },
-      );
-    }
     return HealthBodyMeasurementImportResult(
       measurementCount: measurements.length,
       authoritative: authoritative,
@@ -71,6 +64,26 @@ class HealthBodyMeasurementImportService {
           measurements.isEmpty &&
           permission == HealthPermissionStatus.undetermined,
     );
+  });
+}
+
+/// Serializes body-measurement reads and writes per diver. Settings
+/// history and automatic imports create separate service instances, so the
+/// lock must be shared outside the service instance itself.
+class _HealthBodyMeasurementImportCoordinator {
+  static final Map<String, Future<void>> _tails = {};
+
+  static Future<T> run<T>(String diverId, Future<T> Function() operation) {
+    final previous = _tails[diverId] ?? Future<void>.value();
+    final current = previous.then((_) => operation());
+    final gate = current.then<void>((_) {}, onError: (error, stackTrace) {});
+    _tails[diverId] = gate;
+    unawaited(
+      gate.whenComplete(() {
+        if (identical(_tails[diverId], gate)) _tails.remove(diverId);
+      }),
+    );
+    return current;
   }
 }
 

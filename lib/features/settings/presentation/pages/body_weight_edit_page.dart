@@ -146,35 +146,48 @@ class BodyWeightEditPage extends ConsumerWidget {
     if (manual.isEmpty && imported.isEmpty) {
       return Center(child: Text(context.l10n.diverProfile_bodyWeight_empty));
     }
-    return ListView(
-      children: [
-        if (manual.isNotEmpty) ...[
-          _sectionTitle(context, context.l10n.diverProfile_bodyWeight_title),
-          for (final entry in manual)
-            ListTile(
-              leading: const Icon(Icons.monitor_weight),
-              title: Text(units.formatWeight(entry.weightKg)),
-              subtitle: Text(_subtitle(context, units, entry)),
-              trailing: IconButton(
-                icon: const Icon(Icons.delete_outline),
-                tooltip: context.l10n.bodyWeight_deleteTooltip,
-                onPressed: () => _deleteEntry(context, ref, units, entry),
-              ),
+    final manualHeader = manual.isEmpty ? 0 : 1;
+    final importedHeader = imported.isEmpty ? 0 : 1;
+    final importedStart = manualHeader + manual.length;
+    return ListView.builder(
+      itemCount:
+          manualHeader + manual.length + importedHeader + imported.length,
+      itemBuilder: (context, index) {
+        if (manual.isNotEmpty && index == 0) {
+          return _sectionTitle(
+            context,
+            context.l10n.diverProfile_bodyWeight_title,
+          );
+        }
+        if (index >= manualHeader && index < importedStart) {
+          final entry = manual[index - manualHeader];
+          return ListTile(
+            leading: const Icon(Icons.monitor_weight),
+            title: Text(units.formatWeight(entry.weightKg)),
+            subtitle: Text(_subtitle(context, units, entry)),
+            trailing: IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: context.l10n.bodyWeight_deleteTooltip,
+              onPressed: () => _deleteEntry(context, ref, units, entry),
             ),
-        ],
-        if (imported.isNotEmpty) ...[
-          _sectionTitle(context, context.l10n.bodyWeight_healthHistory_title),
-          for (final measurement in imported)
-            ListTile(
-              leading: const Icon(Icons.health_and_safety_outlined),
-              title: Text(_healthMeasurementTitle(context, units, measurement)),
-              subtitle: Text(
-                '${units.formatDate(measurement.measuredAt)} · '
-                '${context.l10n.bodyWeight_healthMeasurement_source(measurement.sourceName)}',
-              ),
-            ),
-        ],
-      ],
+          );
+        }
+        if (imported.isNotEmpty && index == importedStart) {
+          return _sectionTitle(
+            context,
+            context.l10n.bodyWeight_healthHistory_title,
+          );
+        }
+        final measurement = imported[index - importedStart - importedHeader];
+        return ListTile(
+          leading: const Icon(Icons.health_and_safety_outlined),
+          title: Text(_healthMeasurementTitle(context, units, measurement)),
+          subtitle: Text(
+            '${units.formatDate(measurement.measuredAt)} · '
+            '${context.l10n.bodyWeight_healthMeasurement_source(measurement.sourceName)}',
+          ),
+        );
+      },
     );
   }
 

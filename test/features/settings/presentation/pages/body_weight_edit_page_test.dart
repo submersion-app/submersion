@@ -48,6 +48,7 @@ void main() {
     final base = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
+        locale: const Locale('en'),
         overrides: [
           ...base,
           validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
@@ -109,6 +110,7 @@ void main() {
     final base = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
+        locale: const Locale('en'),
         overrides: [
           ...base,
           validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),

@@ -65,7 +65,9 @@ final latestDiverWeightProvider = FutureProvider<DiverWeightEntry?>((
     HealthBodyMeasurementType.bodyMass,
   );
   if (imported == null ||
-      (manual != null && !imported.measuredAt.isAfter(manual.measuredAt))) {
+      (manual != null &&
+          (_sameLocalDay(imported.measuredAt, manual.measuredAt) ||
+              !imported.measuredAt.isAfter(manual.measuredAt)))) {
     return manual;
   }
   return DiverWeightEntry(
@@ -109,6 +111,7 @@ final latestDiverHeightProvider = FutureProvider<double?>((ref) async {
       : await healthRepository.latest(
           diverId,
           HealthBodyMeasurementType.height,
+          isPlausible: BodyComposition.isPlausibleHeight,
         );
   return _preferManualOrImported(
     manual,
@@ -143,6 +146,7 @@ final latestDiverBodyFatProvider = FutureProvider<double?>((ref) async {
       : await healthRepository.latest(
           diverId,
           HealthBodyMeasurementType.bodyFatPercentage,
+          isPlausible: BodyComposition.isPlausibleBodyFat,
         );
   return _preferManualOrImported(
     manual,
@@ -193,10 +197,18 @@ double? _preferManualOrImported(
   bool Function(double value) valid,
 ) {
   if (imported == null || !valid(imported.value)) return manual?.value;
-  if (manual != null && !imported.measuredAt.isAfter(manual.measuredAt)) {
+  if (manual != null &&
+      (_sameLocalDay(imported.measuredAt, manual.measuredAt) ||
+          !imported.measuredAt.isAfter(manual.measuredAt))) {
     return manual.value;
   }
   return imported.value;
+}
+
+bool _sameLocalDay(DateTime first, DateTime second) {
+  final a = first.toLocal();
+  final b = second.toLocal();
+  return a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
 /// What the active diver's profile says about their build beyond weight and
