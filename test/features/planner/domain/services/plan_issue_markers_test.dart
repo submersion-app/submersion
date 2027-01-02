@@ -80,4 +80,19 @@ void main() {
     ]).single;
     expect(marker.keys, {(PlanIssueType.ppO2High, PlanIssueSeverity.warning)});
   });
+
+  test('ICD transitions at different runtimes keep distinct marker keys', () {
+    final markers = planIssueMarkers([
+      _issue(PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, at: 100),
+      _issue(PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, at: 200),
+    ]);
+
+    expect(markers, hasLength(2));
+    expect(markers[0].keys, {
+      (PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, 100),
+    });
+    expect(markers[1].keys, {
+      (PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, 200),
+    });
+  });
 }

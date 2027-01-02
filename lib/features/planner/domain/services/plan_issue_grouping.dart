@@ -1,8 +1,19 @@
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 
-/// What identifies one warning row: usually type and severity, with the
-/// transition runtime added for ICD advisories so each switch stays visible.
-typedef PlanIssueKey = (PlanIssueType, PlanIssueSeverity, int?);
+/// What identifies one warning row: type and severity for ordinary warnings.
+/// ICD rule-of-fifths transitions additionally use a third runtime field so
+/// each switch stays visible. The two record shapes are intentional: existing
+/// ordinary warning identity remains stable while distinct ICD transitions do
+/// not collapse into one row.
+typedef PlanIssueKey = Object;
+
+/// Common accessors for the first two fields of either key record shape.
+/// Ordinary warning keys remain two-field records for identity compatibility;
+/// ICD keys add their transition runtime as a third field.
+extension PlanIssueKeyFields on PlanIssueKey {
+  PlanIssueType get $1 => (this as dynamic).$1 as PlanIssueType;
+  PlanIssueSeverity get $2 => (this as dynamic).$2 as PlanIssueSeverity;
+}
 
 /// One warning row standing in for every [PlanIssue] of the same type and
 /// severity. [issue] is the representative the row is rendered from and
@@ -16,11 +27,10 @@ class GroupedPlanIssue {
   PlanIssueKey get key => planIssueKey(issue);
 }
 
-PlanIssueKey planIssueKey(PlanIssue issue) => (
-  issue.type,
-  issue.severity,
-  issue.type == PlanIssueType.icdRuleOfFifths ? issue.atRuntime : null,
-);
+PlanIssueKey planIssueKey(PlanIssue issue) =>
+    issue.type == PlanIssueType.icdRuleOfFifths
+    ? (issue.type, issue.severity, issue.atRuntime)
+    : (issue.type, issue.severity);
 
 /// Collapses issues the engine raised once per segment (gas density, END,
 /// ppO2 and so on) into one row per type and severity, keeping the

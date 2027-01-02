@@ -28,8 +28,7 @@ List<PlanIssueMarker> planIssueMarkers(List<PlanIssue> issues) {
   for (final group in groupPlanIssues(issues)) {
     final starts = [
       for (final issue in issues)
-        if (planIssueKey(issue) == group.key &&
-            issue.atRuntime != null)
+        if (planIssueKey(issue) == group.key && issue.atRuntime != null)
           issue.atRuntime!,
     ];
     if (starts.isEmpty) continue;
