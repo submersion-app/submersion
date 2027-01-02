@@ -51,6 +51,36 @@ void main() {
       expect(classifyWind(null, hasSpeed: false), notRecorded);
     });
 
+    test('a wind speed of 0 is calm, whatever the direction', () {
+      for (final direction in [
+        'north',
+        'variable',
+        'none',
+        'upwelling',
+        null,
+      ]) {
+        expect(classifyWind(direction, hasSpeed: true, still: true), none);
+      }
+    });
+
+    test('a wind row keeps its calm dives out of the heading and its mean', () {
+      final tally =
+          (MapArrowTallyBuilder()..addWind(
+                'north',
+                dives: 9,
+                speedSum: 12,
+                speedDives: 6,
+                stillDives: 4,
+              ))
+              .build();
+      final north = tally.headings[CurrentDirection.north]!;
+      expect(north.dives, 5);
+      expect(north.speedDives, 2);
+      expect(meanSpeed(north), 6);
+      expect(tally.none, 4);
+      expect(tally.dives, 9);
+    });
+
     test('a wind row splits speed only from not recorded', () {
       final tally =
           (MapArrowTallyBuilder()

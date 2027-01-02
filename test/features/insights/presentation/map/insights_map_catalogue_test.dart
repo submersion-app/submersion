@@ -86,9 +86,10 @@ void main() {
           'seasons',
           'buddies',
           'current',
-          // A site not dived has no bubble to sit on.
-          'undived',
           'wind',
+          // Over all four: a merged mark of theirs takes every tap in its
+          // box, which would leave a site not dived beside it untappable.
+          'undived',
           'sites',
           // Above the site bubbles: a track anchored at its site has its
           // glyph beside the site, where a large bubble would hide it.

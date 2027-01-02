@@ -35496,7 +35496,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_map_arrows_legendUpToTwo =>
-      'サイトごとに最大2方向。サイトをタップするとすべて表示されます。';
+      'サイトごとに最大2方向。矢印をタップするとすべて表示されます。';
 
   @override
   String get insights_map_current_legendPoints => '矢印は水が流れていく向きを示します';
@@ -35552,6 +35552,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text（強さの記録は$count本）';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => '強さのみ';
 
   @override
@@ -35595,6 +35600,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives、風速の記録なし';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text（風速の記録は$count本）';
   }
 
   @override

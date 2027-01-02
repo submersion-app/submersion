@@ -37765,7 +37765,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_map_arrows_legendUpToTwo =>
-      'حتى اتجاهين لكل موقع. اضغط على موقع لعرضها كلها.';
+      'حتى اتجاهين لكل موقع. اضغط على سهم لعرضها كلها.';
 
   @override
   String get insights_map_current_legendPoints =>
@@ -37837,6 +37837,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (القوة مسجلة في $count)';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => 'القوة فقط';
 
   @override
@@ -37896,6 +37901,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives، السرعة غير مسجلة';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (السرعة مسجلة في $count)';
   }
 
   @override

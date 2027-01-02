@@ -45,6 +45,99 @@ void main() {
     }
   });
 
+  group('an arc of a few dives shows its color', () {
+    /// How many pixels of [part]'s ink are exactly [color], at four times
+    /// the size on screen.
+    Future<int> pixelsOf(SiteMarkPart part, Color color) async {
+      const scale = 4.0;
+      const side = 320;
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder)..scale(scale);
+      part.paint(canvas, const Offset(40, 40), 0, null);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(side, side);
+      picture.dispose();
+      final data = (await image.toByteData())!;
+      image.dispose();
+      final wanted = color.toARGB32();
+      var count = 0;
+      for (var i = 0; i < data.lengthInBytes; i += 4) {
+        final rgba = data.getUint32(i);
+        if (((rgba & 0xFF) << 24 | rgba >> 8) == wanted) count++;
+      }
+      return count;
+    }
+
+    // The ring at the smallest bubble and at the largest single one.
+    for (final inner in [8.0, 30.0]) {
+      final at = (inner: inner, outer: inner + kSiteRingThickness);
+
+      test('with one buddy picked, ring at $inner', () async {
+        final part = BuddyRingPart.share(
+          share: 3 / 800,
+          color: MapDataColors.categorical.first,
+          band: at,
+        );
+        expect(
+          await pixelsOf(part, MapDataColors.categorical.first),
+          greaterThan(40),
+        );
+      });
+
+      test('in the split ring, ring at $inner', () async {
+        final part = BuddyRingPart.split(
+          arcs: buddyArcs(
+            const MapBuddySite(
+              byBuddy: {'a': 700, 'b': 2, 'c': 1, 'd': 1},
+              noBuddy: 96,
+              dives: 800,
+            ),
+            ['a', 'b', 'c'],
+          ),
+          band: at,
+        );
+        for (final color in [
+          ...MapDataColors.categorical.take(3),
+          MapDataColors.other,
+        ]) {
+          expect(
+            await pixelsOf(part, color),
+            greaterThan(40),
+            reason: '$color',
+          );
+        }
+      });
+    }
+  });
+
+  test('a tap on the ring under an arrow is the ring\'s', () {
+    for (final on in [
+      {kSeasonsLayerId, kCurrentLayerId},
+      {...kSiteAnchoredLayerIds},
+    ]) {
+      final bands = siteBands(bubbleRadius: 6, on: on);
+      final ring = (bands.buddies ?? bands.seasons)!;
+      for (final style in SiteArrowStyle.values) {
+        final part = ArrowsPart(
+          layerId: kCurrentLayerId,
+          style: style,
+          color: MapDataColors.current,
+          arrows: const [(bearing: 0, step: 2)],
+          start: bands.arrowStart,
+        );
+        final lane = style == SiteArrowStyle.current
+            ? -kSiteArrowLane
+            : kSiteArrowLane;
+        for (var d = ring.inner; d <= ring.outer; d += 0.5) {
+          final onRing = Offset(lane, -math.sqrt(d * d - lane * lane));
+          expect(part.hits(onRing, 0), isFalse, reason: '$on at $d');
+        }
+        // Its own tail still counts.
+        expect(part.hits(Offset(lane, -bands.arrowStart), 0), isTrue);
+      }
+    }
+  });
+
   test('an arrow is hit along its shaft and not beside it', () {
     final east = arrows(SiteArrowStyle.current, [90]);
     // East on the map, in the lane to the left of the way it points.

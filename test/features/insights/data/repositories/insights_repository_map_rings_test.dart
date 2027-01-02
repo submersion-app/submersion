@@ -257,6 +257,31 @@ void main() {
         const MapHeadingTally(dives: 3, speedSum: 12, speedDives: 2),
       );
     });
+
+    // What the weather lookup stores for still air: it never stores "None"
+    // as the direction.
+    test('a wind speed of 0 is calm, whatever the direction', () async {
+      final site = await seed.site();
+      for (final direction in ['north', 'variable', 'none', null]) {
+        await seed.dive(siteId: site, windDirection: direction, windSpeed: 0);
+      }
+      await seed.dive(siteId: site, windDirection: 'north', windSpeed: 4);
+      final data = await repository.getMapWinds();
+      expect(
+        data.bySite[site],
+        const MapArrowTally(
+          headings: {
+            CurrentDirection.north: MapHeadingTally(
+              dives: 1,
+              speedSum: 4,
+              speedDives: 1,
+            ),
+          },
+          none: 4,
+        ),
+      );
+      expect(await repository.getMapWindDiveIds(siteIds: [site]), hasLength(5));
+    });
   });
 
   test('the id loaders return exactly the dives a card counts', () async {

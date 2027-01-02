@@ -28,7 +28,7 @@ class WindLayer extends InsightsMapLayer {
   bool get onByDefault => false;
 
   @override
-  int get drawOrder => 29;
+  int get drawOrder => 28;
 
   @override
   String title(AppLocalizations l10n) => _kind.title(l10n);

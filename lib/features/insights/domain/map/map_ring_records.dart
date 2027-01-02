@@ -233,6 +233,40 @@ List<MapBuddyArc> buddyArcs(MapBuddySite site, List<String> colouredIds) {
   return arcs;
 }
 
+/// Where each of [shares] (parts of a ring, adding up to 1) is drawn so that
+/// none is thinner than [least]: one that would be is widened to it, and the
+/// others give up the room in proportion to their size. With too many to
+/// give each [least], they are drawn as they are.
+List<({double start, double sweep})> ringSlices(
+  List<double> shares,
+  double least,
+) {
+  final widened = <int>{};
+  var scale = 1.0;
+  if (shares.length * least < 1) {
+    // Widening one narrows the rest, which can bring another under.
+    for (var settled = false; !settled;) {
+      var kept = 0.0;
+      for (final (i, share) in shares.indexed) {
+        if (!widened.contains(i)) kept += share;
+      }
+      scale = kept == 0 ? 1 : (1 - widened.length * least) / kept;
+      settled = true;
+      for (final (i, share) in shares.indexed) {
+        if (share * scale < least && widened.add(i)) settled = false;
+      }
+    }
+  }
+  final slices = <({double start, double sweep})>[];
+  var start = 0.0;
+  for (final (i, share) in shares.indexed) {
+    final sweep = widened.contains(i) ? least : share * scale;
+    slices.add((start: start, sweep: sweep));
+    start += sweep;
+  }
+  return slices;
+}
+
 /// The share of [site]'s dives done with [buddyId]; null when there are
 /// none.
 double? buddyShare(MapBuddySite site, String buddyId) {

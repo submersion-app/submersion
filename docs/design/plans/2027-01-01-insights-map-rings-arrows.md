@@ -114,7 +114,7 @@ English strings ("plural" means one and other forms on `count: int`):
 | `insights_map_buddies_cardNoLinked` (plural) | {count} dive with no linked buddy / {count} dives with no linked buddy |
 | `insights_map_buddies_cardShare` (count, total: int, name: String; plural on total) | {count} of {total} dive with {name} / {count} of {total} dives with {name} |
 | `insights_map_arrows_legendNoSingle` | No single direction |
-| `insights_map_arrows_legendUpToTwo` | Up to two directions per site. Tap a site for all of them. |
+| `insights_map_arrows_legendUpToTwo` | Up to two directions per site. Tap an arrow for all of them. |
 | `insights_map_current_legendPoints` | Arrows point the way the water flows |
 | `insights_map_current_legendNotRecorded` (plural) | {count} dive in this view has no current recorded / {count} dives in this view have no current recorded |
 | `insights_map_current_legendOffMap` (plural) | Current on {count} dive with no site on the map isn't drawn / Current on {count} dives with no site on the map isn't drawn |

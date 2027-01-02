@@ -202,12 +202,14 @@ extension InsightsRepositoryMapRings on InsightsRepository {
     select:
         'd.wind_direction AS direction, COUNT(*) AS dives, '
         'COALESCE(SUM(d.wind_speed), 0.0) AS speed_sum, '
-        'COUNT(d.wind_speed) AS speed_dives',
+        'COUNT(d.wind_speed) AS speed_dives, '
+        'COUNT(CASE WHEN d.wind_speed = 0 THEN 1 END) AS still_dives',
     add: (tally, r) => tally.addWind(
       r.read<String?>('direction'),
       dives: r.read<int>('dives'),
       speedSum: r.read<double>('speed_sum'),
       speedDives: r.read<int>('speed_dives'),
+      stillDives: r.read<int>('still_dives'),
     ),
   );
 

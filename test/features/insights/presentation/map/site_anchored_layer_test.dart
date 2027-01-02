@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/domain/map/map_arrow_records.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
@@ -17,11 +18,12 @@ import 'package:submersion/features/insights/presentation/map/layers/map_mark.da
 import 'package:submersion/features/insights/presentation/map/layers/planned_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/seasons_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
-import 'package:submersion/features/insights/presentation/map/layers/site_anchored_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_anchored_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_ring_painters.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'map_layer_harness.dart';
@@ -187,6 +189,101 @@ void main() {
     await tester.tapAt(tester.getCenter(ringMarks));
     await settleMap(tester);
     expect(find.text('Site a'), findsOneWidget);
+  });
+
+  testWidgets('with Sites on and its sizes or colors failed to load, the ring '
+      'draws as with Sites off', (tester) async {
+    final error = StateError('no');
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: [
+        ...ringOverrides(
+          sites: [ringSite('a', dives: 200)],
+          on: {'sites', 'seasons'},
+          months: {'a': july},
+        ),
+        siteMapSitesProvider.overrideWithValue(
+          AsyncError(error, StackTrace.empty),
+        ),
+      ],
+      alsoDrawn: const [sitesLayer],
+    );
+    expect(find.byType(SiteBubble), findsNothing);
+    expect(partsOf(tester).first, isA<CentreDotPart>());
+    expect(partsOf(tester).last, isA<MonthRingPart>());
+    expect(
+      tester.widget<SiteAnchoredMark>(ringMarks).bands.bubble,
+      kSiteBubbleMinRadius,
+    );
+  });
+
+  testWidgets('while the Sites paint is still loading nothing is drawn, so no '
+      'ring jumps', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: [
+        ...ringOverrides(
+          sites: [ringSite('a')],
+          on: {'sites', 'seasons'},
+          months: {'a': july},
+        ),
+        siteMapSitesProvider.overrideWithValue(const AsyncLoading()),
+      ],
+    );
+    expect(ringMarks, findsNothing);
+  });
+
+  testWidgets('at the closest zoom a tap on a merged ring opens its card all '
+      'the way round, and one on the bubble or its count spreads the sites', (
+    tester,
+  ) async {
+    final container = await pumpMapLayer(
+      tester,
+      sitesLayer,
+      overrides: ringOverrides(
+        sites: [ringSite('a'), ringSite('b')],
+        on: {'sites', 'seasons'},
+        months: {'a': july, 'b': july},
+      ),
+      alsoDrawn: const [layer],
+      zoom: kInsightsClusterMaxZoom,
+    );
+    final bubble = find.byWidgetPredicate(
+      (w) => w is SiteBubble && w.siteCount == 2,
+    );
+    final centre = tester.getCenter(ringMarks);
+    final radius = ringRadius(tester, ringMarks);
+    final badge = tester.getRect(find.text('2'));
+    // Every 15 degrees but where the count is drawn over the ring.
+    for (var i = 0; i < 24; i++) {
+      final at = centre + Offset.fromDirection(i * math.pi / 12, radius);
+      if (badge.inflate(8).contains(at)) continue;
+      container.read(selectedMapItemProvider.notifier).state = null;
+      await tester.pump();
+      await tester.tapAt(at);
+      await settleMap(tester);
+      expect(
+        container.read(selectedMapItemProvider),
+        InsightsMapSelection.group(kSeasonsLayerId, const ['a', 'b']),
+        reason: '${i * 15} degrees',
+      );
+      expect(bubble, findsOneWidget);
+    }
+    container.read(selectedMapItemProvider.notifier).state = null;
+    await tester.pump();
+    for (final at in [badge.center, centre]) {
+      await tester.tapAt(at);
+      await settleMap(tester);
+      expect(container.read(selectedMapItemProvider), isNull);
+      expect(find.byKey(const ValueKey('site_bubble_a')), findsOneWidget);
+      // And back.
+      await tester.tapAt(centre);
+      await settleMap(tester);
+      await settleMap(tester);
+      expect(find.byKey(const ValueKey('site_bubble_a')), findsNothing);
+    }
   });
 
   testWidgets('a tap on the ring opens the Seasons card and a tap on the '

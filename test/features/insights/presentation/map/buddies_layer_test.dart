@@ -12,7 +12,7 @@ import 'package:submersion/features/insights/presentation/map/layers/buddies_lay
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/seasons_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
-import 'package:submersion/features/insights/presentation/map/layers/site_anchored_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_anchored_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_ring_painters.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';

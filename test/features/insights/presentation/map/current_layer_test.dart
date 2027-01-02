@@ -11,7 +11,7 @@ import 'package:submersion/features/insights/presentation/map/insights_map_selec
 import 'package:submersion/features/insights/presentation/map/layers/current_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
-import 'package:submersion/features/insights/presentation/map/layers/site_anchored_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_anchored_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_arrow_painters.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
@@ -204,7 +204,7 @@ void main() {
         'Moderate',
         'Strong',
         'No single direction',
-        'Up to two directions per site. Tap a site for all of them.',
+        'Up to two directions per site. Tap an arrow for all of them.',
       ]) {
         expect(inLegend(text), findsOneWidget, reason: text);
       }
@@ -327,6 +327,24 @@ void main() {
       }, selection: open);
       expect(inCard('North: 5 dives, mostly light'), findsOneWidget);
       expect(inCard('South: 4 dives, mostly strong'), findsOneWidget);
+    });
+
+    testWidgets('says on how many dives the strength was recorded, when not '
+        'on all', (tester) async {
+      await pump(tester, {
+        'a': const MapArrowTally(
+          headings: {
+            CurrentDirection.north: MapHeadingTally(
+              dives: 10,
+              strengths: {CurrentStrength.strong: 1},
+            ),
+          },
+        ),
+      }, selection: open);
+      expect(
+        inCard('North: 10 dives, mostly strong (strength recorded on 1)'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('opens its site', (tester) async {

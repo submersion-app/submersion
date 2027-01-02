@@ -37209,7 +37209,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_map_arrows_legendUpToTwo =>
-      'Fino a due direzioni per sito. Tocca un sito per vederle tutte.';
+      'Fino a due direzioni per sito. Tocca una freccia per vederle tutte.';
 
   @override
   String get insights_map_current_legendPoints =>
@@ -37272,6 +37272,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (intensità registrata in $count)';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => 'Solo intensità';
 
   @override
@@ -37321,6 +37326,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives, velocità non registrata';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (velocità registrata in $count)';
   }
 
   @override

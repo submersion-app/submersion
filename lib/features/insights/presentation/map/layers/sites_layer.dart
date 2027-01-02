@@ -12,6 +12,7 @@ import 'package:submersion/features/insights/presentation/map/insights_map_frame
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_anchored_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
@@ -232,14 +233,29 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       builder: (context, markers) {
         final members = membersOf(markers);
         final m = merged(members);
-        return SiteBubble(
-          radius: paint.radiusOfMerged(m.values),
+        final radius = paint.radiusOfMerged(m.values);
+        final bubble = SiteBubble(
+          radius: radius,
           color: paint.colorOf(m.values, m.keys),
           siteCount: members.length,
           semanticsLabel: l10n.insights_map_semantics_site(
             l10n.insights_map_cluster_sites(members.length),
             l10n.insights_map_card_dives(m.values.diveCount),
           ),
+        );
+        // Further out a tap anywhere in the box zooms to the sites, as one
+        // on the ring does. Here the two differ.
+        if (!spiderfy) return bubble;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            MergedBubbleRingTaps(
+              siteIds: [for (final s in members) s.siteId],
+              bubbleRadius: radius,
+              extent: SiteBubble.extentFor(radius),
+            ),
+            bubble,
+          ],
         );
       },
     );

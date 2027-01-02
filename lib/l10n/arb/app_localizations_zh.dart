@@ -34965,7 +34965,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_map_arrows_legendNoSingle => '没有单一方向';
 
   @override
-  String get insights_map_arrows_legendUpToTwo => '每个潜水点最多显示两个方向。点按潜水点可查看全部。';
+  String get insights_map_arrows_legendUpToTwo => '每个潜水点最多显示两个方向。点按箭头可查看全部。';
 
   @override
   String get insights_map_current_legendPoints => '箭头指向水流去往的方向';
@@ -35021,6 +35021,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text（$count 次记录了强度）';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => '仅有强度';
 
   @override
@@ -35064,6 +35069,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives，未记录风速';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text（$count 次记录了风速）';
   }
 
   @override

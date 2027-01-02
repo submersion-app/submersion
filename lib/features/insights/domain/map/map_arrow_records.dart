@@ -67,14 +67,21 @@ MapReading classifyCurrent(String? direction, String? strength) =>
     );
 
 /// A dive's wind, from its stored [direction] and whether it has a speed.
-MapReading classifyWind(String? direction, {required bool hasSpeed}) =>
-    _byDirection(direction) ??
-    (
-      kind: hasSpeed
-          ? MapReadingKind.magnitudeOnly
-          : MapReadingKind.notRecorded,
-      point: null,
-    );
+/// A speed of 0 ([still]) is calm whatever the direction: the weather
+/// lookup stores a direction for still air too, and never "None".
+MapReading classifyWind(
+  String? direction, {
+  required bool hasSpeed,
+  bool still = false,
+}) => still
+    ? (kind: MapReadingKind.none, point: null)
+    : _byDirection(direction) ??
+          (
+            kind: hasSpeed
+                ? MapReadingKind.magnitudeOnly
+                : MapReadingKind.notRecorded,
+            point: null,
+          );
 
 /// The dives with one heading.
 class MapHeadingTally extends Equatable {
@@ -89,6 +96,9 @@ class MapHeadingTally extends Equatable {
 
   /// Dives by recorded strength: light, moderate and strong only.
   final Map<CurrentStrength, int> strengths;
+
+  /// How many dives had one of those strengths.
+  int get strengthDives => strengths.values.fold(0, (n, dives) => n + dives);
 
   /// The wind speeds (m/s) added up, and how many dives had one.
   final double speedSum;
@@ -190,24 +200,28 @@ class MapArrowTallyBuilder {
   }
 
   /// [dives] dives with this stored [direction], [speedDives] of them with
-  /// a speed, adding up to [speedSum] m/s.
+  /// a speed, adding up to [speedSum] m/s, and [stillDives] of those with a
+  /// speed of 0.
   void addWind(
     String? direction, {
     required int dives,
     required double speedSum,
     required int speedDives,
+    int stillDives = 0,
   }) {
-    for (final (hasSpeed, count) in [
-      (true, speedDives),
-      (false, dives - speedDives),
+    for (final (hasSpeed, still, count) in [
+      (true, false, speedDives - stillDives),
+      (true, true, stillDives),
+      (false, false, dives - speedDives),
     ]) {
       if (count == 0) continue;
+      final moving = hasSpeed && !still;
       _add(
-        classifyWind(direction, hasSpeed: hasSpeed),
+        classifyWind(direction, hasSpeed: hasSpeed, still: still),
         MapHeadingTally(
           dives: count,
-          speedSum: hasSpeed ? speedSum : 0,
-          speedDives: hasSpeed ? count : 0,
+          speedSum: moving ? speedSum : 0,
+          speedDives: moving ? count : 0,
         ),
       );
     }

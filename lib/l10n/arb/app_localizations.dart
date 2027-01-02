@@ -58220,7 +58220,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_map_arrows_legendUpToTwo.
   ///
   /// In en, this message translates to:
-  /// **'Up to two directions per site. Tap a site for all of them.'**
+  /// **'Up to two directions per site. Tap an arrow for all of them.'**
   String get insights_map_arrows_legendUpToTwo;
 
   /// No description provided for @insights_map_current_legendPoints.
@@ -58271,6 +58271,12 @@ abstract class AppLocalizations {
   /// **'{dives}, strength not recorded'**
   String insights_map_current_cardStrengthUnknown(String dives);
 
+  /// No description provided for @insights_map_current_cardStrengthPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{text} (strength recorded on {count})'**
+  String insights_map_current_cardStrengthPartial(String text, int count);
+
   /// No description provided for @insights_map_current_strengthOnly.
   ///
   /// In en, this message translates to:
@@ -58312,6 +58318,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{dives}, speed not recorded'**
   String insights_map_wind_cardSpeedUnknown(String dives);
+
+  /// No description provided for @insights_map_wind_cardSpeedPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{text} (speed recorded on {count})'**
+  String insights_map_wind_cardSpeedPartial(String text, int count);
 
   /// No description provided for @insights_map_wind_calm.
   ///

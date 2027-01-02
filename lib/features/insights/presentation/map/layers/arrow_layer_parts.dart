@@ -281,7 +281,7 @@ class ArrowLayerCard extends ConsumerWidget {
     MapHeadingTally heading,
   ) {
     final dives = l10n.insights_map_card_dives(heading.dives);
-    return switch (kind) {
+    final text = switch (kind) {
       ArrowLayerKind.current => switch (typicalStrength(heading)) {
         null || CurrentStrength.none =>
           l10n.insights_map_current_cardStrengthUnknown(dives),
@@ -301,6 +301,23 @@ class ArrowLayerCard extends ConsumerWidget {
           units.formatWindSpeed(mean),
         ),
       },
+    };
+    // "Mostly strong" from one dive in ten would be more than the log
+    // knows, so a card says how many dives it rests on.
+    final measured = switch (kind) {
+      ArrowLayerKind.current => heading.strengthDives,
+      ArrowLayerKind.wind => heading.speedDives,
+    };
+    if (measured == 0 || measured == heading.dives) return text;
+    return switch (kind) {
+      ArrowLayerKind.current => l10n.insights_map_current_cardStrengthPartial(
+        text,
+        measured,
+      ),
+      ArrowLayerKind.wind => l10n.insights_map_wind_cardSpeedPartial(
+        text,
+        measured,
+      ),
     };
   }
 }

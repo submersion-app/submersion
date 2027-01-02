@@ -36301,7 +36301,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_map_arrows_legendUpToTwo =>
-      'עד שני כיוונים לאתר. הקישו על אתר כדי לראות את כולם.';
+      'עד שני כיוונים לאתר. הקישו על חץ כדי לראות את כולם.';
 
   @override
   String get insights_map_current_legendPoints =>
@@ -36361,6 +36361,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (העוצמה נרשמה ב-$count)';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => 'עוצמה בלבד';
 
   @override
@@ -36408,6 +36413,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives, המהירות לא נרשמה';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (המהירות נרשמה ב-$count)';
   }
 
   @override

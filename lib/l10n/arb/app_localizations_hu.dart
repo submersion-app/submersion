@@ -37007,7 +37007,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_map_arrows_legendUpToTwo =>
-      'Helyenként legfeljebb két irány. Koppints egy helyre az összes megtekintéséhez.';
+      'Helyenként legfeljebb két irány. Koppints egy nyílra az összes megtekintéséhez.';
 
   @override
   String get insights_map_current_legendPoints =>
@@ -37068,6 +37068,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (erősség rögzítve: $count)';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => 'Csak erősség';
 
   @override
@@ -37115,6 +37120,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives, sebesség nincs rögzítve';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (sebesség rögzítve: $count)';
   }
 
   @override

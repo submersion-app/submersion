@@ -217,12 +217,12 @@ bubble | Seasons ring | Buddies ring | arrows (Current, Wind)
   one marker by the shared helper (see Merging), not in four markers
   stacked on one another.
 - **Under the bubble and the marks around it.** The layers take draw
-  orders 25, 26, 27 and 29 (the free ones under the Sites layer's 30;
-  the catalogue test wants them unique), and the shared marker is drawn
-  at the order of the lowest of the four that is on. So a bubble and
-  every mark of a layer above 29 (`MapMarkSlot`'s photos, planned ring,
-  sightings, records flag, wish, near-misses, findings) draws on top of
-  them. Those marks may hide part of a ring or an arrow; that is accepted,
+  orders 25 to 28, with Sites not dived moved to 29 and the Sites layer at
+  30 (the catalogue test wants them unique), and the shared marker is drawn
+  at the order of the lowest of the four that is on. So a bubble, a site
+  not dived and every mark of a layer above (`MapMarkSlot`'s photos,
+  planned ring, sightings, records flag, wish, near-misses, findings) is on
+  top of them. Those marks may hide part of a ring or arrow; that is accepted,
   as they already sit on top of a large bubble. The trip and track lines
   (22, 24) run under the rings. A trip's name and a track's glyph belong
   to those lower layers, so an arrow pointing straight at one can draw
@@ -239,7 +239,10 @@ bubble | Seasons ring | Buddies ring | arrows (Current, Wind)
   in four thin strips. The bubble now takes a tap inside its circle and
   the 4 px around it, and nothing in the corners of its box, so the
   innermost ring can be tapped all the way round. A merged bubble's box
-  is the cluster plugin's own target and stays square.
+  is the cluster plugin's own target and stays square, but from the
+  closest zoom in, where a tap on it spreads the sites, the ring or arrow
+  ink inside that box answers first and opens its card. The bubble's circle
+  and its count still spread the sites.
 - **Taps, a merged mark.** The cluster plugin makes every merged mark's
   whole box one tap target (`cluster_widget.dart`), and nothing in its
   API removes that. So a merged mark of these layers is one target: see
@@ -383,6 +386,9 @@ and whenever the buddy is no longer in the data.
   (dives with the buddy over the site's dives, a true share). The arc
   takes the buddy's colour, or the layer's own hue for a buddy who has
   none. A site with no dive with that buddy draws no ring.
+- **A share too small to see.** An arc that stands for any dives is at
+  least 4 px long, so the white edge around it never covers its color. In
+  the split ring the other arcs give up the room in proportion.
 - **Option.** "Buddy": All buddies (default), or one buddy. The list
   holds every buddy with a dive in the view who is not excluded from
   rankings, most dives first, and can be searched by typing, since it may
@@ -437,14 +443,16 @@ and whenever the buddy is no longer in the data.
   hollow circle in the layer's hue at the top of the arrow band. It does
   not turn with the map.
 - **Card.** Facts: "Current recorded on 75 of 120 dives"; a row per
-  heading, most dives first, "North-East: 40 dives, mostly moderate";
+  heading, most dives first, "North-East: 40 dives, mostly moderate"
+  ("North: 10 dives, mostly strong (strength recorded on 1)" when not all
+  of them have one);
   then "None: 20 dives", "Variable: 3 dives", "Strength only: 2 dives"
   when present. Actions: View dives (the dives with any reading), Open
   site.
 - **Legend.** An arrow swatch with "Arrows point the way the water
   flows"; the three thickness steps with the strength names; the round
-  mark with "No single direction"; "Up to two directions per site. Tap a
-  site for all of them." Notes: "N dives in this view have no current
+  mark with "No single direction"; "Up to two directions per site. Tap an
+  arrow for all of them." Notes: "N dives in this view have no current
   recorded" and "Current on N dives with no site on the map isn't drawn".
 - **Nothing to draw.** The notes, which then say why; "None in this
   view" only when there is no dive in the view at all.
@@ -456,15 +464,17 @@ As Current, with these differences.
 
 - **A dive's reading**, from `wind_direction` and `wind_speed`: a heading
   when the direction is one of the eight points; *calm* when the
-  direction is "None"; *variable* when it is "Variable"; *speed only*
-  with a speed and no direction; else not recorded.
+  direction is "None", or the speed is 0 whatever the direction (the
+  weather lookup stores a direction for still air, and never "None");
+  *variable* when it is "Variable"; *speed only* with a speed and no
+  direction; else not recorded.
 - **Heading.** The stored direction is where the wind comes from. The
   arrow points the opposite way, downwind. Headings are counted and
   named by the stored direction ("North: 31 dives"), and only the drawing
   is turned.
 - **Read.** Rows of (site id, direction, dives, sum of speed, dives with
-  a speed), so a mean speed can be formed for one site and for merged
-  sites.
+  a speed, dives with a speed of 0), so a mean speed can be formed for one
+  site and for merged sites.
 - **Thickness.** Three steps from the mean speed of that heading's dives,
   at fixed bounds in m/s taken from the Beaufort scale (up to a gentle
   breeze, up to a fresh breeze, above). The legend gives the bounds in
@@ -473,7 +483,8 @@ As Current, with these differences.
 - **Arrow style.** A hollow head and a thinner shaft in the Wind hue, so
   Current and Wind differ in shape and not in hue alone.
 - **Card.** "Wind recorded on 110 of 120 dives"; a row per stored
-  direction, "North: 31 dives, 14 km/h on average" in the diver's unit;
+  direction, "North: 31 dives, 14 km/h on average" in the diver's unit,
+  with how many dives the speed was recorded on when not on all;
   "Calm", "Variable" and "Speed only" rows when present.
 - **Legend.** "Arrows point the way the wind blows. A north wind points
   south."; the three steps with their bounds; the round mark; the same
@@ -605,7 +616,7 @@ Tests are written first.
   is counted in a legend note, by the Solo vs Buddy card's own rule.
 - The four layers are painted in one marker per site by one shared
   cluster layer.
-- Draw orders 25, 26, 27 and 29; the rings sit above the trip and track
+- Draw orders 25 to 28; the rings sit above the trip and track
   lines.
 - When the Sites layer spreads a merged bubble at the closest zoom, the
   merged ring stays at the shared position.
@@ -630,6 +641,13 @@ Tests are written first.
   zooms in as far as 14, or 16 while sites merge at 80 px, and only from
   there opens them together (`siteClosestZoom`). At 14 alone, two sites
   500 m apart would have stayed merged however often they were tapped.
+- **A tap on merged sites always comes in by a zoom level at least**,
+  until the closest zoom. Sites merged at 80 px can span more than the room
+  the fit keeps on a short map (a phone on its side), where the fit alone
+  would not zoom in and the tap did nothing.
+- **These layers do not depend on the Sites layer's measure.** When what
+  "Size by" or "Color by" reads fails to load, no bubble is drawn, and the
+  rings and arrows draw as with the Sites layer off.
 - **A merged mark with nothing to draw has no size.** The plugin makes its
   whole box a tap target, so an invisible one would take taps meant for
   the map, or for a ring or an arrow beside it.

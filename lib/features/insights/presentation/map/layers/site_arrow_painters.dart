@@ -157,6 +157,9 @@ class ArrowsPart extends SiteMarkPart {
 
   @override
   bool hits(Offset fromCentre, double rotation) {
+    // Its reach stops halfway over the gap to a ring inside it, where the
+    // ring's own begins.
+    if (fromCentre.distance < start - kSiteRingGap / 2) return false;
     for (final (:bearing, step: _) in arrows) {
       // The tap as the arrow sees it: along its line, then across it.
       final angle = _angle(bearing);

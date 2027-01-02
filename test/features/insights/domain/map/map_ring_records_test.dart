@@ -133,6 +133,41 @@ void main() {
       expect(buddyArcs(const MapBuddySite(dives: 0), ['a']), isEmpty);
     });
 
+    test('no slice of the ring is thinner than the least, and together they '
+        'still fill it', () {
+      for (final shares in [
+        [0.5, 0.5],
+        [0.99, 0.01],
+        [700 / 801, 2 / 801, 1 / 801, 1 / 801, 97 / 801],
+        // Widening the thin ones brings 0.041 under as well.
+        [0.941, 0.041, 0.009, 0.009],
+      ]) {
+        final slices = ringSlices(shares, 0.04);
+        var end = 0.0;
+        for (final slice in slices) {
+          expect(slice.start, closeTo(end, 1e-9), reason: '$shares');
+          expect(slice.sweep, greaterThan(0.04 - 1e-9), reason: '$shares');
+          end = slice.start + slice.sweep;
+        }
+        expect(end, closeTo(1, 1e-9), reason: '$shares');
+      }
+      // Nothing thin: every slice keeps its share.
+      expect(
+        [
+          for (final s in ringSlices([0.25, 0.75], 0.04)) s.sweep,
+        ],
+        [0.25, 0.75],
+      );
+      expect(ringSlices([1], 0.04).single.sweep, 1);
+      // No room for every one at the least: as they are.
+      expect(
+        [
+          for (final s in ringSlices([0.9, 0.1], 0.5)) s.sweep,
+        ],
+        [0.9, 0.1],
+      );
+    });
+
     test('the one-buddy share is of the site\'s dives', () {
       const site = MapBuddySite(byBuddy: {'a': 30}, noBuddy: 90, dives: 120);
       expect(buddyShare(site, 'a'), 0.25);

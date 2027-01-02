@@ -62,23 +62,30 @@ class SiteBubble extends StatelessWidget {
       child: _CircularHitTest(
         // A single bubble takes taps on its circle and the room around it,
         // not in the corners of its box, so a ring drawn around it can be
-        // tapped all the way round. A merged bubble's box is the cluster
-        // plugin's own target, whatever is said here.
+        // tapped all the way round. A merged bubble's taps are the cluster
+        // plugin's, which takes them in the whole box; it claims only what
+        // it draws, so the rings under its box can answer first.
         radius: tappable ? radius + kSiteBubblePadding : null,
         child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+          behavior: tappable
+              ? HitTestBehavior.opaque
+              : HitTestBehavior.deferToChild,
           onTap: onTap,
           child: Center(
             child: siteCount <= 1
                 ? circle
                 : Stack(
-                    clipBehavior: Clip.none,
                     alignment: Alignment.center,
                     children: [
-                      circle,
+                      // The count sits over the circle's corner, in the room
+                      // around it: outside the stack it would take no tap.
+                      Padding(
+                        padding: const EdgeInsets.all(kSiteBubblePadding),
+                        child: circle,
+                      ),
                       Positioned(
-                        top: -Spacing.s4,
-                        right: -Spacing.s4,
+                        top: 0,
+                        right: 0,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: Spacing.s4,

@@ -149,6 +149,27 @@ void main() {
     expect(inCard('Speed only: 3 dives'), findsOneWidget);
   });
 
+  testWidgets('the card says on how many dives the speed was recorded, when '
+      'not on all', (tester) async {
+    await pump(
+      tester,
+      const MapArrowTally(
+        headings: {
+          CurrentDirection.north: MapHeadingTally(
+            dives: 10,
+            speedSum: 4,
+            speedDives: 1,
+          ),
+        },
+      ),
+      open: true,
+    );
+    expect(
+      inCard('North: 10 dives, 14 km/h on average (speed recorded on 1)'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets("a merged mark's card adds up its sites", (tester) async {
     final container = await pumpMapLayer(
       tester,

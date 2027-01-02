@@ -36968,7 +36968,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_map_arrows_legendUpToTwo =>
-      'Maximaal twee richtingen per duikstek. Tik op een duikstek om ze allemaal te zien.';
+      'Maximaal twee richtingen per duikstek. Tik op een pijl om ze allemaal te zien.';
 
   @override
   String get insights_map_current_legendPoints =>
@@ -37030,6 +37030,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (sterkte vastgelegd bij $count)';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => 'Alleen sterkte';
 
   @override
@@ -37079,6 +37084,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives, snelheid niet vastgelegd';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (snelheid vastgelegd bij $count)';
   }
 
   @override

@@ -13,6 +13,11 @@ const double _selectedEdge = 2;
 /// How far short of its neighbors a month stops, in radians on each side.
 const double _monthGap = 2 * math.pi / 180;
 
+/// The shortest arc of the Buddies ring, along its middle. The white line
+/// around an arc covers one shorter than the line is wide, and a buddy with
+/// a few of a site's dives would look like one with none.
+const double _shortestArc = 4;
+
 /// A dive with no linked buddy, and the rest of a one-buddy ring: the
 /// outline's white, thinned so the map shows through, with a hue edge that
 /// keeps it visible on a pale tile.
@@ -160,13 +165,16 @@ class BuddyRingPart extends SiteMarkPart {
       _stroke(canvas, path, MapDataColors.outline, _edge);
     }
 
+    final least = _shortestArc / (math.pi * (band.inner + band.outer));
     if (share case final share?) {
       _pale(canvas, slice(0, 1));
-      colored(slice(0, share), color!);
+      colored(slice(0, math.max(share, least)), color!);
     } else {
+      final arcs = this.arcs!;
+      final slices = ringSlices([for (final a in arcs) a.sweep], least);
       // The pale arc first, so its edge never covers a colored one's.
-      for (final arc in arcs!.reversed) {
-        final path = slice(arc.start, arc.sweep);
+      for (final (i, arc) in arcs.indexed.toList().reversed) {
+        final path = slice(slices[i].start, slices[i].sweep);
         if (colorOf(arc) case final fill?) {
           colored(path, fill);
         } else {

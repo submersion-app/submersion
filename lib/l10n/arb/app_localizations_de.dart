@@ -37119,7 +37119,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_map_arrows_legendUpToTwo =>
-      'Bis zu zwei Richtungen pro Tauchplatz. Tippe auf einen Tauchplatz, um alle zu sehen.';
+      'Bis zu zwei Richtungen pro Tauchplatz. Tippe auf einen Pfeil, um alle zu sehen.';
 
   @override
   String get insights_map_current_legendPoints =>
@@ -37182,6 +37182,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (Stärke bei $count erfasst)';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => 'Nur Stärke';
 
   @override
@@ -37231,6 +37236,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives, Geschwindigkeit nicht erfasst';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (Geschwindigkeit bei $count erfasst)';
   }
 
   @override

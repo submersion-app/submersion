@@ -37283,7 +37283,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insights_map_arrows_legendUpToTwo =>
-      'Jusqu\'à deux directions par site. Touchez un site pour les voir toutes.';
+      'Jusqu\'à deux directions par site. Touchez une flèche pour les voir toutes.';
 
   @override
   String get insights_map_current_legendPoints =>
@@ -37345,6 +37345,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (force enregistrée sur $count)';
+  }
+
+  @override
   String get insights_map_current_strengthOnly => 'Force seule';
 
   @override
@@ -37394,6 +37399,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String insights_map_wind_cardSpeedUnknown(String dives) {
     return '$dives, vitesse non enregistrée';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (vitesse enregistrée sur $count)';
   }
 
   @override
