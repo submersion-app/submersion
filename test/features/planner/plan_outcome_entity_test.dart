@@ -48,7 +48,25 @@ void main() {
         threshold: 1.4,
       );
       expect(a, equals(b));
-      expect(a.props, hasLength(13));
+      expect(a.props, hasLength(14));
+      expect(
+        a,
+        isNot(
+          equals(
+            const PlanIssue(
+              type: PlanIssueType.ppO2High,
+              severity: PlanIssueSeverity.warning,
+              message: 'high',
+              atRuntime: 120,
+              atDepth: 40,
+              segmentId: 's1',
+              value: 1.5,
+              threshold: 1.4,
+              isBailout: true,
+            ),
+          ),
+        ),
+      );
       // The donor and partner an overhead shortfall names (#5534) take part
       // in equality.
       expect(
