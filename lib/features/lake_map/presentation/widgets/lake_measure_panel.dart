@@ -93,6 +93,7 @@ class _LakeMeasurePanelState extends ConsumerState<LakeMeasurePanel> {
     // Worked out from every sample: once, for the header and the details.
     final bedSections = profile.bedSections;
     final bed = LakeProfile.sumOf(bedSections);
+    final deepest = profile.greatestDepth;
     return Material(
       key: const ValueKey('lakeMeasurePanel'),
       color: theme.colorScheme.surface,
@@ -124,12 +125,28 @@ class _LakeMeasurePanelState extends ConsumerState<LakeMeasurePanel> {
                           ? theme.textTheme.titleMedium
                           : theme.textTheme.bodyMedium,
                     ),
-                    if (measured && bed != null)
-                      Text(
-                        l10n.lakeMap_measure_bed(
-                          units.formatGeoDistance(bed, decimals: 2),
-                        ),
-                        style: theme.textTheme.bodySmall,
+                    // The depth belongs here rather than in the line that
+                    // scrolls: the cross-section labels its lower edge, which
+                    // is deeper than a shallow line goes.
+                    if (measured)
+                      Wrap(
+                        spacing: Spacing.s16,
+                        children: [
+                          if (bed != null)
+                            Text(
+                              l10n.lakeMap_measure_bed(
+                                units.formatGeoDistance(bed, decimals: 2),
+                              ),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          if (deepest != null)
+                            Text(
+                              l10n.lakeMap_measure_deepest(
+                                units.formatDepth(deepest),
+                              ),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                        ],
                       ),
                   ],
                   buttons: [
@@ -248,10 +265,9 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// What the cross-section does not say: where each section heads, for more
-/// than one also how long each is along the bottom, and how deep the line goes.
-/// In one line that scrolls: a long measurement must not push the terrain off
-/// the screen.
+/// What the cross-section does not say: where each section heads and, for more
+/// than one, how long each is along the bottom. In one line that scrolls: a
+/// long measurement must not push the terrain off the screen.
 class _Details extends StatelessWidget {
   const _Details({
     required this.profile,
@@ -271,10 +287,8 @@ class _Details extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deepest = profile.greatestDepth;
     final sections = profile.sections;
     final l10n = context.l10n;
-    // The headings first: a phone shows only the start of the line.
     final texts = [
       if (headings case [final only?])
         l10n.lakeMap_measure_heading(localizedBearing(l10n, only)),
@@ -284,9 +298,6 @@ class _Details extends StatelessWidget {
       if (sections.length > 1)
         for (final (i, meters) in sections.indexed)
           _section(context, i, meters, bedSections[i]),
-      // Last: the cross-section shows it too, rounded.
-      if (deepest != null)
-        l10n.lakeMap_measure_deepest(units.formatDepth(deepest)),
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.s4),

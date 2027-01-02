@@ -137,11 +137,48 @@ void main() {
       expect(note, lessThan(20), reason: 'at the edge of the panel');
       expect(left('1–2: 000° N'), greaterThan(note));
       expect(left('2–3: 180° S'), greaterThan(left('1–2: 000° N')));
-      expect(
-        left(RegExp('Greatest depth|Größte Tiefe')),
-        greaterThan(left('2–3: 180° S')),
-      );
     }
+  });
+
+  testWidgets('the greatest depth is in view however many points there are', (
+    tester,
+  ) async {
+    final depth = find.textContaining(RegExp('Greatest depth|Größte Tiefe'));
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      for (final folded in [false, true]) {
+        await pump(tester, locale: locale, folded: folded);
+        measure([for (var i = 0; i <= 15; i++) i * 2.0]);
+        await tester.pump();
+        // The cross-section labels its edge 5m even where the line is
+        // shallower, so the exact depth must not scroll out of view.
+        expect(find.textContaining(': 3.0m'), findsOneWidget);
+        final rect = tester.getRect(depth);
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(360));
+        expect(rect.bottom, lessThanOrEqualTo(640));
+        if (!folded) {
+          expect(
+            rect.bottom,
+            lessThanOrEqualTo(tester.getRect(find.textContaining('1–2: ')).top),
+            reason: 'above the line that scrolls',
+          );
+        }
+      }
+    }
+  });
+
+  testWidgets('a line on land has no greatest depth', (tester) async {
+    await pump(tester);
+    measure(
+      const [0, 300],
+      profile: const LakeProfile(
+        stops: [0, 300],
+        samples: [(distance: 0, elevation: 4), (distance: 300, elevation: 9)],
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Horizontal: 300 m'), findsOneWidget);
+    expect(find.textContaining('Greatest depth'), findsNothing);
   });
 
   testWidgets('points on one place have no heading at all', (tester) async {
