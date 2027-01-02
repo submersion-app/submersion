@@ -24733,6 +24733,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'החלה על כל הצלילות';
 
   @override
+  String get plannerSeries_openCircuitOnly => 'בשימוש רק בצלילות במעגל פתוח';
+
+  @override
   String plannerSeries_fill(String tank) {
     return 'מילוי $tank';
   }
@@ -35834,6 +35837,375 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_map_legend_photoDensityHigh => 'יותר תמונות';
+
+  @override
+  String get insights_map_group_places => 'מקומות';
+
+  @override
+  String get insights_map_layer_incidents => 'כמעט-תאונות';
+
+  @override
+  String get insights_map_layer_findings => 'ממצאי בטיחות';
+
+  @override
+  String get insights_map_layer_diveCentres => 'מרכזי צלילה';
+
+  @override
+  String get insights_map_layer_chambers => 'תאי לחץ לחירום';
+
+  @override
+  String get insights_map_layer_wishList => 'רשימת משאלות';
+
+  @override
+  String get insights_map_layer_undived => 'אתרים שלא נצללו';
+
+  @override
+  String get insights_map_layer_landmarks => 'נקודות ציון';
+
+  @override
+  String get insights_map_legend_notFiltered => 'לא מושפע מהסינון';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'כולל רמת מידע';
+
+  @override
+  String get insights_map_legend_findingsOff => 'סקירת הבטיחות כבויה';
+
+  @override
+  String get insights_map_centreSize_dives => 'צלילות';
+
+  @override
+  String get insights_map_centreSize_fills => 'מילויי גז';
+
+  @override
+  String get insights_map_centreSize_same => 'אותו גודל';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'סימנים גדולים יותר מציינים יותר צלילות';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'סימנים גדולים יותר מציינים יותר מילויי גז';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'מילויים מההיסטוריה של המכל עצמו חסרי מיקום ואינם נספרים';
+
+  @override
+  String get insights_map_card_openCentre => 'פתיחת המרכז';
+
+  @override
+  String get insights_map_option_rings => 'טבעות מרחק';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'לא אומת למקרי חירום בצלילה';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'מרחק בקו אווירי, לא זמן נסיעה.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'הרשימה אינה מלאה. ייתכן שיש תא לחץ גם במקום ללא טבעת.';
+
+  @override
+  String get insights_map_legend_chambersNoSites => 'אין עדיין אתרים למדוד מהם';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'מדריך תאי הלחץ';
+
+  @override
+  String get insights_map_card_notDivedYet => 'עדיין לא נצלל';
+
+  @override
+  String get insights_map_card_onWishList => 'ברשימת משאלות';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from עד $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count אוויר';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count ניטרוקס';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count חמצן';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count טריימיקס';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count הליוקס';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count ללא תערובת רשומה';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'טבעות ב-$near, $mid ו-$far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'הקרוב מבין האתרים שלך: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'נבדק ב-$date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'עומק: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'כיוון: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count כמעט-תאונות',
+      one: 'כמעט-תאונה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count כמעט-תאונות לא ניתנות למיקום על המפה',
+      one: 'כמעט-תאונה אחת לא ניתנת למיקום על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות בתצוגה הזו לא נסקרו',
+      one: 'צלילה אחת בתצוגה הזו לא נסקרה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ממצאים מ-$count צלילות ללא אתר אינם על המפה',
+      one: 'ממצאים מצלילה אחת ללא אתר אינם על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ממצאים',
+      one: 'ממצא אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings ב-$count צלילות',
+      one: '$findings בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מרכזי צלילה',
+      one: 'מרכז צלילה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count מרכזי צלילה אין מיקום',
+      one: 'למרכז צלילה אחד אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויי גז ללא מרכז צלילה',
+      one: 'מילוי גז אחד ללא מרכז צלילה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויי גז',
+      one: 'מילוי גז אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תאי לחץ',
+      one: 'תא לחץ אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count תאי לחץ אין מיקום',
+      one: 'לתא לחץ אחד אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count מהאתרים שלך נמצאים במרחק של יותר מ-$distance מתא לחץ שמופיע כאן',
+      one: 'אתר אחד שלך נמצא במרחק של יותר מ-$distance מתא לחץ שמופיע כאן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרים מבוקשים',
+      one: 'אתר מבוקש אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count אתרים מבוקשים אין מיקום',
+      one: 'לאתר מבוקש אחד אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אתרים שלא נצללו',
+      one: 'אתר אחד שלא נצלל',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count אתרים שלא נצללו אין מיקום',
+      one: 'לאתר אחד שלא נצלל אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'יש להתקרב כדי לראות $count נקודות ציון',
+      one: 'יש להתקרב כדי לראות נקודת ציון אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count נקודות ציון לא ניתנות למיקום על המפה',
+      one: 'נקודת ציון אחת לא ניתנת למיקום על המפה',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle => 'תצפיות מינים';
@@ -58512,6 +58884,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get columnConfig_slot_stat2 => 'נתון 2';
 
   @override
+  String get columnConfig_slot_stat3 => 'נתון 3 (אופציונלי)';
+
+  @override
+  String get columnConfig_slot_stat4 => 'נתון 4 (אופציונלי)';
+
+  @override
+  String get columnConfig_slot_empty => 'ריק';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'הנתונים האופציונליים מופיעים רק כשהרשימה רחבה מספיק, נתון 4 אחרון. גובה השורות אינו משתנה.';
+
+  @override
   String get columnConfig_slot_subtitle => 'כותרת משנה';
 
   @override
@@ -68662,6 +69047,274 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_photos_quality => 'איכות העלאה';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'שמירת תמונות ממוזערות בלבד של פריטים מ-Apple Photos';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'התמונות והסרטונים המלאים נשארים בספריית התמונות שלך. שאר מכשירי Apple שלך מוצאים אותם שם. מכשירים אחרים ואפליקציית האינטרנט מציגים תמונה ממוזערת.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'שמירת תמונות ממוזערות בלבד של תמונות מספריית הטלפון הזה';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'התמונות והסרטונים המלאים נשארים בטלפון הזה. אם Google Photos מפנה מקום, Submersion תוכל להציג רק את התמונה הממוזערת.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'שום דבר לא מועלה כעת. לעותקים מלאים יש להשתמש ב\"$action\".';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'לא ניתן היה לשמור את ההגדרה. נסה שוב.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'להסיר עותקים מלאים מ-$account?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'להסיר עותקים מלאים?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'עד $countString תמונות וסרטונים, בערך $size. תמונה ממוזערת של כל אחד נשארת, ושום דבר לא נמחק מספריית התמונות שלך.',
+      one:
+          'עד תמונה או סרטון אחד, בערך $size. תמונה ממוזערת נשארת, ושום דבר לא נמחק מספריית התמונות שלך.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'עד $countString תמונות וסרטונים, בערך $size. תמונה ממוזערת של כל אחד נשארת, ושום דבר לא נמחק מהטלפון הזה.',
+      one:
+          'עד תמונה או סרטון אחד, בערך $size. תמונה ממוזערת נשארת, ושום דבר לא נמחק מהטלפון הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'רק עותקים של פריטים שנמצאו בספרייה של המכשיר הזה מוסרים.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'רק עותקים של פריטים שנמצאו בספרייה של הטלפון הזה מוסרים.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion לא יכולה לבדוק אם תמונות iCloud מופעל. אם הוא כבוי, העותק המלא היחיד נמצא במכשיר הזה.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion לא יכולה לבדוק אם Google Photos גיבה את הפריטים האלה.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'להשאיר';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'הסרת עותקים';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => 'הסרת עותקים מלאים';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עד $countString פריטים, בערך $size',
+      one: 'עד פריט אחד, בערך $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'נותרו $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString עותקים מלאים נשארים: לא נמצאו בספרייה של המכשיר הזה.',
+      one: 'עותק מלא אחד נשאר: לא נמצא בספרייה של המכשיר הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString עותקים מלאים נשארים: לא נמצאו בספרייה של הטלפון הזה.',
+      one: 'עותק מלא אחד נשאר: לא נמצא בספרייה של הטלפון הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString עותקים מלאים נשארים: Submersion לא רואה את כל ספריית התמונות של המכשיר הזה.',
+      one:
+          'עותק מלא אחד נשאר: Submersion לא רואה את כל ספריית התמונות של המכשיר הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString עותקים מלאים נשארים: התמונות השתנו אחרי ההעלאה.',
+      one: 'עותק מלא אחד נשאר: התמונה השתנתה אחרי ההעלאה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'לא ניתן היה להתחיל בהסרת העותקים. נסה שוב.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'מסיר עותקים מלאים, נותרו $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'מסיר את העותק המלא';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'העותק המלא הוסר';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'העותק המלא נשמר: לא נמצא בספרייה של המכשיר הזה';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'העותק המלא נשמר: אין גישה לכל ספריית התמונות';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'העותק המלא נשמר: התמונה השתנתה אחרי ההעלאה';
+
+  @override
+  String get media_info_backupThumbnailKept => 'תמונה ממוזערת בלבד';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'לא נמצא בטלפון הזה. התמונה הממוזערת נשמרת.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept => 'לא נמצא בטלפון הזה';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'תמונה ממוזערת בלבד. הסרטון המלא נמצא בספריית התמונות של $device.',
+      'other':
+          'תמונה ממוזערת בלבד. התמונה המלאה נמצאת בספריית התמונות של $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'תמונה ממוזערת בלבד. הסרטון המלא נמצא בספריית התמונות שממנה נוסף.',
+      'other':
+          'תמונה ממוזערת בלבד. התמונה המלאה נמצאת בספריית התמונות שממנה נוספה.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'תמונה ממוזערת בלבד. הסרטון המלא לא נמצא בטלפון הזה. חפש אותו ב-Google Photos.',
+      'other':
+          'תמונה ממוזערת בלבד. התמונה המלאה לא נמצאת בטלפון הזה. חפש אותה ב-Google Photos.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'תמונה ממוזערת בלבד. הסרטון המלא כבר לא נמצא בספריית התמונות שלך.',
+      'other':
+          'תמונה ממוזערת בלבד. התמונה המלאה כבר לא נמצאת בספריית התמונות שלך.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'העלאת כל מה שכבר צורף';
 
   @override
@@ -72343,6 +72996,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'קבעו בכמה עמוק וארוך יותר תוכניות החירום מגיעות, ואז בחרו כלל חזרה ושבר.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'עד כמה מגיעות תוכניות החירום.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'קבעו בכמה עמוק וארוך יותר תוכניות החירום מגיעות.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

@@ -125,7 +125,8 @@ Future<List<LatLng>?> readFramePoints(
       ),
     ),
   );
-  await tester.pump();
-  await tester.pump();
+  // As long as a layer's own pump: a layer may wait on more than its data
+  // (the near-misses wait for the diver they are read for).
+  await settleMap(tester);
   return points;
 }

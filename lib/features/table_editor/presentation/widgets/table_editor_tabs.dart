@@ -76,6 +76,7 @@ class _DiveEditorTabState extends ConsumerState<DiveEditorTab> {
           knownComputerIds: computers.isLoading
               ? null
               : computers.value?.map((c) => c.id).toSet(),
+          l10n: context.l10n,
         );
     return QueryChipsFrame(
       root: diveQueryEntity,

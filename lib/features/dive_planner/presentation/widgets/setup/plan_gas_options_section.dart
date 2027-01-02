@@ -13,6 +13,9 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_ppo2_bands_control.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
+import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_setting_scope.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -139,19 +142,35 @@ class PlanGasOptionsSection extends ConsumerWidget {
               }
             },
           ),
-        PlanNumberField(
-          label: context.l10n.divePlanner_gasOptions_sacFactor,
-          value: state.sacFactor,
-          hintValue: ref.watch(plannerBuddyFactorProvider),
-          suffixText: '×',
-          decimals: 1,
-          helperText: context.l10n.divePlanner_gasOptions_sacFactorHelp,
-          onChanged: (value) => notifier.updateGasOptions(
-            sacFactor: value,
-            clearSacFactor: value == null,
+        // Sharing gas with a buddy only counts on an open-circuit plan
+        // (PlanEngineConfig.problemSolvingLiters and the minimum gas), so a
+        // loop dive shows it only where another dive of the series would take
+        // it (issue #6258). Its value is kept.
+        //
+        // The rows from here to the hypercapnia phase are keyed: a mode
+        // change shifts them, and without keys a focused box or its
+        // unreadable text would move into the neighbouring setting.
+        if (ref.watch(
+          openCircuitSettingShownProvider(PlanSettingGroup.gas),
+        )) ...[
+          PlanNumberField(
+            key: const ValueKey('gasOption_sacFactor'),
+            label: context.l10n.divePlanner_gasOptions_sacFactor,
+            value: state.sacFactor,
+            hintValue: ref.watch(plannerBuddyFactorProvider),
+            suffixText: '×',
+            decimals: 1,
+            helperText: context.l10n.divePlanner_gasOptions_sacFactorHelp,
+            onChanged: (value) => notifier.updateGasOptions(
+              sacFactor: value,
+              clearSacFactor: value == null,
+            ),
           ),
-        ),
+          if (state.mode != PlanMode.oc)
+            const OpenCircuitOnlyNote(key: ValueKey('gasOption_sacFactorNote')),
+        ],
         PlanNumberField(
+          key: const ValueKey('gasOption_problemSolving'),
           label: context.l10n.divePlanner_gasOptions_problemSolvingMinutes,
           value: state.problemSolvingMinutes?.toDouble(),
           hintValue: ref.watch(plannerProblemSolvingMinutesProvider).toDouble(),
@@ -163,6 +182,7 @@ class PlanGasOptionsSection extends ConsumerWidget {
           ),
         ),
         PlanNumberField(
+          key: const ValueKey('gasOption_gasSwitchStop'),
           label: context.l10n.divePlanner_gasOptions_gasSwitchStopSeconds,
           // Entered in seconds (issue #4160): a switch is often well under a
           // minute, and whole minutes could not say so.
@@ -181,6 +201,7 @@ class PlanGasOptionsSection extends ConsumerWidget {
         // with Grund-ppO2 and (when bands aren't in charge) Deko-ppO2 as the
         // plain fallback values beneath it.
         PlanPpO2BandsControl(
+          key: const ValueKey('gasOption_ppO2Bands'),
           band1: state.ppO2DecoBand1,
           band2: state.ppO2DecoBand2,
           band3: state.ppO2DecoBand3,
@@ -206,6 +227,7 @@ class PlanGasOptionsSection extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         PlanNumberField(
+          key: const ValueKey('gasOption_ppO2Bottom'),
           label: context.l10n.divePlanner_gasOptions_ppO2Bottom,
           value: state.ppO2Bottom,
           hintValue: globalPpO2Working,
@@ -236,6 +258,7 @@ class PlanGasOptionsSection extends ConsumerWidget {
           ),
         ))
           PlanNumberField(
+            key: const ValueKey('gasOption_ppO2Deco'),
             label: context.l10n.divePlanner_gasOptions_ppO2Deco,
             value: state.ppO2Deco,
             hintValue: globalPpO2Deco,
@@ -248,6 +271,7 @@ class PlanGasOptionsSection extends ConsumerWidget {
           ),
         const SizedBox(height: 8),
         PlanMaxO2DepthControl(
+          key: const ValueKey('gasOption_maxO2Depth'),
           maxO2DepthMeters: state.maxO2DepthMeters,
           explicitlyOff: state.maxO2DepthExplicitlyOff,
           defaultMaxO2DepthMeters: maxO2DepthInSettings

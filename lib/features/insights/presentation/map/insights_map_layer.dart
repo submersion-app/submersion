@@ -6,7 +6,7 @@ import 'package:submersion/features/insights/presentation/map/insights_map_selec
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The sections of the Insights map's layers panel, in panel order.
-enum InsightsMapLayerGroup { yourDives, routesAndTrips, lifeAndPhotos }
+enum InsightsMapLayerGroup { yourDives, routesAndTrips, lifeAndPhotos, places }
 
 /// One layer of the Insights map (issue #5871).
 ///
