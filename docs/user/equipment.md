@@ -315,11 +315,11 @@ order stays the same for all types. Hiding a card deletes nothing:
 In the choice itself:
 
 - **Follow shared selection** drops the type's own choice.
-- **Apply to other types** copies it to the types you tick. What
-  those types set for other cards stays.
+- **Apply to other types** adds it to the types you tick. What those types
+  already set for other cards stays, also what you added earlier.
 
 **Exceptions by Type**, on the **Section Order & Visibility** page, lists the
-types that have a choice of their own.
+types that differ from the shared choice.
 
 ## Service clocks
 

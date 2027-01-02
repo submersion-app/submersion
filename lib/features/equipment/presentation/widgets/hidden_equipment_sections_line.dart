@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
-import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
-import 'package:submersion/features/equipment/presentation/providers/equipment_detail_section_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_sections_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -14,13 +12,18 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///
 /// It gives no number: several sections draw nothing when they have nothing
 /// to say, and a count would promise cards that do not appear.
-class HiddenEquipmentSectionsLine extends ConsumerWidget {
-  const HiddenEquipmentSectionsLine({super.key, required this.equipment});
+class HiddenEquipmentSectionsLine extends StatelessWidget {
+  const HiddenEquipmentSectionsLine({
+    super.key,
+    required this.type,
+    required this.onShow,
+  });
 
-  final EquipmentItem equipment;
+  final EquipmentType type;
+  final VoidCallback onShow;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Padding(
@@ -40,22 +43,13 @@ class HiddenEquipmentSectionsLine extends ConsumerWidget {
             ),
             TextButton(
               key: const ValueKey('equipment-hidden-sections-show'),
-              onPressed: () =>
-                  ref
-                          .read(
-                            hiddenEquipmentSectionsShownProvider(
-                              equipment.id,
-                            ).notifier,
-                          )
-                          .state =
-                      true,
+              onPressed: onShow,
               child: Text(l10n.equipment_hiddenSections_show),
             ),
             if (offersLogbookChanges)
               TextButton(
                 key: const ValueKey('equipment-hidden-sections-customize'),
-                onPressed: () =>
-                    showEquipmentTypeSections(context, equipment.type),
+                onPressed: () => showEquipmentTypeSections(context, type),
                 child: Text(l10n.equipment_hiddenSections_customize),
               ),
           ],

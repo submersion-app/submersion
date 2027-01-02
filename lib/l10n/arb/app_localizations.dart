@@ -42670,7 +42670,7 @@ abstract class AppLocalizations {
   /// Snackbar after taking one type's sections over to others
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Applied to 1 type} other{Applied to {count} types}}'**
+  /// **'{count, plural, =1{Exceptions added to 1 type} other{Exceptions added to {count} types}}'**
   String equipment_typeSections_applied(int count);
 
   /// No description provided for @equipment_hiddenSections_message.

@@ -392,6 +392,7 @@ void main() {
   for (final (opener, request) in [
     ('a clone', const NewGearItemRequest(cloneFromId: 'src')),
     ('a new item', const NewGearItemRequest(type: EquipmentType.mask)),
+    ('a catalogue model', const NewGearItemRequest(catalogueId: 'lumo-view')),
   ]) {
     testWidgets('$opener leaves a card hidden for its type on the strip', (
       tester,
@@ -409,6 +410,24 @@ void main() {
       await pumpNewGearItemPage(
         tester,
         request: request,
+        extraOverrides: [
+          equipmentCatalogueProvider.overrideWith(
+            (ref) async => EquipmentCatalogue(
+              EquipmentCatalogueFile(
+                format: 1,
+                generatedAt: DateTime.utc(2026, 11, 30),
+                records: const [
+                  EquipmentCatalogueRecord(
+                    id: 'lumo-view',
+                    manufacturer: 'Lumo',
+                    model: 'View',
+                    type: EquipmentType.mask,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         settingsNotifier: MockSettingsNotifier(
           AppSettings(
             hasAcceptedPlanningDisclaimer: true,

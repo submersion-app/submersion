@@ -34,7 +34,10 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
           ],
         ),
         if (_hidesSections(ref))
-          HiddenEquipmentSectionsLine(equipment: equipment),
+          HiddenEquipmentSectionsLine(
+            type: equipment.type,
+            onShow: () => host._revealHidden(equipment.type),
+          ),
       ],
     ),
   );
@@ -64,8 +67,7 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
   }
 
   /// Whether the diver asked this page to show what is hidden.
-  bool _revealed(WidgetRef ref) =>
-      ref.watch(hiddenEquipmentSectionsShownProvider(equipmentId));
+  bool _revealed(WidgetRef ref) => host._revealsHidden(ref, equipment.type);
 
   /// Whether [id] is the Condition section and the item has an active
   /// warning, which shows however the section is set.
@@ -76,9 +78,7 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
 
   /// Whether the page ends by saying that it hides sections. Only while it is
   /// locked: unlocked, the add strip offers the cards that can be edited, and
-  /// the line is back after the sitting. Empty notes have no card to hide. A
-  /// hidden Condition counts also while its findings show for a warning: its
-  /// trends are hidden.
+  /// the line is back after the sitting.
   bool _hidesSections(WidgetRef ref) {
     if (_creating || _session != null || _revealed(ref)) return false;
     final multipleDivers = ref.watch(hasMultipleDiversProvider);
@@ -87,15 +87,65 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
         .any(
           (section) =>
               !section.visible &&
-              (section.id != EquipmentDetailSectionId.notes ||
-                  equipment.notes.trim().isNotEmpty) &&
               equipmentDetailSectionApplies(
                 section.id,
                 equipment,
                 creating: false,
                 multipleDivers: multipleDivers,
-              ),
+              ) &&
+              _hasContent(ref, section.id),
         );
+  }
+
+  /// Whether the hidden section [id] would add anything to the page. Most
+  /// cards show an empty state; these draw nothing when they have nothing to
+  /// say, and Show must not come up empty.
+  bool _hasContent(WidgetRef ref, EquipmentDetailSectionId id) {
+    switch (id) {
+      case EquipmentDetailSectionId.notes:
+        return equipment.notes.trim().isNotEmpty;
+      case EquipmentDetailSectionId.manufacturer:
+        final catalogueId = equipment.catalogueId;
+        if (catalogueId == null) return false;
+        final record = ref
+            .watch(equipmentCatalogueProvider)
+            .value
+            ?.byId(catalogueId);
+        return record != null && !record.links.isEmpty;
+      case EquipmentDetailSectionId.linkedFiles:
+        final files = ref.watch(mediaForEquipmentProvider(equipmentId));
+        return files.hasError ||
+            (files.value?.any((m) => !m.isGearPhoto) ?? false);
+      case EquipmentDetailSectionId.condition:
+        // The findings show already for a warning: then only a trend is
+        // missing.
+        if (!_warnsOfCondition(ref, id) &&
+            hasVisibleConditionFindings(
+              ref.watch(equipmentConditionProvider(equipmentId)).value,
+              enabled: ref.watch(conditionEngineEnabledProvider),
+              disabled: ref.watch(
+                settingsProvider.select((s) => s.conditionDisabledRules),
+              ),
+            )) {
+          return true;
+        }
+        return [
+          null,
+          if (equipment.type == EquipmentType.rebreather)
+            ConditionTrendKind.scrubberMinutes,
+        ].any(
+          (kind) => switch (ref
+              .watch(
+                conditionTrendProvider((equipmentId: equipmentId, kind: kind)),
+              )
+              .value) {
+            null => false,
+            final trend => !trend.isEmpty,
+          },
+        );
+      default:
+        return true;
+    }
   }
 
   /// Whether the diver has section [id] switched on for this type of gear,

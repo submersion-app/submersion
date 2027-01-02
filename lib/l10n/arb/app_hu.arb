@@ -12189,7 +12189,7 @@
   "equipment_typeSections_differs": "Csak ennél a típusnál beállítva",
   "equipment_typeSections_reset": "Közös beállítás követése",
   "equipment_typeSections_applyToOthers": "Alkalmazás más típusokra",
-  "equipment_typeSections_applied": "{count, plural, =1{1 típusra alkalmazva} other{{count} típusra alkalmazva}}",
+  "equipment_typeSections_applied": "{count, plural, =1{Kivételek hozzáadva 1 típushoz} other{Kivételek hozzáadva {count} típushoz}}",
   "equipment_hiddenSections_message": "Néhány szakasz rejtett",
   "equipment_hiddenSections_show": "Megjelenítés",
   "equipment_hiddenSections_customize": "Testreszabás",

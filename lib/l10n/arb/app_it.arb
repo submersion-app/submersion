@@ -12227,7 +12227,7 @@
   "equipment_typeSections_differs": "Impostato solo per questo tipo",
   "equipment_typeSections_reset": "Segui la selezione comune",
   "equipment_typeSections_applyToOthers": "Applica ad altri tipi",
-  "equipment_typeSections_applied": "{count, plural, =1{Applicato a 1 tipo} other{Applicato a {count} tipi}}",
+  "equipment_typeSections_applied": "{count, plural, =1{Eccezioni aggiunte a 1 tipo} other{Eccezioni aggiunte a {count} tipi}}",
   "equipment_hiddenSections_message": "Alcune sezioni sono nascoste",
   "equipment_hiddenSections_show": "Mostra",
   "equipment_hiddenSections_customize": "Personalizza",

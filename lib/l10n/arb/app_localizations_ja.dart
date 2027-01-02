@@ -26290,7 +26290,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count種類に適用しました',
+      other: '$count種類に例外を追加しました',
     );
     return '$_temp0';
   }

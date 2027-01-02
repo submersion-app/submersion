@@ -77,8 +77,15 @@ class EquipmentTypeSections {
     if (visible != shared) id.name: visible,
   });
 
-  /// A copy in which [type] follows the shared choice throughout.
-  EquipmentTypeSections without(EquipmentType type) => _with(type, const {});
+  /// A copy in which [type] follows the shared choice throughout. A name this
+  /// build does not know stays: the diver was not asked about it.
+  EquipmentTypeSections without(EquipmentType type) {
+    final known = EquipmentDetailSectionId.values.asNameMap();
+    return _with(type, {
+      for (final entry in (_byType[type.name] ?? const {}).entries)
+        if (!known.containsKey(entry.key)) entry.key: entry.value,
+    });
+  }
 
   /// A copy in which each of [targets] shows or hides [sections] as given,
   /// what another type does differently. A target keeps its own choice for

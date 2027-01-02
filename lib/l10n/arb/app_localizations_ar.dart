@@ -27851,11 +27851,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم التطبيق على $count نوع',
-      many: 'تم التطبيق على $count نوعًا',
-      few: 'تم التطبيق على $count أنواع',
-      two: 'تم التطبيق على نوعين',
-      one: 'تم التطبيق على نوع واحد',
+      other: 'تمت إضافة الاستثناءات إلى $count نوع',
+      many: 'تمت إضافة الاستثناءات إلى $count نوعًا',
+      few: 'تمت إضافة الاستثناءات إلى $count أنواع',
+      two: 'تمت إضافة الاستثناءات إلى نوعين',
+      one: 'تمت إضافة الاستثناءات إلى نوع واحد',
     );
     return '$_temp0';
   }

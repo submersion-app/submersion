@@ -7822,7 +7822,7 @@
   "equipment_typeSections_differs": "この種類だけの設定",
   "equipment_typeSections_reset": "共通の設定に従う",
   "equipment_typeSections_applyToOthers": "他の種類に適用",
-  "equipment_typeSections_applied": "{count, plural, other{{count}種類に適用しました}}",
+  "equipment_typeSections_applied": "{count, plural, other{{count}種類に例外を追加しました}}",
   "equipment_hiddenSections_message": "一部のセクションが非表示です",
   "equipment_hiddenSections_show": "表示",
   "equipment_hiddenSections_customize": "カスタマイズ",

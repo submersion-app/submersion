@@ -25918,7 +25918,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已应用到 $count 个类型',
+      other: '已将例外添加到 $count 个类型',
     );
     return '$_temp0';
   }

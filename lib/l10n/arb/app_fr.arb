@@ -12189,7 +12189,7 @@
   "equipment_typeSections_differs": "Défini pour ce type uniquement",
   "equipment_typeSections_reset": "Suivre la sélection commune",
   "equipment_typeSections_applyToOthers": "Appliquer à d'autres types",
-  "equipment_typeSections_applied": "{count, plural, =1{Appliqué à {count} type} other{Appliqué à {count} types}}",
+  "equipment_typeSections_applied": "{count, plural, =1{Exceptions ajoutées à {count} type} other{Exceptions ajoutées à {count} types}}",
   "equipment_hiddenSections_message": "Certaines sections sont masquées",
   "equipment_hiddenSections_show": "Afficher",
   "equipment_hiddenSections_customize": "Personnaliser",

@@ -27358,8 +27358,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Aplicado a $count tipos',
-      one: 'Aplicado a $count tipo',
+      other: 'Exceções adicionadas a $count tipos',
+      one: 'Exceções adicionadas a $count tipo',
     );
     return '$_temp0';
   }

@@ -2457,7 +2457,7 @@
   "equipment_typeSections_differs": "محدد لهذا النوع فقط",
   "equipment_typeSections_reset": "اتباع الاختيار المشترك",
   "equipment_typeSections_applyToOthers": "تطبيق على أنواع أخرى",
-  "equipment_typeSections_applied": "{count, plural, =1{تم التطبيق على نوع واحد} two{تم التطبيق على نوعين} few{تم التطبيق على {count} أنواع} many{تم التطبيق على {count} نوعًا} other{تم التطبيق على {count} نوع}}",
+  "equipment_typeSections_applied": "{count, plural, =1{تمت إضافة الاستثناءات إلى نوع واحد} two{تمت إضافة الاستثناءات إلى نوعين} few{تمت إضافة الاستثناءات إلى {count} أنواع} many{تمت إضافة الاستثناءات إلى {count} نوعًا} other{تمت إضافة الاستثناءات إلى {count} نوع}}",
   "equipment_hiddenSections_message": "بعض الأقسام مخفية",
   "equipment_hiddenSections_show": "إظهار",
   "equipment_hiddenSections_customize": "تخصيص",

@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/components_card.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import 'equipment_detail_page_unlock_harness.dart';
@@ -164,7 +166,7 @@ void main() {
       saved.sectionsOf(EquipmentType.snorkel),
       saved.sectionsOf(EquipmentType.mask),
     );
-    expect(find.text('Applied to 1 type'), findsOneWidget);
+    expect(find.text('Exceptions added to 1 type'), findsOneWidget);
   });
 
   testWidgets('nothing to reset or take over while nothing differs', (
@@ -292,6 +294,81 @@ void main() {
     expect(notifier.state.equipmentTypeSections, EquipmentTypeSections.none);
   });
 
+  testWidgets('Show outlives a change for another type', (tester) async {
+    final notifier = settings(byType);
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      item: mask,
+      settingsNotifier: notifier,
+    );
+    await tester.ensureVisible(show);
+    await tester.tap(show);
+    await tester.pumpAndSettle();
+    await notifier.changeEquipmentTypeSections(
+      (c) => c.withVisibility(
+        EquipmentType.regulator,
+        EquipmentDetailSectionId.exposure,
+        visible: false,
+        shared: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ServiceClocksCard), findsOneWidget);
+  });
+
+  // Each draws nothing here, so Show would come up empty.
+  for (final id in [
+    EquipmentDetailSectionId.notes,
+    EquipmentDetailSectionId.linkedFiles,
+    EquipmentDetailSectionId.manufacturer,
+    EquipmentDetailSectionId.condition,
+  ]) {
+    testWidgets('hidden ${id.name} with nothing in it is not announced', (
+      tester,
+    ) async {
+      await pumpGearPage(
+        tester,
+        locale: _en,
+        item: mask.copyWith(notes: ''),
+        settingsNotifier: settings(
+          EquipmentTypeSections.fromJson('{"mask":{"${id.name}":false}}'),
+        ),
+      );
+      expect(line, findsNothing);
+    });
+  }
+
+  testWidgets('a hidden note is announced', (tester) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      item: mask.copyWith(notes: 'Fogs up'),
+      settingsNotifier: settings(
+        EquipmentTypeSections.fromJson('{"mask":{"notes":false}}'),
+      ),
+    );
+    expect(line, findsOneWidget);
+  });
+
+  testWidgets('a view-only logbook shows, but offers no choice', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      item: mask,
+      settingsNotifier: settings(byType),
+    );
+    expect(show, findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('equipment-hidden-sections-customize')),
+      findsNothing,
+    );
+  });
+
   testWidgets('a page that hides nothing says nothing', (tester) async {
     await pumpGearPage(tester, locale: _en, settingsNotifier: settings(byType));
     expect(line, findsNothing);
@@ -359,8 +436,8 @@ void main() {
         await pump(tester, finding(severity));
         expect(find.byType(ConditionFindingsCard), findsOneWidget);
         expect(note, findsOneWidget);
-        // Its trends stay hidden, and the page says so.
-        expect(line, findsOneWidget);
+        // All there is shows already, so nothing is announced.
+        expect(line, findsNothing);
       });
     }
 

@@ -195,6 +195,7 @@ void main() {
         'jetpack': {'details': false},
         'mask': {'hologram': false, 'serviceClocks': false},
       });
+      expect(changed.without(_mask), read);
     });
   });
 }

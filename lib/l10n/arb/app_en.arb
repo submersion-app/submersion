@@ -17515,7 +17515,7 @@
   "equipment_typeSections_differs": "Set for this type only",
   "equipment_typeSections_reset": "Follow shared selection",
   "equipment_typeSections_applyToOthers": "Apply to other types",
-  "equipment_typeSections_applied": "{count, plural, =1{Applied to 1 type} other{Applied to {count} types}}",
+  "equipment_typeSections_applied": "{count, plural, =1{Exceptions added to 1 type} other{Exceptions added to {count} types}}",
   "@equipment_typeSections_applied": {"description": "Snackbar after taking one type's sections over to others", "placeholders": {"count": {"type": "int"}}},
   "equipment_hiddenSections_message": "Some sections are hidden",
   "equipment_hiddenSections_show": "Show",

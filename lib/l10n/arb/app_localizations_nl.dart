@@ -27202,8 +27202,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Toegepast op $count typen',
-      one: 'Toegepast op 1 type',
+      other: 'Uitzonderingen toegevoegd aan $count typen',
+      one: 'Uitzonderingen toegevoegd aan 1 type',
     );
     return '$_temp0';
   }

@@ -27249,8 +27249,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count típusra alkalmazva',
-      one: '1 típusra alkalmazva',
+      other: 'Kivételek hozzáadva $count típushoz',
+      one: 'Kivételek hozzáadva 1 típushoz',
     );
     return '$_temp0';
   }

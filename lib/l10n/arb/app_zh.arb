@@ -2613,7 +2613,7 @@
   "equipment_typeSections_differs": "仅为此类型设置",
   "equipment_typeSections_reset": "遵循通用选择",
   "equipment_typeSections_applyToOthers": "应用到其他类型",
-  "equipment_typeSections_applied": "{count, plural, other{已应用到 {count} 个类型}}",
+  "equipment_typeSections_applied": "{count, plural, other{已将例外添加到 {count} 个类型}}",
   "equipment_hiddenSections_message": "部分分区已隐藏",
   "equipment_hiddenSections_show": "显示",
   "equipment_hiddenSections_customize": "自定义",

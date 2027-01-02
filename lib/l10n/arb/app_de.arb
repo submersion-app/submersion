@@ -2575,7 +2575,7 @@
   "equipment_typeSections_differs": "Nur für diesen Typ festgelegt",
   "equipment_typeSections_reset": "Gemeinsamer Auswahl folgen",
   "equipment_typeSections_applyToOthers": "Auf andere Typen übertragen",
-  "equipment_typeSections_applied": "{count, plural, =1{Auf 1 Typ übertragen} other{Auf {count} Typen übertragen}}",
+  "equipment_typeSections_applied": "{count, plural, =1{Ausnahmen bei 1 Typ ergänzt} other{Ausnahmen bei {count} Typen ergänzt}}",
   "equipment_hiddenSections_message": "Einige Abschnitte sind ausgeblendet",
   "equipment_hiddenSections_show": "Anzeigen",
   "equipment_hiddenSections_customize": "Anpassen",

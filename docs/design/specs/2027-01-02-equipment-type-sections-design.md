@@ -4,8 +4,10 @@ Issue: #4185 (second request; the first shipped with #4975)
 
 Supersedes `2026-11-09-equipment-detail-hidden-sections-design.md`, written
 before #4975 gave the page a shared order and visibility. Its rule (the type's
-choice, else the shared one, else shown) and its goals are kept: hiding never
-hides a safety signal, and never makes data look lost.
+choice, else the shared one, else shown) and its goals are kept: a due service
+and a condition warning are never hidden, and data never looks lost. Hiding
+Firmware also hides the word on a safety update, as it has since #4975; that is
+left to a change of its own.
 
 ## Goal
 
@@ -32,7 +34,9 @@ hide those sections for that type, and keep them on a regulator.
 - **Safety signals stay.** The service banner in the header is no section. The
   condition findings card shows while the item has an active finding of caution
   or more, with a note saying why; the trend cards stay hidden, so the line at
-  the end shows too.
+  the end shows too when there are any.
+- **The line keeps its word.** It shows only when a hidden section has
+  something to add, and Show belongs to the open page, not to the item.
 
 | Shared | Type | Type shows | Others show |
 |---|---|---|---|
@@ -62,4 +66,5 @@ hide those sections for that type, and keep them on a regulator.
 | Show a hidden section once it has data? | No | The switch would say off while the card shows |
 | Is the hidden line counted? | No | "3 sections hidden": some sections draw nothing when empty, so the number would promise cards that do not appear |
 | Can Details be hidden? | Yes | The earlier spec said no, but #4975 shipped it as hideable, and it stays reachable |
+| A new item whose type is picked on the page? | Cards that are open stay open | Closing them under the diver, who may be typing in one |
 | Several types at once? | Yes, by copying one type's choice. A target's own choice for other sections stays | Repeating it per type; replacing the targets, which would drop choices unannounced |
