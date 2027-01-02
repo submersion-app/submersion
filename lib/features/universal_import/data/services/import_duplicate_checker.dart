@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/text/compose_marks.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -10,7 +11,9 @@ import 'package:submersion/features/dive_import/domain/models/dive_match_record.
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_start_time_index.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/query/built_in_dive_type_names.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/import_wizard/domain/models/entity_match_result.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -21,6 +24,7 @@ import 'package:submersion/features/universal_import/data/models/import_payload.
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/within_file_dive_duplicates.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
+import 'package:submersion/features/certifications/domain/entities/currency_scope.dart';
 
 /// Result of duplicate checking across all entity types in an import payload.
 class ImportDuplicateResult {
@@ -173,7 +177,11 @@ class ImportDuplicateChecker {
       entityMatches,
       ImportEntityType.diveTypes,
       payload,
-      (items) => _checkDiveTypeDuplicates(items, existingDiveTypes),
+      (items) => _checkDiveTypeDuplicates(
+        items,
+        existingDiveTypes,
+        _diveTypesCountedByRules(payload),
+      ),
     );
 
     final dives = payload.entitiesOf(ImportEntityType.dives);
@@ -691,15 +699,38 @@ class ImportDuplicateChecker {
 
   // ======================== Dive Type Matching ========================
 
+  /// The dive type ids the certification currency rows of a Submersion
+  /// backup in [payload] name.
+  static Set<String> _diveTypesCountedByRules(ImportPayload payload) => {
+    for (final key in const [
+      ImportPayload.currencyRulesKey,
+      ImportPayload.currencyPrefsKey,
+    ])
+      if (payload.metadata[key] case final List<dynamic> rows)
+        for (final row in rows)
+          if (row case {'countedDiveTypeIds': final String types})
+            ...CurrencyScopeCodec.decodeStrings(types),
+  };
+
   _EntityCheckResult _checkDiveTypeDuplicates(
     List<Map<String, dynamic>> importedTypes,
     List<DiveTypeEntity> existingTypes,
+    Set<String> countedByRules,
   ) {
     final existingByName = <String, DiveTypeEntity>{};
     final existingById = <String, DiveTypeEntity>{};
     for (final t in existingTypes) {
-      existingByName[t.name.toLowerCase()] = t;
+      // Composed: a letter and its mark can be one character or two.
+      existingByName[composeMarks(t.name.toLowerCase())] = t;
       existingById[t.id.toLowerCase()] = t;
+    }
+
+    final fileNames = [
+      for (final type in importedTypes) ?type['name'] as String?,
+    ];
+    final timesFormerId = <String, int>{};
+    for (final id in fileNames.expand(formerDiveTypeIds)) {
+      timesFormerId[id] = (timesFormerId[id] ?? 0) + 1;
     }
 
     final indices = <int>{};
@@ -711,10 +742,20 @@ class ImportDuplicateChecker {
 
       DiveTypeEntity? existing;
       if (name != null) {
-        existing = existingByName[name.toLowerCase()];
+        existing = existingByName[composeMarks(name.toLowerCase())];
       }
       if (existing == null && id != null) {
         existing = existingById[id.toLowerCase()];
+      }
+      // Built-in types are stored with English names and shown translated, so
+      // a name the diver reads in the app matches neither of the above (issue
+      // #6232). The diver's own row on a built-in id keeps its own label, so
+      // it is not matched by a translation. Nor is a type a currency rule of
+      // the file counts by id, since the rule is restored as written.
+      if (existing == null && name != null && !countedByRules.contains(id)) {
+        final builtIn = existingById[builtInDiveTypeIdInFile(name, fileNames)];
+        if (builtIn != null && builtIn.isBuiltIn) existing = builtIn;
+        existing ??= _typeUnderFormerId(name, id, existingById, timesFormerId);
       }
 
       if (existing != null) {
@@ -729,6 +770,32 @@ class ImportDuplicateChecker {
     }
 
     return _EntityCheckResult(indices: indices, matches: matches);
+  }
+
+  /// The type in the library that an import before #6232 stored under the slug
+  /// of [name], when [id] is the one imports give that name now.
+  ///
+  /// The slug alone says little, so it counts for the built-in type it names
+  /// ("Night" beside the same word in another script) and for a type the
+  /// diver renamed since: one whose own name still makes the slug is another
+  /// type. Nor does it count when several types of the file make it.
+  static DiveTypeEntity? _typeUnderFormerId(
+    String name,
+    String? id,
+    Map<String, DiveTypeEntity> existingById,
+    Map<String, int> timesFormerId,
+  ) {
+    if (id == null || id != importedDiveTypeId(name)) return null;
+    for (final former in formerDiveTypeIds(name)) {
+      final type = existingById[former];
+      if (type == null) continue;
+      if (type.isBuiltIn) return type;
+      if (timesFormerId[former] == 1 &&
+          readableDiveTypeSlug(type.name) != former) {
+        return type;
+      }
+    }
+    return null;
   }
 
   // ======================== Dive Matching ========================

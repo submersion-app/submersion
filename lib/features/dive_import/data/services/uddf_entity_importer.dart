@@ -89,6 +89,7 @@ import 'package:submersion/features/site_types/data/repositories/site_type_dive_
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_repository.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/query/built_in_dive_type_names.dart';
 import 'package:submersion/features/dive_import/data/services/import_equipment_location_linker.dart';
 import 'package:submersion/features/dive_import/data/services/import_equipment_tag_linker.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
@@ -119,6 +120,7 @@ import 'package:submersion/features/trips/domain/services/imported_dive_trip.dar
 import 'package:submersion/features/trips/domain/services/trip_for_dive_date.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/core/text/blank_text.dart';
+import 'package:submersion/core/text/compose_marks.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/data/services/species_catalogue_restorer.dart';
 import 'package:submersion/features/marine_life/data/services/imported_species_resolver.dart';
@@ -1998,14 +2000,28 @@ class UddfEntityImporter {
     return resolved;
   }
 
-  /// Whether an incoming type named [name] under [id] is the [existing] row
-  /// on that id: the same name, ignoring case, or a name that is only the
-  /// display form of the id, which is how exports before #1834 wrote every
-  /// type and so says nothing about the type beyond its id.
-  static bool _isSameDiveType(DiveTypeEntity existing, String id, String name) {
-    final incoming = name.trim().toLowerCase();
-    return existing.name.trim().toLowerCase() == incoming ||
-        Dive.diveTypeDisplayName(id).toLowerCase() == incoming;
+  /// Whether the incoming type [typeData], named [name] under [id], is the
+  /// [existing] row on that id: the same name, ignoring case, or a name that
+  /// says nothing about the type beyond its id. That is one the parser built
+  /// from the id (`nameFromId`), or the capitalized id, which is how exports
+  /// before #1834 wrote every type.
+  ///
+  /// A built-in type also goes by every name the app shows for it (issue
+  /// #6232), unless the file declares the type as the diver's own
+  /// (`isBuiltIn` false): an upgraded library can hold one on a built-in id.
+  static bool _isSameDiveType(
+    DiveTypeEntity existing,
+    String id,
+    String name,
+    Map<String, dynamic> typeData,
+  ) {
+    final incoming = composeMarks(name.trim().toLowerCase());
+    return composeMarks(existing.name.trim().toLowerCase()) == incoming ||
+        typeData['nameFromId'] == true ||
+        Dive.capitalizedDiveTypeSlug(id).toLowerCase() == incoming ||
+        (existing.isBuiltIn &&
+            typeData['isBuiltIn'] != false &&
+            builtInDiveTypeIdNamed(name) == existing.id);
   }
 
   /// Imports the selected custom types, recording in [idMapping] the id each
@@ -2040,7 +2056,8 @@ class UddfEntityImporter {
       // under the same id is not reused: the incoming type is created under
       // the suffixed id, and its dives follow the mapping (#1834).
       final existing = await repository.getDiveTypeById(typeId);
-      if (existing != null && _isSameDiveType(existing, typeId, name)) {
+      if (existing != null &&
+          _isSameDiveType(existing, typeId, name, typeData)) {
         continue;
       }
 

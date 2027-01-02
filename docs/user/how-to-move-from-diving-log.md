@@ -60,7 +60,7 @@ On a phone or tablet, tap **Skip photos**. Dives import as normal; run the impor
 The review screen has a tab for each kind of record: **Dives**, **Sites**, **Buddies**, **Equipment**, **Trips**, **Certifications** and more. Everything new is ticked.
 
 - Any dive that looks like one already in Submersion is listed under **Potential Duplicates** or **Possible Duplicates**. Choose **Skip**, **Import as New** or **Consolidate** for each before importing.
-- Dive types such as **Boat** and **Shore** match ones Submersion already has, so they are listed under **Dive Types**, even in an empty logbook. Tap the **Dive Types** tab and choose **Skip all**.
+- Dive types such as **Boat** and **Shore** match ones Submersion already has, in any language the app speaks (**Nachttauchen** is **Night**), so they are listed under **Dive Types**, even in an empty logbook. Tap the **Dive Types** tab and choose **Skip all**.
 - Tap **Options** to keep Diving Log's dive numbers (**Retain source dive numbers**).
 - Diving Log does not save the currency of your gear's prices. If yours are not in the currency shown above the tabs, tap **Change** and pick the right one.
 
