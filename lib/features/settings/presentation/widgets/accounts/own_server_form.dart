@@ -219,7 +219,7 @@ class _OwnServerFormState extends ConsumerState<OwnServerForm> {
       diagnose(
         error: error,
         endpoint: endpoint,
-        origin: widget.browserOrigin ?? _pageOrigin(),
+        origin: widget.browserOrigin ?? browserPageOrigin(),
         isWebDav: isWebDav,
         failedOnWrite: failedOnWrite,
         optionsSucceeded: optionsSucceeded,
@@ -245,11 +245,6 @@ class _OwnServerFormState extends ConsumerState<OwnServerForm> {
     if (typed != null && typed.host.isNotEmpty) return typed;
     return Uri.https(config.displayHost);
   }
-
-  /// The page's origin; a test runner has none.
-  static String _pageOrigin() => Uri.base.scheme.startsWith('http')
-      ? Uri.base.origin
-      : Uri.base.toString();
 
   static Future<bool> _optionsReachable(Uri endpoint) async {
     final client = createPlatformHttpClient();

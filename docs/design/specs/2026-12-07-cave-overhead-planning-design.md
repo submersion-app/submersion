@@ -2,6 +2,12 @@
 
 Issue #5534. Stage 2 of Discussion #2294, refs #2164.
 
+> Issue #6156 changed how the route is entered and which way out the planner
+> takes: see
+> [Overhead planner: enter the dive in the order it is dived](2026-12-25-overhead-dive-order-design.md).
+> It replaces D17 (now the least gas, not the least time), D21 and D26; the
+> chart is read-only (D24) once a segment starts at an earlier T.
+
 ## Goal
 
 A team plans a cave or overhead dive on open circuit with the method it

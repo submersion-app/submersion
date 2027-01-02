@@ -148,10 +148,19 @@ enum DiveField implements EntityField {
     DiveField.waterTemp,
     DiveField.ratingStars,
     DiveField.isFavorite,
+    DiveField.diveMode,
     DiveField.diveTypeName,
     DiveField.tags,
     DiveField.siteLatitude,
     DiveField.siteLongitude,
+  };
+
+  /// Fields no dive can fill yet: a dive's stored CNS and OTU are not on the
+  /// Dive entity, so `extractFromDive` has nothing to return for them.
+  static const Set<DiveField> neverFilledFields = {
+    DiveField.cnsStart,
+    DiveField.cnsEnd,
+    DiveField.otu,
   };
 
   /// Returns all [DiveField] values belonging to the given [category].

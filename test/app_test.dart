@@ -52,6 +52,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
+import 'package:submersion/features/table_editor/presentation/providers/table_editor_providers.dart';
 import 'package:submersion/features/voice_actions/presentation/services/last_dive_link_dispatcher.dart';
 
 import 'helpers/fake_nfc.dart';
@@ -808,6 +809,24 @@ void main() {
     await container.read(settingsProvider.notifier).setLocale('fr');
     await tester.pumpAndSettle();
     expect(bridge.languages, ['de', 'nl', 'fr']);
+  });
+
+  testWidgets('the table editor follows a device language changed while the '
+      'app runs (#6380)', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('en')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await pumpApp(tester, _DrivableSyncNotifier(const SyncState()));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SubmersionApp)),
+    );
+    expect(container.read(tableEditorL10nProvider).localeName, 'en');
+
+    tester.platformDispatcher.localesTestValue = const [
+      Locale('ko'),
+      Locale('de'),
+    ];
+    await tester.pumpAndSettle();
+    expect(container.read(tableEditorL10nProvider).localeName, 'de');
   });
 
   testWidgets('the Live Activity starts only with the app in front (#5255)', (

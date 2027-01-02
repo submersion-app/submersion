@@ -15,9 +15,9 @@ void main() {
 
   Finder chip(String cardId) => find.byKey(ValueKey('addStrip_$cardId'));
 
-  testWidgets('a card with nothing to edit until something else exists stays '
-      'out of the strip', (tester) async {
-    // No buddy and no course: Signatures has nothing to offer.
+  // The diver can sign a dive with no buddy and no course (issue #6303).
+  testWidgets('an unsigned solo dive shows no Signatures card, and is offered '
+      'it once unlocked', (tester) async {
     await pumpPage(
       tester,
       visible: const {
@@ -25,9 +25,10 @@ void main() {
         DiveDetailSectionId.signatures,
       },
     );
+    expect(find.text('Signatures'), findsNothing);
     await unlock(tester);
 
-    expect(chip(DiveDetailSectionId.signatures.name), findsNothing);
+    expect(chip(DiveDetailSectionId.signatures.name), findsOneWidget);
   });
 
   testWidgets('the same card hidden by the diver is offered, dashed', (

@@ -5,6 +5,8 @@
 /// `MediaItem.isOrphaned` to `true`, because it is the only positive finding
 /// of absence: the source was consulted and does not have the item.
 ///
+/// [VerifyResult.keptAsThumbnail] is the only other finding, and clears it.
+///
 /// Every other non-available result describes a failure to REACH the source
 /// and says nothing about whether the bytes still exist, so all of them
 /// update `lastVerifiedAt` and leave the orphan flag untouched in both
@@ -32,4 +34,10 @@ enum VerifyResult {
   /// an entire photo library orphaned the moment permission lapses, and
   /// every flipped row replicates through sync.
   accessDenied,
+
+  /// The original is gone from this device's photo library and need not be
+  /// there: only a thumbnail was to be kept, and the media store has it
+  /// (issue #5815). A finding, and the opposite of [notFound]: it clears the
+  /// orphan flag.
+  keptAsThumbnail,
 }

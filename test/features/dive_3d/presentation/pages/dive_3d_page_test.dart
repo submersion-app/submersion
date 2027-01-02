@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_3d/presentation/pages/dive_3d_page.dart
 import 'package:submersion/features/dive_3d/presentation/renderer/scene_projector.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/compare_profile_3d_view.dart';
+import 'package:submersion/features/dive_3d/domain/geometry/marker_layout.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/time_scrub_bar.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/tissue_hover_tooltip.dart';
@@ -24,6 +25,7 @@ import 'package:submersion/features/dive_3d/presentation/widgets/tissue_readout_
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
 
+import '../../../../helpers/folded_duo_window.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../widgets/scene_readout_panel_test.dart' show readoutSceneData;
@@ -494,5 +496,41 @@ void main() {
     await tester.pump();
     expect(find.byType(DiveHoverTooltip), findsOneWidget);
     expect(find.text('1:40'), findsOneWidget); // sample 1 of 2 = t = 100 s
+  });
+
+  testWidgets('a marker readout taller than the window scrolls', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    useFoldedDuoLandscape(tester);
+    // Large text, as a readout with every sensor a dive can have.
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump();
+    // The page itself is not laid out for text this large.
+    tester.takeException();
+
+    tester
+        .widget<Dive3dInteractiveViewport>(
+          find.byType(Dive3dInteractiveViewport),
+        )
+        .onMarkerTap!(
+      const SceneMarker(
+        kind: SceneMarkerKind.gasSwitch,
+        refId: null,
+        label: 'Marker',
+        x: 0,
+        y: 0,
+        timestampSeconds: 60,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final values = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(Text),
+    );
+    await expectCanReach(tester, values.last);
   });
 }

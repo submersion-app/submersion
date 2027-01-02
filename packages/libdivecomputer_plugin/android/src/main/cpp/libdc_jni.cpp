@@ -926,7 +926,7 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
             __android_log_print(priority, "libdc", "%s", message);
 
             // Forward WARNING/ERROR and the wrapper's once-per-download
-            // summary lines into the crash-survivable debug log, so
+            // summary lines into the exported debug log, so
             // protocol-level failures and the resume point reach
             // user-exported logs; the per-packet INFO dumps stay in logcat.
             auto *fwd = static_cast<LogForwardContext *>(userdata);

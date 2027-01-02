@@ -780,6 +780,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_showDataSourceBadges,
     FieldKind.boolean,
   ),
+  'showModeledBuoyancy': ConflictField(
+    (l) => l.settings_appearance_showModeledBuoyancy,
+    FieldKind.boolean,
+  ),
   'showDecoStopsOnProfile': ConflictField(
     (l) => l.settings_conflict_field_showDecoStopsOnProfile,
     FieldKind.boolean,

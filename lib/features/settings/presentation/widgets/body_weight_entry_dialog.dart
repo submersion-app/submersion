@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/buoyancy/body_composition.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
@@ -152,6 +153,9 @@ class _BodyWeightEntryDialogState extends ConsumerState<BodyWeightEntryDialog> {
               ),
               onChanged: refresh,
             ),
+            // An outlined field's floating label sits on its top border, so
+            // without a gap the border of the field above crosses it.
+            const SizedBox(height: Spacing.s16),
             if (units.heightIsMetric)
               TextFormField(
                 controller: _heightCmController,
@@ -199,6 +203,7 @@ class _BodyWeightEntryDialogState extends ConsumerState<BodyWeightEntryDialog> {
                   ),
                 ],
               ),
+            const SizedBox(height: Spacing.s16),
             TextFormField(
               controller: _bodyFatController,
               inputFormatters: numberInputFormatters(),
@@ -220,7 +225,13 @@ class _BodyWeightEntryDialogState extends ConsumerState<BodyWeightEntryDialog> {
             ),
             if (estimateText != null)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                // In line with the helper text of the field it belongs to.
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.s16,
+                  Spacing.s8,
+                  Spacing.s16,
+                  0,
+                ),
                 child: Text(
                   estimateText,
                   style: theme.textTheme.bodySmall?.copyWith(

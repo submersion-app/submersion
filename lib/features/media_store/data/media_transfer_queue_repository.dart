@@ -11,6 +11,7 @@ import 'package:submersion/features/media_store/domain/media_transfer_hold.dart'
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 
 part 'media_transfer_queue_cleanup.dart';
+part 'media_transfer_queue_removals.dart';
 part 'media_transfer_queue_resume.dart';
 
 /// Row type alias so callers do not depend on the Drift-generated name.
@@ -73,10 +74,10 @@ class MediaTransferQueueRepository {
   /// [requeueStale] leaves it alone.
   ///
   /// Exclusive: two workers draining one queue at once (a runtime rebuild
-  /// leaves the superseded one running) never take the same row. The claim
-  /// is checked and taken synchronously once the query returns, so nothing
-  /// can run between the two; a row another caller claimed while this one
-  /// was reading is skipped by asking again.
+  /// leaves the superseded one to finish its transfer) never take the same
+  /// row. The claim is checked and taken synchronously once the query
+  /// returns, so nothing can run between the two; a row another caller
+  /// claimed while this one was reading is skipped by asking again.
   ///
   /// The read that found the row may be stale: another worker can claim,
   /// finish and release it while the query is in flight. So the row is read
@@ -464,11 +465,17 @@ class MediaTransferQueueRepository {
         .watchSingleOrNull();
   }
 
-  /// Puts a terminally failed entry back in play with a clean slate.
+  /// Puts a failed or waiting entry back in play with a clean slate.
+  ///
+  /// Checked against the row as it is now, not as the caller last saw it: a
+  /// worker may have finished it since, or claimed it, which leaves it pending
+  /// until the transfer starts. A claimed failed row still goes back: its
+  /// attempt is over.
   Future<void> retry(int id) async {
+    final states = ['failed', if (!_held.contains(id)) 'pending'];
     await (_db.update(
       _db.mediaTransferQueue,
-    )..where((t) => t.id.equals(id))).write(
+    )..where((t) => t.id.equals(id) & t.state.isIn(states))).write(
       MediaTransferQueueCompanion(
         state: const Value('pending'),
         attempts: const Value(0),
@@ -688,31 +695,38 @@ class MediaTransferQueueRepository {
     var transferring = 0;
     var queued = 0;
     var waiting = 0;
+    var removing = 0;
+    var waitingRemovals = 0;
     String? reason;
     int? reasonAt;
     // Single pass, no intermediate list: this re-runs on every queue write,
     // and a backfill writes once per row transition over the whole library.
     for (final row in rows) {
       final until = row.nextAttemptAt;
+      final removal = row.direction == kRemovalDirection;
       if (row.state == 'transferring') {
-        transferring++;
+        removal ? removing++ : transferring++;
       } else if (until != null && until > nowMs) {
         waiting++;
+        if (removal) waitingRemovals++;
         // Newest wins: of several parked rows, the freshest failure is the
-        // one someone opening this page is looking for.
-        final error = row.errorMessage;
+        // one someone opening this page is looking for. Uploads only: a
+        // removal that waits holds none of them up (issue #5815).
+        final error = removal ? null : row.errorMessage;
         if (error != null && (reasonAt == null || row.updatedAt > reasonAt)) {
           reason = error;
           reasonAt = row.updatedAt;
         }
       } else {
-        queued++;
+        removal ? removing++ : queued++;
       }
     }
     return MediaTransferSummary(
       transferring: transferring,
       queued: queued,
       waiting: waiting,
+      removing: removing,
+      waitingRemovals: waitingRemovals,
       waitingReason: hold?.message ?? reason,
       hold: hold,
     );

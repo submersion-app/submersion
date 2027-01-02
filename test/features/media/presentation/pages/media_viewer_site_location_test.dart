@@ -47,7 +47,7 @@ void main() {
     await settleViewer(tester);
   }
 
-  testWidgets('site-only media is located at its site', (tester) async {
+  testViewer('site-only media is located at its site', (tester) async {
     await tester.runAsync(
       () => db.customStatement(
         "UPDATE media SET site_id = 's1' WHERE id = 'lib'",
@@ -57,7 +57,7 @@ void main() {
     expect(triggerLocation(tester), const GeoPoint(20.5, -87.25));
   });
 
-  testWidgets('media with no dive and no site has no location', (tester) async {
+  testViewer('media with no dive and no site has no location', (tester) async {
     await pump(tester, 'lib');
     expect(triggerLocation(tester), isNull);
   });

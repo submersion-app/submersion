@@ -615,6 +615,26 @@ void main() {
       expect(titleSlot.field, equals(DiveField.maxDepth));
     });
 
+    test('optional compact slots fill, change and empty again', () {
+      final notifier = container.read(compactCardConfigProvider.notifier);
+      CardViewConfig config() => container.read(compactCardConfigProvider);
+      expect(config().fieldOf(CardViewConfig.stat3SlotId), isNull);
+      expect(config().fieldOf(CardViewConfig.stat4SlotId), isNull);
+
+      notifier.setOptionalSlot(CardViewConfig.stat4SlotId, DiveField.waterTemp);
+      notifier.setOptionalSlot(CardViewConfig.stat3SlotId, DiveField.sac);
+      notifier.setOptionalSlot(CardViewConfig.stat3SlotId, DiveField.rmv);
+      expect(config().fieldOf(CardViewConfig.stat3SlotId), DiveField.rmv);
+      expect(config().fieldOf(CardViewConfig.stat4SlotId), DiveField.waterTemp);
+      expect(config().slots, hasLength(6));
+
+      notifier.setOptionalSlot(CardViewConfig.stat4SlotId, null);
+      expect(config().fieldOf(CardViewConfig.stat4SlotId), isNull);
+
+      notifier.resetToDefault();
+      expect(config(), CardViewConfig.defaultCompact());
+    });
+
     test('denseCardConfigProvider creates notifier with dense defaults', () {
       final config = container.read(denseCardConfigProvider);
       expect(config.slots, isNotEmpty);

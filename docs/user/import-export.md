@@ -117,6 +117,14 @@ Either way, Submersion detects the format and jumps straight to the Confirm
 source step. If the file is not a type Submersion can read, it says so; if an
 import is already in progress, finish that one first.
 
+### Prices without a currency
+
+Some programs save what you paid for your gear without saying in which currency;
+Diving Log is one of them. When a file has such prices, the review step says
+which currency they will be imported in, starting with your default currency
+(**Settings > Units > Currencies**). Choose **Change** to pick another one for
+this import. The amounts themselves are never converted.
+
 ### Duplicate handling
 
 Before anything is written, the wizard compares incoming data against what is

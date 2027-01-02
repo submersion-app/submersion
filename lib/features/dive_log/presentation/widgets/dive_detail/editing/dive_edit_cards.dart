@@ -242,20 +242,21 @@ final Map<DiveDetailSectionId, EditCard<Dive>> diveEditCards = {
     title: (context) =>
         DiveDetailSectionId.signatures.localizedDisplayName(context.l10n),
     // Locked, the card decides for itself: it shows for a dive with
-    // buddies or a course.
+    // buddies or a course, and for one the diver signed.
     isEmpty: (_) => false,
-    // Nothing to sign until the dive has a buddy or a course. Until the
-    // sitting has read them, the card stays as the page has it.
+    // The same question of the sitting, so a solo dive the diver has not
+    // signed is offered the card in the strip (issue #6303). A signature the
+    // card would not draw, an instructor's kept from a course since removed,
+    // does not count. Until the sitting has read its rows, the card stays as
+    // the page has it.
     isEmptyInSitting: (session) {
       final buddies = diveBuddiesList.current(session);
       final signatures = diveSignaturesList.current(session);
       if (buddies == null || signatures == null) return false;
       return buddies.isEmpty &&
-          signatures.isEmpty &&
+          !signatures.any((s) => s.isSelfSignature) &&
           session.working.courseIds.isEmpty;
     },
-    // Nothing to edit until something else exists, so not offered.
-    offeredWhenEmpty: (_) => false,
     editorBuilder: (context, session) =>
         DiveSignaturesCardEditor(session: session),
   ),

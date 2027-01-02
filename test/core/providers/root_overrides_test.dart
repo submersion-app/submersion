@@ -27,6 +27,7 @@ import 'package:submersion/features/species_id/presentation/providers/original_s
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
+import 'package:submersion/shared/widgets/master_detail/master_pane_width_provider.dart';
 
 class _NoProxy implements SystemProxyResolver {
   @override
@@ -72,6 +73,22 @@ void main() {
 
     expect(container.read(sharedPreferencesProvider), same(prefs));
     expect(container.read(logFileServiceProvider), same(logFileService));
+  });
+
+  test('backs the list width with SharedPreferences', () async {
+    SharedPreferences.setMockInitialValues({kMasterPaneWidthKey: 520.0});
+    addTearDown(() => SharedPreferences.setMockInitialValues({}));
+    final container = ProviderContainer(
+      overrides: rootProviderOverrides(
+        prefs: await SharedPreferences.getInstance(),
+        logFileService: LogFileService(
+          logDirectory: p.join(Directory.systemTemp.path, 'submersion-test'),
+        ),
+      ).cast(),
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(masterPaneWidthProvider), 520);
   });
 
   test('backs the clock sync settings with SharedPreferences', () async {

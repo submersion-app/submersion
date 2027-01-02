@@ -28,11 +28,12 @@ import 'package:submersion/core/services/sync/peer_sync_snapshot.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media/data/resolvers/media_bytes_memory.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
-import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/connector_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_cache_purge.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_tile_image_memo.dart';
+import 'package:submersion/features/media_store/data/full_copy_removal_processor.dart';
 import 'package:submersion/features/media_store/data/media_backfill_service.dart';
 import 'package:submersion/features/media_store/data/media_store_account_attach.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
@@ -42,6 +43,7 @@ import 'package:submersion/features/media_store/data/media_store_preflight.dart'
 import 'package:submersion/features/media_store/data/media_store_service.dart';
 import 'package:submersion/features/media_store/data/media_store_worker.dart';
 import 'package:submersion/features/media_store/data/media_stores_repository.dart';
+import 'package:submersion/features/media_store/data/media_transfer_gate.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/media_store/data/orphan_delete_policy.dart';
 import 'package:submersion/features/media_store/data/media_upload_pipeline.dart';
@@ -52,6 +54,8 @@ import 'package:submersion/features/media_store/domain/media_backup_status.dart'
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
 import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_delete_guards.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -84,6 +88,12 @@ class MediaStoreRuntime {
 /// resolver, for the life of the page.
 final mediaBytesMemoryProvider = Provider<MediaBytesMemory>(
   (ref) => MediaBytesMemory(),
+);
+
+/// What the transfer gate asks about the connection; a provider so tests
+/// swap in a fake.
+final networkStatusServiceProvider = Provider<NetworkStatusService>(
+  (ref) => NetworkStatusService(),
 );
 
 final mediaStoreCredentialsStoreProvider = Provider<MediaStoreCredentialsStore>(
@@ -331,6 +341,7 @@ final mediaBackfillServiceProvider = Provider<MediaBackfillService>(
     queue: ref.watch(mediaTransferQueueRepositoryProvider),
     attachState: ref.watch(mediaStoreAttachStateProvider),
     stores: ref.watch(mediaStoresRepositoryProvider),
+    libraryRule: ref.watch(libraryThumbnailsPolicyProvider).rule,
   ),
 );
 
@@ -644,8 +655,11 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
 
       final mediaRepository = ref.watch(mediaRepositoryProvider);
       final policies = ref.watch(mediaStorePoliciesProvider);
-      final network = NetworkStatusService();
+      final network = ref.watch(networkStatusServiceProvider);
       final stores = ref.watch(mediaStoresRepositoryProvider);
+      // Before the registry, whose connector resolver is built from them:
+      // the launch resume can be the first to ask for either.
+      final accountsLoaded = await connectorAccountsLoaded(ref);
       final registry = ref.watch(mediaSourceResolverRegistryProvider);
       Future<bool> takesOver() async =>
           takesOverStores(attachedId, (await stores.getActive())?.id);
@@ -664,12 +678,53 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
           for (final account in await connectedAccounts.getAll())
             if (account.kind == AccountKind.adobeLightroom) account.id,
         },
+        libraryRule: ref.watch(libraryThumbnailsPolicyProvider).rule,
       );
       final deleteProcessor = MediaDeleteProcessor(
         queue: MediaTransferQueueRepository(),
         store: store,
         mediaRepository: mediaRepository,
       );
+      // One question for every connector row of a drain: it can take its whole
+      // limit, and the rows, other photos and deletes behind them included,
+      // are taken one at a time.
+      Future<bool>? accountsAsked;
+      final gate = MediaTransferGate(
+        network: network.current,
+        mediaById: mediaRepository.getMediaById,
+        policies: policies,
+        caughtUp: () =>
+            ref.read(orphanDeletePolicyFactoryProvider)().deletesAllowed,
+        // Asked again, since accounts that load later need not rebuild this
+        // runtime; one that is rebuilt disposes this worker, which hands the
+        // row over instead of deferring it.
+        askForAccounts: accountsLoaded
+            ? null
+            : () async {
+                final loadedNow = accountsAsked ??= connectorAccountsLoaded(
+                  ref,
+                );
+                if (await loadedNow && ref.mounted) ref.invalidateSelf();
+              },
+      );
+      final agreedAt = ref.watch(removalAgreementProvider);
+      // Only a device with a photo library can vouch for a photo in it.
+      final removalProcessor = ref.watch(photoLibraryKindProvider) == null
+          ? null
+          : FullCopyRemovalProcessor(
+              queue: MediaTransferQueueRepository(),
+              store: store,
+              storeId: attachedId,
+              mediaRepository: mediaRepository,
+              copies: ref.watch(libraryFullCopiesRepositoryProvider),
+              thumbnails: ThumbnailGenerator(registry: registry, cache: cache),
+              rule: ref.watch(libraryThumbnailsPolicyProvider).rule,
+              presence: ref.watch(libraryPhotoCheckProvider).check,
+              takesOver: takesOver,
+              agreed: () async => await agreedAt(attachedId) != null,
+              maySendThumbnail: gate.maySendThumbnail,
+              deleteGuard: () => removalDeleteGuard(ref, attachedId),
+            );
       // Suspend all transfers when this device detached or when the store no
       // longer carries the marker this device attached to (wiped or
       // repointed; spec section 13).
@@ -679,32 +734,16 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         attachedStoreId: attachedId,
       );
       final worker = MediaStoreWorker(
+        onDrainStart: () => accountsAsked = null,
         queue: MediaTransferQueueRepository(),
         pipeline: pipeline,
         deleteProcessor: deleteProcessor,
+        removalProcessor: removalProcessor,
         preflight: preflight.check,
         // Tells a marker read that failed for want of network (a quiet
         // hold) from a store that could not be checked (a suspension).
         isOffline: () async => await network.current() == NetworkKind.offline,
-        gate: (entry) async {
-          // Network policies (design spec section 9): offline halts the
-          // drain; cellular defers anything the policy disallows.
-          final kind = await network.current();
-          if (kind == NetworkKind.offline) return WorkerGate.stopDraining;
-          // Deletes are tiny API calls with no payload: exempt from the
-          // cellular media policies, gated only by being online
-          // (orphan-prevention spec 5.6).
-          if (entry.direction == 'delete') return WorkerGate.proceed;
-          if (kind == NetworkKind.cellular) {
-            final item = await mediaRepository.getMediaById(entry.mediaId);
-            final isVideo = item?.mediaType == MediaType.video;
-            final allowed = isVideo
-                ? await policies.videosOnCellular()
-                : await policies.photosOnCellular();
-            if (!allowed) return WorkerGate.deferEntry;
-          }
-          return WorkerGate.proceed;
-        },
+        gate: gate.admit,
       );
 
       // Fire-and-forget, and contains its own failures. Checks the flag first:
@@ -740,10 +779,16 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         if (kind != NetworkKind.offline) unawaited(worker.drain());
       });
       ref.onDispose(connectivitySub.cancel);
-      // Cancels only the retry wakeup, not an in-flight drain: a rebuild
-      // has never cancelled one, and a superseded worker's timer must not
-      // keep re-draining behind the runtime that replaced it.
-      ref.onDispose(worker.dispose);
+      // Lets the transfer in flight finish and stops there: the rows after
+      // it are for the runtime that replaces this one. With nothing
+      // listening (the launch resume only reads this provider) Riverpod
+      // builds none until someone asks, so the queue is resumed here.
+      final container = ref.container;
+      ref.onDispose(() {
+        worker.dispose();
+        // No provider may be read inside a life-cycle.
+        scheduleMicrotask(() => _resumeAfterDispose(container));
+      });
       unawaited(worker.drain());
 
       return MediaStoreRuntime(
@@ -754,6 +799,20 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         worker: worker,
       );
     });
+
+/// Resumes the queue a disposed runtime left behind. Does nothing once the
+/// device has detached or the queue is empty, and costs one local read when
+/// a listener has the runtime rebuilt already.
+void _resumeAfterDispose(ProviderContainer container) {
+  final Future<void> Function() resume;
+  try {
+    resume = container.read(mediaTransferResumeProvider);
+  } on StateError {
+    // The whole container is gone, and the queue waits for the next one.
+    return;
+  }
+  unawaited(resume());
+}
 
 /// Whether the worker's last preflight suspended the transfer queue (issue
 /// #1356). False without a runtime, and it follows the live worker from then
