@@ -167,6 +167,20 @@ void main() {
     expect(container.read(settingsProvider).hapticFeedbackEnabled, isFalse);
   });
 
+  test('hold to edit is off until turned on, and a synced change keeps the '
+      'device-local choice (issue #5732)', () async {
+    expect(container.read(settingsProvider).holdToEditEnabled, isFalse);
+    await container.read(settingsProvider.notifier).setHoldToEditEnabled(true);
+    final prefs = container.read(sharedPreferencesProvider);
+    expect(prefs.getBool(SettingsKeys.holdToEditEnabled), isTrue);
+
+    await applyPeerRow(diverA, (row) => row.copyWith(gfHigh: 70));
+    await pumpEventQueue();
+
+    expect(container.read(settingsProvider).gfHigh, 70);
+    expect(container.read(settingsProvider).holdToEditEnabled, isTrue);
+  });
+
   test('a synced pSCR ratio and viewport choice show on this device '
       '(issue #2948)', () async {
     await applyPeerRow(

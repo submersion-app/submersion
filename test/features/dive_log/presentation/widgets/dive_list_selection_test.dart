@@ -16,6 +16,7 @@ import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/select_items_menu.dart';
@@ -154,9 +155,59 @@ void main() {
     expect(inDateRange(summary('c', DateTime(2026, 5, 31)), r), isFalse);
   });
 
-  testWidgets('long-press on a dive row does not enter selection mode', (
-    tester,
-  ) async {
+  for (final holdToEdit in const [false, true]) {
+    final setting = holdToEdit ? 'on' : 'off';
+    testWidgets('long-press on a dive row does not enter selection mode '
+        '(hold to edit $setting)', (tester) async {
+      final summaries = [
+        _makeDive(
+          id: 'd1',
+          site: const DiveSite(id: 's1', name: 'Aaa'),
+        ),
+      ].map(DiveSummary.fromDive).toList();
+      final base = await getBaseOverrides();
+      final opened = <String?>[];
+
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...base,
+            diveListViewModeProvider.overrideWith(
+              (ref) => ListViewMode.detailed,
+            ),
+            paginatedDiveListProvider.overrideWith(
+              (ref) => _MockPaginatedNotifier(summaries),
+            ),
+          ],
+          // Routed through the callback rather than context.push, so a row
+          // that opened would show here.
+          child: HoldToEditScope(
+            enabled: holdToEdit,
+            child: DiveListContent(
+              showAppBar: false,
+              onItemSelected: opened.add,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.longPress(
+        find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
+      );
+      await tester.pumpAndSettle();
+
+      // The contextual bar is the tell: it only exists in selection mode.
+      expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
+      // With hold to edit on (#5732) a hold charges it: released before the
+      // ring is full it neither selects, nor opens the dive as a tap would.
+      // Off, the row has no long-press handler and the hold resolves as an
+      // ordinary tap on release.
+      expect(opened, holdToEdit ? isEmpty : ['d1']);
+    });
+  }
+
+  testWidgets('the dive open in the pane has no hold-to-edit', (tester) async {
     final summaries = [
       _makeDive(
         id: 'd1',
@@ -175,22 +226,82 @@ void main() {
             (ref) => _MockPaginatedNotifier(summaries),
           ),
         ],
-        // Routed through the callback rather than context.push so the row's
-        // tap has somewhere to land: with no long-press handler the hold now
-        // resolves as an ordinary tap on release, which is the point.
-        child: DiveListContent(showAppBar: false, onItemSelected: opened.add),
+        // d1 is the dive the pane shows: its own lock unlocks it there, and
+        // a second editor pushed over it would edit the same dive twice.
+        child: HoldToEditScope(
+          enabled: true,
+          child: DiveListContent(
+            showAppBar: false,
+            selectedId: 'd1',
+            onItemSelected: opened.add,
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.longPress(
-      find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
+    final finger = await tester.startGesture(
+      tester.getCenter(
+        find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
+      ),
+    );
+    await tester.pump(HoldToEdit.holdDelay + HoldToEdit.fillTime);
+    await tester.pump();
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    // No editor was pushed (there is no router here to push to); the hold
+    // ends as the tap it was before.
+    expect(opened, ['d1']);
+  });
+
+  testWidgets('in map mode the dive the map picked still holds to edit', (
+    tester,
+  ) async {
+    final summaries = [
+      _makeDive(
+        id: 'd1',
+        site: const DiveSite(id: 's1', name: 'Aaa'),
+      ),
+    ].map(DiveSummary.fromDive).toList();
+    final base = await getBaseOverrides();
+
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...base,
+          diveListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
+          paginatedDiveListProvider.overrideWith(
+            (ref) => _MockPaginatedNotifier(summaries),
+          ),
+        ],
+        // The map, not a pane, shows d1: no sitting stands beside the list.
+        child: HoldToEditScope(
+          enabled: true,
+          child: DiveListContent(
+            showAppBar: false,
+            selectedId: 'd1',
+            isMapMode: true,
+            onItemSelected: (_) {},
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
-    // The contextual bar is the tell: it only exists in selection mode.
-    expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
-    expect(opened, ['d1']);
+    final finger = await tester.startGesture(
+      tester.getCenter(
+        find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
+      ),
+    );
+    await tester.pump(HoldToEdit.holdDelay);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(HoldToEdit.ringKey), findsOneWidget);
+
+    // Let go early: nothing to push to here.
+    await finger.up();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Combine action appears only with 2+ selected', (tester) async {

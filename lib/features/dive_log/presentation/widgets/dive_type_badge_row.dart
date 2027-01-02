@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// Single-line run of [DiveTypeBadge]s that collapses into a "+N" badge
 /// (with a tooltip listing the hidden types) instead of wrapping when the
@@ -106,9 +107,14 @@ class DiveTypeBadgeRow extends StatelessWidget {
             ],
             if (hidden.isNotEmpty) ...[
               if (visibleCount > 0) const SizedBox(width: _spacing),
-              Tooltip(
-                message: hidden.join(', '),
-                child: DiveTypeBadge(label: '+${hidden.length}', dense: dense),
+              HoldToEditExclusion(
+                child: Tooltip(
+                  message: hidden.join(', '),
+                  child: DiveTypeBadge(
+                    label: '+${hidden.length}',
+                    dense: dense,
+                  ),
+                ),
               ),
             ],
           ],

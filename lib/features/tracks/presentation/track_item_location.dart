@@ -16,8 +16,14 @@ String trackLocationOf(TrackListItem item) => switch (item) {
 /// the diver returns (issue #4024), mirroring the dive list's
 /// `highlightedDiveIdProvider`.
 void openTrack(BuildContext context, WidgetRef ref, TrackListItem item) {
-  ref.read(highlightedTrackKeyProvider.notifier).state = item.selectionKey;
+  markOpenedTrack(ref, item);
   context.push(trackLocationOf(item));
+}
+
+/// Marks [item] as the track last opened, so its row stays marked on the
+/// Tracks list when the diver returns (issue #4024): a tap's or a hold's.
+void markOpenedTrack(WidgetRef ref, TrackListItem item) {
+  ref.read(highlightedTrackKeyProvider.notifier).state = item.selectionKey;
 }
 
 /// Stops marking a deleted [item] as last opened: there is nothing left to

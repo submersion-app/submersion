@@ -20,6 +20,7 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/editing/document_edit_fields.dart';
 import 'package:submersion/features/documents/presentation/pages/document_detail_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
@@ -115,7 +116,12 @@ void main() {
     );
   }
 
-  Future<void> pump(WidgetTester t, {Size size = const Size(420, 900)}) async {
+  Future<void> pump(
+    WidgetTester t, {
+    Size size = const Size(420, 900),
+    bool openUnlocked = false,
+    VoidCallback? onSittingEnded,
+  }) async {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -133,8 +139,11 @@ void main() {
         ),
         GoRoute(
           path: '/documents/:id',
-          builder: (_, state) =>
-              DocumentDetailPage(documentId: state.pathParameters['id']!),
+          builder: (_, state) => DocumentDetailPage(
+            documentId: state.pathParameters['id']!,
+            openUnlocked: openUnlocked,
+            onSittingEnded: onSittingEnded,
+          ),
         ),
       ],
     );
@@ -180,6 +189,27 @@ void main() {
       expect(find.text('Delete'), findsNothing);
     }
   });
+
+  // An edit link or a held list row (issue #5732) opens the page unlocked
+  // only where its lock would unlock it.
+  for (final editor in [false, true]) {
+    testWidgets("opened unlocked, the ${editor ? "editor's" : "reader's"} page "
+        "${editor ? 'unlocks' : 'stays locked'}", (t) async {
+      await t.runAsync(() => seed(editor: editor));
+      var ended = 0;
+      await pump(t, openUnlocked: true, onSittingEnded: () => ended++);
+      // The reader's page has loaded, locked, rather than still loading.
+      if (!editor) {
+        expect(find.text('Shared with Brest Dive Club'), findsOneWidget);
+      }
+      expect(
+        find.byType(RecordEditBar),
+        editor ? findsOneWidget : findsNothing,
+      );
+      // A reader's pane is told at once, so it leaves edit mode.
+      expect(ended, editor ? 0 : 1);
+    });
+  }
 
   for (final (name, size) in [
     ('phone', const Size(420, 900)),

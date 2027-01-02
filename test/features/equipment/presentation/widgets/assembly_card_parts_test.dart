@@ -238,6 +238,32 @@ void main() {
       expect((toggles, taps), (1, 1));
     });
 
+    testWidgets('wrapRow wraps the row but leaves the chevron outside', (
+      tester,
+    ) async {
+      const wrapperKey = Key('wrapper');
+      await pump(
+        tester,
+        AssemblyPartRow(
+          item: cell,
+          depth: 1,
+          isExpanded: false,
+          onToggle: () {},
+          onTap: () {},
+          wrapRow: (row) => KeyedSubtree(key: wrapperKey, child: row),
+        ),
+      );
+      final wrapper = find.byKey(wrapperKey);
+      expect(
+        find.descendant(of: wrapper, matching: find.text('Cell 1')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: wrapper, matching: find.byTooltip('Show parts')),
+        findsNothing,
+      );
+    });
+
     testWidgets('a selected part is filled', (tester) async {
       await pump(
         tester,
