@@ -7,6 +7,36 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
 
 void main() {
+  group('WeatherService.fetchHourly', () {
+    Future<HourlyWeather> answer(
+      Future<http.Response> Function(http.Request) respond,
+    ) => WeatherService(client: MockClient(respond)).fetchHourly(
+      latitude: 28.5,
+      longitude: -80.6,
+      date: DateTime(2024, 6, 15),
+    );
+
+    test('tells an archive it cannot reach from one with nothing', () async {
+      for (final (status, unreachable) in [
+        (400, false),
+        (404, false),
+        (429, true),
+        (500, true),
+        (503, true),
+      ]) {
+        final result = await answer((_) async => http.Response('{}', status));
+        expect(result.hourly, isNull, reason: '$status');
+        expect(result.unreachable, unreachable, reason: '$status');
+      }
+      final offline = await answer(
+        (_) async => throw http.ClientException('no connection'),
+      );
+      expect(offline, (hourly: null, unreachable: true));
+      final empty = await answer((_) async => http.Response('{}', 200));
+      expect(empty, (hourly: null, unreachable: false));
+    });
+  });
+
   group('WeatherService', () {
     test('fetchWeather returns WeatherData on successful response', () async {
       final mockClient = MockClient((request) async {

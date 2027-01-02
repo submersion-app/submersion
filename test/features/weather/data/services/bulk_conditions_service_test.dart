@@ -463,6 +463,75 @@ void main() {
       expect(entry.revertedById, isNotNull);
     });
 
+    /// Adds a dive "edited" to the import [operationId] made, and changes it
+    /// afterwards as the diver would.
+    Future<void> addEditedDive(String operationId) async {
+      await ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.import,
+        reopenId: operationId,
+        body: () async {
+          final now = DateTime.now().millisecondsSinceEpoch;
+          await db
+              .into(db.dives)
+              .insert(
+                DivesCompanion.insert(
+                  id: 'edited',
+                  diveDateTime: now,
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              );
+        },
+      );
+      await ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.manual,
+        body: () => (db.update(db.dives)..where((t) => t.id.equals('edited')))
+            .write(const DivesCompanion(notes: Value('Mine'))),
+      );
+    }
+
+    test('undoing only the unchanged dives takes one whose weather came in '
+        'while the diver was asked', () async {
+      final operationId = await importDive();
+      await addEditedDive(operationId);
+      await ChangeLogRepository().settleAll();
+      final revert = ChangeLogRevertService();
+      final plan = await revert.planOperation(operationId);
+
+      final result = await buildService().service.run(
+        diveIds: {'gps'},
+        operationId: operationId,
+      );
+      expect(result.filled, 1);
+      await revert.execute(plan, includeChangedSince: false);
+
+      final left = await db.select(db.dives).get();
+      expect(left.map((d) => d.id), ['edited']);
+    });
+
+    test('anything else filed under the import meanwhile still keeps the '
+        'dive', () async {
+      final operationId = await importDive();
+      await ChangeLogRepository().settleAll();
+      final revert = ChangeLogRevertService();
+      final plan = await revert.planOperation(operationId);
+
+      await ChangeLogScope.run(
+        db,
+        source: ChangeLogSource.automatic,
+        reopenId: operationId,
+        body: () =>
+            (db.update(db.dives)..where((t) => t.id.equals('gps'))).write(
+              const DivesCompanion(windSpeed: Value(3), notes: Value('New')),
+            ),
+      );
+      await revert.execute(plan, includeChangedSince: false);
+
+      expect(await db.select(db.dives).get(), hasLength(1));
+    });
+
     test('a save made while the weather is written is not filed under the '
         'import', () async {
       final operationId = await importDive();
@@ -713,6 +782,92 @@ void main() {
       expect(requests, 2);
     });
 
+    /// Five dives on five days, each needing a request of its own.
+    Future<void> insertFiveDays() async {
+      await insertSite('s1', 20.5, -87.4);
+      for (var day = 1; day <= 5; day++) {
+        await insertDive(
+          'd$day',
+          siteId: 's1',
+          at: DateTime.utc(2024, 6, day, 10),
+        );
+      }
+    }
+
+    test(
+      'an unwatched run gives up after two requests in a row failed',
+      () async {
+        await insertFiveDays();
+        for (final respond in <http.Response Function(http.Request)>[
+          (_) => throw http.ClientException('no connection'),
+          (_) => http.Response('', 429),
+        ]) {
+          final (:service, :requests) = buildService(respond: respond);
+
+          final result = await service.run(
+            requestTimeout: const Duration(seconds: 5),
+          );
+
+          expect(requests, hasLength(2));
+          expect(result.cancelled, isTrue);
+          // Not "the archive has nothing": they are worth asking for again.
+          expect(result.unavailable, 0);
+        }
+      },
+    );
+
+    test('an unwatched run goes on past days the archive refuses, and past '
+        'one failure', () async {
+      await insertFiveDays();
+      // Newest first: the 5th fails, the 4th is refused, the 3rd fails.
+      final (:service, :requests) = buildService(
+        respond: (request) =>
+            switch (request.url.queryParameters['start_date']) {
+              '2024-06-05' || '2024-06-03' => http.Response('', 503),
+              '2024-06-04' => http.Response('{}', 400),
+              _ => http.Response(_payload(), 200),
+            },
+      );
+
+      final result = await service.run(
+        requestTimeout: const Duration(seconds: 5),
+      );
+
+      expect(requests, hasLength(5));
+      expect(result.cancelled, isFalse);
+      expect((result.filled, result.unavailable), (2, 1));
+    });
+
+    test('sends nothing more for dives no longer wanted or deleted', () async {
+      await insertFiveDays();
+      var on = true;
+      final (:service, :requests) = buildService();
+
+      final result = await service.run(
+        // Newest first: the 5th is filled, the 4th deleted, the 3rd filled,
+        // and the switch goes off after it.
+        isWanted: (id) async => on,
+        onProgress: (progress) async {
+          if (progress.completed == 2) on = false;
+        },
+        isCancelled: () {
+          if (requests.length == 1) {
+            unawaited(
+              (db.delete(db.dives)..where((t) => t.id.equals('d4'))).go(),
+            );
+          }
+          return false;
+        },
+      );
+
+      expect(
+        [for (final r in requests) r.queryParameters['start_date']],
+        ['2024-06-05', '2024-06-03'],
+      );
+      expect(result.filled, 2);
+      expect(result.cancelled, isFalse);
+    });
+
     test('reuses one response for dives sharing a site and a day', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 9));
@@ -886,6 +1041,98 @@ void main() {
 
       expect(result.filled, 0);
       expect(result.unchanged, 1);
+    });
+  });
+
+  group('BulkConditionsService.refetch', () {
+    /// A dive with weather, from a fetch unless [source] says otherwise.
+    Future<void> insertWithWeather(
+      String id, {
+      WeatherSource source = WeatherSource.openMeteo,
+    }) async {
+      await insertDive(
+        id,
+        siteId: 's1',
+        at: DateTime.utc(2024, 6, 15, 10),
+        weather: const DivesCompanion(
+          windSpeed: Value(1),
+          humidity: Value(10),
+          airTemp: Value(19),
+        ),
+      );
+      await (db.update(db.dives)..where((t) => t.id.equals(id))).write(
+        DivesCompanion(weatherSource: Value(source.name)),
+      );
+    }
+
+    test('replaces fetched weather, and leaves the diver\'s own', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertWithWeather('fetched');
+      await insertWithWeather('own', source: WeatherSource.manual);
+      await insertDive('bare', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+      final (:service, :requests) = buildService();
+      const ids = {'fetched', 'own', 'bare'};
+
+      expect(await service.countFetched(ids), 1);
+      expect(requests, isEmpty);
+      final seen = <int>[];
+      final result = await service.refetch(
+        diveIds: ids,
+        onProgress: (p) => seen.add(p.completed),
+      );
+
+      expect((result.filled, result.total), (1, 1));
+      expect(seen, [1]);
+      final fetched = await readRow('fetched');
+      expect((fetched.windSpeed, fetched.humidity), (5.0, 70.0));
+      // May be the dive computer's own reading, so it is kept.
+      expect(fetched.airTemp, 19);
+      expect((await readRow('own')).windSpeed, 1);
+      expect((await readRow('bare')).windSpeed, isNull);
+    });
+
+    test('keeps the weather when the archive gives none', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertWithWeather('fetched');
+      for (final respond in <http.Response Function(http.Request)>[
+        (_) => throw http.ClientException('no connection'),
+        (_) => http.Response(
+          jsonEncode({
+            'hourly': {
+              'time': ['2024-06-15T10:00'],
+              'wind_speed_10m': [null],
+            },
+          }),
+          200,
+        ),
+      ]) {
+        final (:service, requests: _) = buildService(respond: respond);
+        final result = await service.refetch(diveIds: {'fetched'});
+
+        expect((result.filled, result.unavailable), (0, 1));
+        expect((await readRow('fetched')).windSpeed, 1);
+      }
+    });
+
+    test('keeps weather the diver edits while it is fetched', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertWithWeather('fetched');
+      final service = BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((_) async {
+            await (db.update(db.dives)..where((t) => t.id.equals('fetched')))
+                .write(const DivesCompanion(windSpeed: Value(7)));
+            return http.Response(_payload(), 200);
+          }),
+        ),
+      );
+
+      final result = await service.refetch(diveIds: {'fetched'});
+
+      expect((result.filled, result.unchanged), (0, 1));
+      expect((await readRow('fetched')).windSpeed, 7);
     });
   });
 }

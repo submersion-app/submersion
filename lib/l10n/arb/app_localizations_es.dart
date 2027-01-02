@@ -76125,6 +76125,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Lagos sin conexión';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      '¿Datos meteorológicos de las nuevas horas?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Los datos meteorológicos de $count inmersiones se obtuvieron para sus horas anteriores.',
+      one:
+          'Los datos meteorológicos de 1 inmersión se obtuvieron para su hora anterior.',
+    );
+    return '$_temp0 ¿Sustituirlos por los de la hora corregida? Se conservan la temperatura del aire y la presión en superficie.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       '¿Tiempo del nuevo punto de buceo?';
 

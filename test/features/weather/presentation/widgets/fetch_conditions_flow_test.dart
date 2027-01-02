@@ -67,6 +67,7 @@ class _RunFailsService extends BulkConditionsService {
     bool Function()? isCancelled,
     Duration? requestTimeout,
     String? operationId,
+    Future<bool> Function(String diveId)? isWanted,
   }) async => throw StateError('run exploded');
 }
 

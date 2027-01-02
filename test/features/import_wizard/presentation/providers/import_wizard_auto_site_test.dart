@@ -223,7 +223,7 @@ void main() {
 
     DownloadConditionsFetcher fetcher() => DownloadConditionsFetcher(
       isEnabledFor: (_) async => true,
-      fill: (ids, operationId) {
+      fill: (ids, operationId, _) {
         asked.add(ids);
         operations.add(operationId);
         sitesWhenAsked.addAll([for (final id in ids) dives[id]?.site?.id]);

@@ -74549,6 +74549,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'אגמים לא מקוונים';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'מזג האוויר לזמנים החדשים?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מזג האוויר של $count צלילות אוחזר עבור הזמנים הישנים.',
+      one: 'מזג האוויר של צלילה אחת אוחזר עבור הזמן הישן.',
+    );
+    return '$_temp0 להחליף אותו במזג האוויר בזמן המתוקן? טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'מזג האוויר באתר הצלילה החדש?';
 

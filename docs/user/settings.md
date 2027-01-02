@@ -308,7 +308,7 @@ which opens that step of Set up this device.
 
 | Tool | What it does |
 |------|--------------|
-| **Fix dive times** | Shift the times of imported dives, for example a batch that came in an hour out because the computer's clock was wrong |
+| **Fix dive times** | Shift the times of imported dives, for example a batch that came in an hour out because the computer's clock was wrong. If a moved dive holds weather that was looked up for its old time, Submersion asks whether to replace it |
 | **Link buddy names** | Turn buddy names on imported dives into buddy records |
 | **Retype gear marked Other** | Give imported gear the type its name states |
 | **Data quality** | Choose which checks the [Data Quality Assistant](data-quality-assistant.md) runs |

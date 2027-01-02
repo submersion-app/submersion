@@ -3,6 +3,13 @@ part of 'dive_repository_impl.dart';
 /// The coordinates a dive's weather is fetched for.
 typedef ConditionsPlace = ({double latitude, double longitude});
 
+/// A dive with fetched weather, and that weather as the dive holds it, for
+/// [DiveRepository.replaceDiveConditions].
+typedef FetchedConditions = ({
+  ConditionsCandidate candidate,
+  ReplacedWeather weather,
+});
+
 /// The weather columns a conditions fetch is allowed to fill: a dive with
 /// any of them empty is missing conditions. The one list both the queries
 /// here and an agent's fetch (`hasConditionsGap`) test, so the app and an
@@ -84,6 +91,43 @@ extension DiveConditionsQueries on DiveRepository {
           ..where(dives.id.equals(diveId));
     final row = await query.getSingleOrNull();
     return row == null ? null : _conditionsLocation(row, sites);
+  }
+
+  /// The logged dives among [diveIds] that have a location and hold weather a
+  /// fetch gave them, which went with the time they had then (issue #6272).
+  /// Weather the diver entered is theirs, and is left out.
+  Future<List<FetchedConditions>> getFetchedConditions(
+    Set<String> diveIds,
+  ) async {
+    final candidates = await getConditionsCandidates(
+      diveIds: diveIds,
+      missingOnly: false,
+    );
+    final weatherOf = <String, ReplacedWeather>{
+      for (final chunk in seriesIdChunks([for (final c in candidates) c.id]))
+        for (final row
+            in await (_db.select(_db.dives)..where(
+                  (t) =>
+                      t.id.isIn(chunk) &
+                      t.weatherSource.equals(WeatherSource.openMeteo.name),
+                ))
+                .get())
+          row.id: _storedReplacedWeather(row),
+    };
+    const nothing = (
+      windSpeed: null,
+      windDirection: null,
+      cloudCover: null,
+      precipitation: null,
+      humidity: null,
+      weatherCode: null,
+      weatherConditions: null,
+    );
+    return [
+      for (final candidate in candidates)
+        if (weatherOf[candidate.id] case final weather? when weather != nothing)
+          (candidate: candidate, weather: weather),
+    ];
   }
 
   /// Logged dives, narrowed to [diverId] and to [diveIds] when given, and

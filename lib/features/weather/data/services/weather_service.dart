@@ -6,6 +6,12 @@ import 'package:http/http.dart' as http;
 import 'package:submersion/features/weather/data/services/weather_mapper.dart';
 import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
+/// What the archive said about one place and day. [hourly] is null when there
+/// is nothing to map, and [unreachable] tells why: true when the archive could
+/// not be asked or is refusing requests for now (no connection, a rate limit,
+/// a server error), false when it answered that it has nothing.
+typedef HourlyWeather = ({Map<String, dynamic>? hourly, bool unreachable});
+
 /// HTTP client for the Open-Meteo Historical Weather API.
 ///
 /// Returns [WeatherData] on success, null on any failure (network, API error,
@@ -35,7 +41,7 @@ class WeatherService {
     required DateTime date,
     required DateTime entryTime,
   }) async {
-    final hourly = await fetchHourly(
+    final (:hourly, unreachable: _) = await fetchHourly(
       latitude: latitude,
       longitude: longitude,
       date: date,
@@ -48,12 +54,12 @@ class WeatherService {
   ///
   /// One response covers every dive made at that place on [date]; callers
   /// that serve several dives from it map each with [mapHourly] at its own
-  /// entry time. Returns null if the request fails or data is unavailable.
+  /// entry time. Never throws: see [HourlyWeather] for a request that failed.
   ///
   /// Completing [abortTrigger] cancels the request and closes its
   /// connection, so a caller that gives up on a stalled request leaves
-  /// nothing in flight; an aborted fetch returns null like any failure.
-  Future<Map<String, dynamic>?> fetchHourly({
+  /// nothing in flight; an aborted fetch counts as unreachable.
+  Future<HourlyWeather> fetchHourly({
     required double latitude,
     required double longitude,
     required DateTime date,
@@ -88,14 +94,21 @@ class WeatherService {
           'Weather API error: ${response.statusCode}',
           name: 'WeatherService',
         );
-        return null;
+        // A refusal of this request, such as a day before the archive begins,
+        // is an answer. Only a rate limit or a server error is worth asking
+        // again later.
+        final status = response.statusCode;
+        return (hourly: null, unreachable: status == 429 || status >= 500);
       }
 
       final json = jsonDecode(response.body) as Map<String, dynamic>;
-      return json['hourly'] as Map<String, dynamic>?;
+      return (
+        hourly: json['hourly'] as Map<String, dynamic>?,
+        unreachable: false,
+      );
     } catch (e) {
       developer.log('Weather fetch failed: $e', name: 'WeatherService');
-      return null;
+      return (hourly: null, unreachable: true);
     }
   }
 

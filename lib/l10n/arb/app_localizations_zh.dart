@@ -71283,6 +71283,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => '离线湖泊';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => '使用新时间的天气？';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 次潜水的天气是按旧时间获取的。',
+    );
+    return '$_temp0要替换为更正后时间的天气吗？气温和地面气压将保留。';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';
 
   @override

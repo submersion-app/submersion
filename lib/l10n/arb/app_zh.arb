@@ -21715,6 +21715,8 @@
   "settings_storageUsage_category_offlineCopies": "离线副本",
   "settings_storageUsage_category_lakeTiles": "湖泊水深瓦片",
   "settings_storageUsage_category_offlineLakes": "离线湖泊",
+  "diveLog_fetchConditions_newTimesTitle": "使用新时间的天气？",
+  "diveLog_fetchConditions_newTimesBody": "{count, plural, other{有 {count} 次潜水的天气是按旧时间获取的。}}要替换为更正后时间的天气吗？气温和地面气压将保留。",
   "diveLog_edit_siteWeatherReplace_title": "使用新潜点的天气？",
   "diveLog_edit_siteWeatherReplace_body": "此潜水已有天气数据。要替换为{site}的天气吗？气温和地面气压将保留。",
   "diveLog_edit_siteWeatherReplace_keep": "保留",

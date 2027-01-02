@@ -93,6 +93,7 @@ class ImportSummaryStep extends ConsumerWidget {
       attachedPhotoCount: result.attachedPhotoCount,
       unmatchedPhotoCount: result.unmatchedPhotoCount,
       importedDiveIds: result.importedDiveIds,
+      undatedDiveIds: result.undatedDiveIds,
       fileOutcomes: result.fileOutcomes,
       notices: result.notices,
       diverOutcomes: result.diverOutcomes,
@@ -118,6 +119,7 @@ class _SuccessView extends StatelessWidget {
   final int attachedPhotoCount;
   final int unmatchedPhotoCount;
   final List<String> importedDiveIds;
+  final Set<String> undatedDiveIds;
   final List<ImportFileOutcome> fileOutcomes;
   final List<ImportNotice> notices;
   final List<DiverImportOutcome> diverOutcomes;
@@ -136,6 +138,7 @@ class _SuccessView extends StatelessWidget {
     this.attachedPhotoCount = 0,
     this.unmatchedPhotoCount = 0,
     this.importedDiveIds = const [],
+    this.undatedDiveIds = const {},
     this.fileOutcomes = const [],
     this.notices = const [],
     this.diverOutcomes = const [],
@@ -345,6 +348,7 @@ class _SuccessView extends StatelessWidget {
                 importedDiveIds: importedDiveIds,
                 diverOutcomes: diverOutcomes,
                 filledDiveIds: [for (final f in fillOutcomes) f.diveId],
+                undatedDiveIds: undatedDiveIds,
               ),
             ),
             // A download's cylinders not yet in the diver's gear (#4494).

@@ -76066,6 +76066,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Lagos offline';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Dados meteorológicos das novas horas?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Os dados meteorológicos de $count mergulhos foram obtidos para as horas antigas.',
+      one:
+          'Os dados meteorológicos de $count mergulho foram obtidos para a hora antiga.',
+    );
+    return '$_temp0 Substituí-los pelos da hora corrigida? A temperatura do ar e a pressão à superfície são mantidas.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Tempo do novo local?';
 
   @override

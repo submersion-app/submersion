@@ -120,7 +120,77 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
     }
   }
 
-  final controller = FetchConditionsProgressController(total: candidates);
+  return _runWithProgress(
+    context,
+    total: candidates,
+    run: (controller) => service.run(
+      diverId: diverId,
+      diveIds: diveIds,
+      onProgress: controller.report,
+      isCancelled: () => controller.cancelled,
+    ),
+  );
+}
+
+/// Asks whether the weather of the dives in [diveIds] is to be replaced, after
+/// their times were corrected, and fetches it for the new times on a yes
+/// (issue #6272). Asks nothing when none of them holds fetched weather:
+/// weather the diver entered does not follow the clock.
+Future<void> offerWeatherForNewTimes({
+  required BuildContext context,
+  required BulkConditionsService service,
+  required Set<String> diveIds,
+}) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final int count;
+  try {
+    count = await service.countFetched(diveIds);
+  } catch (e) {
+    if (context.mounted) messenger.showSnackBar(SnackBar(content: Text('$e')));
+    return;
+  }
+  if (count == 0 || !context.mounted) return;
+  final replace = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.diveLog_fetchConditions_newTimesTitle),
+      content: Text(l10n.diveLog_fetchConditions_newTimesBody(count)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(l10n.diveLog_edit_siteWeatherReplace_keep),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(l10n.diveLog_edit_siteWeatherReplace_replace),
+        ),
+      ],
+    ),
+  );
+  if (replace != true || !context.mounted) return;
+  await _runWithProgress(
+    context,
+    total: count,
+    run: (controller) => service.refetch(
+      diveIds: diveIds,
+      onProgress: controller.report,
+      isCancelled: () => controller.cancelled,
+    ),
+  );
+}
+
+/// Runs [run] under the progress dialog, then shows its summary.
+Future<BulkActionOutcome> _runWithProgress(
+  BuildContext context, {
+  required int total,
+  required Future<BulkConditionsResult> Function(
+    FetchConditionsProgressController controller,
+  )
+  run,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final controller = FetchConditionsProgressController(total: total);
   final progressDialog = showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -130,12 +200,7 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
   BulkConditionsResult? result;
   Object? failure;
   try {
-    result = await service.run(
-      diverId: diverId,
-      diveIds: diveIds,
-      onProgress: controller.report,
-      isCancelled: () => controller.cancelled,
-    );
+    result = await run(controller);
   } catch (e) {
     failure = e;
   }

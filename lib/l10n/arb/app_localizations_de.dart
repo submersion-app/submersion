@@ -75936,6 +75936,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline-Seen';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Wetter für die neuen Zeiten?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Das Wetter von $count Tauchgängen wurde für die alten Zeiten abgerufen.',
+      one: 'Das Wetter von 1 Tauchgang wurde für die alte Zeit abgerufen.',
+    );
+    return '$_temp0 Durch das Wetter zur korrigierten Zeit ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Wetter für den neuen Tauchplatz?';
 

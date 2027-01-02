@@ -48,6 +48,7 @@ class _RecordingService extends BulkConditionsService {
     bool Function()? isCancelled,
     Duration? requestTimeout,
     String? operationId,
+    Future<bool> Function(String diveId)? isWanted,
   }) async {
     runs.add((diverId: diverId, diveIds: diveIds));
     return BulkConditionsResult(
@@ -245,6 +246,18 @@ void main() {
           filledDiveIds: const ['p'],
         ),
         ['a', 'b', 'c', 'p'],
+      );
+    });
+
+    test('leaves out dives the computer sent without their time', () {
+      expect(
+        conditionsDiveIds(
+          importedDiveIds: const ['a', 'b'],
+          diverOutcomes: const [],
+          filledDiveIds: const ['p'],
+          undatedDiveIds: const {'b', 'p'},
+        ),
+        ['a'],
       );
     });
   });

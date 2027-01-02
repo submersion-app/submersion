@@ -10,6 +10,13 @@ import 'package:submersion/features/weather/presentation/providers/weather_provi
 import '../../../../helpers/mock_providers.dart';
 
 class _Conditions extends Fake implements BulkConditionsService {
+  _Conditions({this.during});
+
+  /// What happens while the run is going on.
+  final void Function()? during;
+
+  /// Whether the run still wanted the dive after [during].
+  bool? wanted;
   final runs = <(Set<String>?, Duration?, String?)>[];
 
   @override
@@ -20,8 +27,11 @@ class _Conditions extends Fake implements BulkConditionsService {
     bool Function()? isCancelled,
     Duration? requestTimeout,
     String? operationId,
+    Future<bool> Function(String diveId)? isWanted,
   }) async {
     runs.add((diveIds, requestTimeout, operationId));
+    during?.call();
+    wanted = await isWanted!(diveIds!.first);
     return const BulkConditionsResult(
       filled: 1,
       unavailable: 0,
@@ -66,6 +76,29 @@ void main() {
     expect(conditions.runs.single.$1, {'d1'});
     expect(conditions.runs.single.$2, kDownloadConditionsTimeout);
     expect(conditions.runs.single.$3, 'import');
+    expect(conditions.wanted, isTrue);
+  });
+
+  test('a run stops wanting dives once the switch is turned off', () async {
+    final settings = MockSettingsNotifier(
+      const AppSettings(autoAssignSiteOnDownload: true),
+    );
+    final conditions = _Conditions(
+      during: () =>
+          settings.state = const AppSettings(autoAssignSiteOnDownload: false),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith((_) => settings),
+        bulkConditionsServiceProvider.overrideWithValue(conditions),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await downloadConditionsFetcherFor(container.read).fetch(result);
+
+    expect(conditions.runs, hasLength(1));
+    expect(conditions.wanted, isFalse);
   });
 
   test('fetches nothing with the switch off', () async {

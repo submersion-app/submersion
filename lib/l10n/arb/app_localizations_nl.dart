@@ -75646,6 +75646,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline meren';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Weer voor de nieuwe tijden?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Het weer van $count duiken is opgehaald voor de oude tijden.',
+      one: 'Het weer van 1 duik is opgehaald voor de oude tijd.',
+    );
+    return '$_temp0 Vervangen door het weer op de gecorrigeerde tijd? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weer voor de nieuwe duikstek?';
 

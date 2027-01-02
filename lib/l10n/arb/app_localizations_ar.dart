@@ -77404,6 +77404,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'بحيرات بلا اتصال';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => 'الطقس للأوقات الجديدة؟';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      many: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      few: 'تم جلب طقس $count غطسات لأوقاتها القديمة.',
+      two: 'تم جلب طقس غطستين لوقتيهما القديمين.',
+      one: 'تم جلب طقس غطسة واحدة لوقتها القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الوقت المصحح؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'الطقس في موقع الغوص الجديد؟';
 

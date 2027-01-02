@@ -76244,6 +76244,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Lacs hors ligne';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Météo des nouvelles heures ?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'La météo de $count plongées a été récupérée pour leurs anciennes heures.',
+      one:
+          'La météo de $count plongée a été récupérée pour son ancienne heure.',
+    );
+    return '$_temp0 La remplacer par la météo à l\'heure corrigée ? La température de l\'air et la pression en surface sont conservées.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Météo du nouveau site ?';
 
   @override

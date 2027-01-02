@@ -74955,6 +74955,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline lakes';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Weather for the new times?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The weather of $count dives was fetched for their old times.',
+      one: 'The weather of 1 dive was fetched for its old time.',
+    );
+    return '$_temp0 Replace it with the weather at the corrected time? Air temperature and surface pressure are kept.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weather for the new site?';
 

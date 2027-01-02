@@ -20,9 +20,11 @@ DownloadConditionsFetcher downloadConditionsFetcherFor(ProviderReader read) =>
         );
         return settings?.autoAssignSiteOnDownload ?? false;
       },
-      fill: (diveIds, operationId) => read(bulkConditionsServiceProvider).run(
-        diveIds: diveIds,
-        requestTimeout: kDownloadConditionsTimeout,
-        operationId: operationId,
-      ),
+      fill: (diveIds, operationId, isWanted) =>
+          read(bulkConditionsServiceProvider).run(
+            diveIds: diveIds,
+            requestTimeout: kDownloadConditionsTimeout,
+            operationId: operationId,
+            isWanted: isWanted,
+          ),
     );

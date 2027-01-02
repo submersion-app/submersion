@@ -45,6 +45,12 @@ class UnifiedImportResult {
   /// download stands for this dive only (issue #5967).
   final String? newestDownloadedDiveId;
 
+  /// The dives a download wrote as new whose computer sent no time: each is
+  /// filed at the moment of the download, which says nothing about when it
+  /// was made. Nothing that depends on the date, such as the weather, may be
+  /// looked up for them (issue #6272).
+  final Set<String> undatedDiveIds;
+
   /// Whether the dives were read from the dive computer itself: a download,
   /// or a Garmin watch connected by cable. Only then are they linked to the
   /// nearest own site without asking; files are imported at a desk, away from
@@ -100,6 +106,7 @@ class UnifiedImportResult {
     required this.skippedCount,
     this.importedDiveIds = const [],
     this.newestDownloadedDiveId,
+    this.undatedDiveIds = const {},
     this.fromDeviceDownload = false,
     this.updatedExistingDiveIds = const [],
     this.mergedOrReplacedDiveIds = const [],

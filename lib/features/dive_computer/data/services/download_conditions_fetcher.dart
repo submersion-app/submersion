@@ -9,12 +9,18 @@ const _log = LoggerService('DownloadConditionsFetcher');
 ///
 /// It follows the switch of the automatic site link, per profile. The dives
 /// that have a place get their weather: the site's coordinates, else the dive
-/// computer's own GPS fix, so also a dive no own site was near. Only empty
-/// fields are filled.
+/// computer's own GPS fix, so also a dive no own site was near. A dive the
+/// computer sent without its time is left out: it is filed at the moment of
+/// the download, whose weather is not the dive's. Only empty fields are
+/// filled.
 class DownloadConditionsFetcher {
   const DownloadConditionsFetcher({
     required Future<bool> Function(String? diverId) isEnabledFor,
-    required Future<void> Function(Set<String> diveIds, String? operationId)
+    required Future<void> Function(
+      Set<String> diveIds,
+      String? operationId,
+      Future<bool> Function(String diveId) isWanted,
+    )
     fill,
   }) : _isEnabledFor = isEnabledFor,
        _fill = fill;
@@ -24,8 +30,15 @@ class DownloadConditionsFetcher {
   final Future<bool> Function(String? diverId) _isEnabledFor;
 
   /// Fetches and fills the empty weather fields of the dives with a place,
-  /// as part of the change-log operation given.
-  final Future<void> Function(Set<String> diveIds, String? operationId) _fill;
+  /// as part of the change-log operation given. It asks `isWanted` before
+  /// each dive's request: a run can take minutes, and the diver may turn the
+  /// switch off while it goes on.
+  final Future<void> Function(
+    Set<String> diveIds,
+    String? operationId,
+    Future<bool> Function(String diveId) isWanted,
+  )
+  _fill;
 
   /// Fetches for the dives [result] wrote as new. [activeDiverId] owns
   /// [UnifiedImportResult.importedDiveIds]. [operationId] is the import's
@@ -38,15 +51,21 @@ class DownloadConditionsFetcher {
     String? operationId,
   }) async {
     try {
-      final diveIds = <String>{
+      final profileOf = <String, String?>{
         for (final profile in DownloadSiteLinker.newDivesByProfile(
           result,
           activeDiverId,
         ))
-          if (await _isEnabledFor(profile.diverId)) ...profile.diveIds,
+          if (await _isEnabledFor(profile.diverId))
+            for (final id in profile.diveIds)
+              if (!result.undatedDiveIds.contains(id)) id: profile.diverId,
       };
-      if (diveIds.isEmpty) return;
-      await _fill(diveIds, operationId);
+      if (profileOf.isEmpty) return;
+      await _fill(
+        profileOf.keys.toSet(),
+        operationId,
+        (diveId) => _isEnabledFor(profileOf[diveId]),
+      );
     } catch (e, stackTrace) {
       _log.warning(
         'Could not fetch the weather of the downloaded dives',

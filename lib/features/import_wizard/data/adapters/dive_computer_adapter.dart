@@ -993,8 +993,10 @@ class DiveComputerAdapter
         ? null
         : _newestOf(_downloadedDives);
     String? newestDownloadedDiveId;
+    final undatedDiveIds = <String>{};
     void noteWrittenAsNew(DownloadedDive dive, String diveId) {
       importedDiveIds.add(diveId);
+      if (!dive.startTimeReported) undatedDiveIds.add(diveId);
       if (identical(dive, newestDownload)) newestDownloadedDiveId = diveId;
     }
 
@@ -1205,6 +1207,7 @@ class DiveComputerAdapter
       // diverOutcomes, as a multi-profile file import does (issue #2050).
       importedDiveIds: diverOutcomes.isEmpty ? importedDiveIds : const [],
       newestDownloadedDiveId: newestDownloadedDiveId,
+      undatedDiveIds: undatedDiveIds,
       fromDeviceDownload: true,
       updatedExistingDiveIds: updatedExistingDiveIds,
       mergedOrReplacedDiveIds: mergedOrReplacedDiveIds,

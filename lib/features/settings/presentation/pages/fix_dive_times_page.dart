@@ -4,6 +4,8 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/data/services/dive_time_migration_service.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
@@ -182,10 +184,11 @@ class _FixDiveTimesPageState extends ConsumerState<FixDiveTimesPage> {
     final confirmed = await _showConfirmDialog();
     if (!confirmed) return;
 
+    final movedIds = _selectedIds.toSet();
     setState(() => _isApplying = true);
     try {
       await _migrationService.applyOffset(
-        diveIds: _selectedIds.toList(),
+        diveIds: movedIds.toList(),
         hours: _offsetHours,
       );
       if (mounted) {
@@ -215,7 +218,16 @@ class _FixDiveTimesPageState extends ConsumerState<FixDiveTimesPage> {
           context,
         ).showSnackBar(SnackBar(content: Text('Failed to apply offset: $e')));
       }
+      return;
     }
+    // Weather fetched before the fix, as a download does on its own, is that
+    // of the wrong hour or day (issue #6272).
+    if (!mounted) return;
+    await offerWeatherForNewTimes(
+      context: context,
+      service: ref.read(bulkConditionsServiceProvider),
+      diveIds: movedIds,
+    );
   }
 
   Future<bool> _showConfirmDialog() async {

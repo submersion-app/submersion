@@ -75606,6 +75606,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline tavak';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Időjárás az új időpontokhoz?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés időjárása a régi időpontra lett lekérve.',
+      one: '1 merülés időjárása a régi időpontra lett lekérve.',
+    );
+    return '$_temp0 Lecseréled a javított időpont időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Időjárás az új merülőhelyhez?';
 
