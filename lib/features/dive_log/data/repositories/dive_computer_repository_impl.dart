@@ -2713,7 +2713,9 @@ class DiveComputerRepository {
                 computerId: Value(computerId),
                 timestamp: Value(event.timestamp),
                 eventType: Value(eventType),
-                severity: Value(_eventSeverity(eventType)),
+                severity: Value(
+                  event.severity?.name ?? _eventSeverity(eventType),
+                ),
                 source: const Value('imported'), // native DC events are imports
                 depth: Value(depthAtEvent),
                 value: Value(event.value?.toDouble()),
@@ -3553,11 +3555,15 @@ class EventData {
   /// Event value (if available)
   final int? value;
 
+  /// The severity the computer gave it; null takes the event type's own.
+  final EventSeverity? severity;
+
   const EventData({
     required this.timestamp,
     required this.type,
     this.flags,
     this.value,
+    this.severity,
   });
 }
 

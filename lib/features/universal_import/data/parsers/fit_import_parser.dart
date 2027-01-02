@@ -156,6 +156,7 @@ class FitImportParser implements ImportParser {
             'timestamp': alert.timeSeconds,
             'eventType': alert.alert.eventType.name,
             'value': alert.alert.nativeCode.toDouble(),
+            'severity': alert.alert.severity.name,
             'depth': ?eventDepthAtTime(
               dive.profile,
               alert.timeSeconds,

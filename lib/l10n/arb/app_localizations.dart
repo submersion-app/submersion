@@ -25306,6 +25306,18 @@ abstract class AppLocalizations {
   /// **'OTU Warning'**
   String get enum_profileEvent_fit_otuWarning;
 
+  /// No description provided for @enum_profileEvent_fit_ppO2CriticalHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High ppO2 Alarm'**
+  String get enum_profileEvent_fit_ppO2CriticalHigh;
+
+  /// No description provided for @enum_profileEvent_fit_ppO2Warning.
+  ///
+  /// In en, this message translates to:
+  /// **'High ppO2 Warning'**
+  String get enum_profileEvent_fit_ppO2Warning;
+
   /// No description provided for @enum_profileEvent_fit_safetyStopBroken.
   ///
   /// In en, this message translates to:

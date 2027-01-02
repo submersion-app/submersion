@@ -226,6 +226,7 @@ class GarminDiveMapper {
         timeSeconds: alert.timeSeconds,
         type: alert.alert.eventType.name,
         value: alert.alert.nativeCode,
+        severity: alert.alert.severity,
       ),
   ];
 

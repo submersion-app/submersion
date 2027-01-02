@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/codecs/deco_type.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/fit_dive_alert.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
 import 'package:submersion/features/dive_log/domain/services/deco_stop_windows.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -317,6 +318,16 @@ void main() {
     test('a start with no end runs to the end of its hold', () {
       // Every import writes a computer's safety stop as a lone start.
       expect(windows([stop(100, isStart: true)]), [(start: 100, end: 300)]);
+    });
+
+    test('a Garmin countdown running out does not end the hold (#5447)', () {
+      final complete = stop(
+        200,
+        isStart: false,
+      ).copyWith(value: FitDiveAlert.safetyStopComplete.nativeCode.toDouble());
+      expect(windows([stop(100, isStart: true), complete]), [
+        (start: 100, end: 300),
+      ]);
     });
 
     test('a hold closes on the diver descending away from it', () {

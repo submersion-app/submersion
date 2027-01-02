@@ -4716,6 +4716,8 @@
   "enum_profileEvent_decoViolation": "Violation de palier",
   "enum_profileEvent_fit_otuCritical": "Alarme OTU",
   "enum_profileEvent_fit_otuWarning": "Avertissement OTU",
+  "enum_profileEvent_fit_ppO2CriticalHigh": "Alarme ppO2 élevée",
+  "enum_profileEvent_fit_ppO2Warning": "Avertissement ppO2 élevée",
   "enum_profileEvent_fit_safetyStopBroken": "Palier de sécurité rompu",
   "enum_profileEvent_gasSwitch": "Changement de gaz",
   "enum_profileEvent_lowGas": "Alerte gaz faible",

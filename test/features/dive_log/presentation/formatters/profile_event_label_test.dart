@@ -44,6 +44,8 @@ void main() {
       createdAt: DateTime.utc(2026),
     ).markerLabel(en);
 
+    expect(label(FitDiveAlert.ppO2Warning), 'High ppO2 Warning');
+    expect(label(FitDiveAlert.ppO2CriticalHigh), 'High ppO2 Alarm');
     expect(label(FitDiveAlert.otuWarning), 'OTU Warning');
     expect(label(FitDiveAlert.otuCritical), 'OTU Alarm');
     expect(label(FitDiveAlert.safetyStopBroken), 'Safety Stop Broken');

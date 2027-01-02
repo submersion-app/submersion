@@ -219,6 +219,10 @@ The event types Submersion recognises are:
 - **Bookmark** and **Note**: points and notes you add yourself.
 - **Alert**: a generic computer alert.
 
+An alert that a Garmin or Suunto watch logged itself carries the watch's own code
+for it instead of a measured value, and its marker uses the watch's wording where
+that is more exact, such as **OTU Warning**.
+
 Each event carries a severity of **info**, **warning**, or **alert**, which sets
 its colour, and a source of **imported** (from a file or computer download),
 **computed** (auto-detected by the app), or **user** (added by you).

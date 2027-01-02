@@ -16110,6 +16110,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_profileEvent_fit_otuWarning => 'Warnung OTU';
 
   @override
+  String get enum_profileEvent_fit_ppO2CriticalHigh => 'Alarm hoher ppO2';
+
+  @override
+  String get enum_profileEvent_fit_ppO2Warning => 'Warnung hoher ppO2';
+
+  @override
   String get enum_profileEvent_fit_safetyStopBroken =>
       'Sicherheitsstopp verletzt';
 

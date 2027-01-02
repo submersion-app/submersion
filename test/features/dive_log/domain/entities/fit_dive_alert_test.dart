@@ -30,6 +30,14 @@ void main() {
     }
   });
 
+  test('a ppO2 warning is less severe than a critical ppO2', () {
+    expect(FitDiveAlert.ppO2Warning.severity, EventSeverity.warning);
+    expect(FitDiveAlert.ppO2CriticalHigh.severity, EventSeverity.alert);
+    expect(FitDiveAlert.ppO2CriticalLow.severity, EventSeverity.alert);
+    expect(FitDiveAlert.ccrDiluentPpO2Low.severity, EventSeverity.alert);
+    expect(FitDiveAlert.safetyStopStarted.severity, EventSeverity.info);
+  });
+
   test('dismissals, batteries and unknown values are left out', () {
     for (final code in [1, 2, 7, 8, 18, 19, 20, 21, 23, 24, 34, 35, 255, -1]) {
       expect(FitDiveAlert.fromCode(code), isNull, reason: '$code');

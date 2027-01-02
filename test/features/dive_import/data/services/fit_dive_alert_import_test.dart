@@ -60,6 +60,10 @@ void main() {
     );
 
     expect(count(events.map(FitDiveAlert.of)), logged);
+    for (final event in events) {
+      expect(event.severity, FitDiveAlert.of(event)!.severity);
+      expect(event.depth, greaterThan(0));
+    }
   });
 
   group('a Garmin Connect import', () {
@@ -108,7 +112,12 @@ void main() {
         durationSeconds: 1800,
         events: [
           for (final e in dive.events)
-            EventData(timestamp: e.timeSeconds, type: e.type, value: e.value),
+            EventData(
+              timestamp: e.timeSeconds,
+              type: e.type,
+              value: e.value,
+              severity: e.severity,
+            ),
         ],
       );
 
@@ -120,6 +129,9 @@ void main() {
       expect(rows.map((r) => (r.timestamp, r.eventType, r.value)), [
         for (final alert in FitDiveAlert.values)
           (alert.code * 10, alert.eventType.name, alert.nativeCode.toDouble()),
+      ]);
+      expect(rows.map((r) => r.severity), [
+        for (final alert in FitDiveAlert.values) alert.severity.name,
       ]);
       expect(
         {for (final r in rows) r.eventType: r.severity},

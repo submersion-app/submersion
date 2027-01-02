@@ -5122,6 +5122,8 @@
   "enum_profileEvent_decoViolation": "减压违规",
   "enum_profileEvent_fit_otuCritical": "OTU 警报",
   "enum_profileEvent_fit_otuWarning": "OTU 警告",
+  "enum_profileEvent_fit_ppO2CriticalHigh": "氧分压过高警报",
+  "enum_profileEvent_fit_ppO2Warning": "氧分压过高警告",
   "enum_profileEvent_fit_safetyStopBroken": "安全停留中断",
   "enum_profileEvent_gasSwitch": "气体切换",
   "enum_profileEvent_lowGas": "低气体警告",

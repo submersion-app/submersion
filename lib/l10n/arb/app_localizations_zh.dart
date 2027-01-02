@@ -15320,6 +15320,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_profileEvent_fit_otuWarning => 'OTU 警告';
 
   @override
+  String get enum_profileEvent_fit_ppO2CriticalHigh => '氧分压过高警报';
+
+  @override
+  String get enum_profileEvent_fit_ppO2Warning => '氧分压过高警告';
+
+  @override
   String get enum_profileEvent_fit_safetyStopBroken => '安全停留中断';
 
   @override

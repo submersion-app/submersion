@@ -94,6 +94,9 @@ extension SuuntoNativeEventDisplay on SuuntoNativeEvent {
 /// the event type's label already says the same.
 extension FitDiveAlertDisplay on FitDiveAlert {
   String? localizedName(AppLocalizations l10n) => switch (this) {
+    FitDiveAlert.ppO2Warning => l10n.enum_profileEvent_fit_ppO2Warning,
+    FitDiveAlert.ppO2CriticalHigh =>
+      l10n.enum_profileEvent_fit_ppO2CriticalHigh,
     FitDiveAlert.safetyStopBroken =>
       l10n.enum_profileEvent_fit_safetyStopBroken,
     FitDiveAlert.otuWarning => l10n.enum_profileEvent_fit_otuWarning,

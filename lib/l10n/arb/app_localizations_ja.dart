@@ -15526,6 +15526,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_profileEvent_fit_otuWarning => 'OTU警告';
 
   @override
+  String get enum_profileEvent_fit_ppO2CriticalHigh => 'ppO2高アラーム';
+
+  @override
+  String get enum_profileEvent_fit_ppO2Warning => 'ppO2高警告';
+
+  @override
   String get enum_profileEvent_fit_safetyStopBroken => '安全停止違反';
 
   @override

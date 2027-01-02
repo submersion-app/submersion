@@ -4716,6 +4716,8 @@
   "enum_profileEvent_decoViolation": "הפרת דקומפרסיה",
   "enum_profileEvent_fit_otuCritical": "אזעקת OTU",
   "enum_profileEvent_fit_otuWarning": "אזהרת OTU",
+  "enum_profileEvent_fit_ppO2CriticalHigh": "אזעקת ppO2 גבוה",
+  "enum_profileEvent_fit_ppO2Warning": "אזהרת ppO2 גבוה",
   "enum_profileEvent_fit_safetyStopBroken": "עצירת ביטחון הופרה",
   "enum_profileEvent_gasSwitch": "החלפת גז",
   "enum_profileEvent_lowGas": "אזהרת גז נמוך",

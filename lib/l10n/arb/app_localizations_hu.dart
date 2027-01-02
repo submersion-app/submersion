@@ -16077,6 +16077,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_profileEvent_fit_otuWarning => 'OTU figyelmeztetés';
 
   @override
+  String get enum_profileEvent_fit_ppO2CriticalHigh => 'Magas ppO2 riasztás';
+
+  @override
+  String get enum_profileEvent_fit_ppO2Warning => 'Magas ppO2 figyelmeztetés';
+
+  @override
   String get enum_profileEvent_fit_safetyStopBroken =>
       'Biztonsági megállás megszakítva';
 

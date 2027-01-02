@@ -157,6 +157,19 @@ void main() {
     expect(_eventLines(tester), hasLength(2));
   });
 
+  testWidgets('a Garmin dive\'s one fast-ascent alert leaves them showing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _chart([
+        _event(300, ProfileEventType.ascentRateCritical, EventSource.imported),
+        _event(600, ProfileEventType.safetyStopStart, EventSource.computed),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(_eventLines(tester), hasLength(2));
+  });
+
   testWidgets('the computer\'s ascent flags replace computed ascent warnings', (
     tester,
   ) async {

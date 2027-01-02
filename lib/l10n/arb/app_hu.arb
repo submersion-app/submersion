@@ -4716,6 +4716,8 @@
   "enum_profileEvent_decoViolation": "Dekó megszegés",
   "enum_profileEvent_fit_otuCritical": "OTU riasztás",
   "enum_profileEvent_fit_otuWarning": "OTU figyelmeztetés",
+  "enum_profileEvent_fit_ppO2CriticalHigh": "Magas ppO2 riasztás",
+  "enum_profileEvent_fit_ppO2Warning": "Magas ppO2 figyelmeztetés",
   "enum_profileEvent_fit_safetyStopBroken": "Biztonsági megállás megszakítva",
   "enum_profileEvent_gasSwitch": "Gázcserélés",
   "enum_profileEvent_lowGas": "Alacsony gáz figyelmeztetés",

@@ -14,9 +14,9 @@ const int fitDiveAlertEvent = 56;
 enum FitDiveAlert {
   ndlReached(0, ProfileEventType.decompressionDive),
   approachingNdl(3, ProfileEventType.lowNoDecoTime),
-  ppO2Warning(4, ProfileEventType.ppO2High),
-  ppO2CriticalHigh(5, ProfileEventType.ppO2High),
-  ppO2CriticalLow(6, ProfileEventType.ppO2Low),
+  ppO2Warning(4, ProfileEventType.ppO2High, EventSeverity.warning),
+  ppO2CriticalHigh(5, ProfileEventType.ppO2High, EventSeverity.alert),
+  ppO2CriticalLow(6, ProfileEventType.ppO2Low, EventSeverity.alert),
   decoCeilingBroken(9, ProfileEventType.decoViolation),
   decoComplete(10, ProfileEventType.decoStopEnd),
   safetyStopBroken(11, ProfileEventType.missedStop),
@@ -27,9 +27,9 @@ enum FitDiveAlert {
   otuCritical(16, ProfileEventType.cnsCritical),
   ascentCritical(17, ProfileEventType.ascentRateCritical),
   safetyStopStarted(22, ProfileEventType.safetyStopStart),
-  ccrDiluentPpO2Low(33, ProfileEventType.ppO2Low);
+  ccrDiluentPpO2Low(33, ProfileEventType.ppO2Low, EventSeverity.alert);
 
-  const FitDiveAlert(this.code, this.eventType);
+  const FitDiveAlert(this.code, this.eventType, [this._severity]);
 
   /// The FIT `dive_alert` value.
   final int code;
@@ -37,9 +37,16 @@ enum FitDiveAlert {
   /// What the log stores the alert as.
   final ProfileEventType eventType;
 
+  final EventSeverity? _severity;
+
+  /// How severe the watch itself calls it, where that differs from or is not
+  /// told by [eventType]: a ppO2 warning and a critical ppO2 share one type.
+  EventSeverity get severity =>
+      _severity ?? EventSeverity.values.byName(eventType.defaultSeverity);
+
   /// The number stored in the event's `value`: `(56 << 8) | code`, as Suunto's
   /// codes are kept (#1523). Several alerts share one [eventType] (CNS and
-  /// OTU), and this tells them apart.
+  /// OTU, both high ppO2 alerts), and this tells them apart.
   int get nativeCode => (fitDiveAlertEvent << 8) | code;
 
   static final Map<int, FitDiveAlert> _byCode = {

@@ -9920,6 +9920,8 @@
   "enum_profileEvent_decompressionDive": "Decompression Dive",
   "enum_profileEvent_fit_otuCritical": "OTU Alarm",
   "enum_profileEvent_fit_otuWarning": "OTU Warning",
+  "enum_profileEvent_fit_ppO2CriticalHigh": "High ppO2 Alarm",
+  "enum_profileEvent_fit_ppO2Warning": "High ppO2 Warning",
   "enum_profileEvent_fit_safetyStopBroken": "Safety Stop Broken",
   "enum_profileEvent_gasSwitch": "Gas Switch",
   "enum_profileEvent_lowGas": "Low Gas Warning",

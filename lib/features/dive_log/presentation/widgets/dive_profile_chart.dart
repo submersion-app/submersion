@@ -2274,14 +2274,13 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
 
   /// Whether this dive carries the computer's own (imported) events.
   ///
-  /// Ascent-rate warnings alone do not count: Diving Log and DiveMate keep
-  /// only the computer's ascent flags, not its event log (#5942), so they
-  /// do not replace the computed safety stop, max depth and ppO2 markers.
+  /// Ascent-rate flags alone do not count: Diving Log and DiveMate keep
+  /// only the computer's ascent flags, not its event log (#5942), and a Garmin
+  /// dive's one alert may be a fast ascent (#5447), so they do not replace the
+  /// computed safety stop, max depth and ppO2 markers.
   bool get _diveHasImportedEvents =>
       widget.events?.any(
-        (e) =>
-            e.source == EventSource.imported &&
-            e.eventType != ProfileEventType.ascentRateWarning,
+        (e) => e.source == EventSource.imported && !_isAscentRateFlag(e),
       ) ??
       false;
 
@@ -2292,11 +2291,13 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   bool get _importedAscentWarningsOnly =>
       !_diveHasImportedEvents &&
       (widget.events?.any(
-            (e) =>
-                e.source == EventSource.imported &&
-                e.eventType == ProfileEventType.ascentRateWarning,
+            (e) => e.source == EventSource.imported && _isAscentRateFlag(e),
           ) ??
           false);
+
+  static bool _isAscentRateFlag(ProfileEvent event) =>
+      event.eventType == ProfileEventType.ascentRateWarning ||
+      event.eventType == ProfileEventType.ascentRateCritical;
 
   /// Seed the legend's "Computed events" toggle from this dive: hidden when the
   /// dive carries the computer's own events, shown otherwise (issue #1523). The

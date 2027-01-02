@@ -30,10 +30,20 @@ List<ProfileEvent> profileEventsFromParsed({
     // The computer that logged it, when the caller resolved one (a backup's
     // event names its computer by a <source> ordinal); none otherwise.
     final computerId = m['computerId'];
+    // What the map states of the event itself: a backup's row and a FIT alert
+    // name all three, and the factories below would put a fixed severity, a
+    // 0 m depth or no value in their place (issue #5447).
+    final severity = EventSeverity.values.asNameMap()[m['severity']];
+    final depth = m['depth'];
     void add(ProfileEvent e) {
-      final logged = computerId is String && computerId.isNotEmpty
-          ? e.copyWith(computerId: computerId)
-          : e;
+      final logged = e.copyWith(
+        computerId: computerId is String && computerId.isNotEmpty
+            ? computerId
+            : null,
+        severity: severity,
+        depth: depth is num ? depth.toDouble() : null,
+        value: m['value'] as double?,
+      );
       events.add(
         userAuthored ? logged.copyWith(source: EventSource.user) : logged,
       );
@@ -51,7 +61,6 @@ List<ProfileEvent> profileEventsFromParsed({
     final id = givenId is String && givenId.isNotEmpty ? givenId : _uuid.v4();
     switch (eventTypeStr) {
       case 'annotation':
-        final depth = m['depth'];
         add(
           ProfileEvent.annotation(
             id: id,
@@ -197,7 +206,6 @@ List<ProfileEvent> profileEventsFromParsed({
       case 'lowNoDecoTime':
       case 'decompressionDive':
         final type = ProfileEventType.values.byName(eventTypeStr);
-        final depth = m['depth'];
         add(
           ProfileEvent(
             id: id,
@@ -205,8 +213,6 @@ List<ProfileEvent> profileEventsFromParsed({
             timestamp: timestamp,
             eventType: type,
             severity: EventSeverity.values.byName(type.defaultSeverity),
-            depth: depth is num ? depth.toDouble() : null,
-            value: value,
             description: description,
             createdAt: now,
           ),

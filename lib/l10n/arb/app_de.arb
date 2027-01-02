@@ -5065,6 +5065,8 @@
   "enum_profileEvent_decoViolation": "Deko-Verstoß",
   "enum_profileEvent_fit_otuCritical": "Alarm OTU",
   "enum_profileEvent_fit_otuWarning": "Warnung OTU",
+  "enum_profileEvent_fit_ppO2CriticalHigh": "Alarm hoher ppO2",
+  "enum_profileEvent_fit_ppO2Warning": "Warnung hoher ppO2",
   "enum_profileEvent_fit_safetyStopBroken": "Sicherheitsstopp verletzt",
   "enum_profileEvent_gasSwitch": "Gaswechsel",
   "enum_profileEvent_lowGas": "Warnung niedriger Gasvorrat",

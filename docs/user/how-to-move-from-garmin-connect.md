@@ -11,7 +11,7 @@ You can come back and run the same import whenever you have new dives; Submersio
 | Dives, including freedives, with their full profiles | The activity name you gave in Connect |
 | Heart rate, temperature, NDL, ceiling and CNS through the dive | Dive sites: dives carry GPS, and Submersion can match them to sites |
 | The watch's own alerts: safety stops, no-deco time, ceiling, ascent rate, CNS, OTU and ppO2 | Gear, buddies, certifications and photos |
-| Cylinders, gases, pressures and gas switches | Battery, tank pressure, and your own depth and time alerts |
+| Cylinders, gases, pressures and gas switches | Alerts for battery and tank pressure, and the depth and time alerts you set yourself |
 | Entry and exit GPS positions | |
 | Deco model, gradient factors and tissue loading | |
 | Notes and weight you added in Connect | |
@@ -48,6 +48,8 @@ Submersion lists your newest 15 dives, all ticked. To bring in more, tap **Load 
 ## 4. Review and import
 
 The review screen lists the dives. Any dive you already imported from Garmin Connect is set to **Skip** for you. Any other dive that looks like one already in Submersion, such as one you logged by hand, is listed under **Potential Duplicates** or **Possible Duplicates**: choose **Skip**, **Import as New**, **Consolidate** or **Replace Source** for each.
+
+Dives you imported with an older version of Submersion have no alerts from your watch. To add them, choose **Replace Source** for those dives.
 
 Tap **Options** to keep your watch's dive numbers (**Retain source dive numbers**). Then tap **Import Selected**.
 
