@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:submersion/features/dive_log/data/services/gas_usage_segments_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_lookup.dart';
@@ -26,9 +27,9 @@ class EstimatedTankPressures extends Equatable {
 /// holds flat during gaps, and ends flat at endPressure. The total drop is
 /// distributed across active windows in proportion to their duration.
 ///
-/// A tank without a window in [buildActiveTankIntervals] drops, off the loop,
-/// in the windows in which its gas is breathed from other cylinders (issue
-/// #6419); with no such window either, across the whole dive.
+/// A tank without a gas switch or a window in [buildActiveTankIntervals]
+/// drops, off the loop, in the windows in which its gas is breathed from other
+/// cylinders (issue #6419); with no such window either, across the whole dive.
 ///
 /// [onLoop] is as in [buildActiveTankIntervals]: false on a dive known to be
 /// off the loop, where a diluent tag does not take the start. On the loop a
@@ -64,6 +65,10 @@ EstimatedTankPressures synthesizeEstimatedTankPressures({
   final measured = resolveTankPressureSeries(tanks, existing);
   final feedsLoop =
       onLoop || tanks.any((t) => rebreatherRoles.contains(t.role));
+  // A switch at the very end of the dive leaves its tank without a window.
+  final switchedTankIds = {
+    for (final s in breathingGasSwitches(gasSwitches, tanks)) s.tankId,
+  };
   for (final tank in tanks) {
     if (measured[tank.id]?.isNotEmpty ?? false) continue;
     // A suit inflation bottle is not breathed (issue #4243): an estimated
@@ -77,7 +82,7 @@ EstimatedTankPressures synthesizeEstimatedTankPressures({
 
     final windows =
         intervals[tank.id] ??
-        (feedsLoop
+        (feedsLoop || switchedTankIds.contains(tank.id)
             ? const <({int start, int end})>[]
             : _windowsOfSameGas(
                 tank,
