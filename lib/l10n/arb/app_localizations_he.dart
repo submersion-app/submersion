@@ -25040,6 +25040,25 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_icdRuleOfFifths(
+    String severity,
+    String from,
+    String to,
+    String depth,
+    String runtime,
+    String nitrogenIncrease,
+    String heliumDecrease,
+  ) {
+    return 'כלל החמישיות של ICD ($severity): $from → $to בעומק $depth (זמן ריצה $runtime שנ׳); חנקן $nitrogenIncrease, הליום $heliumDecrease';
+  }
+
+  @override
+  String get plannerCanvas_issue_icdViolation => 'הפרה';
+
+  @override
+  String get plannerCanvas_issue_icdCaution => 'אזהרה';
+
+  @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {
     return 'הפרופיל חוצה את תקרת הדקומפרסיה של $ceiling ומדלג על עצירות נדרשות';
   }

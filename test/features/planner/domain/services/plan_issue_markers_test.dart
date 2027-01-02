@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/plan_issue_grouping.dart';
 import 'package:submersion/features/planner/domain/services/plan_issue_markers.dart';
 
 PlanIssue _issue(
@@ -7,12 +8,14 @@ PlanIssue _issue(
   PlanIssueSeverity severity, {
   int? at,
   double? value,
+  bool isBailout = false,
 }) => PlanIssue(
   type: type,
   severity: severity,
   message: '$type',
   atRuntime: at,
   value: value,
+  isBailout: isBailout,
 );
 
 void main() {
@@ -79,5 +82,36 @@ void main() {
       _issue(PlanIssueType.ppO2High, PlanIssueSeverity.warning, at: 100),
     ]).single;
     expect(marker.keys, {(PlanIssueType.ppO2High, PlanIssueSeverity.warning)});
+    final key = marker.keys.single;
+    expect(key.$1, PlanIssueType.ppO2High);
+    expect(key.$2, PlanIssueSeverity.warning);
+  });
+
+  test('ICD transitions at different runtimes keep distinct marker keys', () {
+    final markers = planIssueMarkers([
+      _issue(PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, at: 100),
+      _issue(PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, at: 200),
+    ]);
+
+    expect(markers, hasLength(2));
+    expect(markers[0].keys, {
+      (PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, 100),
+    });
+    expect(markers[1].keys, {
+      (PlanIssueType.icdRuleOfFifths, PlanIssueSeverity.warning, 200),
+    });
+  });
+
+  test('bailout ICD findings do not mark the nominal profile', () {
+    final markers = planIssueMarkers([
+      _issue(
+        PlanIssueType.icdRuleOfFifths,
+        PlanIssueSeverity.warning,
+        at: 100,
+        isBailout: true,
+      ),
+    ]);
+
+    expect(markers, isEmpty);
   });
 }

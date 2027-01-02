@@ -24595,6 +24595,25 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_icdRuleOfFifths(
+    String severity,
+    String from,
+    String to,
+    String depth,
+    String runtime,
+    String nitrogenIncrease,
+    String heliumDecrease,
+  ) {
+    return 'ICDの5分の1ルール（$severity）：$from → $to、深度 $depth（経過時間 $runtime秒）；窒素 $nitrogenIncrease、ヘリウム $heliumDecrease';
+  }
+
+  @override
+  String get plannerCanvas_issue_icdViolation => '違反';
+
+  @override
+  String get plannerCanvas_issue_icdCaution => '注意';
+
+  @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {
     return 'プロファイルが$ceilingの減圧シーリングより浅くなり、必要な停止を飛ばしています';
   }

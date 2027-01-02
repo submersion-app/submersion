@@ -1141,12 +1141,13 @@ void main() {
         'cuft',
         '! Reserve',
         labels.bailoutInsufficient,
+        'ICD',
       ]) {
         expect(text, contains(token));
       }
       expect(pdfPageCount(translated), 1);
       expect('ppO2 END'.allMatches(text), hasLength(5));
-      expect('KONFIGURATION'.allMatches(text), hasLength(2));
+      expect('KONFIGURATION'.allMatches(text), hasLength(3));
       for (final format in PlanSlatePdfFormat.values) {
         final bytes = await _build(
           plan,

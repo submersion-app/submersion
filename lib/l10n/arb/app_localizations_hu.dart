@@ -25477,6 +25477,25 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_icdRuleOfFifths(
+    String severity,
+    String from,
+    String to,
+    String depth,
+    String runtime,
+    String nitrogenIncrease,
+    String heliumDecrease,
+  ) {
+    return 'ICD ötödszabály ($severity): $from → $to $depth mélységben (eltelt idő: $runtime mp); nitrogén $nitrogenIncrease, hélium $heliumDecrease';
+  }
+
+  @override
+  String get plannerCanvas_issue_icdViolation => 'szabálysértés';
+
+  @override
+  String get plannerCanvas_issue_icdCaution => 'figyelmeztetés';
+
+  @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {
     return 'A profil a $ceiling dekompressziós plafon fölé megy, kötelező megállókat kihagyva';
   }

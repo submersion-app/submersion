@@ -39846,6 +39846,32 @@ abstract class AppLocalizations {
   /// **'Diluent exceeds its Dil MOD at {depth} (ppO₂ {value} bar)'**
   String plannerCanvas_issue_diluentModExceeded(String depth, String value);
 
+  /// No description provided for @plannerCanvas_issue_icdRuleOfFifths.
+  ///
+  /// In en, this message translates to:
+  /// **'ICD rule-of-fifths {severity}: {from} → {to} at {depth} (runtime {runtime}s); nitrogen {nitrogenIncrease}, helium {heliumDecrease}'**
+  String plannerCanvas_issue_icdRuleOfFifths(
+    String severity,
+    String from,
+    String to,
+    String depth,
+    String runtime,
+    String nitrogenIncrease,
+    String heliumDecrease,
+  );
+
+  /// No description provided for @plannerCanvas_issue_icdViolation.
+  ///
+  /// In en, this message translates to:
+  /// **'violation'**
+  String get plannerCanvas_issue_icdViolation;
+
+  /// No description provided for @plannerCanvas_issue_icdCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'caution'**
+  String get plannerCanvas_issue_icdCaution;
+
   /// No description provided for @plannerCanvas_issue_ceilingViolated.
   ///
   /// In en, this message translates to:

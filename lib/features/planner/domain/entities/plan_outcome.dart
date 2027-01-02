@@ -80,6 +80,10 @@ enum PlanIssueType {
   noUsableGas,
   diluentModExceeded,
 
+  /// Advisory only: a CCR bailout transition breaks the shared rule-of-fifths
+  /// check.
+  icdRuleOfFifths,
+
   /// A CCR ascent setpoint stage the loop cannot hold where it is breathed
   /// (#5923): above the most the loop reaches there (pure O2 at that depth,
   /// less water vapour), or below what the diluent alone gives. A warning
@@ -208,6 +212,16 @@ class PlanIssue extends Equatable {
   /// The gas in [tankId], where the warning must name it to be acted on:
   /// the supply an SCR flow issue is about (#4660).
   final GasMix? gasMix;
+
+  /// The gas breathed immediately before an ICD switch, when the issue is
+  /// about a transition rather than one tank.
+  final GasMix? fromGasMix;
+
+  /// The helium percentage decrease across an ICD switch.
+  final double? icdHeliumDecreasePercent;
+
+  /// Whether this advisory describes the separate worst-case bailout schedule.
+  final bool isBailout;
   final double? value;
   final double? threshold;
 
@@ -224,6 +238,9 @@ class PlanIssue extends Equatable {
     this.segmentId,
     this.tankId,
     this.gasMix,
+    this.fromGasMix,
+    this.icdHeliumDecreasePercent,
+    this.isBailout = false,
     this.value,
     this.threshold,
     this.people = const [],
@@ -239,6 +256,9 @@ class PlanIssue extends Equatable {
     segmentId,
     tankId,
     gasMix,
+    fromGasMix,
+    icdHeliumDecreasePercent,
+    isBailout,
     value,
     threshold,
     people,

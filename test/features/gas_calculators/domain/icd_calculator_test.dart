@@ -22,6 +22,49 @@ IcdResult _icd({
 }) => computeIcd(_icdInputs(o2A: o2A, heA: heA, o2B: o2B, heB: heB));
 
 void main() {
+  group('ICD gas-mix helpers', () {
+    test('rebuilds and normalizes a gas from inert fractions', () {
+      final gas = gasMixFromInertFractions(fN2: .55, fHe: .25);
+
+      expect(gas.o2, closeTo(20, 1e-9));
+      expect(gas.he, closeTo(25, 1e-9));
+    });
+
+    test('rebuilds the inspired loop mix from setpoint and diluent', () {
+      final gas = inspiredLoopGasMix(
+        diluentN2: .2,
+        diluentHe: .7,
+        setpoint: 1.3,
+        ambient: 3.1,
+      );
+
+      expect(gas, isNotNull);
+      expect(gas!.o2, closeTo(41.94, 0.01));
+      expect(gas.he, closeTo(45.16, 0.01));
+    });
+
+    test('does not invent a loop mix without inert diluent or ambient', () {
+      expect(
+        inspiredLoopGasMix(
+          diluentN2: 0,
+          diluentHe: 0,
+          setpoint: 1.3,
+          ambient: 3.1,
+        ),
+        isNull,
+      );
+      expect(
+        inspiredLoopGasMix(
+          diluentN2: .2,
+          diluentHe: .7,
+          setpoint: 1.3,
+          ambient: 0,
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('computeIcd', () {
     test('Tx 20/25 to EAN32 violates the rule of fifths', () {
       // He falls 25 -> 0 (decrease 25), N2 rises 55 -> 68 (increase 13).

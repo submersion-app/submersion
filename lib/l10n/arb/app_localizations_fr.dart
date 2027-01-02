@@ -25646,6 +25646,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_icdRuleOfFifths(
+    String severity,
+    String from,
+    String to,
+    String depth,
+    String runtime,
+    String nitrogenIncrease,
+    String heliumDecrease,
+  ) {
+    return 'Règle des cinquièmes ICD ($severity) : $from → $to à $depth (temps écoulé $runtime s) ; azote $nitrogenIncrease, hélium $heliumDecrease';
+  }
+
+  @override
+  String get plannerCanvas_issue_icdViolation => 'violation';
+
+  @override
+  String get plannerCanvas_issue_icdCaution => 'prudence';
+
+  @override
   String plannerCanvas_issue_ceilingViolated(String ceiling) {
     return 'Le profil dépasse le plafond de décompression de $ceiling et saute des paliers obligatoires';
   }

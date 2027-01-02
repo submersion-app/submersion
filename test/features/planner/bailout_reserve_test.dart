@@ -161,7 +161,9 @@ void main() {
   group('issues', () {
     test('a cylinder under the reserve raises a bailout reserve alert', () {
       final outcome = _solve(left + 10);
-      final issue = outcome.issues.single;
+      final issue = outcome.issues.singleWhere(
+        (issue) => issue.type == PlanIssueType.bailoutReserveViolation,
+      );
       expect(issue.type, PlanIssueType.bailoutReserveViolation);
       expect(issue.severity, PlanIssueSeverity.alert);
       expect(issue.tankId, 'bo');
@@ -182,14 +184,21 @@ void main() {
               ],
             ),
           )!;
-      final issue = outcome.issues.single;
+      final issue = outcome.issues.singleWhere(
+        (issue) => issue.type == PlanIssueType.bailoutGasOut,
+      );
       expect(issue.type, PlanIssueType.bailoutGasOut);
       expect(issue.severity, PlanIssueSeverity.critical);
       expect(issue.value, lessThan(0));
     });
 
     test('no issue when every cylinder keeps the reserve', () {
-      expect(_solve(left - 10).issues, isEmpty);
+      expect(
+        _solve(left - 10).issues.where(
+          (issue) => issue.type == PlanIssueType.bailoutReserveViolation,
+        ),
+        isEmpty,
+      );
     });
 
     group('a cylinder breathed down to exactly 0 bar with no reserve', () {
