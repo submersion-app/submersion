@@ -482,6 +482,27 @@ if(WIN32)
     target_link_libraries(test_halcyon_symbios_gas_config PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
+# Issue #6429: a Halcyon Symbios record the parser cannot use costs only
+# itself, not the rest of the dive and its summary (fork patch 0020). Goes through the
+# wrapper, as download and re-parse do, and the parser API for the summary.
+add_executable(test_halcyon_symbios_record_errors
+    test_halcyon_symbios_record_errors.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_halcyon_symbios_record_errors PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_halcyon_symbios_record_errors PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_halcyon_symbios_record_errors PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_halcyon_symbios_record_errors PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
 # Issue #1801: the McLean Extreme tags the gas it breathed on the loop as
 # the diluent (fork patch 0013). Builds a record by hand; also goes through
 # the wrapper, the path download and re-parse share.
@@ -795,6 +816,7 @@ add_test(NAME test_shearwater_avelo_samples COMMAND test_shearwater_avelo_sample
 )
 add_test(NAME test_halcyon_symbios_trim COMMAND test_halcyon_symbios_trim)
 add_test(NAME test_halcyon_symbios_gas_config COMMAND test_halcyon_symbios_gas_config)
+add_test(NAME test_halcyon_symbios_record_errors COMMAND test_halcyon_symbios_record_errors)
 add_test(NAME test_mclean_extreme_diluent_usage COMMAND test_mclean_extreme_diluent_usage)
 add_test(NAME test_ratio_ix3m2_record_type COMMAND test_ratio_ix3m2_record_type)
 add_test(NAME test_cressi_leonardo_deco COMMAND test_cressi_leonardo_deco)

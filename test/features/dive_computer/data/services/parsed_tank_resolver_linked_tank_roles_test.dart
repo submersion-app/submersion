@@ -92,6 +92,28 @@ void main() {
     expect(roleOf(tanks, 3), 'bailout');
   });
 
+  // Issue #6429: the Symbios tags its diluents once one is edited during the
+  // dive. Untagged, the edited mix read as a bailout, so the switch to it put
+  // the rest of the dive on open circuit.
+  test('Symbios-style CCR: a diluent edited during the dive stays one', () {
+    final parsed = makeParsedDive(
+      gasMixes: [
+        pigeon.GasMix(index: 0, o2Percent: 50.0, hePercent: 0.0),
+        pigeon.GasMix(index: 1, o2Percent: 10.0, hePercent: 50.0, usage: 2),
+        pigeon.GasMix(index: 2, o2Percent: 12.0, hePercent: 50.0, usage: 2),
+      ],
+      tanks: [linkedTank(1)],
+      samples: [sample(0, 1), sample(2160, 2)],
+    );
+    final tanks = resolveParsedTanks(parsed);
+    final edited = tanks.firstWhere((t) => t.o2Percent == 12.0);
+    expect(tanks.firstWhere((t) => t.o2Percent == 10.0).role, 'diluent');
+    expect(edited.role, 'diluent');
+    expect(tanks.firstWhere((t) => t.o2Percent == 50.0).role, 'bailout');
+    expect(resolveDiluentGas(tanks), (o2: 10.0, he: 50.0));
+    expect(resolveGasSwitches(parsed).single.toTankIndex, edited.index);
+  });
+
   test('a tank record with its own usage tag keeps it', () {
     final tanks = resolveParsedTanks(
       makeParsedDive(
