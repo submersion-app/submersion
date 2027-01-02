@@ -4,6 +4,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/entities/series_follow.dart';
@@ -512,6 +514,28 @@ final settingScopeProvider = Provider.family<SettingScope?, PlanSettingGroup>((
   if (index == 0) return SettingScope.series;
   return overridden ? SettingScope.thisDive : SettingScope.fromSeries;
 });
+
+/// Whether Setup shows the setting of a group that only an open-circuit plan
+/// uses: the RMV factor of the gas group, or the turn pressure rule of the
+/// contingencies (issue #6258).
+///
+/// A loop dive does not use them, so it shows one only while its value matters
+/// to another dive of the series: no dive takes a value the diver cannot see,
+/// and none is offered where setting it would change nothing.
+final openCircuitSettingShownProvider = Provider.family<bool, PlanSettingGroup>(
+  (ref, group) {
+    // The selected dive's mode is the editor's: the series follows it.
+    final openCircuit = ref.watch(
+      divePlanNotifierProvider.select((s) => s.mode == PlanMode.oc),
+    );
+    final handedOn = ref.watch(
+      planSeriesNotifierProvider.select(
+        (s) => settings.handsOnOpenCircuitSettings(s, group),
+      ),
+    );
+    return openCircuit || handedOn;
+  },
+);
 
 /// Where a dive's settings of a group come from.
 enum SettingScope {

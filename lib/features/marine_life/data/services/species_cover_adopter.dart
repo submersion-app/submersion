@@ -10,6 +10,15 @@ import 'package:submersion/features/media/data/services/media_import_service.dar
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+
+/// The store this device uploads to, whether it takes over rows copied to
+/// another, and which photo library items need only a thumbnail.
+typedef UploadScope = ({
+  String? storeId,
+  bool takesOver,
+  LibraryThumbnailRule library,
+});
 
 /// Makes a picture from outside the app the cover of a species (issue
 /// #5771): the diver's own photo not yet in Submersion, or anyone else's.
@@ -30,7 +39,7 @@ class SpeciesCoverAdopter {
     required SpeciesTaggingService tagging,
     required SpeciesCoverRepository covers,
     required void Function(String mediaId) enqueueUpload,
-    required Future<({String? storeId, bool takesOver})> Function() storeScope,
+    required Future<UploadScope> Function() storeScope,
   }) : _imports = imports,
        _media = media,
        _matcher = matcher,
@@ -61,9 +70,8 @@ class SpeciesCoverAdopter {
   final SpeciesCoverRepository _covers;
   final void Function(String mediaId) _enqueueUpload;
 
-  /// The store this device uploads to and whether it takes over rows
-  /// copied to another, as the backfill reads them.
-  final Future<({String? storeId, bool takesOver})> Function() _storeScope;
+  /// What this device uploads and where, as the backfill reads it.
+  final Future<UploadScope> Function() _storeScope;
   final _log = LoggerService.forClass(SpeciesCoverAdopter);
 
   /// An unsaved item of [asset], as [adopt] would keep it, to show the
@@ -217,6 +225,7 @@ class SpeciesCoverAdopter {
         mediaId,
         storeId: scope.storeId,
         takesOver: scope.takesOver,
+        library: scope.library,
       );
       if (candidate) _enqueueUpload(mediaId);
     } catch (e, stackTrace) {

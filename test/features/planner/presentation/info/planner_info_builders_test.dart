@@ -41,6 +41,27 @@ void main() {
     expect(labels(gas), isNot(contains(label(DiveTerm.diluent))));
   });
 
+  test('on a loop plan the contingencies leave out the turn rule, which '
+      'the section does not show there (issue #6258)', () {
+    InfoContent content({required bool showsTurnRule}) => planSetupSectionInfo(
+      l10n,
+      units,
+      'contingencies',
+      title: 'Contingencies',
+      showsTurnRule: showsTurnRule,
+    );
+
+    final oc = content(showsTurnRule: true);
+    expect(labels(oc), contains(label(DiveTerm.turnPressure)));
+    expect(oc.howToUse, contains('turn rule'));
+
+    final loop = content(showsTurnRule: false);
+    expect(loop.terms, isEmpty);
+    expect(loop.summary, isNot(contains('turn')));
+    expect(loop.howToUse, isNotEmpty);
+    expect(loop.howToUse, isNot(contains('turn')));
+  });
+
   test('an unknown section key gives no sheet', () {
     expect(planSetupSectionKeys.contains('unknown'), isFalse);
   });

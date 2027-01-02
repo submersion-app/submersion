@@ -17,7 +17,7 @@ Welcome to the Submersion developer documentation. This section covers architect
 - [The Web Build](web.md): The browser build: facades, workers, guards, tests and the smoke
 - [Submersion's Own Web Site](web-site-setup.md): web.submersion.app: how releases deploy there, its one-time setup, and rolling back
 - [Place Lookup Service](place-lookup-service.md): Moving Nominatim lookups to another server, or off, without an app release
-- [Release Process](release-process.md): Beta and production releases
+- [Release Process](release-process.md): The maintainer runbook for beta and stable releases. [How Releases Work](../user/how-releases-work.md), in the user guide, explains how and when they happen
 - [Release Secrets](release-secrets-setup.md): Store and signing credentials
 - [Play Production Access](play-production-access.md): Google Play access record and Data safety declaration
 - [App Store Privacy Answers](app-store-privacy.md): what to enter under App Privacy in App Store Connect

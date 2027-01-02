@@ -41,6 +41,8 @@ const Map<String, Set<String>> deviceLocalSyncColumns = {
 /// `share_new_records_by_default`, `gas_blender_prefs`,
 /// `equipment_arrangement`, `gas_mod_calculator_prefs`,
 /// `media_upload_quality_photo`, `media_upload_quality_video`,
+/// `media_library_thumbnails_only_apple`,
+/// `media_library_thumbnails_only_android`,
 /// `media_library_view_mode`, `media_library_sort`,
 /// `media_watcher_auto_apply` and `dive_incidents_shown_divers`, plus the
 /// keys of each connected Lightroom or Immich account,
