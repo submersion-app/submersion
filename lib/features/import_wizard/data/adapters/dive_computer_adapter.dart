@@ -34,6 +34,7 @@ import 'package:submersion/features/dive_log/domain/services/recorder_identity.d
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_computer_source_details.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_number_conflict_notice.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/backup_computer_import_option.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
@@ -92,7 +93,10 @@ final dcAdapterDownloadCanAdvanceProvider = StateProvider<bool>((ref) => false);
 /// **Quick download (known computer)** -- [knownComputer] is provided.
 /// One acquisition step: Download (auto-scans for the known device).
 class DiveComputerAdapter
-    implements ImportSourceAdapter, RetargetableImportAdapter {
+    implements
+        ImportSourceAdapter,
+        RetargetableImportAdapter,
+        BackupComputerImportOption {
   static final _log = LoggerService.forClass(DiveComputerAdapter);
 
   DiveComputerAdapter({
@@ -292,6 +296,25 @@ class DiveComputerAdapter
 
   /// The computer used for import (set during discovery or provided at construction).
   DiveComputer? get computer => _computer ?? _knownComputer;
+
+  /// The diver's choice for this import, and the computer it was made for.
+  ({String? computerId, bool value})? _backupChoice;
+
+  /// The choice for [computer], or null to follow its setting. A download
+  /// can turn out to come from another computer than the last one did, and
+  /// the choice is not about that one's cylinders.
+  bool? get _treatAsBackup => switch (_backupChoice) {
+    final choice? when choice.computerId == computer?.id => choice.value,
+    _ => null,
+  };
+
+  @override
+  bool get treatsComputerAsBackup =>
+      _treatAsBackup ?? computer?.isBackup ?? false;
+
+  @override
+  set treatsComputerAsBackup(bool value) =>
+      _backupChoice = (computerId: computer?.id, value: value);
 
   /// Load the list of downloaded dives into this adapter.
   ///
@@ -556,6 +579,7 @@ class DiveComputerAdapter
   @override
   void resetState() {
     _sinceCutoff = null;
+    _backupChoice = null;
     _chosenDiverId = null;
     _ownerDiverId = null;
     _downloadInterrupted = false;

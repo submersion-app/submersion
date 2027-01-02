@@ -76530,4 +76530,84 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       '前回の送信に応答がなかったため、この報告はすでに公開されている可能性があります。破棄すると、ここで状況を確認したり削除したりできなくなります。';
+
+  @override
+  String get diveComputer_backup_title => 'バックアップ用コンピュータ';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'このコンピュータのダイブを別のコンピュータのダイブに統合するとき、このコンピュータにしかないシリンダーは追加しません。圧力またはガス切替のあるシリンダーは残ります。';
+
+  @override
+  String get diveComputer_backup_removePast => '過去のダイブから余分なシリンダーを削除';
+
+  @override
+  String get diveComputer_backup_removeTitle => '余分なシリンダーを削除しますか？';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      '別のコンピュータがプライマリのダイブで、このコンピュータにしかないシリンダーです。';
+
+  @override
+  String get diveComputer_backup_unused => '圧力もガス切替もなし';
+
+  @override
+  String get diveComputer_backup_withReadings => '圧力またはガス切替のあるシリンダーも削除';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count。記録された値も削除されます。';
+  }
+
+  @override
+  String get diveComputer_backup_remove => '削除';
+
+  @override
+  String get diveComputer_backup_noneFound => '余分なシリンダーはありません';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return '$countを削除しました';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => '一部を元に戻せませんでした';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle => 'もう一方のコンピュータにしかないシリンダー';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint => 'チェックしたシリンダーがダイブに追加されます。';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => '圧力またはガス切替あり';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => '編集済み';
+
+  @override
+  String get universalImport_label_leaveOutCylinders => '余分なシリンダーを追加しない';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'バックアップ用コンピュータ向け：ダイブを統合するとき、このコンピュータにしかないシリンダーは追加しません。圧力またはガス切替のあるシリンダーは残ります。';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'バックアップ用コンピュータの余分なシリンダーを削除';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives本のダイブ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: 'シリンダー$cylinders本',
+    );
+    return '$_temp0の$_temp1';
+  }
 }

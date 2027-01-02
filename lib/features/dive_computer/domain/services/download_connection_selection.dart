@@ -105,6 +105,7 @@ DiveComputer computerForDownload(
     sidemountStandIn: computer.sidemountStandIn,
     standInRealSlot: computer.standInRealSlot,
     standInLeftSlot: computer.standInLeftSlot,
+    isBackup: computer.isBackup,
     notes: computer.notes,
     equipmentId: computer.equipmentId,
     createdAt: computer.createdAt,

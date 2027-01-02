@@ -79442,4 +79442,94 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Az utolsó küldésre nem érkezett válasz, ezért a bejelentés már nyilvános lehet. Ha elveti, itt többé nem követheti és nem távolíthatja el.';
+
+  @override
+  String get diveComputer_backup_title => 'Tartalék komputer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Amikor a merüléseit egy másik komputerével egyesíted, a csak ezen szereplő palackok kimaradnak. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Felesleges palackok eltávolítása a korábbi merülésekből';
+
+  @override
+  String get diveComputer_backup_removeTitle =>
+      'Eltávolítod a felesleges palackokat?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Ezek a palackok csak ezen a komputeren szerepelnek, olyan merüléseknél, ahol másik komputer az elsődleges.';
+
+  @override
+  String get diveComputer_backup_unused => 'Nyomásadat és gázváltás nélkül';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'A nyomásadattal vagy gázváltással rendelkező palackok eltávolítása is';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. A mért adataik is törlődnek.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Eltávolítás';
+
+  @override
+  String get diveComputer_backup_noneFound => 'Nincs felesleges palack';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Eltávolítva: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Nem sikerült mindent visszaállítani';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Csak a másik komputeren szereplő palackok';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'A bejelölt palackok bekerülnek a merülésbe.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Van nyomásadata vagy gázváltása';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Te szerkesztetted';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Felesleges palackok kihagyása';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Tartalék komputerhez: egyesítéskor a csak ezen a komputeren szereplő palackok nem kerülnek be. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Tartalék komputer felesleges palackjai eltávolítva';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders palack',
+      one: '$cylinders palack',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives merülésnél',
+      one: '$dives merülésnél',
+    );
+    return '$_temp0, $_temp1';
+  }
 }

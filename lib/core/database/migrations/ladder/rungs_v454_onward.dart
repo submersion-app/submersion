@@ -261,5 +261,12 @@ extension RungsFromV454 on AppDatabase {
     // PRs claim up to 810.
     if (from < 830) await _assertPreDiveValueOptionalColumns();
     if (from < 830) await reportProgress();
+
+    // v840 (issue #6410): dive_computers.is_backup, whether a merge leaves
+    // out the cylinders only this computer lists. Defaulted off, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 840: main
+    // holds 830, and open PRs claim up to 837 and 850.
+    if (from < 840) await _assertDiveComputerBackupColumn();
+    if (from < 840) await reportProgress();
   }
 }

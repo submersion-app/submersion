@@ -74874,4 +74874,82 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       '上次发送没有收到回复，因此该报告可能已经公开。如果放弃，您将无法再在此跟踪或移除它。';
+
+  @override
+  String get diveComputer_backup_title => '备用电脑';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      '将其潜水与另一台电脑的潜水合并时，仅此电脑列出的气瓶不会添加。有压力数据或换气记录的气瓶会保留。';
+
+  @override
+  String get diveComputer_backup_removePast => '从以往潜水中移除多余气瓶';
+
+  @override
+  String get diveComputer_backup_removeTitle => '移除多余气瓶？';
+
+  @override
+  String get diveComputer_backup_removeBody => '这些气瓶仅由此电脑列出，所在潜水的主电脑是另一台。';
+
+  @override
+  String get diveComputer_backup_unused => '无压力数据或换气记录';
+
+  @override
+  String get diveComputer_backup_withReadings => '同时移除有压力数据或换气记录的气瓶';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count。其读数也会被移除。';
+  }
+
+  @override
+  String get diveComputer_backup_remove => '移除';
+
+  @override
+  String get diveComputer_backup_noneFound => '未找到多余气瓶';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return '已移除$count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => '未能全部恢复';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle => '仅在另一台电脑上的气瓶';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint => '勾选的气瓶会添加到此潜水。';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => '有压力数据或换气记录';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => '由你编辑过';
+
+  @override
+  String get universalImport_label_leaveOutCylinders => '不添加多余气瓶';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      '适用于备用电脑：合并潜水时，不添加仅此电脑列出的气瓶。有压力数据或换气记录的气瓶会保留。';
+
+  @override
+  String get changeLog_label_removeBackupCylinders => '已移除备用电脑的多余气瓶';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives 次潜水',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders 个气瓶',
+    );
+    return '$_temp0中的$_temp1';
+  }
 }

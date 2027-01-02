@@ -79487,4 +79487,93 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Op je laatste verzending kwam geen antwoord, dus deze melding is misschien al openbaar. Als je hem weggooit, kun je hem hier niet meer volgen of verwijderen.';
+
+  @override
+  String get diveComputer_backup_title => 'Reservecomputer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Als de duiken worden samengevoegd met die van een andere computer, worden flessen die alleen deze computer vermeldt weggelaten. Flessen met drukwaarden of een gaswissel blijven behouden.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Extra flessen uit eerdere duiken verwijderen';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Extra flessen verwijderen?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Alleen deze computer vermeldt deze flessen, bij duiken met een andere primaire computer.';
+
+  @override
+  String get diveComputer_backup_unused => 'Zonder drukwaarden of gaswissels';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Ook flessen met drukwaarden of een gaswissel verwijderen';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Hun meetwaarden worden ook verwijderd.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Verwijderen';
+
+  @override
+  String get diveComputer_backup_noneFound => 'Geen extra flessen gevonden';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Verwijderd: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Niet alles kon worden hersteld';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Flessen alleen op de andere computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Aangevinkte flessen worden aan de duik toegevoegd.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Heeft drukwaarden of een gaswissel';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Door jou bewerkt';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Extra flessen weglaten';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Voor een reservecomputer: bij het samenvoegen worden flessen die alleen deze computer vermeldt niet toegevoegd. Flessen met drukwaarden of een gaswissel blijven behouden.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Extra flessen van een reservecomputer verwijderd';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders flessen',
+      one: '$cylinders fles',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives duiken',
+      one: '$dives duik',
+    );
+    return '$_temp0 bij $_temp1';
+  }
 }

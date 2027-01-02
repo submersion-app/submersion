@@ -80104,4 +80104,94 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Votre dernier envoi est resté sans réponse, ce rapport est donc peut-être déjà public. Si vous le supprimez, vous ne pourrez plus le suivre ni le retirer ici.';
+
+  @override
+  String get diveComputer_backup_title => 'Ordinateur de secours';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Lorsque ses plongées sont fusionnées avec celles d\'un autre ordinateur, les blocs que lui seul répertorie sont omis. Les blocs avec des pressions ou un changement de gaz sont conservés.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Retirer les blocs en trop des plongées passées';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Retirer les blocs en trop ?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Seul cet ordinateur répertorie ces blocs, sur des plongées dont un autre ordinateur est le principal.';
+
+  @override
+  String get diveComputer_backup_unused =>
+      'Sans pressions ni changement de gaz';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Retirer aussi les blocs avec des pressions ou un changement de gaz';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Leurs relevés sont aussi retirés.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Retirer';
+
+  @override
+  String get diveComputer_backup_noneFound => 'Aucun bloc en trop trouvé';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Retiré : $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Tout n\'a pas pu être restauré';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Blocs présents uniquement sur l\'autre ordinateur';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Les blocs cochés sont ajoutés à la plongée.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'A des pressions ou un changement de gaz';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Modifié par vous';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Omettre les blocs en trop';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Pour un ordinateur de secours : lors d\'une fusion, les blocs que seul cet ordinateur répertorie ne sont pas ajoutés. Les blocs avec des pressions ou un changement de gaz sont conservés.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Blocs en trop d\'un ordinateur de secours retirés';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders blocs',
+      one: '$cylinders bloc',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives plongées',
+      one: '$dives plongée',
+    );
+    return '$_temp0 sur $_temp1';
+  }
 }

@@ -81368,4 +81368,80 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'لم يصل رد على آخر إرسال، لذا قد يكون هذا البلاغ علنيًا بالفعل. إذا تجاهلته فلن تتمكن من متابعته أو إزالته هنا.';
+
+  @override
+  String get diveComputer_backup_title => 'كمبيوتر احتياطي';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'عند دمج غطساته مع غطسات كمبيوتر آخر، تُترك الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'إزالة الأسطوانات الزائدة من الغطسات السابقة';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'إزالة الأسطوانات الزائدة؟';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'هذا الكمبيوتر وحده يدرج هذه الأسطوانات، في غطسات كمبيوترها الأساسي مختلف.';
+
+  @override
+  String get diveComputer_backup_unused => 'بلا ضغوط أو تبديل غاز';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'إزالة الأسطوانات التي لها ضغوط أو تبديل غاز أيضًا';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. تُزال قراءاتها أيضًا.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'إزالة';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'لم يتم العثور على أسطوانات زائدة';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'تمت إزالة: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'تعذرت استعادة كل شيء';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'أسطوانات على الكمبيوتر الآخر فقط';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'تُضاف الأسطوانات المحددة إلى الغطسة.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => 'لها ضغوط أو تبديل غاز';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'عدّلتها أنت';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'ترك الأسطوانات الزائدة';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'لكمبيوتر احتياطي: عند دمج غطسة، لا تُضاف الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'أُزيلت الأسطوانات الزائدة لكمبيوتر احتياطي';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    return 'الأسطوانات: $cylinders، الغطسات: $dives';
+  }
 }

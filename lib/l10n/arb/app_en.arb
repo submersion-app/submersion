@@ -45768,5 +45768,52 @@
   "problemReport_earlierTitle": "Earlier version already public",
   "problemReport_earlierNote": "Your first send did arrive and is public on GitHub as issue #{number}. The changes you made since were not sent. They are kept as a new draft.",
   "@problemReport_earlierNote": {"placeholders": {"number": {"type": "int"}}},
-  "problemReport_discardUnconfirmed": "Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here."
+  "problemReport_discardUnconfirmed": "Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.",
+  "diveComputer_backup_title": "Backup computer",
+  "diveComputer_backup_subtitle": "When its dives are merged into another computer's, cylinders only this computer lists are left out. Cylinders with pressures or a gas switch are kept.",
+  "diveComputer_backup_removePast": "Remove extra cylinders from past dives",
+  "diveComputer_backup_removeTitle": "Remove extra cylinders?",
+  "diveComputer_backup_removeBody": "Only this computer lists these cylinders, on dives another computer is primary for.",
+  "diveComputer_backup_unused": "No pressures or gas switches",
+  "diveComputer_backup_withReadings": "Also remove cylinders with pressures or a gas switch",
+  "diveComputer_backup_withReadingsNote": "{count}. Their readings are removed too.",
+  "@diveComputer_backup_withReadingsNote": {
+    "description": "Below the option to also remove cylinders with readings; count is diveComputer_backup_count",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "diveComputer_backup_remove": "Remove",
+  "diveComputer_backup_noneFound": "No extra cylinders found",
+  "diveComputer_backup_removed": "Removed {count}",
+  "@diveComputer_backup_removed": {
+    "description": "After removing; count is diveComputer_backup_count",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "diveComputer_backup_undoPartial": "Not everything could be restored",
+  "diveLog_consolidate_unmatchedTitle": "Cylinders only on the other computer",
+  "diveLog_consolidate_unmatchedHint": "Ticked cylinders are added to the dive.",
+  "diveLog_consolidate_unmatchedReadings": "Has pressures or a gas switch",
+  "diveLog_consolidate_unmatchedEdited": "Edited by you",
+  "universalImport_label_leaveOutCylinders": "Leave out extra cylinders",
+  "universalImport_label_leaveOutCylindersSubtitle": "For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.",
+  "changeLog_label_removeBackupCylinders": "Removed a backup computer's extra cylinders",
+  "diveComputer_backup_count": "{cylinders, plural, =1{{cylinders} cylinder} other{{cylinders} cylinders}} on {dives, plural, =1{{dives} dive} other{{dives} dives}}",
+  "@diveComputer_backup_count": {
+    "description": "How many cylinders on how many dives, used inside other texts",
+    "placeholders": {
+      "cylinders": {
+        "type": "int"
+      },
+      "dives": {
+        "type": "int"
+      }
+    }
+  }
 }

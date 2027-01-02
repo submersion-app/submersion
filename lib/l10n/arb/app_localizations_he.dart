@@ -78334,4 +78334,79 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'לא התקבלה תשובה לשליחה האחרונה, ולכן ייתכן שהדיווח כבר גלוי לכולם. אחרי המחיקה לא יהיה אפשר לעקוב אחריו או להסיר אותו כאן.';
+
+  @override
+  String get diveComputer_backup_title => 'מחשב גיבוי';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'כשהצלילות שלו ממוזגות לצלילות של מחשב אחר, בלונים שרק המחשב הזה מפרט אינם נוספים. בלונים עם לחצים או החלפת גז נשמרים.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'הסרת בלונים מיותרים מצלילות קודמות';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'להסיר בלונים מיותרים?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'רק המחשב הזה מפרט את הבלונים האלה, בצלילות שבהן מחשב אחר הוא הראשי.';
+
+  @override
+  String get diveComputer_backup_unused => 'ללא לחצים או החלפות גז';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'להסיר גם בלונים עם לחצים או החלפת גז';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. גם הקריאות שלהם יוסרו.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'הסרה';
+
+  @override
+  String get diveComputer_backup_noneFound => 'לא נמצאו בלונים מיותרים';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'הוסרו: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'לא ניתן היה לשחזר הכול';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'בלונים שנמצאים רק במחשב השני';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'בלונים מסומנים יתווספו לצלילה.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => 'יש לחצים או החלפת גז';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'נערך על ידך';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'לא להוסיף בלונים מיותרים';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'למחשב גיבוי: בעת מיזוג צלילה, בלונים שרק המחשב הזה מפרט אינם נוספים. בלונים עם לחצים או החלפת גז נשמרים.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'הוסרו בלונים מיותרים של מחשב גיבוי';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    return 'בלונים: $cylinders, צלילות: $dives';
+  }
 }

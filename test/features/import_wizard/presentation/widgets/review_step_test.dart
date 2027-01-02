@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/domain/models/incoming_dive_data.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/backup_computer_import_option.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
@@ -68,6 +69,15 @@ class _FakeAdapter implements ImportSourceAdapter {
     ImportProgressCallback? onProgress,
     ImportCancellationToken? cancelToken,
   }) => throw UnimplementedError();
+}
+
+/// An import from one dive computer, marked as a backup or not.
+class _FakeComputerAdapter extends _FakeAdapter
+    implements BackupComputerImportOption {
+  _FakeComputerAdapter({required this.treatsComputerAsBackup});
+
+  @override
+  bool treatsComputerAsBackup;
 }
 
 // ---------------------------------------------------------------------------
@@ -1156,6 +1166,51 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(notifier.state.retainSourceDiveNumbers, isTrue);
+    });
+
+    // Issue #6410.
+    for (final marked in const [true, false]) {
+      testWidgets('leaving out extra cylinders starts as the computer is '
+          'marked ($marked) and changes this import', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(800, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final adapter = _FakeComputerAdapter(treatsComputerAsBackup: marked);
+        final notifier = ImportWizardNotifier(adapter)
+          ..setBundle(_buildBundle(diveItems: [_item('Dive 1')]));
+        await tester.pumpWidget(
+          _buildReviewStepWithProviders(notifier: notifier, nextDiveNumber: 1),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Options'));
+        await tester.pumpAndSettle();
+
+        final tile = find.byKey(const ValueKey('import_treat_as_backup'));
+        bool shown() => tester.widget<SwitchListTile>(tile).value;
+        expect(shown(), marked);
+        await tester.ensureVisible(tile);
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+
+        expect(shown(), !marked);
+        expect(adapter.treatsComputerAsBackup, !marked);
+      });
+    }
+
+    testWidgets('a file import has no such option', (tester) async {
+      final notifier = ImportWizardNotifier(_FakeAdapter())
+        ..setBundle(_buildBundle(diveItems: [_item('Dive 1')]));
+      await tester.pumpWidget(
+        _buildReviewStepWithProviders(notifier: notifier, nextDiveNumber: 1),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Options'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('import_treat_as_backup')),
+        findsNothing,
+      );
+      notifier.setTreatComputerAsBackup(true);
+      expect(notifier.treatsComputerAsBackup, isNull);
     });
 
     testWidgets('Import Options sheet auto-tag-this-import switch reflects the '
