@@ -63,6 +63,7 @@ the assistant's version.
 - Counted: added plus deleted lines in hand-written code (`.dart`, native
   code, scripts, workflows, build and platform files such as manifests,
   `Info.plist`, `Podfile`, `CMakeLists.txt`, the Git hooks in `hooks/`, the server files in `web_hosting/`,
+  the data in `assets/data/*.json`, the pinned Flutter version,
   the libdivecomputer patches and the submodule pointer). A moved file counts
   only the lines that changed, for a branch as on GitHub.
 - Not counted: tests (`test/`, `integration_test/`, `*_test.*`, native ones
@@ -244,8 +245,8 @@ pre-existing as a plain quote, the checklist in a compact table, details last.
   last step. The skill gives an expected duration and checks the status when
   it is clearly exceeded.
 - **Final check:** the review creates no worktree or branch of its own. It
-  removes the refs `/code-review` created for this target and its temporary
-  files. Other sessions work on the same repository at the same time, so
+  removes its temporary files and leaves the refs `/code-review` fetched,
+  which another review of the same PR may be using. Other sessions work on the same repository at the same time, so
   anything else that appeared during the run is left alone.
 
 ## Portability

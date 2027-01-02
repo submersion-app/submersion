@@ -14,7 +14,7 @@ You run in the background; nobody can answer questions.
 | `<PY>` | Python command (`python3` or `python`) |
 | `<MAIN>` | main folder of the repository (main checkout) |
 | `<REPO>` | GitHub repository of the PR (`owner/name`) |
-| `<REMOTE>` | remote that points to `<REPO>` |
+| `<REMOTE>` | remote that points to `<REPO>`; `none` is fine for a PR |
 | `<WORK>` | work folder: `<MAIN>` for a PR, the branch's worktree for a branch |
 | `<LANG>` | language of the report |
 | target, arguments, your description | as given |
@@ -43,7 +43,7 @@ with the problem "value <name> missing", and answer at once (step 10).
   started), do not leave it out silently and invent nothing. Retry once, then
   report it as a problem and carry on with the rest. The overall status is then
   `partial` or `failed`.
-- `max` and `ultra` only when `--depth` asks for them.
+- `max` only when `--depth` asks for it.
 - Findings come only from `/code-review`. Neither you nor a sub-agent reviews
   the code by hand instead, not even when a run fails; that is reported as a
   problem. Every reviewer of the project should get the same kind of review.
@@ -54,7 +54,6 @@ Before anything else, for the final check:
 
 - `git -C <MAIN> worktree list --porcelain`
 - `git -C <MAIN> branch --list "review*"`
-- `git -C <MAIN> for-each-ref --format="%(refname)" refs/remotes/review/`
 
 ## 1. Determine the target
 
@@ -87,6 +86,7 @@ Model of the review runs (the only place with this mapping):
 |---|---|
 | main run `low` | sonnet |
 | main run `high` | opus |
+| main run `xhigh` or `max` (`--depth`) | opus |
 | extra run `xhigh` | opus |
 
 Models are given by alias only, never with a version, so every run uses the
@@ -184,6 +184,8 @@ otherwise its evidence is the main run's and does not count. What counts:
   none of them counts.
   Only then does "(none)" mean "no findings"; put the evidence in `evidence`
   (for example "code-review agent: gh pr diff 1234").
+- The whole diff: a diff limited to some paths (`-- README.md`) counts only
+  together with others that cover the rest.
 - The right diff: for a branch, both ends of the diff command in `calls` must
   be right. The base is `<base>`, or a name that stands for the same change,
   such as `<REMOTE>/main` or `<REMOTE>/HEAD`, when `git merge-base <name> <head>`
@@ -220,7 +222,8 @@ List dropped findings with the reason in the report.
 | nit | Low |
 | pre_existing | Pre-existing |
 
-Then check every finding and **only raise, never lower** it:
+Then check every finding and **only raise, never lower** it. `pre_existing`
+stays Pre-existing, however serious the bug is: this change did not cause it.
 
 - to Critical: data is lost or stored wrong for good, a crash, a wrong
   safety-relevant value, a security hole.
@@ -270,24 +273,21 @@ when needed):
 
 ## 9. Final check
 
-Run the three commands of step 0 again and compare. Other sessions work on
+Run the two commands of step 0 again and compare. Other sessions work on
 the same repository at the same time, so something new is not necessarily
-from this run. This run creates no worktree or branch of its own; remove only:
-
-- new refs under `refs/remotes/review/` whose last name part is exactly this
-  target's `<slug>` or `pr-<slug>` (`/code-review` creates them with
-  `git fetch`; `review/pr-16030` belongs to another review, not to 6030):
-  `git -C <MAIN> update-ref -d <ref>`
+from this run. This run creates no worktree or branch of its own. Leave the refs
+under `refs/remotes/review/` that `/code-review` fetches: another review of the
+same PR may be using them, and the next fetch updates them anyway.
 
 Any new worktree or branch belongs to another session: never remove it, only
 mention it in `evidence`.
 
-Also delete every temporary file this run created (for example the diff file of
+Delete every temporary file this run created (for example the diff file of
 step 3); only those, no other files in the temp folder.
 
 Never touch what was there before. Something cannot be removed: report it as
 a problem (status `partial`). Put the outcome in `evidence` (for example
-"final check: 1 ref, 1 temp file removed, otherwise unchanged").
+"final check: 1 temp file removed, otherwise unchanged").
 
 ## 10. Answer
 

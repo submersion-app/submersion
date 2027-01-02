@@ -210,6 +210,8 @@ class ParseLogTest(unittest.TestCase):
             ('gh pr diff 12 > "my folder/x.diff"', "", False),
             ("(cd repo && git diff a...b > /t/x.diff)", "", False),
             ("gh pr diff 12 >| /t/x.diff", "", False),
+            ("gh pr diff 12 1> /t/x.diff", "", False),
+            ("gh pr diff 12 &> /t/x.diff", "", False),
             ("F=/t/x.diff; gh pr diff 12 > $F", "", False),
             ('F="$T/x.diff"; gh pr diff 12 > "$F"; wc -l "$F"', "12 /t/x.diff", False),
             ("git diff a...b | Out-File -FilePath x.diff", "", False),
@@ -226,6 +228,11 @@ class ParseLogTest(unittest.TestCase):
                     calls = self._then(command, output, error, unread)
                     self.assertEqual(calls[0], "ONLY IN A FILE (x.diff): Bash " + command)
                     self.assertFalse(status.fetched_diff(calls[0]))
+
+    def test_the_preview_of_a_large_diff_is_not_enough(self):
+        large = "<persisted-output>\nOutput too large (60KB). Full output saved to: /t/abc.txt\n\nPreview:\n" + PATCH
+        calls = status.parse_log(self._bash("gh pr diff 12", large))[0]
+        self.assertEqual(calls, ["ONLY IN A FILE (abc.txt): Bash gh pr diff 12"])
 
     def test_another_patch_does_not_stand_for_the_saved_one(self):
         for target in ("other.diff", "/t/diff", "my-x.diff", "x.dif"):
@@ -391,6 +398,7 @@ class TreeTest(unittest.TestCase):
             "Bash git diff --check a...b",
             "Bash git log --oneline a..b",
             "Bash git log --stat a..b",
+            "Bash git format-patch a..b",
             "Bash git show-ref",
             "Bash git diff-index HEAD",
             "Bash git diff-tree -r a b",
@@ -415,6 +423,9 @@ class TreeTest(unittest.TestCase):
             "Bash git diff --stat --patch a...b",
             "Bash git log -p a..b",
             "Bash git diff-tree -p a b",
+            "Bash git show --format=format:%H abc123",
+            "Bash git -P diff a...b",
+            "Bash git format-patch --stdout a..b",
             "Bash git diff-index -p HEAD",
             "Bash gh pr -R o/n diff 5",
             "Bash gh pr diff https://github.com/o/n/pull/5 --repo o/n",
@@ -435,6 +446,21 @@ class TreeTest(unittest.TestCase):
             with self.subTest(saved=saved, seen=seen):
                 self.agents[4]["calls"], self.agents[5]["calls"] = [saved], [seen]
                 self.assertEqual(status.newest_child(self.agents, "PR review 12")["diff_read"], read)
+
+    def test_a_diff_saved_by_the_review_agent_and_read_below_it(self):
+        self.agents[0]["calls"] = ["ONLY IN A FILE (x.diff): Bash gh pr diff 12 > x.diff"]
+        self.agents[4]["calls"] = ["READ A PATCH: Read x.diff"]
+        self.assertTrue(status.tree(self.agents, "PR review 12")["diff_read"])
+        self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
+        # What the review agent read itself says nothing about its reviewers.
+        self.agents[0]["calls"], self.agents[4]["calls"] = ["Bash gh pr diff 12"], ["Bash ls"]
+        self.assertFalse(status.tree(self.agents, "PR review 12")["diff_read"])
+
+    def test_many_folders_take_no_time(self):
+        start = time.perf_counter()
+        status.fetched_diff("Bash git" + ' -C "a"' * 2000 + " status")
+        status.fetched_diff("Bash git" + ' -C ""' * 2000 + " -c -c")
+        self.assertLess(time.perf_counter() - start, 2)
 
     def test_newest_child_without_a_diff(self):
         agents = self.agents[:3]
@@ -485,6 +511,15 @@ class LoadTest(unittest.TestCase):
                 fh.write(json.dumps(assistant([("Agent", {"description": "long run"})])) + "\n")
             os.utime(waiting, (time.time() - 7200, time.time() - 7200))
 
+            parent = os.path.join(folder, "agent-parent.jsonl")
+            with open(parent, "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(assistant(stop="end_turn")) + "\n")
+            os.utime(parent, (time.time() - 7200, time.time() - 7200))
+            with open(os.path.join(folder, "agent-child.jsonl"), "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(assistant()) + "\n")
+            with open(os.path.join(folder, "agent-child.meta.json"), "w", encoding="utf-8") as fh:
+                json.dump({"parentAgentId": "parent"}, fh)
+
             broken = os.path.join(folder, "agent-list.jsonl")
             with open(broken, "w", encoding="utf-8") as fh:
                 fh.write(json.dumps(assistant()) + "\n")
@@ -492,7 +527,7 @@ class LoadTest(unittest.TestCase):
                 json.dump(["not", "an", "object"], fh)
 
             agents = status.load(root, hours=1, session="*")
-            self.assertEqual(sorted(a["id"] for a in agents), ["abc", "list", "waiting"])
+            self.assertEqual(sorted(a["id"] for a in agents), ["abc", "child", "list", "parent", "waiting"])
             agents = [a for a in agents if a["id"] == "abc"]
             self.assertEqual(len(agents), 1)
             self.assertEqual(agents[0]["id"], "abc")

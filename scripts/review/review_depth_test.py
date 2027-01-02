@@ -95,6 +95,8 @@ class ClassifyTest(unittest.TestCase):
             ".gitmodules",
             "web/manifest.json",
             "web_hosting/Caddyfile",
+            "assets/data/emergency_numbers.json",
+            ".github/flutter-version.txt",
             "web_hosting/_headers",
             "web_hosting/nginx.conf",
             "assets/materials/lake_terrain.fmat",
@@ -125,6 +127,9 @@ class SubmodulePathsTest(unittest.TestCase):
 
 
 class ChangedLinesTest(unittest.TestCase):
+    def test_a_form_feed_or_line_separator_is_no_line_break(self):
+        self.assertEqual(depth.changed_lines("@@ -0,0 +1 @@\n+a\u2028ALTER TABLE x\f b"), ["a\u2028ALTER TABLE x\f b"])
+
     def test_keeps_added_and_removed_lines_without_headers(self):
         patch = "--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n-old\n+new\n context"
         self.assertEqual(depth.changed_lines(patch), ["old", "new"])
@@ -250,6 +255,20 @@ class SummarizeTest(unittest.TestCase):
         result = depth.summarize([entry("lib/new_name.dart", 0, 0, patch=None)])
         self.assertEqual(result["risk_unknown"], [])
         self.assertEqual(result["no_patch"], [])
+
+    def test_more_signs_of_schema_and_native_changes(self):
+        for path, line, risk in (
+            ("lib/core/database/local_cache_database.dart", "      .withDefault(const Constant(0))();", "schema"),
+            ("lib/core/database/local_cache_database.dart", "@TableIndex(name: 'a', columns: {#b})", "schema"),
+            ("lib/core/database/database.dart", "await m.createAll();", "schema"),
+            ("lib/core/network/x_io.dart", "final f = lib.lookupFunction<A, B>('f');", "native"),
+            ("lib/core/network/x_io.dart", "final class A extends Struct {", "native"),
+        ):
+            with self.subTest(line=line):
+                out = depth.summarize([entry(path, patch="@@ -1 +1 @@\n+" + line)])
+                self.assertEqual(out["risk_fixed"][risk], [path])
+        out = depth.summarize([entry("lib/features/a.dart", patch="@@ -1 +1 @@\n+  builder()();")])
+        self.assertEqual(out["risk_fixed"], {"schema": [], "native": []})
 
     def test_code_moved_out_of_or_into_the_code_counts(self):
         migration = "lib/core/database/migrations/x.dart"

@@ -46,6 +46,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 from pathlib import Path
 
 # `python -I` leaves the script's own folder out of the import path.
@@ -61,7 +62,8 @@ FORBIDDEN_NAMES = re.compile(
     r"(((?<!\.)|(?<=[\w-]\.))claude(?!\.md\b|_CONFIG_DIR\b)|(?<![a-z])anthropic|co-authored-by)", re.IGNORECASE
 )
 # Local absolute paths, which show where and under which name a checkout
-# lives, and e-mail addresses. Any drive-letter path, also in its /c/ form;
+# lives, and e-mail addresses. Any drive-letter path, also in its /c/ form,
+# but not a quoted regular expression such as `x:\d+`;
 # POSIX paths only below folders that hold checkouts, because the app's own
 # routes (`/settings/diver-profile/new`) look like paths too. A home folder
 # names a person, so it counts wherever it starts (`HOME=/home/x`,
@@ -72,7 +74,7 @@ FORBIDDEN_NAMES = re.compile(
 # (`<feature>/data/models`, `**/data/models`) a path is a relative one; only a
 # home folder counts even there.
 FORBIDDEN_PERSONAL = re.compile(
-    r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
+    r"((?<![\w])[A-Za-z]:(?:/|\\(?![dwsbDWSB](?![\w-])))[^\s`]*|"
     r"(?<![\w.~-])(?:/mnt|/cygdrive)?(?:/[A-Za-z])?[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
     r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
     r"\b(?!git@)[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
@@ -84,8 +86,8 @@ FORBIDDEN_FOLDER = re.compile(
 PLACEHOLDER = re.compile(r"<(?!(?:b|i|a|p|em|strong|code|pre|kbd|li|td|th|sub|sup|summary|details|br|div|span)>)[\w -]+>(?=/)")
 # A bare @name would notify a GitHub user; Dart annotations look the same.
 # Wrapping it in a code span keeps the text and notifies nobody. The
-# lookbehind leaves e-mail addresses alone, the lookahead a pixel density (@2x).
-MENTION = re.compile(r"(?<![\w.+-])@(?!\d(?:\.\d)?x\b)([A-Za-z0-9][\w-]*)")
+# lookbehind leaves e-mail addresses alone (`+@x` in a diff is a mention), the lookahead a pixel density (@2x).
+MENTION = re.compile(r"(?<!\w)@(?!\d(?:\.\d)?x\b)([A-Za-z0-9][\w-]*)")
 # A fenced block, or an inline span between two equally long runs of backticks.
 # An inline span ends with its block, so a stray backtick protects nothing
 # beyond the next blank line, list item, heading or quote.
@@ -207,7 +209,11 @@ def read_diff_lines(repo, number):
     One retry, because GitHub answers with a passing 502 now and then."""
     for attempt in (1, 2):
         try:
-            return diff_lines_of(files_from_pr(number, repo)[0])
+            files, truncated = files_from_pr(number, repo)
+            if truncated:
+                print("PR diff incomplete, no payload built: GitHub lists only part of the files")
+                return None
+            return diff_lines_of(files)
         except (OSError, subprocess.CalledProcessError, ValueError) as error:
             detail = (getattr(error, "stderr", None) or str(error)).strip()
         if attempt == 1:
@@ -231,7 +237,8 @@ def build(result, only=None, with_model=False, diff_lines=None):
         raise ValueError("result file has no list of findings")
     selected, inline, outside, repeated = [], [], [], []
     for number, finding in enumerate(findings, 1):
-        if weight_of(finding) not in WEIGHTS:
+        # A bug that was there before stays out, whatever weight it was given.
+        if weight_of(finding) not in WEIGHTS or str(finding.get("severity")).lower() == "pre_existing":
             continue
         if only is not None and number not in only:
             continue
@@ -275,7 +282,11 @@ def problems(texts):
     found = []
     for text in texts:
         relative = PLACEHOLDER.sub("{}", text)
-        for pattern, checked in ((FORBIDDEN_NAMES, text), (FORBIDDEN_PERSONAL, text), (FORBIDDEN_FOLDER, relative)):
+        checks = [(FORBIDDEN_NAMES, text), (FORBIDDEN_PERSONAL, text), (FORBIDDEN_FOLDER, relative)]
+        decoded = urllib.parse.unquote(text)  # file:///c%3A/Users/...
+        if decoded != text:
+            checks += [(FORBIDDEN_NAMES, decoded), (FORBIDDEN_PERSONAL, decoded)]
+        for pattern, checked in checks:
             for match in pattern.finditer(checked):
                 found.append("forbidden text %r in: %s" % (match.group(0), text[:60]))
     return found
@@ -297,6 +308,8 @@ def missing_keys(result):
             missing.append("finding %d: unknown weight %r" % (number, finding["weight"]))
         if "comment" in finding and not (isinstance(finding["comment"], str) and finding["comment"].strip()):
             missing.append("finding %d: no comment" % number)
+        if finding.get("already_reported") not in (None, True, False):
+            missing.append("finding %d: already_reported is not true or false" % number)
     return missing
 
 

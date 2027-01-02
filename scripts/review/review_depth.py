@@ -61,7 +61,9 @@ CODE = re.compile(
     r"(^|/)(CMakeLists\.txt|Podfile|Fastfile|Appfile|Gemfile|Dockerfile|Makefile)$|"
     r"^hooks/|^\.gitmodules$|"
     r"^web_hosting/(Caddyfile|_headers|[^/]+\.conf)$|"
-    r"^web/([^/]+\.html|manifest\.json)$)"
+    r"^web/([^/]+\.html|manifest\.json)$|"
+    # Data the app shows as facts (emergency numbers, chambers), and the SDK.
+    r"^assets/data/[^/]+\.json$|^\.github/flutter-version\.txt$)"
 )
 NATIVE = re.compile(
     r"(\.(kt|java|aidl|swift|m|mm|c|cc|cpp|h|hpp|patch)$|"
@@ -70,7 +72,8 @@ NATIVE = re.compile(
 # The Dart side of the native boundary: platform channels, FFI and Pigeon.
 CHANNEL = re.compile(
     r"(\b(MethodChannel|EventChannel|BasicMessageChannel|invokeMethod|"
-    r"setMethodCallHandler|DynamicLibrary)\b|dart:ffi|@(HostApi|FlutterApi)\b)"
+    r"setMethodCallHandler|DynamicLibrary|lookupFunction|NativeFunction|NativeCallable|asFunction)\b|"
+    r"dart:ffi|@(HostApi|FlutterApi|Native)\b|\bextends\s+(ffi\.)?(Struct|Union|Opaque)\b)"
 )
 # Drift table definitions, their columns and keys, migration steps and the schema version (Dart,
 # case-sensitive), SQL run through customStatement(), which is how most
@@ -78,9 +81,9 @@ CHANNEL = re.compile(
 # `if (from < 42)`, counted only in database code where they mean a schema
 # version rather than, say, a date range.
 SCHEMA_DART = re.compile(
-    r"(extends\s+Table\b|\b(Text|Int|Int64|BigInt|Real|Bool|DateTime|Blob)Column\s+get\b|"
+    r"(extends\s+Table\b|@TableIndex\b|\b(Text|Int|Int64|BigInt|Real|Bool|DateTime|Blob)Column\s+get\b|"
     r"\bget\s+(primaryKey|uniqueKeys)\b|schemaVersion|MigrationStrategy|\bMigrator\b|"
-    r"\b(createTable|addColumn|alterTable|renameColumn|deleteTable|createIndex|"
+    r"\b(createAll|createTable|addColumn|alterTable|renameColumn|deleteTable|createIndex|"
     r"createTrigger|createView)\(|\bm\.drop\()"
 )
 SCHEMA_SQL = re.compile(
@@ -88,6 +91,8 @@ SCHEMA_SQL = re.compile(
     r"\bCREATE\s+(TEMP(ORARY)?\s+|UNIQUE\s+|VIRTUAL\s+)?(TABLE|INDEX|TRIGGER|VIEW)\b)",
     re.IGNORECASE,
 )
+# The end of a column definition, which may span several lines.
+COLUMN_END = re.compile(r"\)\(\)\s*;|\.(withDefault|clientDefault|references|customConstraint)\(")
 SCHEMA_VERSION_CHECK = re.compile(r"\bfrom\s*<\s*\d+")
 DATABASE = re.compile(r"^lib/core/database/")
 MIGRATIONS = re.compile(r"^lib/core/database/migrations/")
@@ -102,7 +107,7 @@ def is_schema_line(path, line):
         return True
     if TABLES.search(path) and not COMMENT.match(line):
         return True
-    return bool(DATABASE.search(path) and SCHEMA_VERSION_CHECK.search(line))
+    return bool(DATABASE.search(path) and (SCHEMA_VERSION_CHECK.search(line) or COLUMN_END.search(line)))
 
 
 def submodule_paths(root):
@@ -142,7 +147,8 @@ def changed_lines(patch):
     removed line that itself starts with `--` is still counted.
     """
     lines, in_hunk = [], False
-    for line in (patch or "").splitlines():
+    # Not splitlines(): it also breaks at a form feed or U+2028 inside a line.
+    for line in (patch or "").split("\n"):
         if line.startswith("@@"):
             in_hunk = True
         elif line.startswith("diff --git"):

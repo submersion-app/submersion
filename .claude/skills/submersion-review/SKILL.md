@@ -38,7 +38,8 @@ Talk to GitHub only through REST endpoints under `repos/<REPO>/...` with
    <owner/name>` or a PR link names another one (a fork, for a test PR).
 6. **Remote `<REMOTE>`:** `git -C <MAIN> remote -v`; the first remote whose URL
    ends in `/<REPO>` or `:<REPO>`, with or without `.git` (a plain substring
-   match would also take `<REPO>-something`). None: stop and tell the user.
+   match would also take `<REPO>-something`). None: stop and tell the user
+   for a branch; a PR is read from GitHub, so go on with `REMOTE=none`.
 7. **Language `<LANG>`:** the language the user writes in.
 8. **Work folder `<WORK>`:** `<MAIN>` for a PR. For a named branch, the
    worktree that has it checked out (`git -C <MAIN> worktree list --porcelain`,
@@ -66,7 +67,8 @@ starts.
 
 1. Read the arguments: PR number, PR link
    (`https://github.com/<owner>/<name>/pull/<n>`), branch, or nothing (the
-   current worktree); optionally `--depth`, `--model` (only `opus`, `sonnet`,
+   current worktree); optionally `--depth` (only `low`, `high`, `xhigh`, `max`;
+   otherwise ask), `--model` (only `opus`, `sonnet`,
    `haiku`, `fable`; otherwise ask), `--repo` and `--local-only` (review a PR
    but do not post).
 2. Start the review agent with the Agent tool:
@@ -106,8 +108,8 @@ ends as incomplete.
   waiting on sub-agent (not stuck), done, or silent since, with the last step.
   Silent for more than 10 minutes: offer to stop it. After stopping, delete
   its temporary diff file (`submersion-review-<slug>-<head7>-<RUN>.diff` in the
-  system temp folder) and new refs under `refs/remotes/review/` that name the
-  target; the review creates no worktree or branch of its own.
+  system temp folder). Leave refs under `refs/remotes/review/` alone: another
+  review of the same PR may use them.
 
 ## 4. Show the report
 
@@ -131,11 +133,7 @@ ends as incomplete.
 
 ## 6. Post
 
-1. Read the head commit again (`gh api repos/<REPO>/pulls/<n> --jq .head.sha`).
-   If it differs from `head` in the result file: do not post, offer a new
-   review, go to step 7. A review pinned to an old commit lands on code that
-   has changed since.
-2. Build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file> --repo <REPO>`.
+1. Build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file> --repo <REPO>`.
    It reads the PR's diff and puts findings outside it into the review text,
    because GitHub refuses a review with a single comment outside the diff.
    It never includes pre-existing findings. Points already raised are only
@@ -146,9 +144,13 @@ ends as incomplete.
    that the review is clean: correct the call. A line "Note: not a file of
    this PR" names a finding in an unchanged file, or a misspelt path. Exit code 3 (the diff could not be read, after one
    retry): send nothing either and go on as without GitHub access (5.).
-3. It reports a PROBLEM (personal data, tool attribution, no full head SHA):
+2. It reports a PROBLEM (personal data, tool attribution, no full head SHA):
    do not send, and do not offer the text for pasting either. Show the
    problem; the user decides whether the finding is reworded or left out.
+3. Directly before sending, read the head commit again
+   (`gh api repos/<REPO>/pulls/<n> --jq .head.sha`). If it differs from `head` in
+   the result file: do not post, offer a new review, go to step 7. A review
+   pinned to an old commit lands on code that has changed since.
 4. Send:
    `gh api repos/<REPO>/pulls/<n>/reviews --method POST --input <result_file without .json>.payload.json`
    The answer carries the new review's `html_url`: give that link. Only if it
@@ -158,7 +160,9 @@ ends as incomplete.
    example without the rights in a cloud session): show the error, do not try
    another way, and print the whole comment to copy:
    `<PY> -I <SCRIPTS>/post_review.py <result_file> --as-text`
-   Show the output unchanged in a code block and say to paste it as a comment
+   Show the output unchanged in a code block, fenced with one backtick more
+   than the longest run in the text (at least four), so a code example in a
+   finding does not end it early, and say to paste it as a comment
    on the PR.
 
 The review header leaves the model out. If the user picked another model with

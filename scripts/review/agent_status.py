@@ -46,8 +46,8 @@ ACTIVE_SECONDS = 120
 # Commands that print a patch. Global git options may come first (`git -C
 # <dir> diff`, `git --no-pager diff`); `git show-ref` is another command.
 GIT_COMMAND = re.compile(
-    r"\bgit(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|\S+)|-c\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+))*"
-    r"\s+(diff-tree|diff-index|diff|show|log)(?![\w-])([^|\n]*)"
+    r"\bgit(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"']\S*)|-c\s+[^\s-]\S*|--no-pager|-P|--git-dir=\S+|--work-tree=\S+))*"
+    r"\s+(diff-tree|diff-index|diff|show|log|format-patch)(?![\w-])([^|\n]*)"
 )
 GH_DIFF = re.compile(r"\bgh\s+pr\s+(?:(?:-R|--repo)[\s=]\s*\S+\s+)*diff\b(?![^|\n]*--name-only)")
 API_DIFF = re.compile(r"application/vnd\.github(\.v3)?\.(diff|patch)\b")
@@ -59,6 +59,7 @@ NO_PATCH_OPTION = re.compile(
 )
 # One file's content at a commit (`git show <rev>:<path>`); a drive letter
 # (`C:/`) is a path, not `<rev>:<path>`.
+LONG_OPTION = re.compile(r"\s--\S+")
 FILE_AT_COMMIT = re.compile(r"[\w.~^@{}-]{2,}:(?![/\\])\S")
 # The file list of a PR carries the patches, unless a jq filter drops them.
 PULL_FILES = re.compile(r"pulls/\d+/files")
@@ -76,7 +77,7 @@ PATCH = re.compile(r"^\s*(\d+[\t: ]\s*)?(diff --(git|cc|combined) |@@+ -\d)|\"pa
 # the output was large. It counts once a later call that names the file shows
 # it. Errors alone (`2>x`) are no such file.
 TO_FILE = re.compile(
-    r"(?:(?<![\d&>=-])>{1,2}\|?\s*|\|\s*tee\s+|\s--output[=\s]\s*|"
+    r"(?:(?:(?<![\d&>=-])|(?<=\s1)|(?<=\s&))>{1,2}\|?\s*|\|\s*tee\s+|\s--output[=\s]\s*|"
     r"\|\s*(?:Out-File|Set-Content|Add-Content|Tee-Object)\s+(?:-(?:FilePath|Path|LiteralPath)\s+)?)([^\s&>|]+)",
     re.IGNORECASE,
 )
@@ -166,9 +167,9 @@ def _prints_patch(part):
         return True
     for command in GIT_COMMAND.finditer(part):
         name, options = command.group(1), mask_quotes(command.group(2))
-        if name == "show" and FILE_AT_COMMIT.search(command.group(2)):
+        if name == "show" and FILE_AT_COMMIT.search(LONG_OPTION.sub(" ", command.group(2))):
             continue
-        if ASKS_FOR_PATCH.search(options):
+        if ASKS_FOR_PATCH.search(options) or (name == "format-patch" and "--stdout" in options):
             return True
         if name in ("diff", "show") and not NO_PATCH_OPTION.search(options):
             return True
@@ -215,7 +216,8 @@ def opens(call, saved):
 def mark_of(text, is_error, call):
     """The mark an answered call gets, or "" when nothing speaks against it."""
     wanted = diff_commands(call)
-    if wanted and PATCH.search(text):
+    # Of a large output the log shows only the start; the rest is in a file.
+    if wanted and PATCH.search(text) and not SHORTENED.search(text):
         return ""
     names = saved_files(text, call) if wanted else []
     if names:
@@ -362,8 +364,6 @@ def load(root, hours, session, now=None):
             meta = {}
         calls, ended, first = parse_log(path)
         state = state_of(meta.get("finished"), ended, age)
-        if state == "done" and age >= hours * 3600:
-            continue
         start = _started(stat, first)
         # A waiting agent writes nothing, so a running one counts until now.
         end = stat.st_mtime if state == "done" else now
@@ -377,12 +377,18 @@ def load(root, hours, session, now=None):
                 "state": state,
                 "duration": fmt_duration(max(0, end - start)),
                 "start": start,
+                "age": age,
                 "calls": calls,
             }
         )
     agents.sort(key=lambda a: a["start"])
     mark_waiting(agents)
-    return agents
+    # Only now: an agent that ended its turn to wait is not done.
+    return [
+        {k: v for k, v in a.items() if k != "age"}
+        for a in agents
+        if a["state"] != "done" or a["age"] < hours * 3600
+    ]
 
 
 def mark_waiting(agents):
@@ -410,18 +416,19 @@ def subtree(agents, root):
     return selected
 
 
-def diff_was_read(agents):
+def diff_was_read(agents, saved_by=()):
     """Whether one of the agents saw the diff. One may save it and leave the
-    reading to its sub-agents, so a saved diff counts when any of them opened it."""
+    reading to its sub-agents, so a saved diff counts when any of them opened
+    it. `saved_by` are agents that only saved one, such as the review agent."""
     calls = [call for a in agents for call in a["calls"]]
-    saved = [call for call in calls if SAVED.match(call)]
+    saved = [call for a in list(agents) + list(saved_by) for call in a["calls"] if SAVED.match(call)]
     return any(
         fetched_diff(call) or (call.startswith(READ_PATCH) and any(opens(call, s) for s in saved)) for call in calls
     )
 
 
-def _report(selected, checked):
-    read = diff_was_read(checked)
+def _report(selected, checked, saved_by=()):
+    read = diff_was_read(checked, saved_by)
     clean = [{k: v for k, v in a.items() if k != "start"} for a in selected]
     return {
         "found": True,
@@ -441,7 +448,7 @@ def tree(agents, description):
     if root is None:
         return {"found": False, "agents": [], "diff_read": False}
     selected = subtree(agents, root)
-    return _report(selected, selected[1:])
+    return _report(selected, selected[1:], saved_by=[root])
 
 
 def newest_child(agents, description, exclude=()):
@@ -458,7 +465,7 @@ def newest_child(agents, description, exclude=()):
     if not children:
         return {"found": False, "agents": [], "diff_read": False}
     selected = subtree(agents, children[-1])
-    return _report(selected, selected)
+    return _report(selected, selected, saved_by=[parent])
 
 
 def main(argv=None):

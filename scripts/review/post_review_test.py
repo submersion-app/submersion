@@ -96,6 +96,9 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(post.as_text(built).endswith(note))
         self.assertIn("1 comment (1 Critical, 0 Medium, 0 Low)", built["header"])
 
+    def test_a_raised_pre_existing_bug_is_not_posted(self):
+        self.assertEqual(post.build(result([finding("Critical", severity="pre_existing")]))["selected"], [])
+
     def test_outside_the_diff_goes_to_the_body(self):
         built = post.build(result([finding(in_diff=False), finding(line="12")]))
         self.assertEqual(built["inline"], [])
@@ -250,6 +253,9 @@ class ProblemsTest(unittest.TestCase):
             "file:///tmp/work-someone/x",
             "PATH=/usr/bin:/tmp/work-someone/bin",
             "see /cygdrive/c/Users/someone/repo",
+            "file:///c%3A/Users/someone/x",
+            "see %2Fhome%2Fsomeone",
+            "see D:\\dev\\x and C:\\d-drive\\x",
             "<b>/home/someone/x</b>",
             "{root}/home/someone/x",
             "file://<host>/home/someone/x",
@@ -305,6 +311,9 @@ class ProblemsTest(unittest.TestCase):
 
     def test_a_login_that_starts_with_a_digit_is_defused(self):
         self.assertEqual(post.defuse_mentions("ask @3rdparty about @2x and @1.5x"), "ask `@3rdparty` about @2x and @1.5x")
+
+    def test_a_mention_after_a_diff_sign_is_defused(self):
+        self.assertEqual(post.defuse_mentions("+@override -@someone .@x"), "+`@override` -`@someone` .`@x`")
 
     def test_a_stray_backtick_protects_no_later_paragraph(self):
         self.assertEqual(
@@ -366,6 +375,7 @@ class ProblemsTest(unittest.TestCase):
             "see https://example.org/data/x and http://localhost:8080/data/x",
             "writes to /home/<user>/.config and /Users/${USER}/Documents",
             "the remote git@github.com:owner/repo.git",
+            "the pattern `x:\\d+` or `[a-z]:\\s*`",
             "icon@2x.png and icon@3x.png and icon@1.5x.png are missing",
             "the `.claude` folder and ~/.claude/settings.json",
         ):
@@ -426,6 +436,12 @@ class MainTest(unittest.TestCase):
         for comment in (None, "", " ", ["x"]):
             with self.subTest(comment=comment):
                 self.assertEqual(post.missing_keys(result([finding(comment=comment)])), ["finding 1: no comment"])
+
+    def test_already_reported_must_be_true_or_false(self):
+        for value in ("false", "true", "no", []):
+            with self.subTest(value=value):
+                self.assertEqual(len(post.missing_keys(result([finding(already_reported=value)]))), 1)
+        self.assertEqual(post.missing_keys(result([finding(already_reported=None)])), [])
 
     def test_a_byte_order_mark_is_fine(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -508,6 +524,11 @@ class MainTest(unittest.TestCase):
         code, payload, _ = self._main_with_repo([error, (files, False)], reads=2)
         self.assertEqual(code, 0)
         self.assertEqual(len(payload["comments"]), 1)
+
+    def test_an_incomplete_file_list_builds_no_payload(self):
+        code, payload, out = self._main_with_repo([([{"filename": "lib/a.dart"}], True)])
+        self.assertEqual((code, payload), (3, None))
+        self.assertIn("incomplete", out)
 
     def test_an_unreadable_pr_diff_builds_no_payload(self):
         error = subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502: bad gateway")
