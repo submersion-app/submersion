@@ -25767,6 +25767,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_card_openCalculator => 'Verifica assetto';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'Zavorra: $note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'Cambia immersione';
 
   @override

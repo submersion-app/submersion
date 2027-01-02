@@ -16622,6 +16622,8 @@
   "buoyancy_minDitchable": "Min ditchable weight",
   "trim_card_caption": "For the safety-stop check, with the gas left then. The tilt pictures the pull, not an angle.",
   "trim_card_openCalculator": "Check trim",
+  "trim_card_leadNote": "Lead: {note}",
+  "@trim_card_leadNote": {"description": "On a dive's trim tile, what the log lacks about its lead; note is trim_chip_note or buoyancy_leadNotRecorded", "placeholders": {"note": {"type": "String"}}},
   "trim_calculator_changeDive": "Change dive",
   "trim_calculator_pickDive": "Choose a dive",
   "trim_calculator_searchDives": "Search dives",

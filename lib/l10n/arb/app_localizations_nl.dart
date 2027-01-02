@@ -25602,6 +25602,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_card_openCalculator => 'Trim controleren';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'Lood: $note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'Andere duik';
 
   @override

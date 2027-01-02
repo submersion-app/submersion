@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/data/services/buoyancy_twin_assembler.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
@@ -57,6 +58,8 @@ void main() {
     Locale locale = const Locale('en'),
     DiverWeightEntry? body,
     Dive? shown,
+    BuoyancyTwinOutcome? outcome,
+    TextScaler? textScaler,
   }) async {
     await tester.binding.setSurfaceSize(Size(width, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -77,12 +80,16 @@ void main() {
               locale: locale,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+                child: child!,
+              ),
               home: Scaffold(
                 body: Align(
                   alignment: Alignment.topLeft,
                   child: TrimPreviewTile(
                     dive: shown ?? dive,
-                    outcome: buoyancyOutcome(),
+                    outcome: outcome ?? buoyancyOutcome(),
                     units: units,
                     onPressed: onPressed ?? () {},
                   ),
@@ -156,6 +163,70 @@ void main() {
     container.read(profileTrackingIndexProvider('d1').notifier).state = 9;
     await tester.pump();
     expect(figureOf(tester).scene.timestamp, 60);
+  });
+
+  testWidgets('with no model samples the cursor leaves the trim at the stop, '
+      'as the buoyancy readout does', (tester) async {
+    // The chart can draw a profile the model never read.
+    await pump(tester, outcome: buoyancyOutcome(samples: const []));
+    final atStop = figureOf(tester).scene;
+    expect(atStop.suitLiftKg, greaterThan(0));
+
+    container.read(profileTrackingIndexProvider('d1').notifier).state = 1;
+    await tester.pump();
+    expect(figureOf(tester).scene.timestamp, atStop.timestamp);
+    expect(figureOf(tester).scene.suitLiftKg, atStop.suitLiftKg);
+  });
+
+  for (final type in [WeightType.mixed, WeightType.belt]) {
+    final known = type != WeightType.mixed;
+    testWidgets(
+      '${type.name} lead ${known ? 'adds no note' : 'says its spot '
+                'is not known'} under the verdict',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await pump(
+          tester,
+          shown: Dive(
+            id: 'd1',
+            dateTime: DateTime.utc(2026, 3, 15, 10),
+            weights: [
+              DiveWeight(id: 'w1', diveId: 'd1', weightType: type, amountKg: 6),
+            ],
+          ),
+        );
+
+        expect(find.text(verdictOf(tester)), findsOneWidget);
+        expect(
+          find.text('Lead: spot not known'),
+          known ? findsNothing : findsOneWidget,
+        );
+        // A screen reader hears it with the verdict.
+        expect(
+          tester.getSemantics(find.byType(TrimPreviewTile)).label,
+          known
+              ? isNot(contains('spot not known'))
+              : contains('Lead: spot not known'),
+        );
+        handle.dispose();
+      },
+    );
+  }
+
+  testWidgets('with no lead recorded says so instead of a verdict', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      shown: Dive(id: 'd1', dateTime: DateTime.utc(2026, 3, 15, 10)),
+      outcome: buoyancyOutcome(leadKg: 0, droppableLeadKg: 0),
+    );
+
+    expect(find.text(verdictOf(tester)), findsNothing);
+    expect(find.text('Lead: Not recorded'), findsOneWidget);
+    // Still the way into the calculator.
+    expect(find.byType(TrimFigure), findsOneWidget);
+    expect(find.text('Check trim'), findsOneWidget);
   });
 
   testWidgets("poses the diver's own body, as the calculator does", (
@@ -243,6 +314,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('goes above the verdict when Android scales the text '
+      'nonlinearly', (tester) async {
+    // Just room for both at the default text size.
+    const width = 336.0;
+    await pump(tester, width: width);
+    expect(
+      tester.getRect(find.text(verdictOf(tester))).left,
+      greaterThan(tester.getRect(find.byType(TrimFigure)).right),
+    );
+
+    await pump(tester, width: width, textScaler: const _NonlinearScaler());
+    expect(
+      tester.getRect(find.text(verdictOf(tester))).top,
+      greaterThanOrEqualTo(tester.getRect(find.byType(TrimFigure)).bottom),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('stacked, fills the card whatever the verdict\'s length '
       '(#5976)', (tester) async {
     // Too narrow for the verdict beside the figure, wide enough for it on
@@ -310,4 +399,17 @@ void main() {
       }
     });
   }
+}
+
+/// Android's nonlinear font scaling in small: body text sizes double, while
+/// sizes from 100 up do not grow.
+class _NonlinearScaler extends TextScaler {
+  const _NonlinearScaler();
+
+  @override
+  double scale(double fontSize) =>
+      fontSize >= 100 ? fontSize : (fontSize * 2).clamp(0, 100).toDouble();
+
+  @override
+  double get textScaleFactor => 2;
 }

@@ -11864,6 +11864,7 @@
   "buoyancy_minDitchable": "Lest largable minimal",
   "trim_card_caption": "Pour la vérification au palier de sécurité, avec le gaz restant à ce moment. L'inclinaison illustre la poussée, pas un angle.",
   "trim_card_openCalculator": "Vérifier l'assiette",
+  "trim_card_leadNote": "Lest : {note}",
   "trim_calculator_changeDive": "Changer de plongée",
   "trim_calculator_pickDive": "Choisir une plongée",
   "trim_calculator_searchDives": "Rechercher des plongées",

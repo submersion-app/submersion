@@ -24755,6 +24755,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_card_openCalculator => 'トリムを確認';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'ウェイト：$note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'ダイブを変更';
 
   @override

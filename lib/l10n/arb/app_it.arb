@@ -11902,6 +11902,7 @@
   "buoyancy_minDitchable": "Zavorra sganciabile minima",
   "trim_card_caption": "Per la verifica alla sosta di sicurezza, con il gas rimasto in quel momento. L'inclinazione raffigura la spinta, non un angolo.",
   "trim_card_openCalculator": "Verifica assetto",
+  "trim_card_leadNote": "Zavorra: {note}",
   "trim_calculator_changeDive": "Cambia immersione",
   "trim_calculator_pickDive": "Scegli un'immersione",
   "trim_calculator_searchDives": "Cerca immersioni",

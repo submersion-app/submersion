@@ -25818,6 +25818,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_card_openCalculator => 'Vérifier l\'assiette';
 
   @override
+  String trim_card_leadNote(String note) {
+    return 'Lest : $note';
+  }
+
+  @override
   String get trim_calculator_changeDive => 'Changer de plongée';
 
   @override

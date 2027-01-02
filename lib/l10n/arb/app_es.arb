@@ -2535,6 +2535,7 @@
   "buoyancy_minDitchable": "Lastre soltable mínimo",
   "trim_card_caption": "Para la comprobación en la parada de seguridad, con el gas que quede entonces. La inclinación ilustra el empuje, no un ángulo.",
   "trim_card_openCalculator": "Comprobar trimado",
+  "trim_card_leadNote": "Lastre: {note}",
   "trim_calculator_changeDive": "Cambiar inmersión",
   "trim_calculator_pickDive": "Elige una inmersión",
   "trim_calculator_searchDives": "Buscar inmersiones",

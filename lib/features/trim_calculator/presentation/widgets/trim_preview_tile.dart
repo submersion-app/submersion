@@ -25,6 +25,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// cursor, which is where the calculator opens. [dive] is the saved dive, as
 /// the model reads it, so nothing typed in a sitting reworks the figure
 /// before Save.
+///
+/// The verdict looks no surer than the log: with no lead recorded the tile
+/// says so in its place, and lead whose spot is not known adds a note, which
+/// the calculator gives on the lead's own chip.
 class TrimPreviewTile extends ConsumerStatefulWidget {
   const TrimPreviewTile({
     super.key,
@@ -125,7 +129,13 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
     // The shared cursor indexes the series the profile chart draws (#543).
     final profile = watchChartProfile(ref, widget.dive);
     final cursor = ref.watch(profileTrackingIndexProvider(widget.dive.id));
-    final seconds = cursor != null && cursor >= 0 && cursor < profile.length
+    // With no samples the model has only its rest state, and a moment asked
+    // of it would lose the suit's lift; the readout below stays at rest too.
+    final seconds =
+        widget.outcome.result.samples.isNotEmpty &&
+            cursor != null &&
+            cursor >= 0 &&
+            cursor < profile.length
         ? profile[cursor].timestamp
         : null;
     final scene = _baseFor(height, mass, sex).at(seconds);
@@ -136,6 +146,10 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     final link = theme.textTheme.labelLarge?.copyWith(color: scheme.primary);
+    // As the lead block below, no verdict without lead: it would be a guess
+    // about missing data.
+    final leadRecorded = widget.outcome.result.input.leadKg > 0;
+    final spotUnknown = scene.elements.any((e) => e.spotUnknown);
     // No fill of its own: the figure's palette is toned against the page and
     // the card, and a container fill washed the body out in every light
     // theme. The outline edges the tile at 3:1 or more against the card.
@@ -184,28 +198,46 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
                       constraints.maxWidth -
                       TrimPreviewTile.figureWidth -
                       Spacing.s12;
-                  final needed = MediaQuery.textScalerOf(
-                    context,
-                  ).scale(TrimPreviewTile._minTextWidth);
-                  final stacked = room < needed;
                   final verdictStyle = theme.textTheme.titleSmall;
+                  // Grown as the verdict's own text grows. Scaling the width
+                  // as if it were a font size would hardly grow it: Android
+                  // 14 and later scale large sizes less than small ones.
+                  final fontSize = verdictStyle?.fontSize ?? 14;
+                  final growth =
+                      MediaQuery.textScalerOf(context).scale(fontSize) /
+                      fontSize;
+                  final stacked = room < TrimPreviewTile._minTextWidth * growth;
                   final text = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: _verdictHeight(
-                            context,
-                            verdictStyle,
-                            stacked ? constraints.maxWidth : room,
+                      if (leadRecorded)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: _verdictHeight(
+                              context,
+                              verdictStyle,
+                              stacked ? constraints.maxWidth : room,
+                            ),
+                          ),
+                          child: Text(
+                            trimVerdictLine(result, l10n),
+                            style: verdictStyle,
                           ),
                         ),
-                        child: Text(
-                          trimVerdictLine(result, l10n),
-                          style: verdictStyle,
+                      // The same at every moment of the dive, so neither
+                      // note changes the tile's height under the cursor.
+                      if (!leadRecorded || spotUnknown)
+                        Text(
+                          l10n.trim_card_leadNote(
+                            leadRecorded
+                                ? l10n.trim_chip_note
+                                : l10n.buoyancy_leadNotRecorded,
+                          ),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
                       const SizedBox(height: Spacing.s2),
                       Row(
                         mainAxisSize: MainAxisSize.min,
