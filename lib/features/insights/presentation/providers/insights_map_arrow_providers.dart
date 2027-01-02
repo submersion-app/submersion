@@ -4,8 +4,8 @@ import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_arrow_records.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 
 /// The data of the Insights map's Current and Wind layers (issue #6412),
@@ -22,7 +22,7 @@ FutureProvider<MapArrows> _arrows(_ReadArrows read) =>
     FutureProvider((ref) async {
       final repository = ref.watch(insightsRepositoryProvider);
       final diverId = ref.watch(currentDiverIdProvider);
-      final filter = ref.watch(insightsFilterProvider);
+      final filter = ref.watch(insightsMapFilterProvider);
       ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
       retainFor(ref, const Duration(minutes: 5));
       await awaitInsightsFilterCaches(ref);

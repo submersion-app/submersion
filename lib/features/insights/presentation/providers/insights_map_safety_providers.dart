@@ -3,7 +3,7 @@ import 'package:submersion/core/providers/retain_for.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_safety_records.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -19,7 +19,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// never this: after a diver switch it still holds the previous diver's.
 final mapIncidentsProvider = FutureProvider<MapIncidents>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(repository.watchMapSafetyChanges());
   retainFor(ref, const Duration(minutes: 5));
@@ -71,7 +71,7 @@ final mapSafetyFindingsProvider = FutureProvider<MapSafetyFindings>((
 ) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   final disabledRules = ref.watch(safetyReviewDisabledRulesProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(repository.watchMapSafetyChanges());

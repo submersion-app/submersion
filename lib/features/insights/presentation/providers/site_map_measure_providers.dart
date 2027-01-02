@@ -8,8 +8,8 @@ import 'package:submersion/features/insights/domain/map/site_map_money.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/providers/dive_spending_providers.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -25,7 +25,7 @@ final siteMapSpeciesProvider = FutureProvider<Map<String, Set<String>>>((
 ) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
@@ -38,7 +38,7 @@ final siteMapYearChangeProvider =
     FutureProvider<Map<String, ({int recent, int prior})>>((ref) async {
       final repository = ref.watch(insightsRepositoryProvider);
       final diverId = ref.watch(currentDiverIdProvider);
-      final filter = ref.watch(insightsFilterProvider);
+      final filter = ref.watch(insightsMapFilterProvider);
       final now = ref.watch(siteMapClockProvider)();
       ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
       retainFor(ref, const Duration(minutes: 5));
@@ -53,33 +53,46 @@ final siteMapYearChangeProvider =
 /// The money on each site, per currency, for the active diver. Empty with
 /// no diver.
 final siteMapMoneyByCurrencyProvider =
-    FutureProvider<Map<String, Map<String, SumCount>>>((ref) async {
-      final repository = ref.watch(insightsRepositoryProvider);
-      final spending = ref.watch(diveSpendingRepositoryProvider);
-      final filter = ref.watch(insightsFilterProvider);
-      final defaultCurrency = ref.watch(defaultCurrencyProvider);
-      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
-      // Debounced as the Insights stream is: a sync writes dives in bursts.
-      ref.invalidateSelfWhen(
-        spending.watchChanges().debounce(DiveRepository.changeTickDebounce),
-      );
-      retainFor(ref, const Duration(minutes: 5));
-      final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
-      if (diverId == null) return const {};
-      await awaitInsightsFilterCaches(ref);
-      final data = await spending.load(diverId);
-      final dives = await repository.getSiteMapMoneyDives(
-        diverId: diverId,
-        filter: filter,
-      );
-      return siteMoneyByCurrency(
-        sources: data.sources,
-        loggedDivesByTrip: data.loggedDivesByTrip,
-        parentOfTrip: data.parentOfTrip,
-        dives: dives,
-        defaultCurrency: defaultCurrency,
-      );
-    });
+    FutureProvider<Map<String, Map<String, SumCount>>>(
+      (ref) => _readMoney(ref, MapReadScope.shown),
+    );
+
+/// As [siteMapMoneyByCurrencyProvider], over the whole time track.
+final siteMapTrackMoneyByCurrencyProvider =
+    FutureProvider<Map<String, Map<String, SumCount>>>(
+      (ref) => _readMoney(ref, MapReadScope.ruler),
+    );
+
+Future<Map<String, Map<String, SumCount>>> _readMoney(
+  Ref ref,
+  MapReadScope scope,
+) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final spending = ref.watch(diveSpendingRepositoryProvider);
+  final filter = ref.watch(mapScopeFilterProvider(scope));
+  final defaultCurrency = ref.watch(defaultCurrencyProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  // Debounced as the Insights stream is: a sync writes dives in bursts.
+  ref.invalidateSelfWhen(
+    spending.watchChanges().debounce(DiveRepository.changeTickDebounce),
+  );
+  retainFor(ref, const Duration(minutes: 5));
+  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+  if (diverId == null) return const {};
+  await awaitInsightsFilterCaches(ref);
+  final data = await spending.load(diverId);
+  final dives = await repository.getSiteMapMoneyDives(
+    diverId: diverId,
+    filter: filter,
+  );
+  return siteMoneyByCurrency(
+    sources: data.sources,
+    loggedDivesByTrip: data.loggedDivesByTrip,
+    parentOfTrip: data.parentOfTrip,
+    dives: dives,
+    defaultCurrency: defaultCurrency,
+  );
+}
 
 /// Whether any money could land on the map under the Insights filter, for
 /// disabling the money choices. A single existence check: it never reads or
@@ -87,7 +100,7 @@ final siteMapMoneyByCurrencyProvider =
 final siteMapHasMoneyProvider = FutureProvider<bool>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final spending = ref.watch(diveSpendingRepositoryProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(mapScopeFilterProvider(MapReadScope.ruler));
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(
     spending.watchChanges().debounce(DiveRepository.changeTickDebounce),
@@ -103,10 +116,19 @@ final siteMapHasMoneyProvider = FutureProvider<bool>((ref) async {
 /// first. A site whose dives are all excluded from statistics has no bubble,
 /// so money there must not pick the currency the map shows.
 final siteMapCurrenciesProvider = FutureProvider<List<String>>((ref) async {
-  final money = await ref.watch(siteMapMoneyByCurrencyProvider.future);
-  final shown = {
-    for (final s in await ref.watch(siteMapAggregatesProvider.future)) s.siteId,
-  };
+  // The whole track's, as every picker's list: the currency must not
+  // change because the time range left its money out.
+  final whole = ref.watch(mapRulerScopeProvider) == MapReadScope.ruler;
+  final money = await ref.watch(
+    (whole
+            ? siteMapTrackMoneyByCurrencyProvider
+            : siteMapMoneyByCurrencyProvider)
+        .future,
+  );
+  final sites = await ref.watch(
+    (whole ? siteMapTrackAggregatesProvider : siteMapAggregatesProvider).future,
+  );
+  final shown = {for (final s in sites) s.siteId};
   return currenciesByTotal({
     for (final MapEntry(key: currency, value: sites) in money.entries)
       currency: {
@@ -133,7 +155,7 @@ final siteMapGearItemsProvider =
     FutureProvider<List<({String id, String name, int dives})>>((ref) async {
       final repository = ref.watch(insightsRepositoryProvider);
       final diverId = ref.watch(currentDiverIdProvider);
-      final filter = ref.watch(insightsFilterProvider);
+      final filter = ref.watch(mapScopeFilterProvider(MapReadScope.ruler));
       ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
       retainFor(ref, const Duration(minutes: 5));
       await awaitInsightsFilterCaches(ref);
@@ -154,7 +176,7 @@ final siteMapGearItemProvider = FutureProvider<String?>((ref) async {
 final siteMapGearDivesProvider = FutureProvider<Map<String, int>?>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   final item = await ref.watch(siteMapGearItemProvider.future);
   if (item == null) return null;
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
@@ -172,7 +194,7 @@ final siteMapCustomFieldKeysProvider =
     FutureProvider<List<({String key, int dives})>>((ref) async {
       final repository = ref.watch(insightsRepositoryProvider);
       final diverId = ref.watch(currentDiverIdProvider);
-      final filter = ref.watch(insightsFilterProvider);
+      final filter = ref.watch(mapScopeFilterProvider(MapReadScope.ruler));
       ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
       ref.invalidateSelfWhen(repository.watchSiteMapMeasureChanges());
       retainFor(ref, const Duration(minutes: 5));

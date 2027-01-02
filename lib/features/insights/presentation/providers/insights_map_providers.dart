@@ -4,7 +4,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -15,17 +15,27 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// switched off watches none of them, so it fetches nothing.
 
 /// One aggregate per site with dives on the map under the Insights filter.
-final siteMapAggregatesProvider = FutureProvider<List<SiteMapAggregate>>((
-  ref,
+final siteMapAggregatesProvider = FutureProvider<List<SiteMapAggregate>>(
+  (ref) => _readAggregates(ref, MapReadScope.shown),
+);
+
+/// As [siteMapAggregatesProvider], over the whole time track.
+final siteMapTrackAggregatesProvider = FutureProvider<List<SiteMapAggregate>>(
+  (ref) => _readAggregates(ref, MapReadScope.ruler),
+);
+
+Future<List<SiteMapAggregate>> _readAggregates(
+  Ref ref,
+  MapReadScope scope,
 ) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(mapScopeFilterProvider(scope));
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
   return repository.getSiteMapAggregates(diverId: diverId, filter: filter);
-});
+}
 
 /// For one category: siteId to value key to dives.
 final siteMapCategoryCountsProvider =
@@ -35,7 +45,7 @@ final siteMapCategoryCountsProvider =
     ) async {
       final repository = ref.watch(insightsRepositoryProvider);
       final diverId = ref.watch(currentDiverIdProvider);
-      final filter = ref.watch(insightsFilterProvider);
+      final filter = ref.watch(insightsMapFilterProvider);
       // Watched, not read: changing the calibration must re-band the sites.
       final scales = ref.watch(
         settingsProvider.select((s) => s.visibilityScales),
@@ -63,7 +73,7 @@ final siteJourneyPairsProvider = FutureProvider<List<SiteJourneyPair>>((
 ) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
@@ -74,7 +84,7 @@ final siteJourneyPairsProvider = FutureProvider<List<SiteJourneyPair>>((
 final offMapDiveIdsProvider = FutureProvider<List<String>>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);

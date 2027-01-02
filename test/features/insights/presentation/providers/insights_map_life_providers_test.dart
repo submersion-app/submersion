@@ -4,8 +4,10 @@ import 'package:latlong2/latlong.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
+import 'package:submersion/features/insights/domain/map/map_time_range.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
@@ -84,6 +86,21 @@ void main() {
       final sightings = await container.read(mapSightingsProvider.future);
       expect(sightings.sites.single.siteId, wall);
       expect(sightings.sites.single.sightings, 1);
+    });
+
+    test('a picked species stays picked through a stretch of time without '
+        'it', () async {
+      final sub = container.listen(mapSightingsProvider, (_, _) {});
+      addTearDown(sub.close);
+      container.read(mapSightingsSpeciesChoiceProvider.notifier).state = turtle;
+      container.read(insightsMapTimeRangeProvider.notifier).state =
+          MapTimeRange(DateTime.utc(1999), DateTime.utc(1999, 12, 31));
+
+      expect(await container.read(mapSightingsSpeciesProvider.future), turtle);
+      expect(
+        (await container.read(mapSightingsProvider.future)).sites,
+        isEmpty,
+      );
     });
 
     test('a picked species the filter has emptied falls back to all '

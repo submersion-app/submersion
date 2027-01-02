@@ -6,7 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -90,7 +90,7 @@ class SiteMarkCard<T, S extends Object> extends ConsumerWidget {
             child: Text(l10n.speciesMap_card_openSite),
           ),
         TextButton(
-          onPressed: () => openChartDives(
+          onPressed: () => openMapDives(
             context,
             ref,
             chart: chart,

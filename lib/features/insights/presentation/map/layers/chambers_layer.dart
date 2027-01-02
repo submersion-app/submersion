@@ -17,8 +17,8 @@ import 'package:submersion/features/insights/presentation/map/layers/map_legend_
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_option_switch.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/safety/domain/entities/emergency_info.dart';
 import 'package:submersion/features/safety/presentation/widgets/chamber_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -341,7 +341,7 @@ class _ChambersLegend extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final ringsOn = ref.watch(mapChamberRingsProvider);
     final filtered = ref.watch(
-      insightsFilterProvider.select((f) => f.hasActiveFilters),
+      insightsMapFilterProvider.select((f) => f.hasActiveFilters),
     );
     final async = ref.watch(mapChambersProvider);
     if (!async.hasValue) {

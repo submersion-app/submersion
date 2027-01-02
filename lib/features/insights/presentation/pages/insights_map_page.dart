@@ -14,9 +14,10 @@ import 'package:submersion/features/insights/presentation/map/insights_map_frame
 import 'package:submersion/features/insights/presentation/map/insights_map_legend.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_action.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_bar.dart';
 import 'package:submersion/features/maps/domain/map_utils.dart';
@@ -316,7 +317,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     // filter, their sites lack coordinates. Decided once the off-map count
     // has loaded, so the message does not change under the diver.
     final nothingMatched =
-        ref.watch(insightsFilterProvider).hasActiveFilters && offMap.isEmpty;
+        ref.watch(insightsMapFilterProvider).hasActiveFilters && offMap.isEmpty;
     final emptyStateReady = offMapAsync.hasValue || offMapAsync.hasError;
     _bottomInset = bottomInset;
     if (_options == null) {
@@ -398,7 +399,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                     // new filter under the old count.
                     onPressed: offMapAsync.isLoading
                         ? null
-                        : () => openChartDives(
+                        : () => openMapDives(
                             context,
                             ref,
                             chart: l10n.insights_category_map_title,

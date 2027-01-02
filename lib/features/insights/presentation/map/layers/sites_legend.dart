@@ -10,7 +10,7 @@ import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_format_of.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -111,7 +111,7 @@ class SitesLegend extends ConsumerWidget {
             for (final (i, label) in _changeLabels(split, l10n).indexed)
               swatchRow(MapDataColors.diverging[i], label),
           ]);
-          final filter = ref.watch(insightsFilterProvider);
+          final filter = ref.watch(insightsMapFilterProvider);
           if (filter.startDate != null || filter.endDate != null) {
             colorRows.add(
               Text(

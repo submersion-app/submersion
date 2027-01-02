@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/providers/retain_for.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
+import 'package:submersion/features/query/presentation/providers/query_cache_awaits.dart';
 
 /// The data of the Insights map's record layers (issue #6086). Each follows
 /// the Insights filter and the diver, ticks on the tables Insights reads,
@@ -20,28 +23,40 @@ import 'package:submersion/features/insights/presentation/providers/insights_pro
 final mapDiveFixesProvider = FutureProvider<MapDiveFixes>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
   return repository.getMapDiveFixes(diverId: diverId, filter: filter);
 });
 
-/// The records and extremes under the Insights filter, each placed at its
-/// dive's site where the map can draw it.
-///
-/// The seven records are the Records page's own (the same provider, so the
-/// two never disagree); the three extremes are read here.
+/// The seven records among the dives the map shows: the Records page's own
+/// query under the map's filter. With no time range that is the page's
+/// filter too, so the two agree; with one, these are the range's records.
+final mapDiveRecordsProvider = FutureProvider<DiveRecords>((ref) async {
+  final repository = ref.watch(diveRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
+  final touched = diveFilterTablesTouched(filter);
+  await awaitQueryCachesIfRead(ref, touched);
+  ref.invalidateSelfWhen(
+    repository.watchTables({...DiveRepository.recordsTickTables, ...touched}),
+  );
+  return repository.getRecords(diverId: diverId, filter: filter);
+});
+
+/// The records and extremes the map shows, each placed at its dive's site
+/// where the map can draw it.
 final mapRecordEntriesProvider = FutureProvider<List<MapRecordEntry>>((
   ref,
 ) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
-  final records = await ref.watch(filteredDiveRecordsProvider.future);
+  final records = await ref.watch(mapDiveRecordsProvider.future);
 
   MapRecordEntry? entry(
     MapRecordKind kind,
@@ -85,7 +100,7 @@ final mapRecordEntriesProvider = FutureProvider<List<MapRecordEntry>>((
 final mapPlannedSitesProvider = FutureProvider<MapPlannedSites>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   // "Next" is counted from the start of today, so the answer goes stale at

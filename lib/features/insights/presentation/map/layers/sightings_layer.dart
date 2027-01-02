@@ -16,7 +16,7 @@ import 'package:submersion/features/insights/presentation/map/layers/map_legend_
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_option_rows.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -297,7 +297,7 @@ class _SightingsCard extends ConsumerWidget {
           child: Text(l10n.speciesMap_card_openSite),
         ),
         TextButton(
-          onPressed: () => openChartDives(
+          onPressed: () => openMapDives(
             context,
             ref,
             chart: l10n.insights_map_layer_sightings,

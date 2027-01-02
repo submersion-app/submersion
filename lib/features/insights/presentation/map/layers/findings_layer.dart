@@ -18,7 +18,7 @@ import 'package:submersion/features/insights/presentation/map/layers/map_legend_
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_option_switch.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_safety_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -229,7 +229,7 @@ void _openFindingDives(
   bool includeInfo,
 ) {
   final disabledRules = ref.read(safetyReviewDisabledRulesProvider);
-  openChartDives(
+  openMapDives(
     context,
     ref,
     chart: context.l10n.insights_map_layer_findings,

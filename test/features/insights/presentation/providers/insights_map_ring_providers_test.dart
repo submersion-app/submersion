@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/domain/map/map_ring_records.dart';
+import 'package:submersion/features/insights/domain/map/map_time_range.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../../data/repositories/map_test_seed.dart';
@@ -62,6 +64,46 @@ void main() {
       expect(await settleTo(picked, null), isNull);
       filter.state = const DiveFilterState();
       expect(await settleTo(picked, kim), kim);
+    });
+
+    test('stays picked through a stretch of time without them, with the '
+        "whole track's buddies in the picker", () async {
+      final me = await seed.diver();
+      final site = await seed.site(diverId: me);
+      final kim = await seed.buddy('Kim', diverId: me);
+      final lou = await seed.buddy('Lou', diverId: me);
+      for (final (buddy, year) in [(kim, 2019), (kim, 2020), (lou, 2023)]) {
+        await seed.diveBuddy(
+          await seed.dive(
+            siteId: site,
+            diverId: me,
+            at: DateTime.utc(year, 5, 1, 9),
+          ),
+          buddy,
+        );
+      }
+      final container = await ringContainer(me);
+      final sub = container.listen(mapBuddyPickedProvider, (_, _) {});
+      addTearDown(sub.close);
+      container.read(mapBuddyChoiceProvider.notifier).state = kim;
+      expect(
+        await settleTo(() => container.read(mapBuddyPickedProvider), kim),
+        kim,
+      );
+
+      container.read(insightsMapTimeRangeProvider.notifier).state =
+          MapTimeRange(DateTime.utc(2023), DateTime.utc(2023, 12, 31));
+      String shown() {
+        final data = container.read(mapBuddiesShownProvider).value;
+        if (data == null) return '';
+        return '${data.buddies.map((b) => b.label).join(',')} '
+            '${data.bySite[site]?.byBuddy}';
+      }
+
+      // Kim keeps first place, and so their color, with no dive in 2023.
+      final expected = 'Kim,Lou {$lou: 1}';
+      expect(await settleTo(shown, expected), expected);
+      expect(container.read(mapBuddyPickedProvider), kim);
     });
 
     test('is cleared by a diver switch', () async {

@@ -30,6 +30,9 @@ typedef ChartDiveIdsLoader =
 /// category stays until the diver goes back. The list is pushed over
 /// Insights, so its back arrow returns there.
 ///
+/// [scope] is the filter the number was counted under; null is the Insights
+/// filter.
+///
 /// No ids to show (the dives have since gone, or the load failed) leaves the
 /// diver where they are, with a message.
 Future<void> openChartDives(
@@ -38,14 +41,15 @@ Future<void> openChartDives(
   required String chart,
   required String row,
   required ChartDiveIdsLoader load,
+  DiveFilterState? scope,
 }) async {
   final repository = ref.read(insightsRepositoryProvider);
   final diverId = ref.read(currentDiverIdProvider);
-  final scope = ref.read(insightsFilterProvider);
+  final DiveFilterState under = scope ?? ref.read(insightsFilterProvider);
 
   var ids = const <String>[];
   try {
-    ids = await load(repository, diverId, scope);
+    ids = await load(repository, diverId, under);
   } catch (e, stackTrace) {
     _log.error(
       'Failed to load a chart\'s dives',

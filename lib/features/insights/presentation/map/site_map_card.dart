@@ -10,7 +10,7 @@ import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_format_of.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -113,7 +113,7 @@ class SiteMapCard extends ConsumerWidget {
           child: Text(l10n.speciesMap_card_openSite),
         ),
         TextButton(
-          onPressed: () => openChartDives(
+          onPressed: () => openMapDives(
             context,
             ref,
             chart: l10n.insights_category_map_title,
