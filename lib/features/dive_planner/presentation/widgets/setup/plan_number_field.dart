@@ -31,6 +31,7 @@ class PlanNumberField extends StatefulWidget {
     this.snap,
     this.allowEmpty = true,
     this.semanticsLabel,
+    this.helperText,
     this.rangeText,
     this.outOfRangeText,
     this.onUnreadableChanged,
@@ -61,11 +62,13 @@ class PlanNumberField extends StatefulWidget {
 
   /// Whether an empty box is a value in its own right. Gas options use it to
   /// clear a per-plan override; a setting the plan always has (a rate, a
-  /// gradient factor) sets this false, and an emptied box comes back to the
-  /// value the plan still holds when focus leaves.
+  /// gradient factor) sets this false. Emptying the box then reports the
+  /// value from before the edit rather than null, and the box shows it again
+  /// when focus leaves.
   final bool allowEmpty;
 
   final String? semanticsLabel;
+  final String? helperText;
 
   /// The accepted band in words ("5 to 150 m"), shown under the row.
   final String? rangeText;
@@ -76,9 +79,6 @@ class PlanNumberField extends StatefulWidget {
   /// [onChanged]: the owner holds what the box shows and must not act on it
   /// while it is out of range. Text that is no number stays in the box too;
   /// see [onUnreadableChanged].
-  ///
-  /// Unless [allowEmpty], emptying the box reports the value from before the
-  /// edit rather than null, and leaving it puts that value back.
   final String? outOfRangeText;
 
   /// Told when a field with an [outOfRangeText] comes to hold text that is no
@@ -111,9 +111,9 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   /// not what (#1900).
   bool _unreadable = false;
 
-  /// The last value inside the band when an edit began. A refusing field
-  /// reports every digit, so by the time backspace has emptied the box its
-  /// owner holds a leftover "1" of 18; this is what an emptied box restores.
+  /// The last value inside the band when an edit began. Every digit is
+  /// reported, so by the time backspace has emptied the box its owner holds a
+  /// leftover "1" of 18; this is what an emptied box restores.
   double? _beforeEdit;
 
   bool get _refusesOutOfRange => widget.outOfRangeText != null;
@@ -184,11 +184,19 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       (widget.min == null || value >= widget.min!) &&
       (widget.max == null || value <= widget.max!);
 
-  /// Whether a refusing field's text stays when its value changes to one that
-  /// seeds as [seeded]. It does when it is that value in another spelling: the
+  /// Whether the box still has focus and is empty on the way to another value.
+  /// Putting the restored value in it there would get in the way of typing.
+  bool get _emptiedMidEdit =>
+      !widget.allowEmpty &&
+      _focusNode.hasFocus &&
+      _controller.text.trim().isEmpty;
+
+  /// Whether the text stays when the value changes to one that seeds as
+  /// [seeded]. A refusing field's does when it is that value in another spelling: the
   /// field reports every number typed, so its owner answers "00" (100 on the
   /// way to 200) with 0, and reseeding would take the caret mid-edit.
   bool _keepsText(String seeded) {
+    if (_emptiedMidEdit) return true;
     if (!_refusesOutOfRange) return false;
     // An empty box stands for the value and is refilled on commit.
     if (_controller.text.trim().isEmpty) return true;
@@ -217,10 +225,10 @@ class PlanNumberFieldState extends State<PlanNumberField> {
 
   void _onChanged(String text) {
     if (text.trim().isEmpty) {
-      final restored = _refusesOutOfRange && !widget.allowEmpty
-          ? _beforeEdit ?? widget.value
-          : null;
-      _setOutOfRange(restored != null && !_inRange(restored));
+      final restored = widget.allowEmpty ? null : _beforeEdit ?? widget.value;
+      _setOutOfRange(
+        _refusesOutOfRange && restored != null && !_inRange(restored),
+      );
       _setUnreadable(false);
       widget.onChanged(restored);
       return;
@@ -378,6 +386,16 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       mainAxisSize: MainAxisSize.min,
       children: [
         row,
+        if (widget.helperText != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 4, right: 4, bottom: 4),
+            child: Text(
+              widget.helperText!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         if (note != null)
           Text(
             note,

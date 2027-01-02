@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 
 void main() {
@@ -142,6 +143,32 @@ void main() {
         isNot(contains(MediaSourceType.manifestEntry)),
       );
       expect(kUploadableSources, isNot(contains(MediaSourceType.signature)));
+    });
+  });
+
+  // Issue #5815.
+  group('a photo library item that keeps only a thumbnail', () {
+    const on = LibraryThumbnailRule(apple: true);
+    MediaItem photo({DateTime? original, DateTime? thumb}) => item(
+      sourceType: MediaSourceType.platformGallery,
+      remoteUploadedAt: original,
+      remoteThumbUploadedAt: thumb,
+    );
+
+    test('uploads only its thumbnail', () {
+      expect(isThumbOnlyMedia(photo(), library: on), isTrue);
+      expect(isThumbOnlyMedia(photo()), isFalse);
+      expect(isThumbOnlyMedia(item(), library: on), isFalse);
+    });
+
+    test('is backed up by its thumbnail', () {
+      expect(isBackedUp(photo(), library: on), isFalse);
+      expect(isBackedUp(photo(thumb: stamp), library: on), isTrue);
+      expect(isBackedUp(photo(thumb: stamp)), isFalse);
+    });
+
+    test('is backed up by a full copy whose thumbnail never made it', () {
+      expect(isBackedUp(photo(original: stamp), library: on), isTrue);
     });
   });
 }

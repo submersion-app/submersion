@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/router/nav_shortcut_pages.dart';
 import 'package:submersion/features/connections/presentation/pages/connections_page.dart';
+import 'package:submersion/features/gas_calculators/presentation/pages/gas_blender_detail_page.dart';
 import 'package:submersion/features/gas_calculators/presentation/pages/gas_calculator_detail_page.dart';
 import 'package:submersion/features/import_wizard/presentation/pages/universal_import_wizard_route.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_gas_page.dart';
@@ -38,14 +39,24 @@ void main() {
   });
 
   test('no two shortcuts open the same page', () {
-    // The gas calculators share a page type and differ by toolId; every other
-    // shortcut opens a page type of its own, so a copy-pasted entry that
+    // The calculators of each gas hub share a page type and differ by toolId;
+    // every other shortcut opens a page type of its own, so a copy-pasted entry that
     // builds a neighbour's page shows up as a repeated type.
     final types = <Type, String>{};
     for (final entry in kNavShortcutPages.entries) {
       final page = entry.value(const {});
       if (page is GasCalculatorDetailPage) {
         expect(entry.key, 'gas-${page.toolId}');
+        continue;
+      }
+      if (page is GasBlenderDetailPage) {
+        // The trimix blender keeps the id it was stored under before the hub.
+        expect(
+          entry.key,
+          page.toolId == 'trimix'
+              ? 'gas-blender'
+              : 'gas-blender-${page.toolId}',
+        );
         continue;
       }
       final other = types[page.runtimeType];
@@ -56,8 +67,8 @@ void main() {
 
   test('builders build the canonical page', () {
     final blender = kNavShortcutPages['gas-blender']!(const {});
-    expect(blender, isA<GasCalculatorDetailPage>());
-    expect((blender as GasCalculatorDetailPage).toolId, 'blender');
+    expect(blender, isA<GasBlenderDetailPage>());
+    expect((blender as GasBlenderDetailPage).toolId, 'trimix');
     expect(
       kNavShortcutPages['insights-gas']!(const {}),
       isA<InsightsGasPage>(),

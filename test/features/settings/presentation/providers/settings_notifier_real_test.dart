@@ -428,6 +428,56 @@ void main() {
       expect(s.maxO2DepthMeters, closeTo(7.0, 1e-9));
     });
 
+    test('the bailout gradient factors are off, and stored as an ordered '
+        'pair (#5924)', () async {
+      container.read(settingsProvider.notifier);
+      await waitForInit();
+      final notifier = container.read(settingsProvider.notifier);
+      var s = container.read(settingsProvider);
+      expect(s.plannerBailoutGfEnabled, isFalse);
+      expect((s.plannerBailoutGfLow, s.plannerBailoutGfHigh), (100, 100));
+
+      await notifier.setPlannerBailoutGradientFactors(
+        enabled: true,
+        low: 90,
+        high: 80,
+      );
+      s = container.read(settingsProvider);
+      expect(s.plannerBailoutGfEnabled, isTrue);
+      expect((s.plannerBailoutGfLow, s.plannerBailoutGfHigh), (90, 90));
+
+      await notifier.setPlannerBailoutGradientFactors(
+        enabled: false,
+        low: -4,
+        high: 140,
+      );
+      s = container.read(settingsProvider);
+      expect(s.plannerBailoutGfEnabled, isFalse);
+      expect((s.plannerBailoutGfLow, s.plannerBailoutGfHigh), (1, 100));
+      expect(s.plannerBailoutGf, isNull);
+    });
+
+    test('a normal GF low raised above the bailout pair takes it along '
+        '(issue #5924)', () async {
+      container.read(settingsProvider.notifier);
+      await waitForInit();
+      final notifier = container.read(settingsProvider.notifier);
+      await notifier.setGradientFactors(40, 80);
+      await notifier.setPlannerBailoutGradientFactors(
+        enabled: true,
+        low: 50,
+        high: 60,
+      );
+      expect(container.read(plannerBailoutGfProvider), (low: 50, high: 60));
+
+      await notifier.setGradientFactors(70, 85);
+      expect(container.read(plannerBailoutGfProvider), (low: 70, high: 70));
+
+      // Lowered again, the diver's own pair is back.
+      await notifier.setGradientFactors(40, 80);
+      expect(container.read(plannerBailoutGfProvider), (low: 50, high: 60));
+    });
+
     test('setPlannerHypercapniaConfig clamps and snaps its inputs '
         '(issue #3743)', () async {
       container.read(settingsProvider.notifier);

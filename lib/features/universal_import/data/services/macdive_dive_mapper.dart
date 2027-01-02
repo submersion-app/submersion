@@ -6,7 +6,7 @@ import 'package:submersion/core/constants/enums.dart'
     show EquipmentStatus, ServiceCategory;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
@@ -629,8 +629,8 @@ class MacDiveDiveMapper {
     for (final t in logbook.diveTypesByPk.values) {
       final name = t.name?.trim();
       if (name == null || name.isEmpty) continue;
-      final slug = DiveTypeEntity.generateSlug(name);
-      if (slug.isEmpty || !seen.add(slug)) continue;
+      final slug = importedDiveTypeId(name);
+      if (slug == null || !seen.add(slug)) continue;
       out.add({'id': slug, 'name': name, 'uddfId': slug});
     }
     return out;
@@ -645,8 +645,8 @@ class MacDiveDiveMapper {
     for (final pk in pks) {
       final name = logbook.diveTypesByPk[pk]?.name?.trim();
       if (name == null || name.isEmpty) continue;
-      final slug = DiveTypeEntity.generateSlug(name);
-      if (slug.isNotEmpty && !ids.contains(slug)) ids.add(slug);
+      final slug = importedDiveTypeId(name);
+      if (slug != null && !ids.contains(slug)) ids.add(slug);
     }
     return ids;
   }

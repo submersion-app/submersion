@@ -169,4 +169,20 @@ extension PreDiveMigrations on AppDatabase {
     'checklist_recheck_minutes',
     'INTEGER NOT NULL DEFAULT 10',
   );
+
+  /// v830: a required step that may be done without its reading (issue
+  /// #6271), on the template and on the run. Idempotent; called from the rung
+  /// and the beforeOpen backstop.
+  Future<void> _assertPreDiveValueOptionalColumns() async {
+    for (final table in const [
+      'pre_dive_checklist_template_items',
+      'pre_dive_session_items',
+    ]) {
+      await _addColumnIfMissing(
+        table,
+        'value_optional',
+        'INTEGER NOT NULL DEFAULT 0 CHECK (value_optional IN (0, 1))',
+      );
+    }
+  }
 }

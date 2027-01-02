@@ -106,6 +106,8 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
+import 'package:submersion/features/table_editor/presentation/providers/table_editor_providers.dart'
+    show tableEditorL10nProvider;
 import 'package:submersion/features/import_wizard/presentation/providers/import_job_provider.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/background_import_notice.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -465,10 +467,12 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   );
 
   /// A first day of week left on Automatic follows the region the device
-  /// now names (issue #4232).
+  /// now names (issue #4232), and the table editor's cells its language
+  /// (issue #6380).
   @override
   void didChangeLocales(List<Locale>? locales) {
     ref.invalidate(deviceRegionProvider);
+    ref.invalidate(tableEditorL10nProvider);
     unawaited(_surfaceStatus?.check());
   }
 

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
 
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
 import 'package:submersion/features/universal_import/data/csv/transforms/unit_detector.dart';
 import 'package:submersion/features/universal_import/data/models/field_mapping.dart';
@@ -227,8 +227,8 @@ class ValueConverter {
   /// empty part), so then a lone id takes the whole cell and several ids
   /// pair with no name.
   ///
-  /// Without [ids] (an older export, or a hand-made file), each name's slug
-  /// ([DiveTypeEntity.generateSlug]) is its id. That inverts the
+  /// Without [ids] (an older export, or a hand-made file), each name's
+  /// [importedDiveTypeId] is its id. That inverts the
   /// `Dive.diveTypeDisplayName` form older exports wrote.
   List<(String, String?)> parseDiveTypes({String? names, String? ids}) {
     final nameParts = names == null ? const <String>[] : _listCell(names);
@@ -239,7 +239,7 @@ class ValueConverter {
 
     if (ids == null) {
       for (final name in nameParts) {
-        add(DiveTypeEntity.generateSlug(name), name);
+        add(importedDiveTypeId(name) ?? '', name);
       }
       return types;
     }

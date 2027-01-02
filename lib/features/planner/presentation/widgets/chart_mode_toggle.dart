@@ -42,6 +42,17 @@ class ChartModeToggle extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
+    // The chip names the bailout's gradient factors where they are not the
+    // plan's (issue #5924), which the header's GF chip shows. The chart keeps
+    // the last curve until an edit's own is in, so the pair is that curve's. A
+    // failed run leaves no curve.
+    final config = ref.watch(resolvedPlanEngineConfigProvider);
+    final shown = bailout.status == PlanResultStatus.failed
+        ? null
+        : bailout.value?.gradientFactors;
+    final gf = shown ?? config.bailoutGf;
+    final ownGf = gf.low != config.gfLow || gf.high != config.gfHigh;
+
     final chip = Semantics(
       selected: on,
       child: InkWell(
@@ -51,6 +62,9 @@ class ChartModeToggle extends ConsumerWidget {
             : ChartDisplayMode.bailout,
         child: PlanChip(
           label: context.l10n.plannerCanvas_chartMode_bailout,
+          value: ownGf
+              ? context.l10n.settings_decompression_gfValue(gf.low, gf.high)
+              : null,
           emphasized: on,
         ),
       ),

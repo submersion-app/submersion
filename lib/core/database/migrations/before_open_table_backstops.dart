@@ -172,6 +172,9 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v354 backstop: the dive_health_records table (issue #637; idempotent).
     await _assertDiveHealthRecordsTable();
 
+    // v791 backstop: active-energy candidates and HealthKit export receipts.
+    await _assertDiveEnergyTables();
+
     // v345 backstop: twin set pairings and their two columns (issue #4242;
     // idempotent).
     await _assertTwinSetSchema();
@@ -256,7 +259,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // #5287; idempotent, the rebuild is skipped once both are nullable).
     await _assertUndatedTripsSchema();
 
-    // v792 backstop: normalized Apple Health body measurements (issue #5786).
+    // v831 backstop: normalized Apple Health body measurements (issue #5786).
     await _assertDiverHealthMeasurementsTable();
   }
 }

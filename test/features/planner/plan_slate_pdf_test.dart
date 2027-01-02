@@ -1262,6 +1262,7 @@ void main() {
       schedule: DecoSchedule(stops: [], ttsSeconds: 845),
     );
     const bailout = BailoutOutcome(
+      gradientFactors: (low: 90, high: 95),
       worstCaseCnsEnd: 0,
       points: [worst],
       worstCase: worst,
@@ -1286,6 +1287,8 @@ void main() {
       _labels,
     );
 
+    // Its own gradient factors, not the header's (#5924).
+    expect(summary, startsWith('GF 90/95'));
     expect(summary, contains('Deco zone from'));
     expect(summary, contains('Required'));
     expect(summary, contains('Usable'));

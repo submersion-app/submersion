@@ -92,6 +92,12 @@ class _PreDiveItemDialogState extends State<PreDiveItemDialog> {
         sibling,
   ];
   late bool _isRequired;
+  late bool _valueOptional;
+
+  /// A cell linearity item records a number exactly as a value item does.
+  bool get _recordsValue =>
+      _itemType == PreDiveItemType.value ||
+      _itemType == PreDiveItemType.cellLinearity;
 
   @override
   void initState() {
@@ -116,6 +122,7 @@ class _PreDiveItemDialogState extends State<PreDiveItemDialog> {
     _itemType = widget.item?.itemType ?? PreDiveItemType.check;
     _sourceItemId = widget.item?.sourceItemId;
     _isRequired = widget.item?.isRequired ?? false;
+    _valueOptional = widget.item?.valueOptional ?? false;
   }
 
   @override
@@ -148,9 +155,7 @@ class _PreDiveItemDialogState extends State<PreDiveItemDialog> {
     // A cell linearity item records a number exactly as a value item does,
     // so it carries the same label, unit and threshold fields. Those
     // thresholds mean a percentage there rather than a unit of measure.
-    final isValue =
-        _itemType == PreDiveItemType.value ||
-        _itemType == PreDiveItemType.cellLinearity;
+    final isValue = _recordsValue;
     Navigator.of(context).pop(
       EditablePreDiveItem(
         id: widget.item?.id ?? const Uuid().v4(),
@@ -164,6 +169,7 @@ class _PreDiveItemDialogState extends State<PreDiveItemDialog> {
         valueMin: isValue ? _validatedNumber(_valueMinController) : null,
         valueMax: isValue ? _validatedNumber(_valueMaxController) : null,
         isRequired: _isRequired,
+        valueOptional: isValue && _isRequired && _valueOptional,
         // Not edited here: the start-session flow remembers the device an
         // 'equipment' item last used. Carried through so an edit to the
         // title or notes does not forget it; dropped once the item is
@@ -262,8 +268,7 @@ class _PreDiveItemDialogState extends State<PreDiveItemDialog> {
                       ? l10n.preDive_item_sourceItemRequired
                       : null,
                 ),
-              if (_itemType == PreDiveItemType.value ||
-                  _itemType == PreDiveItemType.cellLinearity) ...[
+              if (_recordsValue) ...[
                 TextFormField(
                   controller: _valueLabelController,
                   decoration: InputDecoration(
@@ -309,6 +314,14 @@ class _PreDiveItemDialogState extends State<PreDiveItemDialog> {
                 value: _isRequired,
                 onChanged: (value) => setState(() => _isRequired = value),
               ),
+              // Only a required reading is ever insisted on (issue #6271).
+              if (_recordsValue && _isRequired)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.preDive_item_valueOptional),
+                  value: _valueOptional,
+                  onChanged: (value) => setState(() => _valueOptional = value),
+                ),
             ],
           ),
         ),

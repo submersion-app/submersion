@@ -9,6 +9,7 @@ class SourceProfile {
     required this.computerId,
     required this.isEdited,
     required this.points,
+    this.isLoading = false,
   });
 
   final String sourceId;
@@ -18,6 +19,10 @@ class SourceProfile {
   /// original samples.
   final bool isEdited;
   final List<DiveProfilePoint> points;
+
+  /// True for the empty stand-in shown until the per-source samples have
+  /// loaded: its [points] say nothing yet about what the source recorded.
+  final bool isLoading;
 }
 
 /// True when [profiles] read as consecutive segments of one timeline rather
@@ -57,12 +62,20 @@ bool sourceProfilesAreSequential(Iterable<SourceProfile> profiles) {
     }
     spans.add((start, end));
   }
-  spans.sort((a, b) => a.$1.compareTo(b.$1));
-  if (spans.length < 2) return false;
+  return timeSpansAreSequential(spans);
+}
+
+/// [sourceProfilesAreSequential] over each recording's first and last
+/// timestamp, for a reader that has those and not the samples: true when
+/// there are two or more [spans] and each starts no earlier than every
+/// earlier one ends.
+bool timeSpansAreSequential(Iterable<(int start, int end)> spans) {
+  final sorted = [...spans]..sort((a, b) => a.$1.compareTo(b.$1));
+  if (sorted.length < 2) return false;
   // Compared against the furthest end seen so far, not just the previous
   // span's: a span nested inside an earlier one starts later but overlaps it.
-  var reach = spans.first.$2;
-  for (final (start, end) in spans.skip(1)) {
+  var reach = sorted.first.$2;
+  for (final (start, end) in sorted.skip(1)) {
     if (start < reach) return false;
     if (end > reach) reach = end;
   }

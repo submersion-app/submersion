@@ -22,6 +22,18 @@ class NominatimSwitchedOff implements Exception {
   String toString() => 'Place lookups are switched off';
 }
 
+/// Nominatim answered with something other than 200. "Nothing here" is a
+/// 200 with an error body, so a non-200 is the service itself (rate limit,
+/// outage, blocked user agent), which callers must not mistake for "no
+/// location details found".
+class NominatimStatusException implements Exception {
+  const NominatimStatusException(this.statusCode);
+  final int statusCode;
+
+  @override
+  String toString() => 'Nominatim responded with HTTP $statusCode';
+}
+
 /// Where every Nominatim request in the app goes (issue #4663).
 ///
 /// OpenStreetMap's usage policy asks that an app can be moved off its

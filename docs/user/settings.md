@@ -88,6 +88,19 @@ A lower gradient factor is more conservative. New profiles start on **Medium**
 (50/85). The [planner](planning.md), profile analysis and safety
 review all use these values.
 
+**GF for bailout** sets the gradient factors for the open-circuit bailout of a
+CCR, SCR or pSCR plan: **Same as the normal GF** (the default), or **Own GF for
+bailout** with a pair of its own, starting at 100/100. A plan can set its own
+values over it. The dive on the loop keeps its own GF. The bailout pair never
+goes below your normal GF Low: raise that above it and the bailout is raised
+with it, which a note says; lower it again and your own pair is back. On a plan
+with a GF Low of its own, that one is the limit instead.
+
+> [!WARNING]
+> A higher bailout GF shortens the emergency ascent but leaves less margin
+> against decompression sickness. 100/100 is plain Bühlmann with no added
+> conservatism: a schedule for an emergency, not one to plan a dive on.
+
 ### Oxygen Toxicity
 
 | Setting | What it does | Default |
@@ -244,7 +257,7 @@ where you'll run into them:
 | Item | What it manages |
 |------|-----------------|
 | **Trip Checklist Templates** | Reusable to-do lists for trip planning |
-| **Pre-Dive Checklists** | Buddy checks, CCR build lists, gear packing |
+| **Pre-Dive Checklists** | Buddy checks, CCR build lists, gear packing. A required item that records a value cannot be ticked without one, unless you turn on **No value required** for it. |
 | **Re-check after a pause** | How long a strict-order checklist can sit before you are asked whether the last step was really done: **Off**, 5, 10, 15 or 30 minutes. Default 10 minutes. |
 
 **Organization**
@@ -351,21 +364,29 @@ in the Health app. See [Dive Computers](dive-computer.md).
 
 ### Saving dives to Apple Health
 
-On iPhone and iPad with iOS or iPadOS 17 or later, turn on **Save dives to
-Apple Health** in this section to save your dives to Apple Health as Underwater
-Diving workouts, with their depth, water temperature and heart rate, so they
-show in Fitness alongside dives an Apple Watch recorded. Turning it on asks for
-permission to save workouts, then saves your dives from that day on, a little
-after you save or edit one, when you come back to the app, and after a sync
-brings dives in from another device. Saving a dive again after an edit replaces
-its workout rather than adding a second. Like the other switches it belongs to
-the diver who turned it on. **Also save earlier dives** saves the dives from a
-date you choose, with progress and a count of what was saved and skipped.
+On iPhone and iPad with iOS or iPadOS 17 or later, turn on **Save dives to Apple
+Health** in this section to save your dives to Apple Health as Underwater Diving
+workouts, with their depth, water temperature, heart rate and estimated active
+energy, so they show in Fitness alongside dives an Apple Watch recorded. Turning
+it on asks for permission to save workouts, then saves your dives from that day
+on, a little after you save or edit one, when you come back to the app, and
+after a sync brings dives in from another device. Saving a dive again after an
+edit replaces its workout rather than adding a second. Like the other switches
+it belongs to the diver who turned it on. **Also save earlier dives** saves the
+dives from a date you choose, with progress and a count of what was saved and
+skipped.
 
 Planned dives, drafts, and dives that came from Apple Health (or that an Apple
 Watch also recorded) are not saved, since Health has them already or they did
-not happen yet. Submersion never imports the workouts it saved itself. No energy
-burned is written, so a saved dive adds little to the Move ring.
+not happen yet. Submersion never imports the workouts it saved itself.
+
+The active energy is an estimate from the dive's length and your body weight,
+and it counts toward the Move ring. It uses the last weight you logged on or
+before the day of the dive, so a dive with no weight that early, or with only a
+bottom time, is saved without it. Correcting a weight updates the dives it
+covers. If you turn on saving without allowing Active Energy, dives are still
+saved, without calories: **Allow active energy** in this section asks for it,
+and adds the calories to the dives already saved.
 
 When you delete a dive that was saved to Apple Health, here or on another
 device, its workout is deleted from Health too, even after the switch is turned

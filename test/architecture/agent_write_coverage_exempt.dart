@@ -46,6 +46,9 @@ final exempt = <String, String>{
       'map downloads kept on this device',
   'lib/features/dive_import/data/repositories/health_export_record_store.dart:*':
       'which dives this device saved to Apple Health, device bookkeeping',
+  'lib/features/dive_energy/data/repositories/dive_energy_repository.dart:*':
+      'energy candidates and HealthKit export receipts are app-derived or '
+      'device bookkeeping, not diver-editable logbook records',
   'lib/features/reef/data/repositories/reef_cache_dao.dart:*': 'a cache',
   'lib/features/weather/data/repositories/forecast_cache_dao.dart:*': 'a cache',
   'lib/features/tides/data/repositories/noaa_station_cache_repository.dart:*':
@@ -426,6 +429,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveEditedProfileWithKind',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setActiveProfileSeries',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setPrimaryDataSource',
+    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setPrimaryDataSourceKeepingHandSet',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:clearComputer',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:clearComputersOfDiverForForeignDives',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:clearSource',
@@ -443,6 +447,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:promoteByComputer',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:promoteOwnedBy',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:promoteWinnerOwnedBy',
+    'lib/features/dive_log/data/repositories/profile_series_repository.dart:promoteWinnersOwnedByAny',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:relinkComputer',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:repointComputer',
     'lib/features/dive_log/data/repositories/profile_series_repository.dart:restoreRevisions',

@@ -355,23 +355,26 @@ Widget? bulkRemoveDuplicatesButton(
   );
 }
 
-/// The toolbar's overflow menu with Dismiss all shown, or null when nothing
-/// is shown.
+/// The toolbar's overflow menu with Dismiss all shown and [extra] entries, or
+/// null when there is neither.
 Widget? inboxOverflowMenu(
   BuildContext context,
   WidgetRef ref, {
   required List<QualityFinding> shown,
+  List<PopupMenuEntry<void>> extra = const [],
 }) {
-  if (shown.isEmpty) return null;
+  if (shown.isEmpty && extra.isEmpty) return null;
   return PopupMenuButton<void>(
     key: inboxOverflowMenuKey,
     itemBuilder: (menuContext) => [
-      PopupMenuItem<void>(
-        onTap: () => runDismissAllShown(context, ref, shown: shown),
-        child: Text(
-          context.l10n.dataQuality_action_dismissAllShown(shown.length),
+      if (shown.isNotEmpty)
+        PopupMenuItem<void>(
+          onTap: () => runDismissAllShown(context, ref, shown: shown),
+          child: Text(
+            context.l10n.dataQuality_action_dismissAllShown(shown.length),
+          ),
         ),
-      ),
+      ...extra,
     ],
   );
 }

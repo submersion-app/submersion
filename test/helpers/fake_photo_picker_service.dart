@@ -202,6 +202,9 @@ class FakePhotoPickerService
     return modifiedAtById[assetId] ?? asset.takenAt;
   }
 
+  /// The name the library has for an asset.
+  Future<String?> fileName(String assetId) async => _visible(assetId)?.filename;
+
   @override
   Future<bool> exists(String assetId) async => _visible(assetId) != null;
 

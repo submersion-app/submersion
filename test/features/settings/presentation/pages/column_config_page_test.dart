@@ -684,6 +684,65 @@ void main() {
       expect(find.text('SLOT ASSIGNMENTS'), findsOneWidget);
     });
 
+    testWidgets('compact mode offers two optional stats, empty at first', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildColumnConfigPage());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Table').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Compact').last);
+      await tester.pumpAndSettle();
+
+      final stat4 = find.byKey(const ValueKey('compact-optional-stat4'));
+      await tester.scrollUntilVisible(
+        find.textContaining('only where the list is wide enough'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Stat 3 (optional)'), findsOneWidget);
+      expect(find.text('Stat 4 (optional)'), findsOneWidget);
+      DropdownButton<DiveField?> dropdown() =>
+          tester.widget<DropdownButton<DiveField?>>(stat4);
+      expect(dropdown().value, isNull);
+
+      dropdown().onChanged!(DiveField.rmv);
+      await tester.pumpAndSettle();
+      expect(dropdown().value, DiveField.rmv);
+
+      dropdown().onChanged!(null);
+      await tester.pumpAndSettle();
+      expect(dropdown().value, isNull);
+      // The save the last change scheduled.
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('compact mode changes the field of a required stat', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildColumnConfigPage());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Table').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Compact').last);
+      await tester.pumpAndSettle();
+
+      // The required slots' menus hold no empty choice, so their type tells
+      // them from the optional ones. In order: title, date, stat 1, stat 2.
+      DropdownButton<DiveField> stat1() => tester
+          .widgetList<DropdownButton<DiveField>>(
+            find.byType(DropdownButton<DiveField>),
+          )
+          .elementAt(2);
+      expect(stat1().value, DiveField.maxDepth);
+
+      stat1().onChanged!(DiveField.waterTemp);
+      await tester.pumpAndSettle();
+      expect(stat1().value, DiveField.waterTemp);
+      // The save the change scheduled.
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('compact mode shows Reset to Default button', (tester) async {
       await tester.pumpWidget(_buildColumnConfigPage());
       await tester.pump();

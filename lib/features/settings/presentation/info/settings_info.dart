@@ -3,6 +3,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 
+import 'package:submersion/features/planner/presentation/info/gas_setup_fields.dart';
 import 'package:submersion/features/planner/presentation/info/plan_setup_info.dart';
 
 /// Settings sections that carry an info icon.
@@ -178,7 +179,13 @@ InfoContent _plannerDefaultInfo(
   String key,
   String title,
 ) {
-  final setup = planSetupSectionInfo(l10n, units, key, title: title);
+  final setup = planSetupSectionInfo(
+    l10n,
+    units,
+    key,
+    title: title,
+    gasFields: plannerDefaultGasFields,
+  );
   return InfoContent(
     title: setup.title,
     summary: setup.summary,

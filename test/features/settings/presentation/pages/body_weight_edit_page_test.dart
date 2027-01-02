@@ -7,6 +7,7 @@ import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
@@ -42,6 +43,7 @@ void main() {
     DiverBodyProfile bodyProfile = (sex: null, ageYears: null),
     Diver? diver,
     Future<List<DiverHealthMeasurement>> Function()? importedMeasurements,
+    ThemeData? theme,
   }) async {
     final base = await getBaseOverrides();
     await tester.pumpWidget(
@@ -57,7 +59,9 @@ void main() {
           if (diver != null)
             currentDiverProvider.overrideWith((ref) async => diver),
         ],
-        child: const BodyWeightEditPage(),
+        child: theme == null
+            ? const BodyWeightEditPage()
+            : Theme(data: theme, child: const BodyWeightEditPage()),
       ),
     );
     await tester.pumpAndSettle();
@@ -81,6 +85,10 @@ void main() {
       diverId,
     );
     expect(entries.single.weightKg, 82.5);
+    // The day alone, as a date picked by hand is stored: the weight counts
+    // for a dive made earlier today too.
+    final measuredAt = entries.single.measuredAt;
+    expect(measuredAt, DateUtils.dateOnly(measuredAt));
   });
 
   testWidgets('keeps manual history visible when imported history fails', (
@@ -204,6 +212,63 @@ void main() {
       diverId,
     );
     expect(entries.single.heightCm, closeTo(175.26, 1e-9));
+  });
+
+  group('dialog field spacing (#6362)', () {
+    // The outlined fields come from the app's themes; the default theme has
+    // underlined ones, whose labels never leave the field.
+    final appTheme = AppThemeRegistry.resolveTheme(
+      AppThemeRegistry.presets.first,
+      Brightness.light,
+    );
+
+    Finder field(String label) => find.widgetWithText(TextField, label);
+
+    /// The floating label is centred on its field's top border, so it must
+    /// start below the field above, or that field's border crosses the text.
+    void expectLabelClearOf(WidgetTester tester, String label, Finder above) {
+      expect(
+        tester.getRect(find.text(label)).top,
+        greaterThan(tester.getRect(above).bottom),
+        reason: '$label overlaps the field above it',
+      );
+    }
+
+    testWidgets('floating labels stay clear of the field above', (
+      tester,
+    ) async {
+      await pumpPage(tester, theme: appTheme);
+      await tester.tap(find.text('Add measurement'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(field('Height (cm)'), '180');
+      await tester.enterText(field('Body fat (%)'), '20');
+      await tester.pumpAndSettle();
+
+      expectLabelClearOf(tester, 'Height (cm)', field('Weight (kg)'));
+      expectLabelClearOf(tester, 'Body fat (%)', field('Height (cm)'));
+    });
+
+    testWidgets('floating labels stay clear with feet and inches', (
+      tester,
+    ) async {
+      await pumpPage(tester, theme: appTheme);
+      await ProviderScope.containerOf(
+        tester.element(find.byType(BodyWeightEditPage)),
+      ).read(settingsProvider.notifier).setDepthUnit(DepthUnit.feet);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add measurement'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(field('Height (ft)'), '5');
+      await tester.enterText(field('Inches'), '9');
+      await tester.enterText(field('Body fat (%)'), '20');
+      await tester.pumpAndSettle();
+
+      expectLabelClearOf(tester, 'Height (ft)', field('Weight (kg)'));
+      expectLabelClearOf(tester, 'Inches', field('Weight (kg)'));
+      expectLabelClearOf(tester, 'Body fat (%)', field('Height (ft)'));
+    });
   });
 
   testWidgets('deletes a measurement from the list', (tester) async {

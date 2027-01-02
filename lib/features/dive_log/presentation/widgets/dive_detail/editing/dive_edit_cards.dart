@@ -183,7 +183,8 @@ final Map<DiveDetailSectionId, EditCard<Dive>> diveEditCards = {
     id: DiveDetailSectionId.environment.name,
     title: (context) => context.l10n.diveLog_detail_section_environment,
     // Empty for the editor when nothing is logged. The page may still show
-    // the card for satellite conditions alone: see diveCardIsShown.
+    // the card for profile temperatures or satellite conditions alone: see
+    // diveCardIsShown.
     isEmpty: (dive) => !hasLoggedEnvironmentData(dive),
     editorBuilder: (context, session) =>
         DiveEnvironmentCardEditor(session: session),

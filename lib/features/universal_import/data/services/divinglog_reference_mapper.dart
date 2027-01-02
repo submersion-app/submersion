@@ -1,7 +1,9 @@
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/core/text/compose_marks.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_row_values.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_site_keys.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 
 /// Builds the payload entities that come from Diving Log's reference
@@ -9,47 +11,12 @@ import 'package:submersion/features/universal_import/data/services/import_site_l
 class DivingLogReferenceMapper {
   const DivingLogReferenceMapper._();
 
-  /// The site key for [dive], byte-identical to the one phase 1 built from
-  /// the free-text columns.
-  ///
-  /// Phase 1 is already in main, so its key is the one to match: a
-  /// re-import must fold onto the same site rather than creating a second.
-  /// The parts are the country, city and place names in that order, joined
-  /// with a pipe and lowercased, skipping any that are missing.
-  ///
-  /// With no text at all, a Place's coordinates key the site instead,
-  /// through the shared coordinate name the way Shearwater's key does
-  /// (#2210). Keyed on text alone, a dive at a Place the diver never named
-  /// never reached [ImportSiteLocation.named] and lost where it happened
-  /// (#2232). Nothing phase 1 keyed can collide: it read the text only.
-  static String? siteKeyFor(DivingLogLogbook book, DivingLogRawDive dive) {
-    final parts = [
-      countryNameFor(book, dive),
-      cityNameFor(book, dive),
-      placeNameFor(book, dive),
-    ].whereType<String>().where((p) => p.trim().isNotEmpty).toList();
-    if (parts.isNotEmpty) {
-      return 'divinglog_site_${parts.join('|').toLowerCase()}';
-    }
-    final place = dive.placeId == null ? null : book.placesById[dive.placeId];
-    final point = ImportSiteLocation.fix(place?.latitude, place?.longitude);
-    if (point == null) return null;
-    final name = ImportSiteLocation.nameFromCoordinates(
-      point.latitude,
-      point.longitude,
-    );
-    return 'divinglog_site_${name.toLowerCase()}';
-  }
-
   /// Saved Diving Log places no dive refers to, each as a visit that
   /// carries nothing but its place id.
   ///
-  /// A saved place is keyed through [siteKeyFor] exactly as a dive there
-  /// would be, so the first dive the diver logs at it later folds onto the
-  /// same site. Keying the place on its own would repeat the id and text
-  /// fallbacks those helpers apply, and any drift between the two copies
-  /// would give that dive a second site. DiveMate files keep only the sites
-  /// their dives use.
+  /// A saved place is keyed through [DivingLogSiteKeys] exactly as a dive
+  /// there would be, so the first dive the diver logs at it later folds onto
+  /// the same site. DiveMate files keep only the sites their dives use.
   static List<DivingLogRawDive> _unvisitedPlaces(DivingLogLogbook book) {
     if (book.isDiveMate) return const [];
     final visited = {for (final dive in book.dives) dive.placeId};
@@ -60,64 +27,24 @@ class DivingLogReferenceMapper {
     ];
   }
 
-  /// Each component resolves through its id, falling back to the free text
-  /// the dive row still carries.
-  ///
-  /// An id pointing at a row the file does not have would otherwise drop
-  /// that component entirely, which both renames the site and breaks the
-  /// fold with phase 1: a dive with a dangling `PlaceID` would key on
-  /// country and city alone and land somewhere new.
-  static String? placeNameFor(DivingLogLogbook book, DivingLogRawDive dive) =>
-      (dive.placeId == null ? null : book.placesById[dive.placeId]?.place) ??
-      dive.place;
-
-  /// Falls back last to DiveMate's `Place.Region`, the only area name its
-  /// files carry.
-  static String? cityNameFor(DivingLogLogbook book, DivingLogRawDive dive) =>
-      (dive.cityId == null ? null : book.cityNamesById[dive.cityId]) ??
-      dive.city ??
-      _placeOf(book, dive)?.region;
-
-  static DivingLogRawPlace? _placeOf(
-    DivingLogLogbook book,
-    DivingLogRawDive dive,
-  ) => dive.placeId == null ? null : book.placesById[dive.placeId];
-
-  /// The dive's own country id first, then the one its `Place` carries,
-  /// then the country text on the `Place` row, then the dive's free text.
-  ///
-  /// A `Place` row names its country, so a dive whose `CountryID` is absent
-  /// or dangling still has a relational answer available and should not
-  /// drop straight to the text column. DiveMate writes that country as text
-  /// on the `Place` row and has no `CountryID`; leaving it unread let the
-  /// importer reverse-geocode the coordinates instead, which put an Austrian
-  /// lake in Italy (#3110).
-  static String? countryNameFor(DivingLogLogbook book, DivingLogRawDive dive) {
-    final direct = dive.countryId == null
-        ? null
-        : book.countryNamesById[dive.countryId];
-    if (direct != null) return direct;
-    final placeCountryId = dive.placeId == null
-        ? null
-        : book.placesById[dive.placeId]?.countryId;
-    final viaPlace = placeCountryId == null
-        ? null
-        : book.countryNamesById[placeCountryId];
-    return viaPlace ?? _placeOf(book, dive)?.country ?? dive.country;
-  }
-
   /// Sites keep the keys the dives reference, plus the saved places no dive
   /// has visited yet (see [_unvisitedPlaces]).
-  static Map<String, Map<String, dynamic>> sites(DivingLogLogbook book) {
+  /// [keys] saves working them out again when the caller has them.
+  static Map<String, Map<String, dynamic>> sites(
+    DivingLogLogbook book, {
+    DivingLogSiteKeys? keys,
+  }) {
     final out = <String, Map<String, dynamic>>{};
+    final withoutPlaceName = <String>{};
+    final siteKeys = keys ?? DivingLogSiteKeys(book);
     for (final dive in [...book.dives, ..._unvisitedPlaces(book)]) {
-      final key = siteKeyFor(book, dive);
+      final location = siteKeys.locationOf(dive);
+      final key = location.key;
       if (key == null) continue;
       final place = dive.placeId == null ? null : book.placesById[dive.placeId];
-      final placeName = placeNameFor(book, dive);
-      final city = cityNameFor(book, dive);
-      final country = countryNameFor(book, dive);
-      final name = placeName ?? city ?? country;
+      final city = location.city;
+      final country = location.country;
+      final name = location.place ?? city ?? country;
       final map = <String, dynamic>{'uddfId': key};
       if (name != null) map['name'] = name;
       if (country != null) map['country'] = country;
@@ -158,8 +85,38 @@ class DivingLogReferenceMapper {
       // supplies, so later occurrences fill whatever is still missing while
       // anything already set is kept.
       out[key] = {...named, ...?out[key]};
+      if (location.place == null) withoutPlaceName.add(key);
     }
-    return out;
+    return _toldApart(out, withoutPlaceName);
+  }
+
+  /// [sites] with the position added to the name of each of [unnamed] that
+  /// shares it with another site. Those are named by their city or country,
+  /// and a later import finds a site by its name first, so two of them under
+  /// one name would become one there.
+  static Map<String, Map<String, dynamic>> _toldApart(
+    Map<String, Map<String, dynamic>> sites,
+    Set<String> unnamed,
+  ) {
+    String nameOf(Map<String, dynamic> site) =>
+        (site['name'] as String).toLowerCase();
+    final counts = <String, int>{};
+    for (final site in sites.values) {
+      counts[nameOf(site)] = (counts[nameOf(site)] ?? 0) + 1;
+    }
+    return sites.map((key, site) {
+      final point = ImportSiteLocation.coordinatesOf(site);
+      if (point == null ||
+          !unnamed.contains(key) ||
+          counts[nameOf(site)] == 1) {
+        return MapEntry(key, site);
+      }
+      final position = ImportSiteLocation.nameFromCoordinates(
+        point.latitude,
+        point.longitude,
+      );
+      return MapEntry(key, {...site, 'name': '${site['name']} ($position)'});
+    });
   }
 
   /// Buddies, keyed by their display name so the id maps resolve.
@@ -286,12 +243,12 @@ class DivingLogReferenceMapper {
     return out;
   }
 
-  /// Dive types, keyed by the slug the importer matches on.
+  /// Dive types, keyed by the id the importer matches on.
   ///
-  /// MacDive already establishes the convention: the entity's `id` and
-  /// `uddfId` are both `DiveTypeEntity.generateSlug(name)`, and a dive
-  /// references them through `diveTypeIds` holding the same slugs. A name
-  /// used as the key would reach nothing.
+  /// As for MacDive, the entity's `id` and `uddfId` are both
+  /// `importedDiveTypeId(name)`, and a dive references them through
+  /// `diveTypeIds` holding the same ids. A name used as the key would reach
+  /// nothing.
   static Map<String, Map<String, dynamic>> diveTypes(DivingLogLogbook book) {
     final out = <String, Map<String, dynamic>>{};
     for (final entry in book.diveTypesById.entries) {
@@ -302,7 +259,8 @@ class DivingLogReferenceMapper {
       if (slug == null || out.containsKey(slug)) continue;
       out[slug] = <String, dynamic>{
         'id': slug,
-        'name': entry.value.name!.trim(),
+        // Composed, so a name is one type whichever way a file spells it.
+        'name': composeMarks(entry.value.name!.trim()),
         'uddfId': slug,
         'isBuiltIn': false,
         if (entry.value.sortOrder != null) 'sortOrder': entry.value.sortOrder,
@@ -311,20 +269,15 @@ class DivingLogReferenceMapper {
     return out;
   }
 
-  /// The slug dive type [id] resolves to, or null when it reaches nothing
+  /// The id dive type [id] resolves to, or null when it reaches nothing
   /// importable.
   ///
   /// One predicate for the entity, the ref and the count. Two of those
   /// agreeing and a third testing something close but different is how a
   /// reference goes missing without anything reporting it: a name can be
-  /// non-blank and still slugify to nothing, since `generateSlug` strips
-  /// every character outside `[a-z0-9 -]`.
-  static String? _diveTypeSlug(DivingLogLogbook book, int id) {
-    final name = book.diveTypesById[id]?.name?.trim();
-    if (name == null || name.isEmpty) return null;
-    final slug = DiveTypeEntity.generateSlug(name);
-    return slug.isEmpty ? null : slug;
-  }
+  /// non-blank and still say nothing readable.
+  static String? _diveTypeSlug(DivingLogLogbook book, int id) =>
+      importedDiveTypeId(book.diveTypesById[id]?.name?.trim() ?? '');
 
   /// The `diveTypeIds` for [dive]: slugs, matching [diveTypes].
   static List<String> diveTypeIdsFor(
