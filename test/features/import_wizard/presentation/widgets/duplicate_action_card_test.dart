@@ -1,6 +1,8 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/domain/models/incoming_dive_data.dart';
 import 'package:submersion/core/presentation/widgets/dive_comparison_card.dart';
@@ -8,7 +10,11 @@ import 'package:submersion/features/dive_import/domain/services/dive_matcher.dar
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/duplicate_action_card.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/profile_match_fixtures.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -205,6 +211,59 @@ void main() {
           .availableActions;
       expect(offered, contains(DuplicateAction.consolidate));
       expect(offered, isNot(contains(DuplicateAction.replaceSource)));
+    },
+  );
+
+  testWidgets(
+    'a match by depth profile draws the curves on each other (#6392)',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final start = DateTime.utc(2026, 1, 15, 9);
+      final logged = recordedDive(_testDiveId, start, recordDive(reefDive));
+      final download = recordedDive(
+        'new',
+        start,
+        recordDive(reefDive, lead: 600),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            diveProvider.overrideWith((ref, id) async => logged),
+            diveProfileProvider.overrideWith((ref, id) async => logged.profile),
+            diveDataSourcesProvider.overrideWith((ref, id) async => []),
+          ],
+          child: _buildCard(
+            card: _makeCardNullable(
+              item: EntityItem(
+                title: '2026-01-15 09:00',
+                subtitle: '',
+                diveData: IncomingDiveData(
+                  startTime: start,
+                  profile: download.profile,
+                ),
+              ),
+              matchResult: const DiveMatchResult(
+                diveId: _testDiveId,
+                score: 0.9,
+                timeDifferenceMs: 4080000,
+                profileClockOffset: Duration(minutes: -68),
+                profilePlacementSeconds: -600,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.expand_more));
+      await tester.pumpAndSettle();
+      final bars = tester
+          .widget<LineChart>(find.byType(LineChart))
+          .data
+          .lineBarsData;
+      double deepestAt(LineChartBarData bar) =>
+          bar.spots.reduce((a, b) => b.y < a.y ? b : a).x;
+      expect(deepestAt(bars.last), deepestAt(bars.first));
     },
   );
 

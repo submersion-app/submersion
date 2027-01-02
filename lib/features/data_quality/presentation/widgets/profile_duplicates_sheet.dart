@@ -26,8 +26,8 @@ typedef ProfileDuplicatesRecheck =
 /// ones once confirmed (issue #6392). Each pair can be swapped, so the other
 /// of its dives stays. When a ticked pair changed since it was listed, nothing
 /// is merged: the list is brought up to date and waits for a new confirmation.
-/// Resolves to the run's result, or null when the diver
-/// cancels.
+/// Resolves to the run's result, also when the sheet went away during the
+/// run, or null when the diver cancels.
 Future<ProfileDuplicateMergeResult?> showProfileDuplicatesSheet(
   BuildContext context, {
   required List<ProfileDuplicatePair> pairs,
@@ -35,9 +35,13 @@ Future<ProfileDuplicateMergeResult?> showProfileDuplicatesSheet(
   required String Function(double meters) formatDepth,
   required ProfileDuplicatesRecheck recheck,
   required ProfileDuplicatesRun run,
-}) {
-  return showModalBottomSheet<ProfileDuplicateMergeResult>(
+}) async {
+  Future<ProfileDuplicateMergeResult>? running;
+  final shown = await showModalBottomSheet<ProfileDuplicateMergeResult>(
     context: context,
+    // Above the navigation bar and rail: a change of tab replaces the page
+    // and would take the sheet with it, past PopScope.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     // A drag would close it mid-run; PopScope below blocks the barrier and
@@ -48,9 +52,10 @@ Future<ProfileDuplicateMergeResult?> showProfileDuplicatesSheet(
       identityOf: identityOf,
       formatDepth: formatDepth,
       recheck: recheck,
-      run: run,
+      run: (chosen, onProgress) => running = run(chosen, onProgress),
     ),
   );
+  return shown ?? await running;
 }
 
 class _ProfileDuplicatesSheet extends StatefulWidget {

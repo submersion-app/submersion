@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/text/join_sentences.dart';
 import 'package:submersion/features/data_quality/data/services/profile_duplicate_merge_service.dart';
+import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/presentation/pages/data_quality_inbox_actions.dart';
 import 'package:submersion/features/data_quality/presentation/widgets/dive_identity_label.dart';
@@ -48,12 +49,17 @@ var _searching = false;
 
 /// Shows the pairs among [shown] that still match, merges the ones the diver
 /// leaves ticked and offers one Undo for all of them.
+///
+/// Pairs that no longer match are scanned again, so their findings go or say
+/// what is true now. When [shown] is one finding and its pair no longer
+/// matches, [mergeByHand] takes over, as long as both dives are still there.
 Future<void> runMergeProfileDuplicates(
   BuildContext context,
   WidgetRef ref, {
   required List<QualityFinding> shown,
   required DiveIdentityLabel? Function(String diveId) identityOf,
   required String Function(double meters) formatDepth,
+  Future<void> Function()? mergeByHand,
 }) async {
   if (_searching) return;
   final l10n = context.l10n;
@@ -67,14 +73,32 @@ Future<void> runMergeProfileDuplicates(
   );
 
   final List<ProfileDuplicatePair> pairs;
+  var byHand = false;
   _searching = true;
   try {
     pairs = await service.previewAll(shown);
+    if (pairs.isEmpty && mergeByHand != null) {
+      byHand = await service.bothLogged(shown.single);
+    }
   } catch (e) {
     failed(e);
     return;
   } finally {
     _searching = false;
+  }
+  final found = {
+    for (final p in pairs) ...[p.keepDiveId, p.mergeDiveId],
+  };
+  scheduleQualityScan([
+    for (final f in ProfileDuplicateMergeService.candidatesIn(shown))
+      if (!found.contains(f.diveId) || !found.contains(f.relatedDiveId)) ...[
+        f.diveId,
+        f.relatedDiveId!,
+      ],
+  ]);
+  if (byHand) {
+    if (context.mounted) await mergeByHand!();
+    return;
   }
   if (pairs.isEmpty) {
     messenger.showSnackBar(
@@ -93,6 +117,9 @@ Future<void> runMergeProfileDuplicates(
         service.mergeAll(chosen, onProgress: onProgress),
   );
   if (result == null) return;
+  final merged = result.diveIds.toSet();
+  // Also what the sheet dropped because it changed while it was open.
+  scheduleQualityScan(found.difference(merged));
   if (result.merged.isEmpty && result.failed == 0) {
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.dataQuality_repair_noChange)),

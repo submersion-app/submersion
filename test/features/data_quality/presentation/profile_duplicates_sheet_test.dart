@@ -226,6 +226,72 @@ void main() {
     expect(find.textContaining(changed).hitTestable(), findsOneWidget);
   });
 
+  testWidgets('a sheet removed during the run still gives the result', (
+    tester,
+  ) async {
+    await open(tester, 2);
+    final navigator = Navigator.of(tester.element(find.byType(BottomSheet)));
+    await tester.tap(find.text('Merge 2 dives'));
+    await tester.pump();
+    expect(ran, hasLength(2));
+    // Past PopScope, as a page change that takes the sheet with it.
+    navigator.pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(closed, isFalse);
+
+    final done = ProfileDuplicateMergeResult(
+      merged: [_pair(1), _pair(2)],
+      failed: 0,
+      snapshots: const [],
+    );
+    gate.complete(done);
+    await tester.pumpAndSettle();
+    expect(result, same(done));
+  });
+
+  testWidgets('covers the navigation bar around the page that opens it', (
+    tester,
+  ) async {
+    var tabTaps = 0;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Column(
+          children: [
+            Expanded(
+              child: Navigator(
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (context) => TextButton(
+                    onPressed: () => showProfileDuplicatesSheet(
+                      context,
+                      pairs: [_pair(1)],
+                      identityOf: (_) => null,
+                      formatDepth: (m) => '$m m',
+                      recheck: (pairs) async => pairs,
+                      run: (_, _) =>
+                          Completer<ProfileDuplicateMergeResult>().future,
+                    ),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+            TextButton(onPressed: () => tabTaps++, child: const Text('Sites')),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Merge 1 dive'));
+    await tester.pump();
+    await tester.tap(find.text('Sites'), warnIfMissed: false);
+    await tester.pump();
+    expect(tabTaps, 0);
+  });
+
   testWidgets('Cancel closes it and merges nothing', (tester) async {
     await open(tester, 2);
     await tester.tap(find.text('Cancel'));

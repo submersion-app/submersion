@@ -190,6 +190,7 @@ class _DuplicateActionCardState extends State<DuplicateActionCard> {
       showFillPlanned: widget.matchResult.isFill,
       fillsDraft: widget.matchResult.fillTarget?.kind == FillTargetKind.draft,
       inBatchPartner: widget.inBatchPartner,
+      incomingOffsetSeconds: widget.matchResult.profilePlacementSeconds ?? 0,
     );
   }
 }

@@ -196,6 +196,13 @@ class ProfileDuplicateMergeService {
     return current;
   }
 
+  /// Whether both dives of [finding] are still in the log.
+  Future<bool> bothLogged(QualityFinding finding) async {
+    final related = finding.relatedDiveId;
+    return related != null &&
+        (await _loggedOrder(finding.diveId, related)).length == 2;
+  }
+
   /// Both dives, the one logged first leading.
   Future<List<QueryRow>> _loggedOrder(String a, String b) => _db
       .customSelect(

@@ -94,6 +94,23 @@ void main() {
       expect(fit.isMatch, isFalse);
     });
 
+    test('time at the surface gives two flat dives no shape', () {
+      const pool = [
+        (0.0, 0.0),
+        (2.0, 0.0),
+        (3.0, 4.0),
+        (42.0, 4.0),
+        (43.0, 0.0),
+        (45.0, 0.0),
+      ];
+      final fit = matcher.fit(
+        trace(recordDive(pool, ripple: 0.15)),
+        trace(recordDive(pool, ripple: -0.15)),
+      )!;
+      expect(fit.depthError, lessThan(fit.allowedError));
+      expect(fit.isMatch, isFalse);
+    });
+
     test('sensors further apart than fresh and salt water do not match', () {
       final other = trace(recordDive(reefDive, scale: 1.15));
       expect(matcher.fit(reef, other)!.isMatch, isFalse);

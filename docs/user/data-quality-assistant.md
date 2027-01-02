@@ -174,6 +174,11 @@ If a sync or an edit changes one of the chosen dives while the list is open,
 nothing is merged yet. Submersion updates the list, unticks the pairs that
 changed and asks you to confirm again.
 
+**Consolidate** on a single card opens the same list for that pair. If the
+profiles no longer single out these two dives, for example because a sync
+brought in a third recording, it opens the combine dialog instead, where you
+decide yourself.
+
 Only dives that both name their computer are paired this way. When one of them
 names none, for example after a file import, it may be a second copy of the same
 recording, so Submersion leaves it to you to merge.

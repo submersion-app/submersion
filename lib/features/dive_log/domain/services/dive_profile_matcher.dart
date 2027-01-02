@@ -87,8 +87,9 @@ class ProfileFit {
   /// The largest [depthError] two computers on one dive of this depth show.
   final double allowedError;
 
-  /// Standard deviation of the depth over the compared stretch: how much
-  /// shape there is to recognise.
+  /// Standard deviation of the depth over the part of the compared stretch
+  /// spent under water: how much shape there is to recognise. Time at the
+  /// surface is left out, or a few minutes of it would give a flat dive one.
   final double depthSpread;
 
   /// Whether the two are one dive recorded twice. The error has to be small
@@ -214,19 +215,25 @@ class DiveProfileMatcher {
     int from,
     int to,
   ) {
-    var sumA = 0.0;
     var sumAA = 0.0;
     var sumBB = 0.0;
     var sumAB = 0.0;
     var sumAbs = 0.0;
+    var submerged = 0;
+    var sumSubmerged = 0.0;
+    var sumSubmergedSquared = 0.0;
     for (var i = from; i < to; i++) {
       final x = a._depths[i];
       final y = b._depths[i - lag];
-      sumA += x;
       sumAA += x * x;
       sumBB += y * y;
       sumAB += x * y;
       sumAbs += (x - y).abs();
+      if (x > submergedMeters) {
+        submerged++;
+        sumSubmerged += x;
+        sumSubmergedSquared += x * x;
+      }
     }
     final n = to - from;
     final ratio = sumBB <= 0
@@ -235,7 +242,7 @@ class DiveProfileMatcher {
     double errorAt(double ratio) => math.sqrt(
       math.max(0, (sumAA - 2 * ratio * sumAB + ratio * ratio * sumBB) / n),
     );
-    final mean = sumA / n;
+    final mean = submerged == 0 ? 0.0 : sumSubmerged / submerged;
     return ProfileFit(
       offsetSeconds: shift * gridSeconds,
       depthError: errorAt(ratio),
@@ -244,7 +251,11 @@ class DiveProfileMatcher {
       allowedError:
           _allowedErrorMeters +
           _allowedErrorPerMeter * math.max(a.maxDepth, b.maxDepth),
-      depthSpread: math.sqrt(math.max(0, sumAA / n - mean * mean)),
+      depthSpread: submerged == 0
+          ? 0
+          : math.sqrt(
+              math.max(0, sumSubmergedSquared / submerged - mean * mean),
+            ),
     );
   }
 

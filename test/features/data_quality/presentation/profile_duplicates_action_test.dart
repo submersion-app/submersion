@@ -13,6 +13,7 @@ import 'package:submersion/features/data_quality/presentation/pages/data_quality
 import 'package:submersion/features/data_quality/presentation/pages/profile_duplicates_action.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/combine_dives_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/global_test_defaults.dart';
@@ -118,7 +119,10 @@ void main() {
   }
 
   /// One dive on two computers, the second an hour and ten minutes late.
-  Future<void> logPair(WidgetTester tester) async {
+  Future<void> logPair(
+    WidgetTester tester, {
+    DepthKnots second = reefDive,
+  }) async {
     await tester.runAsync(() async {
       final dives = DiveRepository();
       final at = DateTime.utc(2026, 5, 3, 10);
@@ -129,7 +133,7 @@ void main() {
         recordedDive(
           'second',
           at.add(const Duration(minutes: 70)),
-          recordDive(reefDive, ripple: 0.2),
+          recordDive(second, ripple: 0.2),
           model: 'Nerd 2',
         ),
       );
@@ -188,6 +192,52 @@ void main() {
     await tester.tap(find.text('Merge 1 dive'));
     await settle(tester);
     expect(await diveIds(tester), {'second'});
+  });
+
+  testWidgets('Consolidate on a pair that no longer matches opens the combine '
+      'dialog', (tester) async {
+    await logPair(tester, second: wallDive);
+    await open(tester, _duplicate(byProfile: true));
+    await tester.tap(find.text('Consolidate'));
+    await settle(tester);
+    expect(find.byType(BottomSheet), findsNothing);
+    final dialog = tester.widget<CombineDivesDialog>(
+      find.byType(CombineDivesDialog),
+    );
+    expect(dialog.diveIds, unorderedEquals(['first', 'second']));
+    expect(dialog.consolidateOnly, isTrue);
+  });
+
+  testWidgets('Consolidate says nothing changed when a dive is gone', (
+    tester,
+  ) async {
+    await logPair(tester);
+    await open(tester, _duplicate(byProfile: true));
+    await tester.runAsync(() => DiveRepository().bulkDeleteDives(['second']));
+    await tester.tap(find.text('Consolidate'));
+    await settle(tester);
+    expect(find.byType(CombineDivesDialog), findsNothing);
+    expect(find.text('Nothing to repair here'), findsOneWidget);
+  });
+
+  testWidgets('a pair that no longer matches is scanned again', (tester) async {
+    await logPair(tester, second: wallDive);
+    final finding = _duplicate(byProfile: true);
+    await tester.runAsync(
+      () => QualityFindingsRepository().applyScanResults(
+        scopeDiveIds: {'first', 'second'},
+        ranDetectorIds: {'duplicate'},
+        produced: [finding],
+      ),
+    );
+    await open(tester, finding);
+    QualityScanScheduler.enabled = true;
+    await tester.tap(find.byKey(mergeProfileDuplicatesKey));
+    await settle(tester);
+    final left = await tester.runAsync(
+      () => QualityFindingsRepository().getFindings(),
+    );
+    expect(left!.where((f) => f.detectorId == 'duplicate'), isEmpty);
   });
 
   testWidgets('a dive deleted under the open overview is not merged', (

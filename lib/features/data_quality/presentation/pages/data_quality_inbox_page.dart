@@ -295,7 +295,8 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
             findingId: f.id,
           ),
         );
-      case ConsolidateDuplicateRepair() when f.params['profileMatch'] == true:
+      case ConsolidateDuplicateRepair(:final diveIds)
+          when f.params['profileMatch'] == true:
         // The clocks cannot place this pair, so it takes the same overview
         // and merge as many of them do (issue #6392).
         await runMergeProfileDuplicates(
@@ -304,6 +305,11 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
           shown: [f],
           identityOf: (id) => _identityOf?.call(id),
           formatDepth: buildQualityUnitFormatters(ref).depth,
+          mergeByHand: () => showCombineDivesDialog(
+            context: context,
+            diveIds: diveIds,
+            consolidateOnly: true,
+          ),
         );
       case ConsolidateDuplicateRepair(:final diveIds):
         // The dialog owns the survivor choice, and runDiveConsolidation

@@ -37,7 +37,9 @@ the best shift:
   maximum depth, after a constant ratio of up to 4% between the sensors
   (fresh against salt water) is taken out;
 - it is also at most a quarter of the standard deviation of the depth, since
-  on a flat pool dive any two dives lie close together;
+  on a flat pool dive any two dives lie close together. Only the time under
+  water counts for that, or a few minutes at the surface would give a flat dive
+  a shape;
 - what only one of the two recorded stays shallower than 3 m. Anything deeper
   is a piece of the dive the other lacks.
 
@@ -81,6 +83,9 @@ the ratio alone would look like a copy.
   for example through a sync, nothing is merged and the updated list asks
   again. Right before its own merge each pair is checked a last time, and one
   that changed during the run counts as failed.
+  Pairs that no longer match are scanned again, so no finding stays behind
+  that nothing can act on. **Consolidate** on a single such card opens the
+  combine dialog, as for a pair found by time.
   The dive logged first stays, unless the diver swaps the two.
 
 ## Decisions

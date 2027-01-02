@@ -25,6 +25,10 @@ class OverlaidProfileChart extends StatefulWidget {
   /// from the same import (#3110), neither of which is stored yet.
   final bool prefixRoles;
 
+  /// Seconds to add to the incoming profile's times to place it on the
+  /// existing one's timeline: negative when it started earlier (#6392).
+  final int incomingOffsetSeconds;
+
   const OverlaidProfileChart({
     super.key,
     this.existingProfile = const [],
@@ -33,6 +37,7 @@ class OverlaidProfileChart extends StatefulWidget {
     this.incomingLabel,
     this.height = 80,
     this.prefixRoles = true,
+    this.incomingOffsetSeconds = 0,
   });
 
   @override
@@ -97,10 +102,13 @@ class _OverlaidProfileChartState extends State<OverlaidProfileChart> {
     ];
     final allTimes = [
       ...widget.existingProfile.map((p) => p.timestamp),
-      ...widget.incomingProfile.map((p) => p.timestamp),
+      ...widget.incomingProfile.map(
+        (p) => p.timestamp + widget.incomingOffsetSeconds,
+      ),
     ];
     final maxDepth = allDepths.reduce(math.max) * 1.1;
     final maxTime = allTimes.reduce(math.max).toDouble();
+    final minTime = math.min(0, allTimes.reduce(math.min)).toDouble();
 
     final bars = <LineChartBarData>[];
 
@@ -128,7 +136,12 @@ class _OverlaidProfileChartState extends State<OverlaidProfileChart> {
       bars.add(
         LineChartBarData(
           spots: widget.incomingProfile
-              .map((p) => FlSpot(p.timestamp.toDouble(), -p.depth))
+              .map(
+                (p) => FlSpot(
+                  (p.timestamp + widget.incomingOffsetSeconds).toDouble(),
+                  -p.depth,
+                ),
+              )
               .toList(),
           isCurved: true,
           curveSmoothness: 0.3,
@@ -154,7 +167,7 @@ class _OverlaidProfileChartState extends State<OverlaidProfileChart> {
           height: widget.height,
           child: LineChart(
             LineChartData(
-              minX: 0,
+              minX: minTime,
               maxX: maxTime,
               minY: -maxDepth,
               maxY: 0,
