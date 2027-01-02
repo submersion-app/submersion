@@ -113,6 +113,17 @@ class _BuddiesOptions extends ConsumerWidget {
           },
       ],
     );
+    // A dropdown's hairline, not the heavier line of a text field. A
+    // dropdown draws it in one light gray in either brightness, and no one
+    // role is that light in both.
+    final underline = UnderlineInputBorder(
+      borderSide: BorderSide(
+        color: theme.brightness == Brightness.dark
+            ? theme.colorScheme.onSurfaceVariant
+            : theme.colorScheme.outlineVariant,
+        width: 0,
+      ),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,11 +150,12 @@ class _BuddiesOptions extends ConsumerWidget {
                     enabled: enabled,
                     isDense: true,
                     filled: false,
-                    border: const UnderlineInputBorder(),
+                    enabledBorder: underline,
+                    disabledBorder: underline,
                     contentPadding: const EdgeInsets.symmetric(
                       vertical: Spacing.s4,
                     ),
-                    suffixIcon: const Icon(Icons.arrow_drop_down),
+                    suffixIcon: const Icon(Icons.arrow_drop_down, size: 24),
                     suffixIconConstraints: const BoxConstraints(),
                   ),
                   child: Text(

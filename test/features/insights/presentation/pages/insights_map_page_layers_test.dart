@@ -365,6 +365,16 @@ void main() {
       locale: const Locale('ar'),
     );
     expect(tester.takeException(), isNull);
+    // The panel's title starts on the line its rows start on.
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    Finder inPanel(String text) => find.descendant(
+      of: find.byType(InsightsMapPanel),
+      matching: find.text(text),
+    );
+    expect(
+      tester.getRect(inPanel(l10n.insights_map_layers_title)).right,
+      tester.getRect(inPanel(l10n.insights_map_layer_sites)).right,
+    );
     for (final selection in const [
       InsightsMapSelection('chambers', 'ch1'),
       InsightsMapSelection('findings', 'a'),

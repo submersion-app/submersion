@@ -18,6 +18,8 @@ import 'package:submersion/features/insights/presentation/map/map_record_card.da
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
 
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
 import '../../data/repositories/map_test_seed.dart';
 import '../../data/repositories/map_test_seed_buddies.dart';
@@ -328,6 +330,59 @@ void main() {
         ),
       );
       expect(field.decoration.filled, isFalse);
+      // And an arrow of a dropdown's size.
+      expect(
+        tester.getSize(
+          find.descendant(
+            of: find.byKey(picker),
+            matching: find.byIcon(Icons.arrow_drop_down),
+          ),
+        ),
+        const Size.square(24),
+      );
+    });
+
+    testWidgets("its line is about as light as a dropdown's, in light and "
+        'in dark', (tester) async {
+      // The one gray a dropdown draws its line in, whatever the theme.
+      final dropdown = Colors.grey.shade400.computeLuminance();
+      for (final brightness in Brightness.values) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          testApp(
+            locale: const Locale('en'),
+            overrides: [
+              ...await getBaseOverrides(),
+              ...ringOverrides(
+                sites: [ringSite('a')],
+                on: const {kBuddiesLayerId},
+                buddies: data({'a': kimAndSam}),
+              ),
+            ],
+            child: Theme(
+              data: ThemeData(brightness: brightness),
+              child: Builder(builder: (context) => layer.buildOptions(context)),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final side = tester
+            .widget<InputDecorator>(
+              find.descendant(
+                of: find.byKey(picker),
+                matching: find.byType(InputDecorator),
+              ),
+            )
+            .decoration
+            .enabledBorder!
+            .borderSide;
+        expect(side.width, 0, reason: '$brightness');
+        expect(
+          side.color.computeLuminance(),
+          closeTo(dropdown, 0.12),
+          reason: '$brightness',
+        );
+      }
     });
 
     testWidgets('goes back to all buddies', (tester) async {
