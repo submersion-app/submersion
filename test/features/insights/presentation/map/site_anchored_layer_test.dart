@@ -183,6 +183,30 @@ void main() {
     );
   });
 
+  testWidgets('a tap that drifts off the ring opens the card it was pressed '
+      'on', (tester) async {
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: ringOverrides(
+        sites: [ringSite('a')],
+        on: {'sites', 'seasons'},
+        months: {'a': july},
+      ),
+    );
+    final finger = await tester.startGesture(
+      tester.getCenter(ringMarks) + Offset(ringRadius(tester, ringMarks), 0),
+    );
+    // Off the ring, and well within what still counts as a tap.
+    await finger.moveBy(const Offset(7, 7));
+    await finger.up();
+    await settleMap(tester);
+    expect(
+      container.read(selectedMapItemProvider),
+      const InsightsMapSelection(kSeasonsLayerId, 'a'),
+    );
+  });
+
   testWidgets("a tap in the empty corner of a ring's box reaches the map", (
     tester,
   ) async {

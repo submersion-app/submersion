@@ -278,6 +278,22 @@ void main() {
       expect(container.read(selectedMapItemProvider), isNull);
     });
 
+    testWidgets('of a merged mark closes once none of its sites has a '
+        'reading', (tester) async {
+      final container = await pump(
+        tester,
+        const {
+          'a': MapArrowTally(notRecorded: 2),
+          'b': MapArrowTally(notRecorded: 3),
+        },
+        selection: InsightsMapSelection.group(kCurrentLayerId, const [
+          'a',
+          'b',
+        ]),
+      );
+      expect(container.read(selectedMapItemProvider), isNull);
+    });
+
     testWidgets('opens the dives with a reading', (tester) async {
       late String site;
       late String logged;

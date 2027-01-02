@@ -196,14 +196,8 @@ class ArrowLayerCard extends ConsumerWidget {
       siteIds: siteIds,
       chart: kind.title(l10n),
       data: ref.watch(kind.shown),
-      // Within a merged mark a site with nothing recorded still counts
-      // toward the dives; on its own it has no mark to have been tapped.
-      siteOf: (data, siteId) {
-        final tally = data.bySite[siteId];
-        return tally != null && (tally.drawsMark || siteIds.length > 1)
-            ? tally
-            : null;
-      },
+      siteOf: (data, siteId) => data.bySite[siteId],
+      draws: (sites) => sites.any((tally) => tally.drawsMark),
       content: (data, sites) {
         final tally = MapArrowTally.combine(sites);
         final style = Theme.of(context).textTheme.bodyMedium;

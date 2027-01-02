@@ -508,6 +508,23 @@ void main() {
       expect(inCard('Kim: 5 dives'), findsOneWidget);
     });
 
+    testWidgets("of a merged mark gives the picked buddy's share of all its "
+        "sites' dives, as the ring does", (tester) async {
+      await pump(
+        tester,
+        sites: [ringSite('a'), ringSite('b')],
+        buddies: data({
+          'a': const MapBuddySite(byBuddy: {'Kim': 2}, noBuddy: 2, dives: 4),
+          'b': const MapBuddySite(noBuddy: 6, dives: 6),
+        }),
+        picked: 'Kim',
+        open: InsightsMapSelection.group(kBuddiesLayerId, const ['a', 'b']),
+      );
+      expect(ring(tester)!.share, 0.2);
+      expect(inCard('2 sites'), findsOneWidget);
+      expect(inCard('2 of 10 dives with Kim'), findsOneWidget);
+    });
+
     testWidgets('closes when the filter removes the picked buddy, and the '
         'ring is split again', (tester) async {
       var held = data({'a': kimAndSam});

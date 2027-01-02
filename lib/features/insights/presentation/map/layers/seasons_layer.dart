@@ -151,6 +151,7 @@ class _SeasonsCard extends ConsumerWidget {
       chart: l10n.insights_map_layer_seasons,
       data: ref.watch(mapSeasonsShownProvider),
       siteOf: (data, siteId) => data.bySite[siteId],
+      draws: (sites) => sites.any((months) => monthsWithDives(months) > 0),
       content: (data, sites) {
         final months = addMonths(sites);
         final busiest = busiestMonthIndex(months);

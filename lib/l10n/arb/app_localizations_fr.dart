@@ -37272,8 +37272,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$count plongées sur $total avec $name',
-      one: '$count plongée sur $total avec $name',
+      other: '$count sur $total plongées avec $name',
+      one: '$count sur $total plongée avec $name',
     );
     return '$_temp0';
   }
@@ -37318,8 +37318,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Courant enregistré sur $count plongées sur $total',
-      one: 'Courant enregistré sur $count plongée sur $total',
+      other: 'Courant enregistré : $count sur $total plongées',
+      one: 'Courant enregistré : $count sur $total plongée',
     );
     return '$_temp0';
   }
@@ -37380,8 +37380,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Vent enregistré sur $count plongées sur $total',
-      one: 'Vent enregistré sur $count plongée sur $total',
+      other: 'Vent enregistré : $count sur $total plongées',
+      one: 'Vent enregistré : $count sur $total plongée',
     );
     return '$_temp0';
   }

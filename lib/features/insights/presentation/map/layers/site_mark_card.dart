@@ -24,6 +24,7 @@ class SiteMarkCard<T, S extends Object> extends ConsumerWidget {
     required this.chart,
     required this.data,
     required this.siteOf,
+    required this.draws,
     required this.content,
     required this.load,
   });
@@ -36,9 +37,13 @@ class SiteMarkCard<T, S extends Object> extends ConsumerWidget {
   /// The layer's data, already guarded for the active diver.
   final AsyncValue<T> data;
 
-  /// What [data] holds for a site; null when the layer draws nothing there,
-  /// which closes the card.
+  /// What [data] holds for a site; null when it holds nothing.
   final S? Function(T data, String siteId) siteOf;
+
+  /// Whether the layer draws a mark for [sites] together, which is when
+  /// there is a card. Never asked of one site of a merged mark: the mark
+  /// counts all of them, so its card must too.
+  final bool Function(List<S> sites) draws;
   final SiteMarkCardContent Function(T data, List<S> sites) content;
 
   /// The dives this card counted, at the sites it stands for.
@@ -57,7 +62,8 @@ class SiteMarkCard<T, S extends Object> extends ConsumerWidget {
         for (final id in siteIds)
           if (names.containsKey(id)) id: ?siteOf(loaded, id),
     };
-    if (loaded == null || members.isEmpty) {
+    final held = members.values.toList();
+    if (loaded == null || held.isEmpty || !draws(held)) {
       // Gone from what is drawn (the filter, an edit, a picked buddy):
       // close. While either loads, wait.
       final settled =
@@ -72,7 +78,7 @@ class SiteMarkCard<T, S extends Object> extends ConsumerWidget {
     final title = single
         ? '${names[ids.single]}'
         : l10n.insights_map_cluster_sites(ids.length);
-    final (:facts, :body) = content(loaded, members.values.toList());
+    final (:facts, :body) = content(loaded, held);
     return MapRecordCard(
       title: title,
       facts: facts,

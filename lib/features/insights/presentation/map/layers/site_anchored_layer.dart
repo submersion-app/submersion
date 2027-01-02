@@ -319,12 +319,12 @@ class SiteAnchoredMark extends ConsumerWidget {
       excludeSemantics: true,
       child: tap == SiteMarkTap.none
           ? CustomPaint(painter: painter, size: Size.infinite)
-          : GestureDetector(
+          : _PressedTap(
               behavior: tap == SiteMarkTap.box
                   ? HitTestBehavior.opaque
                   : HitTestBehavior.deferToChild,
-              onTapUp: (details) {
-                final hit = painter.partAt(details.localPosition);
+              onTap: (pressed) {
+                final hit = painter.partAt(pressed);
                 if (hit != null) {
                   open(hit.layerId);
                 } else {
@@ -335,6 +335,41 @@ class SiteAnchoredMark extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// Reports a tap by where it was pressed, not by where the finger lifted: a
+/// tap may drift further than a ring is thick, and it was the ink under the
+/// press that took it.
+class _PressedTap extends StatefulWidget {
+  const _PressedTap({
+    required this.behavior,
+    required this.onTap,
+    required this.child,
+  });
+
+  final HitTestBehavior behavior;
+  final void Function(Offset pressed) onTap;
+  final Widget child;
+
+  @override
+  State<_PressedTap> createState() => _PressedTapState();
+}
+
+class _PressedTapState extends State<_PressedTap> {
+  /// Held here, not in the builder: the mark can rebuild between the press
+  /// and the lift.
+  Offset? _pressed;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: widget.behavior,
+    onTapDown: (details) => _pressed = details.localPosition,
+    onTap: () {
+      final pressed = _pressed;
+      if (pressed != null) widget.onTap(pressed);
+    },
+    child: widget.child,
+  );
 }
 
 /// Paints a mark's [parts] about the middle of its box, and is hit only
