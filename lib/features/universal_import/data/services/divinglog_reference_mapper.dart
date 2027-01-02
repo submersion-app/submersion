@@ -34,6 +34,7 @@ class DivingLogReferenceMapper {
     DivingLogSiteKeys? keys,
   }) {
     final out = <String, Map<String, dynamic>>{};
+    final withoutPlaceName = <String>{};
     final siteKeys = keys ?? DivingLogSiteKeys(book);
     for (final dive in [...book.dives, ..._unvisitedPlaces(book)]) {
       final location = siteKeys.locationOf(dive);
@@ -83,8 +84,38 @@ class DivingLogReferenceMapper {
       // supplies, so later occurrences fill whatever is still missing while
       // anything already set is kept.
       out[key] = {...named, ...?out[key]};
+      if (location.place == null) withoutPlaceName.add(key);
     }
-    return out;
+    return _toldApart(out, withoutPlaceName);
+  }
+
+  /// [sites] with the position added to the name of each of [unnamed] that
+  /// shares it with another site. Those are named by their city or country,
+  /// and a later import finds a site by its name first, so two of them under
+  /// one name would become one there.
+  static Map<String, Map<String, dynamic>> _toldApart(
+    Map<String, Map<String, dynamic>> sites,
+    Set<String> unnamed,
+  ) {
+    String nameOf(Map<String, dynamic> site) =>
+        (site['name'] as String).toLowerCase();
+    final counts = <String, int>{};
+    for (final site in sites.values) {
+      counts[nameOf(site)] = (counts[nameOf(site)] ?? 0) + 1;
+    }
+    return sites.map((key, site) {
+      final point = ImportSiteLocation.coordinatesOf(site);
+      if (point == null ||
+          !unnamed.contains(key) ||
+          counts[nameOf(site)] == 1) {
+        return MapEntry(key, site);
+      }
+      final position = ImportSiteLocation.nameFromCoordinates(
+        point.latitude,
+        point.longitude,
+      );
+      return MapEntry(key, {...site, 'name': '${site['name']} ($position)'});
+    });
   }
 
   /// Buddies, keyed by their display name so the id maps resolve.

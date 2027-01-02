@@ -145,6 +145,50 @@ void main() {
     expect(DivingLogReferenceMapper.sites(book), hasLength(2));
   });
 
+  group('two rows with coordinates alone, in one city,', () {
+    final book = _book(
+      [
+        _dive(1, cityId: 1, countryId: 1),
+        _dive(2),
+        _dive(3, placeId: 11, cityId: 1, countryId: 1),
+        _dive(4, placeId: 11),
+        _dive(5, placeId: null, city: 'North', country: 'Oneland'),
+      ],
+      places: const [
+        DivingLogRawPlace(id: 10, latitude: 28.5, longitude: 34.5),
+        DivingLogRawPlace(id: 11, latitude: 27.9, longitude: 34.3),
+      ],
+    );
+
+    test('stay two sites, each with its own position', () {
+      final keys = DivingLogSiteKeys(book);
+      final sites = DivingLogReferenceMapper.sites(book);
+      expect(
+        [for (final d in book.dives) sites[keys.keyFor(d)]!['latitude']],
+        [28.5, 28.5, 27.9, 27.9, null],
+      );
+    });
+
+    test('have names of their own, so a later import tells them apart', () {
+      final names = [
+        for (final site in DivingLogReferenceMapper.sites(book).values)
+          site['name'] as String,
+      ];
+      expect(names, hasLength(3));
+      expect(names.toSet(), hasLength(3));
+      expect(names, everyElement(startsWith('North')));
+      expect(names, contains('North'));
+    });
+  });
+
+  test('a row with coordinates alone is named by its city', () {
+    final book = _book(
+      [_dive(1, cityId: 1)],
+      places: const [DivingLogRawPlace(id: 10, latitude: 12, longitude: 34)],
+    );
+    expect(_onlySite(book)['name'], 'North');
+  });
+
   test('two Place rows with the same names stay one site', () {
     final book = _book(
       [

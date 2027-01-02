@@ -24,7 +24,8 @@ class DivingLogSiteLocation {
 /// dive is placed by its own names.
 ///
 /// The key is still the country, city and place names joined with a pipe and
-/// lowercased, skipping any that are missing. So two `Place` rows with the
+/// lowercased, skipping any that are missing. Where no place is named, a
+/// row's coordinates stand in for it. So two `Place` rows with the
 /// same names stay one site, and a dive with only text joins the row that
 /// names the same place. The key lives within one import; an earlier import's
 /// sites are found by name and position.
@@ -146,27 +147,30 @@ class DivingLogSiteKeys {
     row: _placeOf(dive),
   );
 
-  /// With no text at all, the row's coordinates key the site instead, through
-  /// the shared coordinate name the way Shearwater's key does (#2210), so a
-  /// place the diver never named keeps where it is (#2232).
+  /// Without a place name, the row's coordinates stand in for it, through the
+  /// shared coordinate name the way Shearwater's key does (#2210), so a place
+  /// the diver never named keeps where it is (#2232). A city or country does
+  /// not replace them: it can hold any number of such places.
   static DivingLogSiteLocation _location({
     required String? place,
     required String? city,
     required String? country,
     required DivingLogRawPlace? row,
   }) {
-    final parts = [?country, ?city, ?place];
     final point = ImportSiteLocation.fix(row?.latitude, row?.longitude);
-    final name = parts.isNotEmpty
-        ? parts.join('|')
-        : point == null
-        ? null
-        : ImportSiteLocation.nameFromCoordinates(
-            point.latitude,
-            point.longitude,
-          );
+    final spot =
+        place ??
+        (point == null
+            ? null
+            : ImportSiteLocation.nameFromCoordinates(
+                point.latitude,
+                point.longitude,
+              ));
+    final parts = [?country, ?city, ?spot];
     return DivingLogSiteLocation(
-      key: name == null ? null : 'divinglog_site_${name.toLowerCase()}',
+      key: parts.isEmpty
+          ? null
+          : 'divinglog_site_${parts.join('|').toLowerCase()}',
       place: place,
       city: city,
       country: country,
