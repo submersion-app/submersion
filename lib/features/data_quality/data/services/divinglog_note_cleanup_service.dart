@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -9,6 +11,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_note_lines.dart';
+import 'package:submersion/features/universal_import/data/services/suit_classifier.dart';
 
 /// What a clean-up run did.
 class DivingLogNoteCleanupResult {
@@ -131,11 +134,14 @@ class DivingLogNoteCleanupService {
     final rows = await _db
         .customSelect(
           'SELECT d.id AS id, d.notes AS notes, '
-          'EXISTS (SELECT 1 FROM dive_equipment de '
+          '(SELECT json_group_array(e.name) FROM dive_equipment de '
           'JOIN equipment e ON e.id = de.equipment_id '
-          'WHERE de.dive_id = d.id AND e.type IN (?, ?)) AS suit_linked, '
+          'WHERE de.dive_id = d.id AND e.type IN (?, ?)) AS suit_names, '
+          // As GasMix.isNitrox and GasMix.isTrimix, which the import uses.
           'EXISTS (SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
-          'AND (t.o2_percent <> 21 OR t.he_percent > 0)) AS mix_recorded '
+          'AND t.o2_percent > 22 AND t.he_percent = 0) AS nitrox, '
+          'EXISTS (SELECT 1 FROM dive_tanks t WHERE t.dive_id = d.id '
+          'AND t.he_percent > 0) AS helium '
           'FROM dives d '
           'WHERE (instr(d.notes, ?) > 0 OR instr(d.notes, ?) > 0 '
           'OR instr(d.notes, ?) > 0) '
@@ -167,10 +173,15 @@ class DivingLogNoteCleanupService {
     final out = <String, String>{};
     for (final row in rows) {
       final notes = row.read<String>('notes');
+      final suits = (jsonDecode(row.read<String>('suit_names')) as List)
+          .cast<String>();
       final cleaned = DivingLogNoteLines.clean(
         notes,
-        suitLinked: row.read<bool>('suit_linked'),
-        mixRecorded: row.read<bool>('mix_recorded'),
+        suitLinked: suits.any((name) => !namesOnlySuitAccessory(name)),
+        recorded: (
+          nitrox: row.read<bool>('nitrox'),
+          helium: row.read<bool>('helium'),
+        ),
       );
       if (cleaned != notes) out[row.read<String>('id')] = cleaned;
     }

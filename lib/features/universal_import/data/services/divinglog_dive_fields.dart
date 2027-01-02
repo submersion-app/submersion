@@ -129,7 +129,7 @@ abstract final class DivingLogDiveFields {
         dive['gradientFactorHigh'] = high;
       } else if (!DivingLogNoteLines.isPlainGasName(
         gas,
-        mixRecorded: _mixRecorded(dive),
+        recorded: _recordedGases(dive),
       )) {
         notes.add('${DivingLogNoteLines.gasPrefix}$gas');
       }
@@ -145,13 +145,18 @@ abstract final class DivingLogDiveFields {
     }
   }
 
-  /// Whether a cylinder of [dive] has a mix other than air.
-  static bool _mixRecorded(Map<String, dynamic> dive) {
+  /// The gases other than air in the cylinders of [dive].
+  static RecordedGases _recordedGases(Map<String, dynamic> dive) {
     final tanks = dive['tanks'];
-    return tanks is List &&
-        tanks.any((tank) {
-          final mix = tank is Map ? tank['gasMix'] : null;
-          return mix is GasMix && (mix.o2 != 21 || mix.he > 0);
-        });
+    final mixes = [
+      if (tanks is List)
+        for (final tank in tanks)
+          if (tank is Map)
+            if (tank['gasMix'] case final GasMix mix) mix,
+    ];
+    return (
+      nitrox: mixes.any((mix) => mix.isNitrox),
+      helium: mixes.any((mix) => mix.isTrimix),
+    );
   }
 }

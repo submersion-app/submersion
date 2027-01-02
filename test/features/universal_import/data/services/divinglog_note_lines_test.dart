@@ -4,17 +4,17 @@ import 'package:submersion/features/universal_import/data/services/divinglog_not
 /// Issue #6332: which generated note lines say nothing, and that nothing
 /// else ever leaves the notes.
 void main() {
-  String clean(
-    String notes, {
-    bool suitLinked = false,
-    bool mixRecorded = true,
-  }) => DivingLogNoteLines.clean(
-    notes,
-    suitLinked: suitLinked,
-    mixRecorded: mixRecorded,
-  );
-  bool plain(String gas, {bool mixRecorded = true}) =>
-      DivingLogNoteLines.isPlainGasName(gas, mixRecorded: mixRecorded);
+  String clean(String notes, {bool suitLinked = false}) =>
+      DivingLogNoteLines.clean(
+        notes,
+        suitLinked: suitLinked,
+        recorded: (nitrox: true, helium: true),
+      );
+  bool plain(String gas, {bool nitrox = true, bool helium = true}) =>
+      DivingLogNoteLines.isPlainGasName(
+        gas,
+        recorded: (nitrox: nitrox, helium: helium),
+      );
 
   const altitude = 'Altitude / surface pressure: 0m ... 850m';
   const gas = 'Gas / computer settings: Air';
@@ -32,10 +32,13 @@ void main() {
       });
     }
 
-    test('a gas other than air only counts when a cylinder has its mix', () {
-      expect(plain('Nitrox', mixRecorded: false), isFalse);
-      expect(plain('Trimix', mixRecorded: false), isFalse);
-      expect(plain('Luft', mixRecorded: false), isTrue);
+    test('a gas other than air only counts when a cylinder has that gas', () {
+      expect(plain('Nitrox', nitrox: false), isFalse);
+      expect(plain('Nitrox', helium: false), isTrue);
+      expect(plain('Trimix', helium: false), isFalse);
+      expect(plain('Heliox', helium: false), isFalse);
+      expect(plain('Trimix', nitrox: false), isTrue);
+      expect(plain('Luft', nitrox: false, helium: false), isTrue);
     });
   });
 
@@ -105,8 +108,29 @@ void main() {
     });
 
     test('keeps the suit line when no suit is linked', () {
-      expect(clean('Fine.\n\n$suit'), 'Fine.\n\n$suit');
-      expect(clean('Fine.\n\n$suit', suitLinked: true), 'Fine.');
+      expect(clean('Fine.\n\n$suit\n\n$gas'), 'Fine.\n\n$suit');
+      expect(clean('Fine.\n\n$suit\n\n$gas', suitLinked: true), 'Fine.');
+    });
+
+    test('keeps a suit line without a needless line after it', () {
+      // New imports write no needless line, so only one of those shows that
+      // an earlier import wrote the suit line too.
+      for (final notes in [
+        'Suit: leaks at the left wrist',
+        'Nice.\n\nSuit: too warm\n\nVisibility: poor',
+        'Nice.\n\nSuit: too warm\n\nGas / computer settings: Nitrox 32',
+      ]) {
+        expect(clean(notes, suitLinked: true), notes);
+      }
+    });
+
+    test('a second run never takes the diver\'s suit paragraph', () {
+      final once = clean(
+        'Suit: too warm\n\nCurrent: strong\n\n$suit\n\n$gas',
+        suitLinked: true,
+      );
+      expect(once, 'Suit: too warm\n\nCurrent: strong');
+      expect(clean(once, suitLinked: true), once);
     });
 
     test('keeps a suit line written inside the diver\'s own text', () {
@@ -133,7 +157,7 @@ void main() {
 
     test('of two suit paragraphs only the last can be the import\'s', () {
       expect(
-        clean('Suit: new one!\n\nNice.\n\n$suit', suitLinked: true),
+        clean('Suit: new one!\n\nNice.\n\n$suit\n\n$gas', suitLinked: true),
         'Suit: new one!\n\nNice.',
       );
     });

@@ -136,6 +136,17 @@ bool _namesAccessory(String s) =>
     MacDiveValueMapper.vestGarment.hasMatch(s) ||
     MacDiveValueMapper.shortsGarment.hasMatch(s);
 
+/// Whether [name] names a suit's accessory and no suit (#6332): "Drysuit
+/// gloves" is typed as the suit whose word it contains, but the diver's suit
+/// is another item. "Wetsuit + hood" lists the suit too, so it is not one.
+bool namesOnlySuitAccessory(String name) {
+  final s = name.toLowerCase();
+  return _namesAccessory(s) &&
+      !s
+          .split(_joinsItems)
+          .any((item) => !_namesAccessory(item) && classifySuit(item) != null);
+}
+
 final RegExp _notASuit = RegExp(
   r'under\s?suit|under\s?garment|base[\s-]?layer|rash[\s-]?guard|skin\s?suit',
 );

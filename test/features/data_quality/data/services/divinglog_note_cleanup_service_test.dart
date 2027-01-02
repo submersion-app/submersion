@@ -33,13 +33,18 @@ void main() {
             ),
           );
     }
-    for (final type in [EquipmentType.wetsuit, EquipmentType.fins]) {
+    for (final (id, type) in [
+      ('wetsuit', EquipmentType.wetsuit),
+      ('fins', EquipmentType.fins),
+      // The importer types gear by its name, so an accessory can be a suit.
+      ('Drysuit gloves', EquipmentType.drysuit),
+    ]) {
       await db
           .into(db.equipment)
           .insert(
             EquipmentCompanion(
-              id: Value(type.name),
-              name: Value(type.name),
+              id: Value(id),
+              name: Value(id),
               type: Value(type.name),
               createdAt: Value(now),
               updatedAt: Value(now),
@@ -54,7 +59,7 @@ void main() {
     String notes = needless,
     String diverId = 'a',
     String? format = 'divingLogSqlite',
-    EquipmentType? gear,
+    String? gear,
   }) async {
     await db
         .into(db.dives)
@@ -84,10 +89,7 @@ void main() {
       await db
           .into(db.diveEquipment)
           .insert(
-            DiveEquipmentCompanion(
-              diveId: Value(id),
-              equipmentId: Value(gear.name),
-            ),
+            DiveEquipmentCompanion(diveId: Value(id), equipmentId: Value(gear)),
           );
     }
   }
@@ -108,15 +110,10 @@ void main() {
       await seed('other-diver', diverId: 'b');
       await seed('csv', format: 'csv');
       await seed('typed', format: null);
-      // A suit line alone is needless only beside a suit.
-      await seed('suit-only', notes: 'Suit: 5 mm');
-      await seed('suit-fins', notes: 'Suit: 5 mm', gear: EquipmentType.fins);
-      await seed('suit-gear', notes: 'Suit: 5 mm', gear: EquipmentType.wetsuit);
+      // Nothing shows that the import wrote this line.
+      await seed('suit-alone', notes: 'Suit: leaks', gear: 'wetsuit');
 
-      expect(
-        await service.affectedDives(diverId: 'a'),
-        unorderedEquals(['hit', 'suit-gear']),
-      );
+      expect(await service.affectedDives(diverId: 'a'), ['hit']);
       expect(
         await service.affectedDives(diverId: 'a', scopeDiveIds: {'hit', 'csv'}),
         ['hit'],
@@ -124,10 +121,16 @@ void main() {
     },
   );
 
-  test('a gas other than air stays unless a cylinder has a mix', () async {
-    const notes = 'Gas / computer settings: Nitrox';
-    for (final (id, o2) in [('air', 21.0), ('ean', 32.0)]) {
-      await seed(id, notes: notes);
+  test('a gas name stays unless a cylinder has that gas', () async {
+    for (final (id, gas, o2, he) in [
+      ('air', 'Nitrox', 21.0, 0.0),
+      ('measured-air', 'Nitrox', 20.9, 0.0),
+      ('unset', 'Nitrox', 0.0, 0.0),
+      ('ean', 'Nitrox', 32.0, 0.0),
+      ('stage-only', 'Trimix', 50.0, 0.0),
+      ('tx', 'Trimix', 18.0, 45.0),
+    ]) {
+      await seed(id, notes: 'Gas / computer settings: $gas');
       await db
           .into(db.diveTanks)
           .insert(
@@ -135,10 +138,33 @@ void main() {
               id: Value('t-$id'),
               diveId: Value(id),
               o2Percent: Value(o2),
+              hePercent: Value(he),
             ),
           );
     }
-    expect(await service.affectedDives(diverId: 'a'), ['ean']);
+    expect(
+      await service.affectedDives(diverId: 'a'),
+      unorderedEquals(['ean', 'tx']),
+    );
+  });
+
+  test('a suit accessory does not stand in for the suit', () async {
+    await seed('gloves', gear: 'Drysuit gloves');
+    await service.clean(['gloves']);
+    expect(await notesOf('gloves'), 'Great reef.\n\nSuit: 5 mm');
+  });
+
+  test('a cleaned dive is not offered again', () async {
+    await seed(
+      'one',
+      notes:
+          'Suit: too warm\n\nCurrent: strong\n\nSuit: 5 mm\n\n'
+          'Gas / computer settings: Air',
+      gear: 'wetsuit',
+    );
+    await service.clean(['one']);
+    expect(await notesOf('one'), 'Suit: too warm\n\nCurrent: strong');
+    expect(await service.affectedDives(diverId: 'a'), isEmpty);
   });
 
   test('ticks when the notes change', () async {
@@ -151,7 +177,7 @@ void main() {
   test('cleans in one change log operation, which undoes the whole '
       'run', () async {
     await seed('no-suit');
-    await seed('suit', gear: EquipmentType.wetsuit);
+    await seed('suit', gear: 'wetsuit');
     final progress = <(int, int)>[];
 
     final result = await service.clean([

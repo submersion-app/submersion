@@ -13,6 +13,7 @@ import 'package:submersion/features/universal_import/data/services/divinglog_tan
 import 'package:submersion/features/universal_import/data/services/divinglog_reference_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_sightings_mapper.dart';
+import 'package:submersion/features/universal_import/data/services/suit_classifier.dart';
 
 /// Turns a [DivingLogLogbook] into an [ImportPayload].
 ///
@@ -132,9 +133,11 @@ class DivingLogDiveMapper {
       final suitLine = raw.divesuit == null
           ? null
           : '${DivingLogNoteLines.suitPrefix}${raw.divesuit}';
-      final suitListed = gearRefs.any(
-        (ref) => _suitTypes.contains(equipment[ref]?['type']),
-      );
+      final suitListed = gearRefs.any((ref) {
+        final item = equipment[ref];
+        return _suitTypes.contains(item?['type']) &&
+            !namesOnlySuitAccessory('${item?['name']}');
+      });
       if (suitLine != null && suitListed) map['suitNoteIfUnlinked'] = suitLine;
       final notes = [
         if (raw.comments != null) raw.comments!,

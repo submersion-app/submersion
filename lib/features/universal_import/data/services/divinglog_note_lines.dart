@@ -1,5 +1,9 @@
 import 'package:submersion/core/text/markdown/notes_markdown.dart';
 
+/// The gases other than air that a dive's cylinders have: an enriched one
+/// without helium, and one with helium.
+typedef RecordedGases = ({bool nitrox, bool helium});
+
 /// The note lines the Diving Log import writes for values no field holds,
 /// and which of them say nothing worth keeping (issue #6332).
 ///
@@ -26,18 +30,18 @@ abstract final class DivingLogNoteLines {
     '空気',
   };
 
-  /// Names of the other gases, without a mix. A name with one, such as
-  /// "Nitrox 32", is not here: it says more than the kind of gas.
-  static const _mixedGasNames = {
+  /// Names of nitrox, without a mix. A name with one, such as "Nitrox 32",
+  /// is not here: it says more than the kind of gas.
+  static const _nitroxNames = {
     'nitrox',
     'ean',
     'eanx',
     'enriched air',
     'ナイトロックス',
-    'trimix',
-    'トライミックス',
-    'heliox',
   };
+
+  /// Names of the gases with helium, likewise without a mix.
+  static const _heliumNames = {'trimix', 'トライミックス', 'heliox'};
 
   /// A height range from zero up, such as "0m ... 850m".
   static final _rangeFromZero = RegExp(
@@ -53,13 +57,14 @@ abstract final class DivingLogNoteLines {
   );
 
   /// Whether [gas] is only a gas name that the dive's cylinders cover. Any
-  /// gas but air needs [mixRecorded], a cylinder with a mix other than air:
-  /// a file with no oxygen value gives an air cylinder, and the name is then
+  /// gas but air needs a cylinder [recorded] with that gas: a file with no
+  /// oxygen or helium value gives a cylinder without it, and the name is then
   /// all that says otherwise.
-  static bool isPlainGasName(String gas, {required bool mixRecorded}) {
+  static bool isPlainGasName(String gas, {required RecordedGases recorded}) {
     final name = gas.trim().toLowerCase();
     return _airNames.contains(name) ||
-        (mixRecorded && _mixedGasNames.contains(name));
+        (recorded.nitrox && _nitroxNames.contains(name)) ||
+        (recorded.helium && _heliumNames.contains(name));
   }
 
   /// Whether [altitude] is the lowest altitude range, the one every dive
@@ -75,23 +80,28 @@ abstract final class DivingLogNoteLines {
   /// [notes] without the generated lines that say nothing; the very same
   /// text when there are none. [suitLinked] is whether a wetsuit or drysuit
   /// is on the dive, which is what makes its suit line redundant, and
-  /// [mixRecorded] is as for [isPlainGasName].
+  /// [recorded] is as for [isPlainGasName].
   ///
   /// Only whole lines in the generated format go, each with the blank line
-  /// that set it apart, and the suit line only where the import writes it.
+  /// that set it apart, and the suit line only where an earlier import wrote
+  /// it.
   static String clean(
     String notes, {
     required bool suitLinked,
-    required bool mixRecorded,
+    required RecordedGases recorded,
   }) {
     final lines = notes.split('\n');
     bool blankAt(int i) => i >= lines.length || lines[i].trim().isEmpty;
-    final suitLine = suitLinked ? _generatedSuitLine(lines) : null;
     final needless = {
       for (var i = 0; i < lines.length; i++)
-        if (i == suitLine || _isNeedless(lines[i], mixRecorded: mixRecorded)) i,
+        if (_isNeedless(lines[i], recorded: recorded)) i,
     };
     if (needless.isEmpty) return notes;
+    if (suitLinked) {
+      if (_generatedSuitLine(lines, needless) case final suit?) {
+        needless.add(suit);
+      }
+    }
 
     final kept = <String>[];
     var i = 0;
@@ -127,13 +137,15 @@ abstract final class DivingLogNoteLines {
     return '${appendMarkdownParagraph(comment, suitLine)}\n\n$last';
   }
 
-  /// The line of the suit paragraph the import wrote, or null.
+  /// The line of the suit paragraph an earlier import wrote, or null.
   ///
-  /// The import puts it after the diver's comment, with only the block of
-  /// other generated lines after it, so a suit line anywhere else is the
-  /// diver's. So may be one of two suit paragraphs in a row: both stay, or a
-  /// second clean-up would take the diver's.
-  static int? _generatedSuitLine(List<String> lines) {
+  /// It stands after the diver's comment, right before the last paragraph, a
+  /// block of other generated lines. One of those must be [needless]: an
+  /// import that leaves such lines out writes no needless suit line either,
+  /// so without one nothing tells the line from the diver's own. That also
+  /// keeps a second clean-up, which finds none, from taking a suit paragraph
+  /// of the diver's. Of two suit paragraphs in a row both stay.
+  static int? _generatedSuitLine(List<String> lines, Set<int> needless) {
     final paragraphs = <List<int>>[];
     for (var i = 0; i < lines.length; i++) {
       if (lines[i].trim().isEmpty) continue;
@@ -143,9 +155,11 @@ abstract final class DivingLogNoteLines {
     bool isSuit(List<int> paragraph) =>
         paragraph.length == 1 &&
         _value(lines[paragraph.single], suitPrefix) != null;
-    if (paragraphs.isNotEmpty &&
-        paragraphs.last.every((i) => _generatedLine.hasMatch(lines[i]))) {
-      paragraphs.removeLast();
+    if (paragraphs.isEmpty) return null;
+    final block = paragraphs.removeLast();
+    if (!block.any(needless.contains) ||
+        !block.every((i) => _generatedLine.hasMatch(lines[i]))) {
+      return null;
     }
     if (paragraphs.isEmpty || !isSuit(paragraphs.last)) return null;
     final suit = paragraphs.removeLast();
@@ -153,9 +167,9 @@ abstract final class DivingLogNoteLines {
     return suit.single;
   }
 
-  static bool _isNeedless(String line, {required bool mixRecorded}) {
+  static bool _isNeedless(String line, {required RecordedGases recorded}) {
     if (_value(line, gasPrefix) case final gas?) {
-      return isPlainGasName(gas, mixRecorded: mixRecorded);
+      return isPlainGasName(gas, recorded: recorded);
     }
     if (_value(line, altitudePrefix) case final altitude?) {
       return isLowestAltitudeRange(altitude);

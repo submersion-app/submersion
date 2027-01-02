@@ -31,13 +31,16 @@ void main() {
     String? gas,
     String? altitude,
     String? gear,
+    String? moreGear,
     double? oxygen,
+    List<DivingLogRawTank>? tanks,
   }) => DivingLogDiveMapper.toPayload(
     DivingLogLogbook(
       capabilities: const DivingLogCapabilities(tables: {}, columns: {}),
       equipmentById: {
         if (gear != null)
           1: DivingLogRawEquipment(id: 1, object: gear, manufacturer: 'Acme'),
+        if (moreGear != null) 2: DivingLogRawEquipment(id: 2, object: moreGear),
       },
       dives: [
         DivingLogRawDive(
@@ -47,11 +50,17 @@ void main() {
           divesuit: suit,
           gasDescription: gas,
           altitude: altitude,
-          tanks: [
-            if (oxygen != null)
-              DivingLogRawTank(tankId: 1, sizeLiters: 12, o2Percent: oxygen),
-          ],
-          equipmentIds: [if (gear != null) 1],
+          tanks:
+              tanks ??
+              [
+                if (oxygen != null)
+                  DivingLogRawTank(
+                    tankId: 1,
+                    sizeLiters: 12,
+                    o2Percent: oxygen,
+                  ),
+              ],
+          equipmentIds: [if (gear != null) 1, if (moreGear != null) 2],
         ),
       ],
     ),
@@ -77,6 +86,31 @@ void main() {
       );
     });
 
+    for (final oxygen in [0.0, 20.9, 22.0]) {
+      test('keeps "Nitrox" beside a cylinder with $oxygen% oxygen', () {
+        expect(
+          notesOf(payload(suit: null, gas: 'Nitrox', oxygen: oxygen)),
+          'Great reef.\n\nGas / computer settings: Nitrox',
+        );
+      });
+    }
+
+    test('keeps "Trimix" while no cylinder has helium', () {
+      ImportPayload trimix({double? helium}) => payload(
+        suit: null,
+        gas: 'Trimix',
+        tanks: [
+          DivingLogRawTank(tankId: 1, sizeLiters: 24, hePercent: helium),
+          const DivingLogRawTank(tankId: 2, sizeLiters: 7, o2Percent: 50),
+        ],
+      );
+      expect(
+        notesOf(trimix()),
+        'Great reef.\n\nGas / computer settings: Trimix',
+      );
+      expect(notesOf(trimix(helium: 45)), 'Great reef.');
+    });
+
     test('keeps a higher range and settings that say something', () {
       final p = payload(
         suit: null,
@@ -99,7 +133,13 @@ void main() {
       );
     });
 
-    for (final suit in ['Wetsuit 5mm', 'Drysuit']) {
+    for (final part in ['Drysuit gloves', 'Wetsuit hood', 'Wet suit boots']) {
+      test('keeps the suit when the dive lists only "$part"', () {
+        expect(notesOf(payload(gear: part)), 'Great reef.\n\nSuit: Black suit');
+      });
+    }
+
+    for (final suit in ['Wetsuit 5mm', 'Drysuit', 'Wetsuit + hood']) {
       test('leaves the suit out when the dive lists "$suit"', () {
         final p = payload(gear: suit);
         expect(notesOf(p), 'Great reef.');
@@ -126,16 +166,16 @@ void main() {
     });
     tearDown(tearDownTestDatabase);
 
-    Future<String> importNotes(ImportPayload p, {required bool gear}) async {
+    Future<String> importNotes(
+      ImportPayload p, {
+      required Set<int> gear,
+    }) async {
       await UddfEntityImporter().import(
         data: UddfImportResult(
           equipment: p.entitiesOf(ImportEntityType.equipment),
           dives: p.entitiesOf(ImportEntityType.dives),
         ),
-        selections: UddfImportSelections(
-          equipment: gear ? const {0} : const {},
-          dives: const {0},
-        ),
+        selections: UddfImportSelections(equipment: gear, dives: const {0}),
         repositories: ImportRepositories(
           tripRepository: TripRepository(),
           equipmentRepository: EquipmentRepository(),
@@ -156,7 +196,7 @@ void main() {
     }
 
     test('a linked wetsuit replaces the suit line', () async {
-      final notes = await importNotes(payload(gear: 'Wetsuit 5mm'), gear: true);
+      final notes = await importNotes(payload(gear: 'Wetsuit 5mm'), gear: {0});
       expect(notes, 'Great reef.');
       final item = (await db.select(db.equipment).get()).single;
       expect(item.type, EquipmentType.wetsuit.name);
@@ -166,7 +206,7 @@ void main() {
     test('the suit line comes back when its gear is not imported', () async {
       final notes = await importNotes(
         payload(gear: 'Wetsuit 5mm', gas: 'Nitrox 32'),
-        gear: false,
+        gear: const {},
       );
       expect(await db.select(db.diveEquipment).get(), isEmpty);
       expect(
@@ -175,5 +215,21 @@ void main() {
         'Gas / computer settings: Nitrox 32',
       );
     });
+
+    test(
+      'the suit line comes back when only its gloves are imported',
+      () async {
+        final notes = await importNotes(
+          payload(gear: 'Drysuit', moreGear: 'Drysuit gloves'),
+          gear: const {1},
+        );
+        expect(
+          (await db.select(db.equipment).get()).single.name,
+          'Drysuit gloves',
+        );
+        expect(await db.select(db.diveEquipment).get(), hasLength(1));
+        expect(notes, 'Great reef.\n\nSuit: Black suit');
+      },
+    );
   });
 }

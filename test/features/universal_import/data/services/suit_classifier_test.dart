@@ -341,4 +341,29 @@ void main() {
       expect(classifySuitGear(null), isNull);
     });
   });
+
+  group('namesOnlySuitAccessory (#6332)', () {
+    for (final name in [
+      'Drysuit gloves',
+      'Wet suit boots',
+      'Acme Wetsuit hood 5mm',
+      'Drysuit gloves & socks',
+    ]) {
+      test('"$name" is only an accessory', () {
+        expect(namesOnlySuitAccessory(name), isTrue);
+      });
+    }
+    for (final name in [
+      'Wetsuit 5mm',
+      '7mm hooded wetsuit',
+      'Wetsuit + hood',
+      'Wetsuit, 5mm hood',
+      'Drysuit with boots',
+      'Kevlar',
+    ]) {
+      test('"$name" is not', () {
+        expect(namesOnlySuitAccessory(name), isFalse);
+      });
+    }
+  });
 }
