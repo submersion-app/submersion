@@ -30,9 +30,11 @@ class AutoUpdaterEventSource implements UpdaterEventSource {
 /// Sparkle's events carry the appcast item; WinSparkle's carry nothing, so its
 /// statuses have no version.
 class SparkleStatusListener with UpdaterListener {
-  SparkleStatusListener(this._onStatus);
+  SparkleStatusListener(this._onStatus, {void Function(UpdaterError?)? onError})
+    : _onError = onError;
 
   final void Function(UpdateStatus status) _onStatus;
+  final void Function(UpdaterError?)? _onError;
 
   /// Sparkle sends this once the feed has loaded, just before found or not
   /// found, so it adds nothing a status could show.
@@ -58,8 +60,10 @@ class SparkleStatusListener with UpdaterListener {
       _onStatus(ReadyToInstall(version: _version(appcastItem)));
 
   @override
-  void onUpdaterError(UpdaterError? error) =>
-      _onStatus(UpdateError(message: error?.message ?? ''));
+  void onUpdaterError(UpdaterError? error) {
+    _onError?.call(error);
+    _onStatus(UpdateError(message: error?.message ?? ''));
+  }
 
   static String? _version(AppcastItem? item) {
     for (final candidate in [item?.displayVersionString, item?.versionString]) {

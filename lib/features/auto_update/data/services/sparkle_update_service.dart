@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/auto_update/data/services/sparkle_status_listener.dart';
 import 'package:submersion/features/auto_update/data/services/sparkle_updater_controls.dart';
 import 'package:submersion/features/auto_update/data/services/update_service.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 
 class SparkleUpdateService extends UpdateService {
+  static final _log = LoggerService.forClass(SparkleUpdateService);
+
   final String feedUrl;
   final UpdaterEventSource _events;
   final SparkleUpdaterControls _controls;
@@ -27,6 +30,14 @@ class SparkleUpdateService extends UpdateService {
 
   late final SparkleStatusListener _listener = SparkleStatusListener(
     _statuses.add,
+    onError: (error) {
+      _log.error(
+        'Native update check failed',
+        error: error == null
+            ? 'native updater reported an error without details'
+            : LoggerService.sanitizeDiagnostic(error),
+      );
+    },
   );
 
   /// Registers with the plugin only while someone listens, so building the
@@ -63,7 +74,12 @@ class SparkleUpdateService extends UpdateService {
       // because Sparkle manages its own dialogs and download progress.
       // The native framework will show update UI if an update is available.
       return const UpToDate();
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.error(
+        'Update check failed while using Sparkle/WinSparkle',
+        error: LoggerService.sanitizeDiagnostic(e),
+        stackTrace: stackTrace,
+      );
       return UpdateError(message: e.toString());
     }
   }
@@ -82,7 +98,12 @@ class SparkleUpdateService extends UpdateService {
         const UpToDate(),
         heldForBackgroundSession: !checkedNow,
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.error(
+        'Interactive update check failed while using Sparkle/WinSparkle',
+        error: LoggerService.sanitizeDiagnostic(e),
+        stackTrace: stackTrace,
+      );
       return UserUpdateCheck(UpdateError(message: e.toString()));
     }
   }

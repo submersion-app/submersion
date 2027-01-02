@@ -2,10 +2,13 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/auto_update/data/services/update_service.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 
 class GithubUpdateService extends UpdateService {
+  static final _log = LoggerService.forClass(GithubUpdateService);
+
   final String owner;
   final String repo;
   final String currentVersion;
@@ -32,6 +35,9 @@ class GithubUpdateService extends UpdateService {
       );
 
       if (response.statusCode != 200) {
+        _log.warning(
+          'Update check failed: GitHub API returned ${response.statusCode}',
+        );
         return UpdateError(
           message: 'GitHub API returned ${response.statusCode}',
         );
@@ -42,6 +48,7 @@ class GithubUpdateService extends UpdateService {
       // Skip pre-releases (shouldn't happen with /releases/latest, but double-check)
       final isPreRelease = json['prerelease'] as bool? ?? false;
       if (isPreRelease) {
+        _log.info('Update check completed: latest release is a pre-release');
         return const UpToDate();
       }
 
@@ -51,6 +58,7 @@ class GithubUpdateService extends UpdateService {
           : tagName;
 
       if (!isNewer(remoteVersion, currentVersion)) {
+        _log.info('Update check completed: application is up to date');
         return const UpToDate();
       }
 
@@ -62,6 +70,9 @@ class GithubUpdateService extends UpdateService {
       });
 
       if (matchingAsset.isEmpty) {
+        _log.warning(
+          'Update check failed: no matching download found for this platform',
+        );
         return const UpdateError(
           message: 'No matching download found for this platform',
         );
@@ -70,12 +81,19 @@ class GithubUpdateService extends UpdateService {
       final downloadUrl = matchingAsset.first['browser_download_url'] as String;
       final releaseNotes = json['body'] as String?;
 
-      return UpdateAvailable(
+      final result = UpdateAvailable(
         version: remoteVersion,
         releaseNotes: releaseNotes,
         downloadUrl: downloadUrl,
       );
-    } catch (e) {
+      _log.info('Update check completed: version $remoteVersion is available');
+      return result;
+    } catch (e, stackTrace) {
+      _log.error(
+        'Update check failed',
+        error: LoggerService.sanitizeDiagnostic(e),
+        stackTrace: stackTrace,
+      );
       return UpdateError(message: e.toString());
     }
   }

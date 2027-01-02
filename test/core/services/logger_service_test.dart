@@ -273,14 +273,33 @@ void main() {
         expect(entries.first.message, isNot(contains('| error:')));
       });
 
-      test('stackTrace param does not affect message text', () async {
+      test(
+        'stackTrace param is persisted in bounded diagnostic text',
+        () async {
+          const logger = LoggerService('TestLogger');
+          final trace = StackTrace.current;
+          logger.info('msg with stack', stackTrace: trace);
+          await flushLogs();
+
+          final entries = await fileService.readEntries();
+          expect(entries.first.message, startsWith('msg with stack | stack:'));
+        },
+      );
+
+      test('diagnostic text removes URLs and is bounded', () async {
         const logger = LoggerService('TestLogger');
-        final trace = StackTrace.current;
-        logger.info('msg with stack', stackTrace: trace);
+        logger.error(
+          'request failed',
+          error:
+              'GET https://example.test/path?token=secret '
+              '${List.filled(600, 'x').join()}',
+        );
         await flushLogs();
 
-        final entries = await fileService.readEntries();
-        expect(entries.first.message, equals('msg with stack'));
+        final message = (await fileService.readEntries()).first.message;
+        expect(message, isNot(contains('https://example.test')));
+        expect(message, isNot(contains('token=secret')));
+        expect(message, endsWith('…'));
       });
     });
 
