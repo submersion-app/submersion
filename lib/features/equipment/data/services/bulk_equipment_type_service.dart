@@ -54,13 +54,17 @@ class BulkEquipmentTypeService {
         final changed = <RetypedItem>[];
         final detached = <RetypedItem>[];
         var lockedOut = 0;
+        var missing = 0;
         var failed = 0;
         for (final id in await _hostsFirst(ids)) {
           try {
             // Read afresh, so an edit or sync since the list was built is
             // not overwritten.
             final before = await _repository.getEquipmentById(id);
-            if (before == null) continue;
+            if (before == null) {
+              missing++;
+              continue;
+            }
             if (before.type == type) {
               if (!saved.contains(before.parentEquipmentId)) continue;
               final next = retyped(before, saved);
@@ -96,6 +100,7 @@ class BulkEquipmentTypeService {
             failed: failed,
           ),
           locked: lockedOut,
+          missing: missing,
         );
       }),
     ),

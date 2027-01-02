@@ -81,9 +81,12 @@ Future<BulkActionOutcome> changeEquipmentTypes(
       receipt: change.receipt,
       notes: [
         if (change.locked > 0) l10n.equipment_bulkType_locked(change.locked),
-        // Every item had the type already.
-        if (change == const BulkEquipmentTypeChange(receipt: RetypeReceipt()))
-          l10n.equipment_bulkType_unchanged(type.localizedName(l10n)),
+        // Nothing else to report: every item had the type already, unless
+        // some were deleted since they were selected.
+        if (change.receipt == const RetypeReceipt() && change.locked == 0)
+          change.missing > 0
+              ? l10n.equipment_retypeOther_failedSnackbar(change.missing)
+              : l10n.equipment_bulkType_unchanged(type.localizedName(l10n)),
       ],
     );
   }

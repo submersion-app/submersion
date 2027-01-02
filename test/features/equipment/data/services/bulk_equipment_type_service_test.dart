@@ -490,5 +490,14 @@ void main() {
 
     expect(result.receipt.retyped, isEmpty);
     expect(result.receipt.failed, 0);
+    expect(result.missing, 1);
+  });
+
+  test('an item that had the type is not counted as missing', () async {
+    final fins = await add('Jet Fins', type: EquipmentType.fins);
+
+    final result = await change([fins], EquipmentType.fins);
+
+    expect(result.missing, 0);
   });
 }

@@ -119,6 +119,17 @@ void main() {
     expect(outcome, BulkActionOutcome.failed);
   });
 
+  testWidgets('does not say that a deleted item had the type', (tester) async {
+    await open(tester, ['e1', 'e2']);
+    await db.customStatement("DELETE FROM equipment WHERE id = 'e2'");
+    await pick(tester, EquipmentType.other);
+
+    expect(find.textContaining('Already of type'), findsNothing);
+    expect(find.text('1 item could not be retyped'), findsOneWidget);
+    expect(find.byType(SnackBarAction), findsNothing);
+    expect(outcome, BulkActionOutcome.failed);
+  });
+
   testWidgets('closing the picker changes nothing', (tester) async {
     await open(tester, ['e1']);
     await tester.tap(find.text('Cancel'));
