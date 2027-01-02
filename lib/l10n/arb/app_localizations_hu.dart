@@ -37309,6 +37309,191 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'Időcsúszka megjelenítése';
+
+  @override
+  String get insights_map_time_hide => 'Időcsúszka elrejtése';
+
+  @override
+  String get insights_map_time_narrowed =>
+      'A térkép a merüléseid egy részét mutatja';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$total merülésből $shown',
+      one: '$total merülésből $shown',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'Ebben a nézetben nincs merülés';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return 'Kezdete: $date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return 'Vége: $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => 'Összehasonlítás';
+
+  @override
+  String get insights_map_color_compare => 'Egy másik csoporttal';
+
+  @override
+  String get insights_map_option_group => 'Csoport';
+
+  @override
+  String get insights_map_reason_noGroup =>
+      'Ments el egy csoportot az összehasonlításhoz';
+
+  @override
+  String get insights_map_size_eitherGroup => 'Merülések bármelyik csoportban';
+
+  @override
+  String get insights_map_compare_even => 'Egyenlő';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'Főleg $group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return 'Több $group';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés mindkét csoportban szerepel',
+      one: '$count merülés mindkét csoportban szerepel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group: $count merülés nincs a térképen',
+      one: '$group: $count merülés nincs a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return 'Csak a Merülőhelyek réteg hasonlít össze. A többi réteg ezt mutatja: $group.';
+  }
+
+  @override
+  String get insights_map_compare_noGroup =>
+      'Nincs csoport az összehasonlításhoz';
+
+  @override
+  String get insights_map_layer_grid => 'Rács';
+
+  @override
+  String get insights_map_grid_show => 'Megjelenítés';
+
+  @override
+  String get insights_map_grid_followsZoom => 'A cellák a nagyítást követik';
+
+  @override
+  String get insights_map_layer_areaTotals => 'Területi összesítés';
+
+  @override
+  String get insights_map_area_inView => 'A nézetben';
+
+  @override
+  String get insights_map_area_none => 'Nincs merülés a nézetben';
+
+  @override
+  String get insights_map_area_legend =>
+      'Az összesítés a nézetben lévő merülőhelyeket számolja';
+
+  @override
+  String get insights_map_view_label => 'Nézet';
+
+  @override
+  String get insights_map_view_choose => 'Térképnézet kiválasztása';
+
+  @override
+  String get insights_map_view_default => 'Alapértelmezett';
+
+  @override
+  String get insights_map_view_custom => 'Egyéni';
+
+  @override
+  String get insights_map_view_save => 'Jelenlegi nézet mentése...';
+
+  @override
+  String get insights_map_view_manage => 'Nézetek kezelése';
+
+  @override
+  String get insights_map_view_saveTitle => 'Nézet mentése';
+
+  @override
+  String get insights_map_view_rememberPlace =>
+      'A térkép helyzetének megjegyzése';
+
+  @override
+  String get insights_map_view_keeps =>
+      'Megőrzi a bekapcsolt rétegeket, azok beállításait és az időszakot.';
+
+  @override
+  String get insights_map_view_nameNeeded => 'Adj meg egy nevet';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return 'Legfeljebb $max karakter';
+  }
+
+  @override
+  String get insights_map_view_nameInUse => 'Egy másik nézetnek már ez a neve';
+
+  @override
+  String get insights_map_view_replaceTitle => 'Lecseréled a nézetet?';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return 'Már van \"$name\" nevű nézet. Lecseréled?';
+  }
+
+  @override
+  String get insights_map_view_replace => 'Csere';
+
+  @override
+  String get insights_map_view_deleteTitle => 'Törlöd a nézetet?';
+
+  @override
+  String get insights_map_view_saveFailed =>
+      'A nézetet nem sikerült menteni. Próbáld újra.';
+
+  @override
+  String get insights_map_view_deleteFailed =>
+      'A nézetet nem sikerült törölni. Próbáld újra.';
+
+  @override
+  String get insights_map_views_title => 'Térképnézetek';
+
+  @override
+  String get insights_map_time_loadFailed =>
+      'Nem sikerült betölteni a merüléseidet';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Fajok észlelések';
 
   @override

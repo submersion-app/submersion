@@ -13,11 +13,11 @@ import 'package:submersion/features/insights/presentation/map/insights_map_selec
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_mark.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_arrow_providers.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import 'site_totals_override.dart';
 
 /// Fixtures for the layers drawn around a site (issue #6412).
 
@@ -50,7 +50,7 @@ List<Object> ringOverrides({
   MapArrows? currents,
   MapArrows? winds,
 }) => [
-  siteMapAggregatesProvider.overrideWith((ref) async => sites),
+  siteTotalsOverride((ref) async => sites),
   enabledInsightsMapLayersProvider.overrideWith((ref) => on),
   if (months != null)
     mapSeasonsProvider.overrideWith(
@@ -84,12 +84,13 @@ Finder ringMarkOf(String id) => find.byWidgetPredicate(
 );
 
 /// Pumps [layer]'s card for [selection] in a router that has the pages its
-/// buttons open.
+/// buttons open; or [body], for a layer whose buttons are not on a card.
 Future<void> pumpRoutedCard(
   WidgetTester tester,
   InsightsMapLayer layer,
   InsightsMapSelection selection, {
   List<Object> overrides = const [],
+  WidgetBuilder? body,
 }) async {
   tester.view.physicalSize = const Size(900, 1200);
   tester.view.devicePixelRatio = 1;
@@ -98,8 +99,9 @@ Future<void> pumpRoutedCard(
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, _) =>
-            Scaffold(body: layer.buildCardFor(context, selection)),
+        builder: (context, _) => Scaffold(
+          body: body?.call(context) ?? layer.buildCardFor(context, selection),
+        ),
       ),
       GoRoute(path: '/dives', builder: (_, _) => const Text('dive list')),
       GoRoute(
@@ -129,8 +131,15 @@ Future<List<String>?> openedFromCard(
   InsightsMapLayer layer,
   InsightsMapSelection selection, {
   List<Object> overrides = const [],
+  WidgetBuilder? body,
 }) async {
-  await pumpRoutedCard(tester, layer, selection, overrides: overrides);
+  await pumpRoutedCard(
+    tester,
+    layer,
+    selection,
+    overrides: overrides,
+    body: body,
+  );
   final container = ProviderScope.containerOf(
     tester.element(find.text('View dives')),
   );

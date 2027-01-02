@@ -105,7 +105,7 @@ void main() {
       for (final layer in kInsightsMapLayers)
         top(find.byKey(ValueKey('insights_map_layer_${layer.id}'))),
     ];
-    expect(rows, hasLength(24));
+    expect(rows, hasLength(26));
     expect(rows, orderedEquals([...rows]..sort()));
 
     final yourDives = top(inPanel('Your dives'));
@@ -114,13 +114,13 @@ void main() {
     final places = top(inPanel('Places'));
     // Each heading sits above its first layer and below the section before.
     expect(yourDives, lessThan(rows[0]));
-    expect(tracks, inExclusiveRange(rows[11], rows[12]));
-    expect(life, inExclusiveRange(rows[15], rows[16]));
-    expect(places, inExclusiveRange(rows[18], rows[19]));
+    expect(tracks, inExclusiveRange(rows[13], rows[14]));
+    expect(life, inExclusiveRange(rows[17], rows[18]));
+    expect(places, inExclusiveRange(rows[20], rows[21]));
     // Near-misses and Safety findings close the Your dives section.
     expect(
       top(find.byKey(const ValueKey('insights_map_layer_incidents'))),
-      rows[10],
+      rows[12],
     );
   });
 
@@ -138,7 +138,11 @@ void main() {
       await settle(tester);
       expect(drawn, findsOneWidget, reason: '${layer.id} draws');
       expect(
-        find.descendant(of: legend, matching: find.text(layer.title(l10n))),
+        // The layer's name, which may go on to say what it shows.
+        find.descendant(
+          of: legend,
+          matching: find.textContaining(layer.title(l10n)),
+        ),
         findsWidgets,
         reason: '${layer.id} has a legend block',
       );

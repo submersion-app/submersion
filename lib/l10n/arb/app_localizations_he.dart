@@ -36601,6 +36601,185 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'הצגת סרגל הזמן';
+
+  @override
+  String get insights_map_time_hide => 'הסתרת סרגל הזמן';
+
+  @override
+  String get insights_map_time_narrowed => 'המפה מציגה חלק מהצלילות שלך';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown מתוך $total צלילות',
+      one: '$shown מתוך צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'אין צלילות בתצוגה זו';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return 'החל מ-$date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return 'עד $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => 'השוואה';
+
+  @override
+  String get insights_map_color_compare => 'מול קבוצה אחרת';
+
+  @override
+  String get insights_map_option_group => 'קבוצה';
+
+  @override
+  String get insights_map_reason_noGroup => 'יש לשמור קבוצה להשוואה';
+
+  @override
+  String get insights_map_size_eitherGroup => 'צלילות באחת הקבוצות';
+
+  @override
+  String get insights_map_compare_even => 'שווה';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'בעיקר $group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return 'יותר $group';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות נמצאות בשתי הקבוצות',
+      one: 'צלילה אחת נמצאת בשתי הקבוצות',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group: $count צלילות אינן על המפה',
+      one: '$group: צלילה אחת אינה על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return 'רק שכבת האתרים משווה. שאר השכבות מציגות $group.';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => 'אין קבוצה להשוואה';
+
+  @override
+  String get insights_map_layer_grid => 'רשת';
+
+  @override
+  String get insights_map_grid_show => 'הצגה';
+
+  @override
+  String get insights_map_grid_followsZoom => 'התאים משתנים לפי הזום';
+
+  @override
+  String get insights_map_layer_areaTotals => 'סיכומי אזור';
+
+  @override
+  String get insights_map_area_inView => 'בתצוגה';
+
+  @override
+  String get insights_map_area_none => 'אין צלילות בתצוגה';
+
+  @override
+  String get insights_map_area_legend => 'הסיכומים סופרים את האתרים בתצוגה';
+
+  @override
+  String get insights_map_view_label => 'תצוגה';
+
+  @override
+  String get insights_map_view_choose => 'בחירת תצוגת מפה';
+
+  @override
+  String get insights_map_view_default => 'ברירת מחדל';
+
+  @override
+  String get insights_map_view_custom => 'מותאמת אישית';
+
+  @override
+  String get insights_map_view_save => 'שמירת התצוגה הנוכחית...';
+
+  @override
+  String get insights_map_view_manage => 'ניהול תצוגות';
+
+  @override
+  String get insights_map_view_saveTitle => 'שמירת תצוגה';
+
+  @override
+  String get insights_map_view_rememberPlace => 'לזכור את המיקום שהמפה מציגה';
+
+  @override
+  String get insights_map_view_keeps =>
+      'שומרת את השכבות הפעילות, את האפשרויות שלהן ואת טווח הזמן.';
+
+  @override
+  String get insights_map_view_nameNeeded => 'יש להזין שם';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return 'עד $max תווים';
+  }
+
+  @override
+  String get insights_map_view_nameInUse => 'לתצוגה אחרת יש את השם הזה';
+
+  @override
+  String get insights_map_view_replaceTitle => 'להחליף את התצוגה?';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return 'כבר קיימת תצוגה בשם \"$name\". להחליף אותה?';
+  }
+
+  @override
+  String get insights_map_view_replace => 'החלפה';
+
+  @override
+  String get insights_map_view_deleteTitle => 'למחוק את התצוגה?';
+
+  @override
+  String get insights_map_view_saveFailed =>
+      'לא ניתן היה לשמור את התצוגה. יש לנסות שוב.';
+
+  @override
+  String get insights_map_view_deleteFailed =>
+      'לא ניתן היה למחוק את התצוגה. יש לנסות שוב.';
+
+  @override
+  String get insights_map_views_title => 'תצוגות מפה';
+
+  @override
+  String get insights_map_time_loadFailed => 'לא ניתן היה לטעון את הצלילות שלך';
+
+  @override
   String get insights_category_marineLife_subtitle => 'תצפיות מינים';
 
   @override

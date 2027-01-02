@@ -31,6 +31,7 @@ import 'package:submersion/features/media/presentation/providers/media_serving_p
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../map/site_totals_override.dart';
 
 /// One place every layer has something at: the site, and marks of the
 /// layers that share a site's position.
@@ -67,8 +68,10 @@ MapPhotoSpot mapSpot(LatLng at, int count) => MapPhotoSpot(
 
 /// Small fixtures for every layer of the Insights map, for the page's
 /// tests. [sites], [fixes], [photos] and [records] can be replaced for a
-/// test that needs a particular arrangement.
+/// test that needs a particular arrangement; with [withSites] false the
+/// test overrides the sites and the dives off the map itself.
 Future<List<Object>> mapPageOverrides({
+  bool withSites = true,
   List<SiteMapAggregate>? sites,
   List<MapDiveFix>? fixes,
   List<MapPhotoSpot>? photos,
@@ -77,10 +80,10 @@ Future<List<Object>> mapPageOverrides({
   Future<List<GpsTrackPoint>> Function()? geometry,
 }) async => [
   ...await getBaseOverrides(),
-  siteMapAggregatesProvider.overrideWith(
-    (ref) async => sites ?? [mapSite('a', kMapHome)],
-  ),
-  offMapDiveIdsProvider.overrideWith((ref) async => const []),
+  if (withSites) ...[
+    siteTotalsOverride((ref) async => sites ?? [mapSite('a', kMapHome)]),
+    offMapDivesOverride((ref) async => const []),
+  ],
   siteJourneyPairsProvider.overrideWith((ref) async => const []),
   siteMapCategoryCountsProvider.overrideWith((ref, c) async => categoryCounts),
   mapDiveFixesProvider.overrideWith(

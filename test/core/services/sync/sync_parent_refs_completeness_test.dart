@@ -69,6 +69,7 @@ void main() {
     'cylinder_fills': 'cylinderFills',
     'connection_maps': 'connectionMaps',
     'chart_presets': 'chartPresets',
+    'insights_map_views': 'insightsMapViews',
     'saved_queries': 'savedQueries',
     'rules': 'rules',
     'rule_runs': 'ruleRuns',

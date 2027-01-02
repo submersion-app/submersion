@@ -9,7 +9,6 @@ import 'package:submersion/features/insights/presentation/map/layers/map_mark.da
 import 'package:submersion/features/insights/presentation/map/layers/records_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -177,7 +176,7 @@ void main() {
       tester,
       layer,
       overrides: [
-        filteredDiveRecordsProvider.overrideWith((ref) async {
+        mapDiveRecordsProvider.overrideWith((ref) async {
           reads++;
           if (reads == 1) throw StateError('unreadable');
           return DiveRecords();

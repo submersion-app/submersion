@@ -2436,6 +2436,13 @@ class SyncService {
             records: data.chartPresets,
             hasUpdatedAt: true,
           ),
+          // Saved views of the Insights map (v880, issue #6431): no FK but
+          // the diver either.
+          (
+            type: 'insightsMapViews',
+            records: data.insightsMapViews,
+            hasUpdatedAt: true,
+          ),
           // Saved queries reference sites and buddies only inside their
           // JSON (by id, resolved at load), so they carry no FK but the
           // diver and can apply anywhere in the order.
@@ -4072,6 +4079,7 @@ class SyncService {
     'cylinderFills': true,
     'connectionMaps': true,
     'chartPresets': true,
+    'insightsMapViews': true,
     'savedQueries': true,
     'rules': true,
     'ruleRuns': true,

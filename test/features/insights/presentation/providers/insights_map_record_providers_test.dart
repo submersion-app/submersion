@@ -3,9 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
+import 'package:submersion/features/insights/domain/map/map_time_range.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
@@ -64,6 +67,40 @@ void main() {
     expect(fix.siteName, 'Salt Pier');
     expect(fix.entry, const LatLng(12.08, -68.28));
     expect(fix.exit, const LatLng(12.09, -68.29));
+  });
+
+  test('the seven records follow the time range, and with none are the '
+      "Records page's own", () async {
+    final site = await seed.site();
+    final old = await seed.dive(
+      siteId: site,
+      maxDepth: 20,
+      at: DateTime.utc(2019, 5, 1, 9),
+    );
+    final recent = await seed.dive(
+      siteId: site,
+      maxDepth: 40,
+      at: DateTime.utc(2023, 5, 1, 9),
+    );
+    final container = await containerWith();
+    final sub = container.listen(mapRecordEntriesProvider, (_, _) {});
+    addTearDown(sub.close);
+    Future<String> deepest() async => [
+      for (final e in await container.read(mapRecordEntriesProvider.future))
+        if (e.kind == MapRecordKind.deepest) e.diveId,
+    ].single;
+
+    expect(await deepest(), recent);
+    final page = await container.read(filteredDiveRecordsProvider.future);
+    expect(page.deepestDive?.diveId, recent);
+
+    container.read(insightsMapTimeRangeProvider.notifier).state = MapTimeRange(
+      DateTime.utc(2019),
+      DateTime.utc(2019, 12, 31),
+    );
+    expect(await deepest(), old);
+    final still = await container.read(filteredDiveRecordsProvider.future);
+    expect(still.deepestDive?.diveId, recent);
   });
 
   test("each record sits at its dive's site with its value, followed by "

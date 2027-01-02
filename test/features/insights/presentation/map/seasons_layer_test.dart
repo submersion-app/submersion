@@ -11,13 +11,14 @@ import 'package:submersion/features/insights/presentation/map/layers/seasons_lay
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_ring_painters.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
 
+import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import '../../data/repositories/map_test_seed.dart';
 import 'map_layer_harness.dart';
 import 'site_anchored_fixtures.dart';
+import 'site_totals_override.dart';
 
 void main() {
   late AppDatabase db;
@@ -206,7 +207,8 @@ void main() {
         tester,
         layer,
         overrides: [
-          siteMapAggregatesProvider.overrideWith(
+          ...await getBaseOverrides(),
+          siteTotalsOverride(
             (ref) async => [ringSite('a'), ringSite('b', at: away)],
           ),
           mapSeasonsShownProvider.overrideWithValue(

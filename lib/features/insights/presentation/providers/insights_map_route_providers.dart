@@ -7,7 +7,7 @@ import 'package:submersion/features/gps_log/data/repositories/track_geometry_cac
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_polyline_layer.dart';
@@ -20,7 +20,7 @@ import 'package:submersion/features/nav_track/presentation/widgets/nav_track_pol
 final mapTracksProvider = FutureProvider<MapTracks>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(repository.watchMapRecordChanges());
   retainFor(ref, const Duration(minutes: 5));
@@ -68,7 +68,7 @@ final mapTrackLinesPendingProvider = Provider.autoDispose<bool>((ref) {
 final mapRoutesProvider = FutureProvider<MapRoutes>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(repository.watchMapRecordChanges());
   retainFor(ref, const Duration(minutes: 5));
@@ -118,7 +118,7 @@ final _mapRouteLineProvider = Provider.autoDispose.family<MapLine?, String>((
 final mapTripsProvider = FutureProvider<MapTrips>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(repository.watchMapRecordChanges());
   retainFor(ref, const Duration(minutes: 5));

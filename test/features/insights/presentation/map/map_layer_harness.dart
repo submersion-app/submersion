@@ -33,6 +33,7 @@ Future<ProviderContainer> pumpMapLayer(
   double? textScale,
   void Function(LatLngBounds bounds)? onFrame,
   void Function(LatLngBounds bounds, double worldCentre)? onFrameAround,
+  double coveredBottom = 0,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -57,6 +58,7 @@ Future<ProviderContainer> pumpMapLayer(
             children: [
               Expanded(
                 child: InsightsMapFrame(
+                  coveredBottom: coveredBottom,
                   zoomToBounds:
                       (
                         bounds, {

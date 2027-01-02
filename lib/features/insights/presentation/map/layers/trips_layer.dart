@@ -17,7 +17,7 @@ import 'package:submersion/features/insights/presentation/map/layers/clustered_m
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_route_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
@@ -213,7 +213,7 @@ class _TripCard extends ConsumerWidget {
         // Nothing to list for a trip none of whose dives is in scope.
         if (trip.divesInScope > 0)
           TextButton(
-            onPressed: () => openChartDives(
+            onPressed: () => openMapDives(
               context,
               ref,
               chart: l10n.insights_map_layer_trips,

@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/map_layer_option.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The sections of the Insights map's layers panel, in panel order.
@@ -35,6 +36,9 @@ abstract class InsightsMapLayer {
 
   /// A flutter_map child.
   Widget buildMapLayer(BuildContext context);
+
+  /// The choices a saved view keeps for this layer (issue #6431).
+  List<MapLayerOption<dynamic>> get savedOptions => const [];
 
   /// Rows shown under the layer's switch while it is on.
   Widget? buildOptions(BuildContext context) => null;

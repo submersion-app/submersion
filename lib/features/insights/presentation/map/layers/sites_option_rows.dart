@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_compare_parts.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_compare_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -37,6 +39,29 @@ class SitesOptionRows extends ConsumerWidget {
     final measure = color is SiteMapColorMeasure ? color.measure : null;
     final category = color is SiteMapColorCategory ? color.category : null;
     final rows = <Widget>[];
+
+    if (color is SiteMapColorCompare) {
+      final groups = ref.watch(siteMapCompareGroupsProvider).value ?? const [];
+      final current = ref.watch(siteMapCompareGroupProvider)?.id;
+      if (groups.isNotEmpty && current != null) {
+        rows.add(
+          sitesOptionField(
+            context,
+            l10n.insights_map_option_group,
+            _Picker(
+              key: const ValueKey('insights_map_compareGroup'),
+              value: current,
+              options: [
+                for (final g in groups) (g.id, mapGroupName(l10n, g.name)),
+              ],
+              onChanged: (v) =>
+                  ref.read(siteMapCompareGroupChoiceProvider.notifier).state =
+                      v,
+            ),
+          ),
+        );
+      }
+    }
 
     if (category == SiteMapCategory.customField) {
       final keys = ref.watch(siteMapCustomFieldKeysProvider).value ?? const [];
@@ -79,7 +104,9 @@ class SitesOptionRows extends ConsumerWidget {
       }
     }
 
-    if (size == SiteMapSizeBy.money || measure == SiteMapMeasure.spentPerDive) {
+    // Size by stands aside while two groups are compared.
+    if (size == SiteMapSizeBy.money && color is! SiteMapColorCompare ||
+        measure == SiteMapMeasure.spentPerDive) {
       final currencies =
           ref.watch(siteMapCurrenciesProvider).value ?? const <String>[];
       final current = ref.watch(siteMapCurrencyProvider).value;

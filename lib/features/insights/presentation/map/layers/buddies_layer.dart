@@ -16,6 +16,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_anchor
 import 'package:submersion/features/insights/presentation/map/layers/site_mark_card.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_ring_painters.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_option_rows.dart';
+import 'package:submersion/features/insights/presentation/map/map_layer_option.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -39,6 +40,11 @@ class BuddiesLayer extends InsightsMapLayer {
 
   @override
   String title(AppLocalizations l10n) => l10n.insights_map_layer_buddies;
+
+  @override
+  List<MapLayerOption<dynamic>> get savedOptions => [
+    MapLayerOption.pick('buddy', mapBuddyChoiceProvider),
+  ];
 
   @override
   Widget buildMapLayer(BuildContext context) =>

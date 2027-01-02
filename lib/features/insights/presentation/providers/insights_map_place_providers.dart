@@ -4,7 +4,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_chamber_records.dart';
 import 'package:submersion/features/insights/domain/map/map_place_records.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/safety/data/services/emergency_data_service.dart';
 import 'package:submersion/features/safety/presentation/providers/emergency_providers.dart';
@@ -26,7 +26,7 @@ final mapCentreSizeByProvider = StateProvider<MapCentreSizeBy>(
 final mapDiveCentresProvider = FutureProvider<MapDiveCentres>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(repository.watchMapPlaceChanges());
   retainFor(ref, const Duration(minutes: 5));
@@ -93,7 +93,7 @@ final mapUndivedSitesProvider = FutureProvider<MapUndived>((ref) async {
 final mapLandmarksProvider = FutureProvider<MapLandmarks>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(repository.watchMapPlaceChanges());
   retainFor(ref, const Duration(minutes: 5));

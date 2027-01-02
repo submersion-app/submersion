@@ -15,6 +15,7 @@ class InsightsMapFrame extends InheritedWidget {
   const InsightsMapFrame({
     super.key,
     required this.zoomToBounds,
+    this.coveredBottom = 0,
     required super.child,
   });
 
@@ -24,11 +25,23 @@ class InsightsMapFrame extends InheritedWidget {
   final void Function(LatLngBounds bounds, {double maxZoom, double worldCentre})
   zoomToBounds;
 
+  /// The height a panel over the map's bottom covers.
+  final double coveredBottom;
+
   /// The nearest frame, read without depending on it: the callback reads
   /// the page's current insets when it runs, so a new one changes nothing.
   static InsightsMapFrame? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<InsightsMapFrame>();
 
+  /// How much of the map's bottom a panel covers, for a layer that must know
+  /// what can be seen; rebuilds the caller when it changes.
+  static double coveredBottomOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<InsightsMapFrame>()
+          ?.coveredBottom ??
+      0;
+
   @override
-  bool updateShouldNotify(InsightsMapFrame oldWidget) => false;
+  bool updateShouldNotify(InsightsMapFrame oldWidget) =>
+      coveredBottom != oldWidget.coveredBottom;
 }

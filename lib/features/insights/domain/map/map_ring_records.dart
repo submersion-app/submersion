@@ -145,6 +145,15 @@ class MapBuddies {
   /// Dives with a counted buddy that have no site on the map.
   final int offMapDives;
 
+  /// This data with [buddies] as its list of buddies.
+  MapBuddies withBuddies(List<MapBuddy> buddies) => MapBuddies(
+    diverId: diverId,
+    buddies: buddies,
+    bySite: bySite,
+    textOnlyDives: textOnlyDives,
+    offMapDives: offMapDives,
+  );
+
   /// The buddies with a color, in palette order.
   List<String> get colouredIds => [
     for (final b in buddies.take(kColouredBuddies)) b.id,

@@ -15,8 +15,8 @@ import 'package:submersion/features/insights/presentation/map/layers/clustered_m
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -230,7 +230,7 @@ class _WishListLegend extends ConsumerWidget {
     final l10n = context.l10n;
     final title = l10n.insights_map_layer_wishList;
     final filtered = ref.watch(
-      insightsFilterProvider.select((f) => f.hasActiveFilters),
+      insightsMapFilterProvider.select((f) => f.hasActiveFilters),
     );
     return MapLegendBlock.async<MapWishes>(
       title: title,

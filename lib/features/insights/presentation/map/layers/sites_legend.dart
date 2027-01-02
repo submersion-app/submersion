@@ -10,7 +10,8 @@ import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_format_of.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_compare_parts.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -87,6 +88,11 @@ class SitesLegend extends ConsumerWidget {
         colorRows.add(
           swatchRow(MapDataColors.single, l10n.insights_map_layer_sites),
         );
+      case SiteMapColorCompare():
+        colorRows.addAll([
+          for (final (color, label) in siteCompareRows(ref, l10n))
+            swatchRow(color, label),
+        ]);
       case SiteMapColorMeasure(:final measure):
         final currency = format.currency;
         final title = siteMapMeasureLabel(measure, l10n);
@@ -111,7 +117,7 @@ class SitesLegend extends ConsumerWidget {
             for (final (i, label) in _changeLabels(split, l10n).indexed)
               swatchRow(MapDataColors.diverging[i], label),
           ]);
-          final filter = ref.watch(insightsFilterProvider);
+          final filter = ref.watch(insightsMapFilterProvider);
           if (filter.startDate != null || filter.endDate != null) {
             colorRows.add(
               Text(
@@ -188,16 +194,21 @@ class SitesLegend extends ConsumerWidget {
     }
 
     final sizeRows = <Widget>[];
-    if (paint.sizeBy != SiteMapSizeBy.same && paint.maxSize > 0) {
+    // Two groups compared are sized by the dives of either, whatever Size
+    // by says.
+    final sizeBy = paint.comparing ? SiteMapSizeBy.dives : paint.sizeBy;
+    if (sizeBy != SiteMapSizeBy.same && paint.maxSize > 0) {
       sizeRows.add(
         Text(
           l10n.insights_map_legend_size(
-            paint.sizeBy == SiteMapSizeBy.money && format.currency != null
+            paint.comparing
+                ? l10n.insights_map_size_eitherGroup
+                : sizeBy == SiteMapSizeBy.money && format.currency != null
                 ? l10n.insights_map_legend_money(
-                    siteMapSizeByLabel(paint.sizeBy, l10n),
+                    siteMapSizeByLabel(sizeBy, l10n),
                     format.currency!,
                   )
-                : siteMapSizeByLabel(paint.sizeBy, l10n),
+                : siteMapSizeByLabel(sizeBy, l10n),
           ),
           style: textTheme.labelMedium,
         ),
@@ -212,7 +223,7 @@ class SitesLegend extends ConsumerWidget {
           (paint.maxSize + paint.minSize) / 2,
           paint.minSize,
         })
-          if (v > 0 && seen.add(formatSiteMapSize(paint.sizeBy, v, format))) v,
+          if (v > 0 && seen.add(formatSiteMapSize(sizeBy, v, format))) v,
       ]..sort((a, b) => b.compareTo(a));
       for (final value in references) {
         final r = bubbleRadius(value, paint.maxSize);
@@ -242,7 +253,7 @@ class SitesLegend extends ConsumerWidget {
                 // legend has left beside the bubble.
                 Flexible(
                   child: Text(
-                    formatSiteMapSize(paint.sizeBy, value, format),
+                    formatSiteMapSize(sizeBy, value, format),
                     style: textTheme.bodySmall,
                   ),
                 ),
@@ -262,6 +273,7 @@ class SitesLegend extends ConsumerWidget {
         if (colorRows.isNotEmpty && sizeRows.isNotEmpty)
           const SizedBox(height: Spacing.s8),
         ...sizeRows,
+        if (paint.comparing) const SiteCompareNotes(),
       ],
     );
   }

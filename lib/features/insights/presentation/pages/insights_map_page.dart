@@ -6,7 +6,9 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/geo_math.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/domain/map/map_view.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
@@ -14,9 +16,12 @@ import 'package:submersion/features/insights/presentation/map/insights_map_frame
 import 'package:submersion/features/insights/presentation/map/insights_map_legend.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/time/map_time_button.dart';
+import 'package:submersion/features/insights/presentation/map/time/map_time_strip.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_action.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_filter_bar.dart';
 import 'package:submersion/features/maps/domain/map_utils.dart';
@@ -42,6 +47,12 @@ const double _bottomPanelShare = 0.45;
 /// Room the off-map chip leaves for the corner controls: their margin, the
 /// 44 px round buttons, and a gap.
 const double _cornerControlsClearance = Spacing.s16 + 44 + Spacing.s16;
+
+/// The corner's round buttons: layers, fit-all, time and the compass.
+const int _cornerButtons = 4;
+
+/// The time slider's share of the page at most; past it, it scrolls.
+const double _stripShare = 0.5;
 
 /// The legend's share of the map's height at most.
 const double _legendShare = 0.4;
@@ -164,6 +175,28 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     _camera.fitAll(points, padding: padding);
   }
 
+  /// Where the map looks, for a saved view to keep.
+  MapViewCamera _readCamera() {
+    final camera = _mapController.camera;
+    return MapViewCamera(
+      latitude: camera.center.latitude,
+      longitude: normalizeLongitude(camera.center.longitude),
+      zoom: camera.zoom,
+      rotation: camera.rotation,
+    );
+  }
+
+  /// Takes the map to a saved view's place. A reframing that was waiting
+  /// for data would only take it away again.
+  void _moveCamera(MapViewCamera to) {
+    _refitPending = false;
+    _camera.animateToView(
+      LatLng(to.latitude, to.longitude),
+      zoom: to.zoom.clamp(_worldZoom, _maxZoom),
+      rotation: to.rotation,
+    );
+  }
+
   MapOptions _mapOptions(List<LatLng> points) => MapOptions(
     initialCenter: _worldCenter,
     initialZoom: _worldZoom,
@@ -204,7 +237,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
         ref.read(selectedMapItemProvider.notifier).state = null;
       }
     });
-    ref.listen(siteMapAggregatesProvider, (_, next) {
+    ref.listen(mapFramedSitesProvider, (_, next) {
       final sites = next.value;
       if (!_refitPending || next.isLoading || sites == null) return;
       _refitPending = false;
@@ -214,14 +247,53 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final content = LayoutBuilder(
       builder: (context, constraints) {
         final docked = constraints.maxWidth >= kInsightsMapDockWidth;
-        final open = _panelOpen ?? docked;
-        void toggle() => setState(() => _panelOpen = !open);
-        final panel = InsightsMapPanel(onClose: toggle);
+        // On a narrow page the time slider and the bottom panel take turns:
+        // together they would leave the map no room.
+        final strip = ref.watch(insightsMapTimeStripOpenProvider);
+        final open = (_panelOpen ?? docked) && (docked || !strip);
+        final stripOpen = ref.read(insightsMapTimeStripOpenProvider.notifier);
+        void toggle() {
+          if (!docked && !open) stripOpen.state = false;
+          setState(() => _panelOpen = !open);
+        }
+
+        void toggleStrip() {
+          if (!docked && !strip) setState(() => _panelOpen = false);
+          stripOpen.state = !strip;
+        }
+
+        final panel = InsightsMapPanel(
+          onClose: toggle,
+          readCamera: _readCamera,
+          moveCamera: _moveCamera,
+        );
+        // [map] with the time slider under it while that is open. Under, not
+        // over: the legend, a card and the fit then need not know of it.
+        Widget withStrip(Widget map) => Column(
+          children: [
+            Expanded(child: map),
+            if (strip)
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight * _stripShare,
+                ),
+                child: SingleChildScrollView(
+                  child: MapTimeStrip(
+                    showBars: constraints.maxHeight >= kLowMapHeight,
+                  ),
+                ),
+              ),
+          ],
+        );
 
         if (docked) {
           return Row(
             children: [
-              Expanded(child: _mapStack(context, docked, open, toggle, 0)),
+              Expanded(
+                child: withStrip(
+                  _mapStack(context, docked, open, toggle, toggleStrip, 0),
+                ),
+              ),
               if (open)
                 SizedBox(
                   width: kInsightsMapPanelWidth,
@@ -237,30 +309,33 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
           _bottomPanelMaxHeight,
           constraints.maxHeight * _bottomPanelShare,
         );
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: _mapStack(
-                context,
-                docked,
-                open,
-                toggle,
-                open ? panelHeight : 0,
-              ),
-            ),
-            if (open)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: panelHeight,
-                child: Material(
-                  elevation: 8,
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  child: panel,
+        return withStrip(
+          Stack(
+            children: [
+              Positioned.fill(
+                child: _mapStack(
+                  context,
+                  docked,
+                  open,
+                  toggle,
+                  toggleStrip,
+                  open ? panelHeight : 0,
                 ),
               ),
-          ],
+              if (open)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: panelHeight,
+                  child: Material(
+                    elevation: 8,
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    child: panel,
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
@@ -288,6 +363,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     bool docked,
     bool panelOpen,
     VoidCallback togglePanel,
+    VoidCallback toggleStrip,
     double bottomInset,
   ) {
     final l10n = context.l10n;
@@ -316,14 +392,16 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     // filter, their sites lack coordinates. Decided once the off-map count
     // has loaded, so the message does not change under the diver.
     final nothingMatched =
-        ref.watch(insightsFilterProvider).hasActiveFilters && offMap.isEmpty;
+        ref.watch(insightsMapFilterProvider).hasActiveFilters && offMap.isEmpty;
     final emptyStateReady = offMapAsync.hasValue || offMapAsync.hasError;
+    final narrowed = ref.watch(mapShownTimeRangeProvider) != null;
     _bottomInset = bottomInset;
     if (_options == null) {
       // Opened before the data, or while it reloads for a filter changed
       // elsewhere: frame it when it arrives.
-      if (!sitesAsync.hasValue || sitesAsync.isLoading) _refitPending = true;
-      _options = _mapOptions(points);
+      final framed = ref.watch(mapFramedSitesProvider);
+      if (!framed.hasValue || framed.isLoading) _refitPending = true;
+      _options = _mapOptions(_points(framed.value ?? sites));
     }
 
     // Keyed so the map moves, rather than being rebuilt, when the page
@@ -334,10 +412,13 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
       builder: (context, constraints) {
         // Recorded for framing, which runs later from taps and data.
         _mapSize = constraints.biggest;
+        // Too low for a column of round buttons: they lie in a row.
+        final low = constraints.maxHeight < kLowMapHeight;
         return Stack(
           children: [
             InsightsMapFrame(
               zoomToBounds: _zoomToCluster,
+              coveredBottom: bottomInset,
               child: TrackpadZoomMap(
                 controller: _mapController,
                 child: FlutterMap(
@@ -360,6 +441,11 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
               right: Spacing.s16,
               child: MapCornerControls(
                 controller: _mapController,
+                direction: low ? Axis.horizontal : Axis.vertical,
+                moreButton: MapTimeButton(
+                  open: ref.watch(insightsMapTimeStripOpenProvider),
+                  onPressed: toggleStrip,
+                ),
                 layersButton: MapRoundControl(
                   child: IconButton(
                     iconSize: 22,
@@ -384,7 +470,9 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                 left: Spacing.s16,
                 // Stops short of the corner controls, so a long translation
                 // shortens the chip instead of covering the Layers button.
-                right: _cornerControlsClearance,
+                right: low
+                    ? MapCornerControls.extent(_cornerButtons) + Spacing.s32
+                    : _cornerControlsClearance,
                 child: Align(
                   alignment: AlignmentDirectional.topStart,
                   child: ActionChip(
@@ -398,7 +486,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                     // new filter under the old count.
                     onPressed: offMapAsync.isLoading
                         ? null
-                        : () => openChartDives(
+                        : () => openMapDives(
                             context,
                             ref,
                             chart: l10n.insights_category_map_title,
@@ -459,8 +547,8 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                         const SizedBox(height: Spacing.s16),
                         FilledButton(
                           onPressed: () {
-                            ref.invalidate(siteMapAggregatesProvider);
-                            ref.invalidate(offMapDiveIdsProvider);
+                            ref.invalidate(siteMapAggregatesReadProvider);
+                            ref.invalidate(offMapDiveIdsReadProvider);
                           },
                           child: Text(l10n.diveLog_error_retry),
                         ),
@@ -470,8 +558,11 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                 ),
               ),
             // Nothing to draw at all: no site, and no layer that is on has
-            // a position of its own (an entry fix, a photo, a track).
-            if (sitesAsync.hasValue &&
+            // a position of its own (an entry fix, a photo, a track). Never
+            // while the time range is narrowed: that is a stretch without
+            // dives, which the slider says, not a log without a map.
+            if (!narrowed &&
+                sitesAsync.hasValue &&
                 !sitesAsync.isLoading &&
                 sites.isEmpty &&
                 emptyStateReady &&

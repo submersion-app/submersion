@@ -17,8 +17,9 @@ import 'package:submersion/features/insights/presentation/map/layers/clustered_m
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_option_switch.dart';
+import 'package:submersion/features/insights/presentation/map/map_layer_option.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_safety_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -59,6 +60,15 @@ class FindingsLayer extends InsightsMapLayer {
 
   @override
   String title(AppLocalizations l10n) => l10n.insights_map_layer_findings;
+
+  @override
+  List<MapLayerOption<dynamic>> get savedOptions => [
+    MapLayerOption.flag(
+      'includeInfo',
+      mapFindingsIncludeInfoProvider,
+      initial: false,
+    ),
+  ];
 
   @override
   Widget buildMapLayer(BuildContext context) => const _FindingsMapLayer();
@@ -229,7 +239,7 @@ void _openFindingDives(
   bool includeInfo,
 ) {
   final disabledRules = ref.read(safetyReviewDisabledRulesProvider);
-  openChartDives(
+  openMapDives(
     context,
     ref,
     chart: context.l10n.insights_map_layer_findings,

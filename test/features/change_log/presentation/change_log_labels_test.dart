@@ -44,6 +44,14 @@ void main() {
     );
   });
 
+  test('a saved map view is named in the diver\'s language', () {
+    expect(changeLogTableLabel(l, 'insights_map_views'), 'Map views');
+    expect(
+      changeLogTableLabel(AppLocalizationsDe(), 'insights_map_views'),
+      'Kartenansichten',
+    );
+  });
+
   test('the agent source has a label and an icon', () {
     expect(changeLogSourceLabel(l, ChangeLogSource.agent), 'Agent');
     expect(

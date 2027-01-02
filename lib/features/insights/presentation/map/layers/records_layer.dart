@@ -16,7 +16,6 @@ import 'package:submersion/features/insights/presentation/map/layers/map_legend_
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -248,7 +247,7 @@ class _RecordsLegend extends ConsumerWidget {
       // The records come from the Records page's provider, so a failure
       // there is retried with the layer's own read.
       onRetry: () {
-        ref.invalidate(filteredDiveRecordsProvider);
+        ref.invalidate(mapDiveRecordsProvider);
         ref.invalidate(mapRecordEntriesProvider);
       },
       data: (entries) {

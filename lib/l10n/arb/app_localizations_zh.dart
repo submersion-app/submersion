@@ -35249,6 +35249,179 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => '显示时间滑块';
+
+  @override
+  String get insights_map_time_hide => '隐藏时间滑块';
+
+  @override
+  String get insights_map_time_narrowed => '地图仅显示部分潜水记录';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$total 次潜水中的 $shown 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => '此视图中没有潜水记录';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return '起始：$date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return '截止：$date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => '比较';
+
+  @override
+  String get insights_map_color_compare => '与另一分组比较';
+
+  @override
+  String get insights_map_option_group => '分组';
+
+  @override
+  String get insights_map_reason_noGroup => '请先保存一个分组用于比较';
+
+  @override
+  String get insights_map_size_eitherGroup => '任一分组中的潜水';
+
+  @override
+  String get insights_map_compare_even => '持平';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return '大多为$group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return '$group较多';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水同时属于两个分组',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group：$count 次潜水不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return '仅比较潜水点。其他图层显示$group。';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => '没有可比较的分组';
+
+  @override
+  String get insights_map_layer_grid => '网格';
+
+  @override
+  String get insights_map_grid_show => '显示';
+
+  @override
+  String get insights_map_grid_followsZoom => '单元格随缩放变化';
+
+  @override
+  String get insights_map_layer_areaTotals => '区域合计';
+
+  @override
+  String get insights_map_area_inView => '视野内';
+
+  @override
+  String get insights_map_area_none => '视野内没有潜水记录';
+
+  @override
+  String get insights_map_area_legend => '合计统计视野内的潜水点';
+
+  @override
+  String get insights_map_view_label => '视图';
+
+  @override
+  String get insights_map_view_choose => '选择地图视图';
+
+  @override
+  String get insights_map_view_default => '默认';
+
+  @override
+  String get insights_map_view_custom => '自定义';
+
+  @override
+  String get insights_map_view_save => '保存当前视图...';
+
+  @override
+  String get insights_map_view_manage => '管理视图';
+
+  @override
+  String get insights_map_view_saveTitle => '保存视图';
+
+  @override
+  String get insights_map_view_rememberPlace => '记住地图当前位置';
+
+  @override
+  String get insights_map_view_keeps => '保存已开启的图层、图层选项和时间范围。';
+
+  @override
+  String get insights_map_view_nameNeeded => '请输入名称';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return '最多 $max 个字符';
+  }
+
+  @override
+  String get insights_map_view_nameInUse => '已有同名视图';
+
+  @override
+  String get insights_map_view_replaceTitle => '替换视图？';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return '已有名为 \"$name\" 的视图。要替换吗？';
+  }
+
+  @override
+  String get insights_map_view_replace => '替换';
+
+  @override
+  String get insights_map_view_deleteTitle => '删除视图？';
+
+  @override
+  String get insights_map_view_saveFailed => '无法保存视图。请重试。';
+
+  @override
+  String get insights_map_view_deleteFailed => '无法删除视图。请重试。';
+
+  @override
+  String get insights_map_views_title => '地图视图';
+
+  @override
+  String get insights_map_time_loadFailed => '无法加载你的潜水记录';
+
+  @override
   String get insights_category_marineLife_subtitle => '物种目击';
 
   @override

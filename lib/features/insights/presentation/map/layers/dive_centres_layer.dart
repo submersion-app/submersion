@@ -19,8 +19,9 @@ import 'package:submersion/features/insights/presentation/map/layers/clustered_m
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_option_rows.dart';
+import 'package:submersion/features/insights/presentation/map/map_layer_option.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -54,6 +55,16 @@ class DiveCentresLayer extends InsightsMapLayer {
 
   @override
   String title(AppLocalizations l10n) => l10n.insights_map_layer_diveCentres;
+
+  @override
+  List<MapLayerOption<dynamic>> get savedOptions => [
+    MapLayerOption.choice(
+      'sizeBy',
+      mapCentreSizeByProvider,
+      MapCentreSizeBy.values,
+      MapCentreSizeBy.dives,
+    ),
+  ];
 
   @override
   Widget buildMapLayer(BuildContext context) => const _DiveCentresMapLayer();
@@ -255,7 +266,7 @@ class _DiveCentreCard extends ConsumerWidget {
         // With no dive counted there is no list to open.
         if (centre.dives > 0)
           TextButton(
-            onPressed: () => openChartDives(
+            onPressed: () => openMapDives(
               context,
               ref,
               chart: l10n.insights_map_layer_diveCentres,

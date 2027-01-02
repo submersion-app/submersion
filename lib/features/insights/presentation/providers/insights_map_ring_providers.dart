@@ -3,7 +3,7 @@ import 'package:submersion/core/providers/retain_for.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_ring_records.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 
 /// The data of the Insights map's Seasons and Buddies layers (issue
@@ -31,7 +31,7 @@ AsyncValue<T> mapShownFor<T>(
 final mapSeasonsProvider = FutureProvider<MapSeasons>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
@@ -62,24 +62,49 @@ final mapSeasonsDrawnProvider = Provider<Set<String>>((ref) {
 
 /// Who each site's dives were with. Show [mapBuddiesShownProvider], never
 /// this.
-final mapBuddiesProvider = FutureProvider<MapBuddies>((ref) async {
+final mapBuddiesProvider = FutureProvider<MapBuddies>(
+  (ref) => _readBuddies(ref, MapReadScope.shown),
+);
+
+/// As [mapBuddiesProvider], over the whole time track.
+final mapTrackBuddiesProvider = FutureProvider<MapBuddies>(
+  (ref) => _readBuddies(ref, MapReadScope.ruler),
+);
+
+Future<MapBuddies> _readBuddies(Ref ref, MapReadScope scope) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(mapScopeFilterProvider(scope));
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
   return repository.getMapBuddies(diverId: diverId, filter: filter);
-});
+}
 
 /// [mapBuddiesProvider] for the active diver only ([mapShownFor]).
-final mapBuddiesShownProvider = Provider<AsyncValue<MapBuddies>>(
-  (ref) => mapShownFor(
+///
+/// While the time range is narrowed the list of buddies is the whole
+/// track's: it is what the picker offers and what gives each buddy a
+/// color, and neither may change because time moved.
+final mapBuddiesShownProvider = Provider<AsyncValue<MapBuddies>>((ref) {
+  final current = ref.watch(currentDiverIdProvider);
+  final shown = mapShownFor(
     ref.watch(mapBuddiesProvider),
     (data) => data.diverId,
-    ref.watch(currentDiverIdProvider),
-  ),
-);
+    current,
+  );
+  if (ref.watch(mapRulerScopeProvider) == MapReadScope.shown) return shown;
+  final track = mapShownFor(
+    ref.watch(mapTrackBuddiesProvider),
+    (data) => data.diverId,
+    current,
+  );
+  final data = shown.value;
+  final list = track.value?.buddies;
+  if (data == null) return shown;
+  if (list == null) return track;
+  return AsyncData(data.withBuddies(list));
+});
 
 /// The buddy the diver picked in the Buddies layer; null is all buddies.
 /// Session only, like the map's other choices. A buddy belongs to a diver,

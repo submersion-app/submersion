@@ -107,3 +107,42 @@ final class SiteMapColorCategory extends SiteMapColorBy {
   @override
   int get hashCode => Object.hash(SiteMapColorCategory, category);
 }
+
+/// Bubbles sized by the dives of either of two groups and colored by which
+/// one leads at the site (issue #6431).
+final class SiteMapColorCompare extends SiteMapColorBy {
+  const SiteMapColorCompare();
+
+  @override
+  bool operator ==(Object other) => other is SiteMapColorCompare;
+
+  @override
+  int get hashCode => (SiteMapColorCompare).hashCode;
+}
+
+/// [color] as a saved map view writes it.
+String encodeSiteMapColorBy(SiteMapColorBy color) => switch (color) {
+  SiteMapColorNone() => 'none',
+  SiteMapColorMeasure(:final measure) => 'measure:${measure.name}',
+  SiteMapColorCategory(:final category) => 'category:${category.name}',
+  SiteMapColorCompare() => 'compare',
+};
+
+/// The choice [text] stands for, or null when this build has none such.
+SiteMapColorBy? decodeSiteMapColorBy(String text) {
+  if (text == 'none') return const SiteMapColorNone();
+  if (text == 'compare') return const SiteMapColorCompare();
+  final at = text.indexOf(':');
+  if (at < 0) return null;
+  final name = text.substring(at + 1);
+  switch (text.substring(0, at)) {
+    case 'measure':
+      final measure = SiteMapMeasure.values.asNameMap()[name];
+      return measure == null ? null : SiteMapColorMeasure(measure);
+    case 'category':
+      final category = SiteMapCategory.values.asNameMap()[name];
+      return category == null ? null : SiteMapColorCategory(category);
+    default:
+      return null;
+  }
+}

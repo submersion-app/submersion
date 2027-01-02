@@ -43,6 +43,9 @@ const demoCoverageExclusions = <String, String>{
   'chart_presets':
       'a diver\'s own chart setups; the demo ships Default alone, as a '
       'new logbook does',
+  'insights_map_views':
+      'a diver\'s own map setups; the demo opens the map on its default '
+      'view, as a new logbook does',
   'imported_files': 'import history; imports are sealed in demo mode',
   'csv_presets': 'import presets; imports are sealed in demo mode',
   'pending_photo_suggestions':

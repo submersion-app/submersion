@@ -77,6 +77,8 @@ const _unexposedTables = {
   'dive_computer_connections',
   // Which lines the dive profile chart draws (issue #5504): screen state.
   'chart_presets',
+  // A saved arrangement of the Insights map (issue #6431): screen state.
+  'insights_map_views',
   // A history the app writes; a diver does not edit it.
   'equipment_ownership_events',
   // Layout presets for the app's own lists.

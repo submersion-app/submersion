@@ -142,6 +142,7 @@ class SyncRepository {
     'cylinderFills': (table: 'cylinder_fills', pk: 'id'),
     'connectionMaps': (table: 'connection_maps', pk: 'id'),
     'chartPresets': (table: 'chart_presets', pk: 'id'),
+    'insightsMapViews': (table: 'insights_map_views', pk: 'id'),
     'savedQueries': (table: 'saved_queries', pk: 'id'),
     'rules': (table: 'rules', pk: 'id'),
     'ruleRuns': (table: 'rule_runs', pk: 'id'),

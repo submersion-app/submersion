@@ -37423,6 +37423,190 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'Zeitregler einblenden';
+
+  @override
+  String get insights_map_time_hide => 'Zeitregler ausblenden';
+
+  @override
+  String get insights_map_time_narrowed =>
+      'Die Karte zeigt einen Teil deiner Tauchgänge';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown von $total Tauchgängen',
+      one: '$shown von $total Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'Keine Tauchgänge in dieser Ansicht';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return 'Ab $date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return 'Bis $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => 'Vergleichen';
+
+  @override
+  String get insights_map_color_compare => 'Mit einer anderen Gruppe';
+
+  @override
+  String get insights_map_option_group => 'Gruppe';
+
+  @override
+  String get insights_map_reason_noGroup =>
+      'Speichere eine Gruppe zum Vergleichen';
+
+  @override
+  String get insights_map_size_eitherGroup => 'Tauchgänge in einer der Gruppen';
+
+  @override
+  String get insights_map_compare_even => 'Ausgeglichen';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'Überwiegend $group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return 'Mehr $group';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge sind in beiden Gruppen',
+      one: '$count Tauchgang ist in beiden Gruppen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group: $count Tauchgänge sind nicht auf der Karte',
+      one: '$group: $count Tauchgang ist nicht auf der Karte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return 'Nur die Tauchplätze werden verglichen. Andere Ebenen zeigen $group.';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => 'Keine Gruppe zum Vergleichen';
+
+  @override
+  String get insights_map_layer_grid => 'Raster';
+
+  @override
+  String get insights_map_grid_show => 'Anzeigen';
+
+  @override
+  String get insights_map_grid_followsZoom => 'Die Felder folgen dem Zoom';
+
+  @override
+  String get insights_map_layer_areaTotals => 'Summen im Gebiet';
+
+  @override
+  String get insights_map_area_inView => 'Im Blick';
+
+  @override
+  String get insights_map_area_none => 'Keine Tauchgänge im Blick';
+
+  @override
+  String get insights_map_area_legend =>
+      'Gezählt werden die Tauchplätze im Blick';
+
+  @override
+  String get insights_map_view_label => 'Ansicht';
+
+  @override
+  String get insights_map_view_choose => 'Kartenansicht wählen';
+
+  @override
+  String get insights_map_view_default => 'Standard';
+
+  @override
+  String get insights_map_view_custom => 'Benutzerdefiniert';
+
+  @override
+  String get insights_map_view_save => 'Aktuelle Ansicht speichern...';
+
+  @override
+  String get insights_map_view_manage => 'Ansichten verwalten';
+
+  @override
+  String get insights_map_view_saveTitle => 'Ansicht speichern';
+
+  @override
+  String get insights_map_view_rememberPlace => 'Kartenausschnitt merken';
+
+  @override
+  String get insights_map_view_keeps =>
+      'Behält die eingeschalteten Ebenen, ihre Optionen und den Zeitraum.';
+
+  @override
+  String get insights_map_view_nameNeeded => 'Gib einen Namen ein';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return 'Höchstens $max Zeichen';
+  }
+
+  @override
+  String get insights_map_view_nameInUse =>
+      'Eine andere Ansicht hat diesen Namen';
+
+  @override
+  String get insights_map_view_replaceTitle => 'Ansicht ersetzen?';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return 'Es gibt schon eine Ansicht namens \"$name\". Ersetzen?';
+  }
+
+  @override
+  String get insights_map_view_replace => 'Ersetzen';
+
+  @override
+  String get insights_map_view_deleteTitle => 'Ansicht löschen?';
+
+  @override
+  String get insights_map_view_saveFailed =>
+      'Die Ansicht konnte nicht gespeichert werden. Versuche es noch einmal.';
+
+  @override
+  String get insights_map_view_deleteFailed =>
+      'Die Ansicht konnte nicht gelöscht werden. Versuche es noch einmal.';
+
+  @override
+  String get insights_map_views_title => 'Kartenansichten';
+
+  @override
+  String get insights_map_time_loadFailed =>
+      'Deine Tauchgänge konnten nicht geladen werden';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Artensichtungen';
 
   @override

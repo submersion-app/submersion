@@ -37587,6 +37587,190 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get insights_map_time_show => 'Afficher le curseur temporel';
+
+  @override
+  String get insights_map_time_hide => 'Masquer le curseur temporel';
+
+  @override
+  String get insights_map_time_narrowed =>
+      'La carte montre une partie de vos plongées';
+
+  @override
+  String insights_map_time_shownOf(String shown, String total, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown sur $total plongées',
+      one: '$shown sur $total plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_time_noDives => 'Aucune plongée dans cette vue';
+
+  @override
+  String insights_map_time_fromHandle(String date) {
+    return 'À partir de $date';
+  }
+
+  @override
+  String insights_map_time_toHandle(String date) {
+    return 'Jusqu\'à $date';
+  }
+
+  @override
+  String get insights_map_color_compareHeading => 'Comparer';
+
+  @override
+  String get insights_map_color_compare => 'Avec un autre groupe';
+
+  @override
+  String get insights_map_option_group => 'Groupe';
+
+  @override
+  String get insights_map_reason_noGroup => 'Enregistrez un groupe à comparer';
+
+  @override
+  String get insights_map_size_eitherGroup =>
+      'Plongées de l\'un ou l\'autre groupe';
+
+  @override
+  String get insights_map_compare_even => 'À égalité';
+
+  @override
+  String insights_map_compare_mostly(String group) {
+    return 'Surtout $group';
+  }
+
+  @override
+  String insights_map_compare_more(String group) {
+    return 'Plus de $group';
+  }
+
+  @override
+  String insights_map_compare_both(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées sont dans les deux groupes',
+      one: '$count plongée est dans les deux groupes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_offMap(int count, String group) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$group : $count plongées ne sont pas sur la carte',
+      one: '$group : $count plongée n\'est pas sur la carte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_compare_onlySites(String group) {
+    return 'Seuls les sites sont comparés. Les autres calques montrent $group.';
+  }
+
+  @override
+  String get insights_map_compare_noGroup => 'Aucun groupe à comparer';
+
+  @override
+  String get insights_map_layer_grid => 'Grille';
+
+  @override
+  String get insights_map_grid_show => 'Afficher';
+
+  @override
+  String get insights_map_grid_followsZoom => 'Les cases suivent le zoom';
+
+  @override
+  String get insights_map_layer_areaTotals => 'Totaux de la zone';
+
+  @override
+  String get insights_map_area_inView => 'À l\'écran';
+
+  @override
+  String get insights_map_area_none => 'Aucune plongée à l\'écran';
+
+  @override
+  String get insights_map_area_legend =>
+      'Les totaux comptent les sites à l\'écran';
+
+  @override
+  String get insights_map_view_label => 'Vue';
+
+  @override
+  String get insights_map_view_choose => 'Choisir une vue de la carte';
+
+  @override
+  String get insights_map_view_default => 'Par défaut';
+
+  @override
+  String get insights_map_view_custom => 'Personnalisée';
+
+  @override
+  String get insights_map_view_save => 'Enregistrer la vue actuelle...';
+
+  @override
+  String get insights_map_view_manage => 'Gérer les vues';
+
+  @override
+  String get insights_map_view_saveTitle => 'Enregistrer la vue';
+
+  @override
+  String get insights_map_view_rememberPlace =>
+      'Mémoriser l\'endroit affiché sur la carte';
+
+  @override
+  String get insights_map_view_keeps =>
+      'Conserve les calques actifs, leurs options et la période.';
+
+  @override
+  String get insights_map_view_nameNeeded => 'Saisissez un nom';
+
+  @override
+  String insights_map_view_nameTooLong(int max) {
+    return '$max caractères au maximum';
+  }
+
+  @override
+  String get insights_map_view_nameInUse => 'Une autre vue porte ce nom';
+
+  @override
+  String get insights_map_view_replaceTitle => 'Remplacer la vue ?';
+
+  @override
+  String insights_map_view_replaceBody(String name) {
+    return 'Une vue nommée « $name » existe déjà. La remplacer ?';
+  }
+
+  @override
+  String get insights_map_view_replace => 'Remplacer';
+
+  @override
+  String get insights_map_view_deleteTitle => 'Supprimer la vue ?';
+
+  @override
+  String get insights_map_view_saveFailed =>
+      'Impossible d\'enregistrer la vue. Réessayez.';
+
+  @override
+  String get insights_map_view_deleteFailed =>
+      'Impossible de supprimer la vue. Réessayez.';
+
+  @override
+  String get insights_map_views_title => 'Vues de la carte';
+
+  @override
+  String get insights_map_time_loadFailed =>
+      'Impossible de charger vos plongées';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Observations d\'espèces';
 
   @override

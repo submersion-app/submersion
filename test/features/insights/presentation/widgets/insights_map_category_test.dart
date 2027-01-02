@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/router/nav_shortcut_pages.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_page.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/insights_list_content.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
@@ -13,6 +12,7 @@ import '../../../../helpers/fake_hosts.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
+import '../map/site_totals_override.dart';
 
 /// The Map category (issue #5871): third in the Insights list, a detail pane
 /// on desktop and a page of its own on a phone.
@@ -73,8 +73,8 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...await getBaseOverrides(),
-          siteMapAggregatesProvider.overrideWith((ref) async => const []),
-          offMapDiveIdsProvider.overrideWith((ref) async => const []),
+          siteTotalsOverride((ref) async => const []),
+          offMapDivesOverride((ref) async => const []),
         ],
       ),
     );

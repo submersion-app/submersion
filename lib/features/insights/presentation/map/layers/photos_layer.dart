@@ -15,7 +15,7 @@ import 'package:submersion/features/insights/presentation/map/layers/clustered_m
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_launcher.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
@@ -233,7 +233,7 @@ class _PhotoSpotCard extends ConsumerWidget {
         // excluded dive, leave nothing to open.
         if (spot.diveIds.isNotEmpty)
           TextButton(
-            onPressed: () => openChartDives(
+            onPressed: () => openMapDives(
               context,
               ref,
               chart: l10n.insights_map_layer_photos,

@@ -15,7 +15,7 @@ import 'package:submersion/features/insights/presentation/map/layers/clustered_m
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
-import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
+import 'package:submersion/features/insights/presentation/map/open_map_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -173,7 +173,7 @@ class _PlannedCard extends ConsumerWidget {
           child: Text(l10n.speciesMap_card_openSite),
         ),
         TextButton(
-          onPressed: () => openChartDives(
+          onPressed: () => openMapDives(
             context,
             ref,
             chart: l10n.insights_map_layer_planned,

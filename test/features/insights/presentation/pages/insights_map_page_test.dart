@@ -34,6 +34,7 @@ import '../../../../helpers/fake_hosts.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
+import '../map/site_totals_override.dart';
 
 SiteMapAggregate _site(String id, double lat, double lon, {String? name}) =>
     SiteMapAggregate(
@@ -75,9 +76,8 @@ void main() {
     Object? countsError,
   }) async => [
     ...await getBaseOverrides(),
-    if (withSites)
-      siteMapAggregatesProvider.overrideWith((ref) async => data ?? sites),
-    offMapDiveIdsProvider.overrideWith((ref) async => offMap),
+    if (withSites) siteTotalsOverride((ref) async => data ?? sites),
+    offMapDivesOverride((ref) async => offMap),
     siteJourneyPairsProvider.overrideWith((ref) async => const []),
     siteMapCategoryCountsProvider.overrideWith((ref, c) async {
       if (countsError != null) throw countsError;
@@ -453,12 +453,12 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...await getBaseOverrides(),
-          siteMapAggregatesProvider.overrideWith((ref) async => sites),
+          siteTotalsOverride((ref) async => sites),
           siteJourneyPairsProvider.overrideWith((ref) async => const []),
           siteMapCategoryCountsProvider.overrideWith(
             (ref, c) async => const {},
           ),
-          offMapDiveIdsProvider.overrideWith((ref) {
+          offMapDivesOverride((ref) {
             ref.watch(insightsFilterProvider);
             calls++;
             return calls == 1 ? Future.value(const ['d1']) : pending.future;
@@ -819,7 +819,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...await overrides(withSites: false),
-          siteMapAggregatesProvider.overrideWith((ref) => never.future),
+          siteTotalsOverride((ref) => never.future),
         ],
         child: const Scaffold(body: InsightsMapPage(embedded: true)),
       ),
@@ -865,7 +865,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...await overrides(withSites: false),
-          siteMapAggregatesProvider.overrideWith((ref) async {
+          siteTotalsOverride((ref) async {
             ref.keepAlive();
             final filter = ref.watch(insightsFilterProvider);
             if (calls++ > 0) await second.future;
@@ -909,7 +909,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...await overrides(withSites: false),
-          siteMapAggregatesProvider.overrideWith((ref) async {
+          siteTotalsOverride((ref) async {
             calls++;
             throw StateError('disk on fire');
           }),
@@ -937,7 +937,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...await overrides(withSites: false),
-          siteMapAggregatesProvider.overrideWith((ref) async {
+          siteTotalsOverride((ref) async {
             final diver = ref.watch(currentDiverIdProvider);
             return diver == null ? caribbean : redSea;
           }),

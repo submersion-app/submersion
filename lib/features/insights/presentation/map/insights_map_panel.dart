@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/insights/domain/map/map_view.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/views/map_view_menu.dart';
 import 'package:submersion/features/maps/presentation/widgets/basemap_radio_list.dart';
 import 'package:submersion/features/maps/presentation/widgets/chart_overlay_switches.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -12,9 +14,19 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// under it, then the basemap and chart overlays, so this map has one place
 /// for everything drawn on it.
 class InsightsMapPanel extends ConsumerWidget {
-  const InsightsMapPanel({super.key, required this.onClose});
+  const InsightsMapPanel({
+    super.key,
+    required this.onClose,
+    required this.readCamera,
+    required this.moveCamera,
+  });
 
   final VoidCallback onClose;
+
+  /// Where the map looks, and a way to take it somewhere, for saved views:
+  /// the page owns the camera.
+  final MapViewCamera Function() readCamera;
+  final void Function(MapViewCamera camera) moveCamera;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -112,6 +124,7 @@ class InsightsMapPanel extends ConsumerWidget {
               ],
             ),
           ),
+          MapViewMenu(readCamera: readCamera, moveCamera: moveCamera),
           ...layerRows,
           const Divider(height: 1),
           heading(l10n.maps_layers_basemap),

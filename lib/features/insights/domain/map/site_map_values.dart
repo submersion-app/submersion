@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/insights/domain/map/map_compare.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 
 /// A running total and how many values went into it.
@@ -42,6 +43,7 @@ class SiteMapValues extends Equatable {
     this.gearDives,
     this.recentDives,
     this.priorDives,
+    this.compare,
   });
 
   final int diveCount;
@@ -72,6 +74,10 @@ class SiteMapValues extends Equatable {
   /// Dives in the last 12 months and in the 12 before; null until read.
   final int? recentDives;
   final int? priorDives;
+
+  /// The dives of each of the two groups compared; null while the map
+  /// compares none. [diveCount] stays the first group's.
+  final SiteCompareCounts? compare;
 
   /// The value [m] colors by, or null when no dive recorded it.
   double? measure(SiteMapMeasure m) => switch (m) {
@@ -128,6 +134,7 @@ class SiteMapValues extends Equatable {
     int? gear;
     int? recent;
     int? prior;
+    SiteCompareCounts? compare;
     int? add(int? total, int? part) =>
         part == null ? total : (total ?? 0) + part;
     for (final p in parts) {
@@ -147,6 +154,8 @@ class SiteMapValues extends Equatable {
       gear = add(gear, p.gearDives);
       recent = add(recent, p.recentDives);
       prior = add(prior, p.priorDives);
+      final c = p.compare;
+      if (c != null) compare = compare == null ? c : compare + c;
     }
     return SiteMapValues(
       diveCount: dives,
@@ -162,6 +171,7 @@ class SiteMapValues extends Equatable {
       gearDives: gear,
       recentDives: recent,
       priorDives: prior,
+      compare: compare,
     );
   }
 
@@ -179,6 +189,7 @@ class SiteMapValues extends Equatable {
     int? gearDives,
     int? recentDives,
     int? priorDives,
+    SiteCompareCounts? compare,
   }) {
     return SiteMapValues(
       diveCount: diveCount ?? this.diveCount,
@@ -194,6 +205,7 @@ class SiteMapValues extends Equatable {
       gearDives: gearDives ?? this.gearDives,
       recentDives: recentDives ?? this.recentDives,
       priorDives: priorDives ?? this.priorDives,
+      compare: compare ?? this.compare,
     );
   }
 
@@ -212,6 +224,7 @@ class SiteMapValues extends Equatable {
     gearDives,
     recentDives,
     priorDives,
+    compare,
   ];
 }
 

@@ -3,7 +3,7 @@ import 'package:submersion/core/providers/retain_for.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
-import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_library_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -18,13 +18,14 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 final mapSightingsSpeciesChoiceProvider = StateProvider<String?>((ref) => null);
 
 /// The species sighted under the Insights filter, most sighted first: the
-/// picker's list.
+/// picker's list. The time range does not narrow it, so a picked species
+/// stays picked while the slider runs through a month without one.
 final mapSightedSpeciesProvider = FutureProvider<List<MapSpeciesCount>>((
   ref,
 ) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(mapScopeFilterProvider(MapReadScope.ruler));
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
@@ -47,7 +48,7 @@ final mapSightingsSpeciesProvider = FutureProvider<String?>((ref) async {
 final mapSightingsProvider = FutureProvider<MapSightings>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   final speciesId = await ref.watch(mapSightingsSpeciesProvider.future);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
@@ -67,7 +68,7 @@ final mapPhotosProvider = FutureProvider<MapPhotos>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final library = ref.watch(mediaLibraryRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsFilterProvider);
+  final filter = ref.watch(insightsMapFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   ref.invalidateSelfWhen(library.watchMapChanges());
   retainFor(ref, const Duration(minutes: 5));

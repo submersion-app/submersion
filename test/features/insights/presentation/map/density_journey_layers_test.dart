@@ -14,6 +14,7 @@ import 'package:submersion/features/maps/presentation/widgets/map_track_style.da
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
+import 'site_totals_override.dart';
 
 SiteMapAggregate _site(String id, double lat, double lon, int dives) =>
     SiteMapAggregate(
@@ -60,7 +61,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...await getBaseOverrides(),
-          siteMapAggregatesProvider.overrideWith((ref) async => sites),
+          siteTotalsOverride((ref) async => sites),
           siteJourneyPairsProvider.overrideWith((ref) async => pairs),
         ],
         child: Builder(

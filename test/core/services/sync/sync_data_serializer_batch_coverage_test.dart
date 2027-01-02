@@ -197,6 +197,10 @@ void main() {
           ),
           (type: 'connectionMaps', table: db.connectionMaps.actualTableName),
           (type: 'chartPresets', table: db.chartPresets.actualTableName),
+          (
+            type: 'insightsMapViews',
+            table: db.insightsMapViews.actualTableName,
+          ),
           (type: 'tideRecords', table: db.tideRecords.actualTableName),
           (type: 'species', table: db.species.actualTableName),
           (type: 'sightings', table: db.sightings.actualTableName),
