@@ -12,7 +12,7 @@ import 'package:submersion/features/media_store/domain/media_backup_status.dart'
 typedef RemovalTerms = ({String storeId, DateTime switchedAt});
 
 /// The [copies] a removal would be queued for, and the [terms] the user would
-/// agree to; no terms, no copies.
+/// agree to; no terms, no copies. A yes to the offer covers no other copy.
 typedef RemovalOffer = ({RemovalTerms? terms, List<LibraryFullCopy> copies});
 
 const RemovalOffer _nothingToOffer = (terms: null, copies: []);
@@ -28,6 +28,7 @@ class FullCopiesLeft extends Equatable {
     this.noAccess = 0,
     this.changed = 0,
     this.terms,
+    this.copies = const [],
   });
 
   factory FullCopiesLeft.of(RemovalOffer offer, RemovalTally tally) {
@@ -60,6 +61,7 @@ class FullCopiesLeft extends Equatable {
       noAccess: noAccess,
       changed: changed,
       terms: offer.terms,
+      copies: copies,
     );
   }
 
@@ -84,6 +86,12 @@ class FullCopiesLeft extends Equatable {
   /// What a yes to removing these is a yes to.
   final RemovalTerms? terms;
 
+  /// Which they are: in the time the user takes to answer, others may come.
+  final List<LibraryFullCopy> copies;
+
+  /// What the user is asked to agree to.
+  RemovalOffer get offer => (terms: terms, copies: copies);
+
   bool get isEmpty => count == 0 && removing == 0;
 
   @override
@@ -95,6 +103,7 @@ class FullCopiesLeft extends Equatable {
     noAccess,
     changed,
     terms,
+    copies,
   ];
 }
 
@@ -153,11 +162,13 @@ class LibraryCopyRemoval {
   Future<FullCopiesLeft> left() async =>
       FullCopiesLeft.of(await find(), await _queue.watchRemovals().first);
 
-  /// Queues the removals the user agreed to on [terms] and wakes the worker;
-  /// returns how many. Null, with nothing agreed or queued, when the store
+  /// Queues the removals the user agreed to when shown [offered], and wakes
+  /// the worker; returns how many. Copies that came since wait for an offer of
+  /// their own, and ones that are gone or replaced are left out. Null, with nothing agreed or queued, when the store
   /// or the switch is no longer the one the offer was made for: the user has
   /// not been asked about these copies.
-  Future<int?> start(RemovalTerms? terms) async {
+  Future<int?> start(RemovalOffer offered) async {
+    final terms = offered.terms;
     final offer = await find();
     if (terms == null || offer.terms != terms) return null;
     // For what was asked, not for what is attached and set by now: should
@@ -167,9 +178,10 @@ class LibraryCopyRemoval {
       DateTime.now(),
       switchedAt: terms.switchedAt,
     );
+    final shown = {for (final copy in offered.copies) _removalOf(copy)};
     final queued = await _queue.enqueueRemovals([
       for (final copy in offer.copies)
-        (mediaId: copy.mediaId, contentHash: copy.contentHash),
+        if (shown.contains(_removalOf(copy))) _removalOf(copy),
     ]);
     try {
       await _drain();
@@ -179,6 +191,10 @@ class LibraryCopyRemoval {
     }
     return queued;
   }
+
+  static ({String mediaId, String contentHash}) _removalOf(
+    LibraryFullCopy copy,
+  ) => (mediaId: copy.mediaId, contentHash: copy.contentHash);
 
   /// Drops the removals that have not begun, and the agreement to them.
   Future<void> stop() async {

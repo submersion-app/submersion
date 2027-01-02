@@ -176,17 +176,6 @@ class FullCopyRemovalProcessor {
         !await _recordThumbnail(found.item)) {
       return _Outcome.dropped;
     }
-
-    // Everything slow is done, so the photo is looked for now, however
-    // recently it was: an edit while the thumbnail went out would otherwise
-    // go unseen.
-    final checked = await _stillWanted(entry);
-    if (checked == null) return _Outcome.dropped;
-    final kept = await _whyKept(checked);
-    if (kept != null) return kept;
-
-    // The look takes time of its own, and can outlast the user turning the
-    // switch off elsewhere: what it was for is asked again.
     return _deleteCopies(entry, mayDelete);
   }
 
@@ -259,10 +248,11 @@ class FullCopyRemovalProcessor {
   /// Deletes the full copies [entry] is for, and records the end of them.
   ///
   /// Each delete is a call to the store, which takes time. So whether the
-  /// copies may go, and whether another item needs them, is asked again
-  /// before every one, and the first no leaves the rest. [mayDelete] is asked
-  /// last, with nothing awaited between it and the delete: a sync or a restore
-  /// may be halfway through the rows just read.
+  /// copies may go, whether the photo is still in the library, and whether
+  /// another item needs them, is asked again before every one, and the first
+  /// no leaves the rest. [mayDelete] is asked last, with nothing awaited
+  /// between it and the delete: a sync or a restore may be halfway through the
+  /// rows just read.
   ///
   /// Each copy is deleted before it is recorded: a crash between the two
   /// leaves a record of a copy that is gone, which running again puts right,
@@ -275,9 +265,21 @@ class FullCopyRemovalProcessor {
   ) async {
     final settled = <String>{};
     String? theirsSeen;
+    // Whether the photo was looked for since the store was last called. An
+    // edit during that call would otherwise go unseen, and what is left in
+    // the store may be the only copy without it.
+    var looked = false;
     while (true) {
       final latest = await _stillWanted(entry);
       if (latest == null) return _Outcome.dropped;
+      if (!looked) {
+        final kept = await _whyKept(latest);
+        if (kept != null) return kept;
+        looked = true;
+        // The look takes time of its own, and can outlast the user turning
+        // the switch off elsewhere: what it was for is asked again.
+        continue;
+      }
       final item = latest.item;
       final sharing = await _copies.rowsWithHash(item.contentHash!);
       final needing = [
@@ -311,11 +313,13 @@ class FullCopyRemovalProcessor {
           theirsSeen = await _firstInStore(theirs);
           if (theirsSeen == null) return _Outcome.dropped;
           // That took a call to the store: everything is asked again.
+          looked = false;
           continue;
         }
       }
       if (!mayDelete()) return _Outcome.disturbed;
       await _store.delete(key);
+      looked = false;
       await _forget(item, key);
       settled.add(key);
       // Nothing left to ask for.

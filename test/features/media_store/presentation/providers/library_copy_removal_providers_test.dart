@@ -98,7 +98,7 @@ void main() {
     await until((left) => left?.count == 2 && left?.bytes == 1000);
 
     final removal = container.read(libraryCopyRemovalProvider);
-    await removal.start(container.read(libraryFullCopiesProvider)!.terms);
+    await removal.start(container.read(libraryFullCopiesProvider)!.offer);
     await until((left) => left?.removing == 2);
 
     await LibraryFullCopiesRepository().clearCopyStamp(
@@ -123,8 +123,8 @@ void main() {
         .read(libraryThumbnailsPolicyProvider)
         .set(PhotoLibraryKind.apple, true);
     await until((left) => left?.count == 1);
-    final before = container.read(libraryFullCopiesProvider)!.terms!;
-    expect(before.storeId, 's1');
+    final before = container.read(libraryFullCopiesProvider)!.offer;
+    expect(before.terms!.storeId, 's1');
 
     await db
         .into(db.settings)
@@ -136,12 +136,13 @@ void main() {
           ),
         );
     await until(
-      (left) => left?.terms != null && left!.terms != before && left.count == 1,
+      (left) =>
+          left?.terms != null && left!.terms != before.terms && left.count == 1,
     );
     final removal = container.read(libraryCopyRemovalProvider);
     expect(await removal.start(before), isNull);
     expect(
-      await removal.start(container.read(libraryFullCopiesProvider)!.terms),
+      await removal.start(container.read(libraryFullCopiesProvider)!.offer),
       1,
     );
   });
@@ -156,7 +157,7 @@ void main() {
         .set(PhotoLibraryKind.apple, true);
     expect(await agreedAt('s1'), isNull);
     final removal = container.read(libraryCopyRemovalProvider);
-    expect(await removal.start((await removal.left()).terms), 1);
+    expect(await removal.start((await removal.left()).offer), 1);
     expect(await agreedAt('s1'), isNotNull);
     expect(await agreedAt('s2'), isNull);
 

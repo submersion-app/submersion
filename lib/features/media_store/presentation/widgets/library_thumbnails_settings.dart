@@ -168,7 +168,7 @@ class _LibraryThumbnailsSettingsState
     try {
       // Refused when the store or the switch changed while the dialog was
       // open. By the next tap the row offers what there is now.
-      if (await removal.start(left.terms) == null) sayFailed();
+      if (await removal.start(left.offer) == null) sayFailed();
     } catch (e) {
       LoggerService.forClass(
         LibraryThumbnailsSettings,

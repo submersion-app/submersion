@@ -164,11 +164,13 @@ twice: the cloud keeps a thumbnail, and the photo library keeps the original.
 - A removal is for the bytes it was queued for. If the item has others on record
   by the time it runs or is tried again, it removes nothing.
 - An item can have several copies, each a delete of its own in the store. The
-  switch, the agreement, the bytes on record and who else needs them are checked
-  again before every one, and the first no leaves the rest.
+  switch, the agreement, the bytes on record, the photo in the library and who
+  else needs them are checked again before every one, and the first no leaves the
+  rest. A photo edited while its original goes keeps its smaller copy.
 - "Remove copies" is a yes to what the dialog described: the store it was opened
-  for, and the switch as it was set then. If either changed while it was open,
-  nothing starts and the page says so.
+  for, the switch as it was set then, and the copies it counted. If the store or
+  the switch changed while it was open, nothing starts and the page says so.
+  Copies that arrived meanwhile stay, and the row offers them afterwards.
 - No copy is deleted while a sync runs, nor after a sync, a restore or a change
   of the attached store that began since the removal did: these are the guards
   the storage cleanup has. The removal is put off for a minute and starts over.

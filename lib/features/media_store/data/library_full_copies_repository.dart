@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:equatable/equatable.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -12,7 +13,7 @@ import 'package:submersion/features/media_store/domain/media_backup_status.dart'
 
 /// A photo library item whose full copy is in the media store although only
 /// its thumbnail should be (issue #5815).
-class LibraryFullCopy {
+class LibraryFullCopy extends Equatable {
   const LibraryFullCopy({
     required this.mediaId,
     required this.contentHash,
@@ -24,6 +25,9 @@ class LibraryFullCopy {
 
   /// What removing it frees, as far as the row knows: 0 when it does not.
   final int bytes;
+
+  @override
+  List<Object?> get props => [mediaId, contentHash, bytes];
 }
 
 /// Finds the full copies this device may try to remove, and forgets one

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/media_store/library_thumbnails_policy.dart';
 import 'package:submersion/features/media_store/data/library_copy_removal.dart';
+import 'package:submersion/features/media_store/data/library_full_copies_repository.dart';
 import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/media_store/presentation/providers/library_copy_removal_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
@@ -49,7 +50,7 @@ class _Removal implements LibraryCopyRemoval {
   Object? failure;
   Object? countFailure;
   bool outdated = false;
-  final started = <RemovalTerms?>[];
+  final started = <RemovalOffer>[];
   int get starts => started.length;
   int stops = 0;
   int declines = 0;
@@ -61,8 +62,8 @@ class _Removal implements LibraryCopyRemoval {
   }
 
   @override
-  Future<int?> start(RemovalTerms? terms) async {
-    started.add(terms);
+  Future<int?> start(RemovalOffer offered) async {
+    started.add(offered);
     if (failure case final f?) throw f;
     return outdated ? null : answer.count;
   }
@@ -156,7 +157,12 @@ void main() {
       tester.widget<SwitchListTile>(find.byKey(_switch)).value;
 
   final terms = (storeId: 's1', switchedAt: DateTime(2026, 7));
-  final some = FullCopiesLeft(count: 2168, bytes: 14 * _gb, terms: terms);
+  final some = FullCopiesLeft(
+    count: 2168,
+    bytes: 14 * _gb,
+    terms: terms,
+    copies: const [LibraryFullCopy(mediaId: 'a', contentHash: 'aa', bytes: 1)],
+  );
 
   testWidgets('speaks of Apple Photos on an Apple device', (tester) async {
     await pump(tester);
@@ -237,7 +243,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove copies'));
     await tester.pumpAndSettle();
-    expect(removal.started, [terms], reason: 'a yes to what was asked');
+    expect(removal.started, [
+      (terms: terms, copies: some.copies),
+    ], reason: 'a yes to what was asked');
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(SnackBar), findsNothing);
   });

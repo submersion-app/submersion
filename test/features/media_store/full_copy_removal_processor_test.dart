@@ -506,6 +506,18 @@ void main() {
       expect((await read(file)).remoteUploadedAt, isNotNull);
     });
 
+    test('not when the photo is edited while theirs is looked up', () async {
+      store.objects[theirs] = [1, 2, 3];
+      final id = await add();
+      await addFile();
+      store.onHead = (key) {
+        if (key == theirs) presence = LibraryPresence.changed;
+      };
+
+      expect(copyKeptReason(await run(id)), CopyKept.changed);
+      expectAllKept(await read(id));
+    });
+
     test('not when theirs is gone from the store', () async {
       final id = await add();
       await addFile();
@@ -690,6 +702,30 @@ void main() {
 
     test('an agreement that ends does too', () async {
       whileOriginalGoes(() async => agreed = false);
+      await expectDropped(id);
+      await expectRestKept();
+    });
+
+    // A gallery that saves an edit over the original, or a photo deleted from
+    // the phone: what is left in the store may be the only one unedited.
+    for (final (now, why) in [
+      (LibraryPresence.changed, CopyKept.changed),
+      (LibraryPresence.notFound, CopyKept.notFound),
+      (LibraryPresence.unknown, CopyKept.noAccess),
+    ]) {
+      test('a photo that is ${now.name} by then keeps the rest', () async {
+        whileOriginalGoes(() async => presence = now);
+        final entry = await run(id);
+        expect(entry.state, 'done');
+        expect(copyKeptReason(entry), why);
+        await expectRestKept();
+      });
+    }
+
+    test('a switch turned off while the photo is looked for does', () async {
+      whileOriginalGoes(
+        () async => whileChecking = () => rule = LibraryThumbnailRule.off,
+      );
       await expectDropped(id);
       await expectRestKept();
     });

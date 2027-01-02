@@ -13,7 +13,7 @@ import 'package:submersion/features/media_store/domain/library_thumbnail_rule.da
 class _Copies extends LibraryFullCopiesRepository {
   _Copies(this.copies);
 
-  final List<LibraryFullCopy> copies;
+  List<LibraryFullCopy> copies;
   String? askedStore;
 
   @override
@@ -46,6 +46,14 @@ void main() {
       expect(left.count, 3);
       expect(left.bytes, 150);
       expect(left.isEmpty, isFalse);
+    });
+
+    // Or a page that shows one would keep offering the other.
+    test('is not the same for other copies of the same size', () {
+      FullCopiesLeft of(String id) =>
+          FullCopiesLeft.of((terms: null, copies: [_copy(id)]), _noRemovals);
+      expect(of('a'), of('a'));
+      expect(of('a'), isNot(of('b')));
     });
 
     test('tells what is under way from what stays, and why', () {
@@ -121,11 +129,12 @@ void main() {
     );
 
     final terms = (storeId: 's1', switchedAt: switchedAt);
+    final RemovalOffer offer = (terms: terms, copies: [_copy('a'), _copy('b')]);
 
     test('start queues every copy and wakes the worker', () async {
       final copies = _Copies([_copy('a'), _copy('b')]);
       final r = removal(copies);
-      expect(await r.start((await r.left()).terms), 2);
+      expect(await r.start((await r.left()).offer), 2);
       final tally = await queue.watchRemovals().first;
       expect(tally.outstanding, {'a', 'b'});
       expect(copies.askedStore, 's1');
@@ -137,13 +146,13 @@ void main() {
         _Copies([_copy('a')]),
         drain: () async => throw StateError('store is closed'),
       );
-      expect(await r.start(terms), 1);
+      expect(await r.start(offer), 1);
       expect((await queue.watchRemovals().first).outstanding, {'a'});
     });
 
     test('stop drops the ones that have not begun', () async {
       final r = removal(_Copies([_copy('a'), _copy('b')]));
-      await r.start(terms);
+      await r.start(offer);
       await r.stop();
       expect((await queue.watchRemovals().first).outstanding, isEmpty);
     });
@@ -153,11 +162,11 @@ void main() {
       Future<DateTime?> granted() =>
           consent.grantedAt('s1', switchedAt: switchedAt);
       expect(await granted(), isNull);
-      await r.start(terms);
+      await r.start(offer);
       expect(await granted(), isNotNull);
       await r.decline();
       expect(await granted(), isNull);
-      await r.start(terms);
+      await r.start(offer);
       await r.stop();
       expect(await granted(), isNull);
     });
@@ -167,12 +176,14 @@ void main() {
       late DateTime at;
       late String attached;
       late LibraryCopyRemoval r;
+      late _Copies copies;
 
       setUp(() {
         at = switchedAt;
         attached = 's1';
+        copies = _Copies([_copy('a')]);
         r = LibraryCopyRemoval(
-          copies: _Copies([_copy('a')]),
+          copies: copies,
           queue: queue,
           rule: () async => const LibraryThumbnailRule(
             apple: true,
@@ -187,7 +198,7 @@ void main() {
         );
       });
 
-      Future<void> expectRefused(RemovalTerms? offered) async {
+      Future<void> expectRefused(RemovalOffer offered) async {
         expect(await r.start(offered), isNull);
         expect((await queue.watchRemovals().first).outstanding, isEmpty);
         expect(await consent.grantedAt(attached, switchedAt: at), isNull);
@@ -195,27 +206,44 @@ void main() {
       }
 
       test('another store was attached is no yes for that one', () async {
-        final offered = (await r.left()).terms;
+        final offered = (await r.left()).offer;
         attached = 's2';
         await expectRefused(offered);
       });
 
       test('the switch was changed is no yes under the new one', () async {
-        final offered = (await r.left()).terms;
+        final offered = (await r.left()).offer;
         at = DateTime(2026, 7, 2);
         await expectRefused(offered);
         // Asked again, it is.
-        expect(await r.start((await r.left()).terms), 1);
+        expect(await r.start((await r.left()).offer), 1);
         expect(await consent.grantedAt('s1', switchedAt: at), isNotNull);
       });
 
-      test('no terms is a yes to nothing', () => expectRefused(null));
+      // The dialog names how many there are, and their size.
+      test('more copies arrived removes only the ones shown', () async {
+        final offered = (await r.left()).offer;
+        copies.copies = [_copy('b'), _copy('a', bytes: 200), _copy('c')];
+        expect(await r.start(offered), 1);
+        expect((await queue.watchRemovals().first).outstanding, {'a'});
+      });
+
+      test('an item got other bytes leaves those alone', () async {
+        final offered = (await r.left()).offer;
+        copies.copies = [_copy('a', hash: 'other')];
+        expect(await r.start(offered), 0);
+        expect((await queue.watchRemovals().first).outstanding, isEmpty);
+      });
+
+      test('no terms is a yes to nothing', () {
+        return expectRefused((terms: null, copies: [_copy('a')]));
+      });
     });
 
     test('queues nothing that no agreement could cover', () async {
       final copies = _Copies([_copy('a')]);
-      expect(await removal(copies, switched: () => null).start(terms), isNull);
-      expect(await removal(copies, storeId: null).start(terms), isNull);
+      expect(await removal(copies, switched: () => null).start(offer), isNull);
+      expect(await removal(copies, storeId: null).start(offer), isNull);
       expect((await queue.watchRemovals().first).outstanding, isEmpty);
     });
 

@@ -48,9 +48,13 @@ class InMemoryMediaObjectStore implements MediaObjectStore {
     }
   }
 
+  /// Called as head is asked for a key, before it answers.
+  FutureOr<void> Function(String key)? onHead;
+
   @override
   Future<StoreObjectInfo?> head(String key) async {
     _maybeFail();
+    await onHead?.call(key);
     final bytes = objects[key];
     if (bytes == null) return null;
     return StoreObjectInfo(
