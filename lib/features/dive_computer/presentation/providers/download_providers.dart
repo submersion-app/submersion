@@ -226,6 +226,21 @@ class DownloadState {
     this.reportedModel,
   });
 
+  /// The downloaded dives to import: all of them, or on a re-import from a
+  /// date only those since then (issue #6420).
+  ///
+  /// A newest-first computer sends a dive or two from before the date. A
+  /// first sync lists them as already logged; on a re-import they may have
+  /// been deleted from the log, and the diver did not ask for them.
+  List<DownloadedDive> get divesToImport {
+    final cutoff = newDivesOnly ? null : sinceCutoff;
+    if (cutoff == null) return downloadedDives;
+    return [
+      for (final dive in downloadedDives)
+        if (dive.startTime.isAfter(cutoff)) dive,
+    ];
+  }
+
   DownloadState copyWith({
     DownloadPhase? phase,
     DownloadProgress? progress,

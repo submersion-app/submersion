@@ -10,6 +10,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_computer/data/services/fingerprint_utils.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_computer/domain/services/first_sync_cutoff.dart';
 import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
@@ -116,6 +117,14 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
   @override
   void initState() {
     super.initState();
+    if (widget.adapter.forceFullDownload) {
+      // Back from Review asks for the date again (issue #6420): Next must
+      // wait for that download, not lead to the dives of the earlier one.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(dcAdapterDownloadCanAdvanceProvider.notifier).state = false;
+      });
+    }
     final computer = widget.knownComputer;
     if (computer == null) {
       // In discovery mode, check if the device matches a known computer
@@ -623,17 +632,18 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
       if (mounted) setState(() => _anotherUnitSerial = reported);
       return;
     }
-    // A newest-first computer sends a dive or two from before the date. A
-    // first sync lists them as already logged; on a re-import they may have
-    // been deleted from the log, and the diver did not ask for them.
-    final from = widget.adapter.forceFullDownload ? state.sinceCutoff : null;
-    _reimportedFrom = from;
-    final dives = from == null
-        ? state.downloadedDives
-        : [
-            for (final dive in state.downloadedDives)
-              if (dive.startTime.isAfter(from)) dive,
-          ];
+    final cutoff = state.newDivesOnly ? null : state.sinceCutoff;
+    _reimportedFrom = cutoff == null ? null : reimportDate(cutoff);
+    final dives = state.divesToImport;
+    final dropped = state.downloadedDives.length - dives.length;
+    if (dropped > 0) {
+      // Also where a dive ends up whose computer had its clock reset.
+      _log.info(
+        'Re-import from a date: left out $dropped of '
+        '${state.downloadedDives.length} downloaded dives, which the computer '
+        'dates earlier',
+      );
+    }
     widget.adapter.setSinceCutoff(state.sinceCutoff);
     widget.adapter.setDownloadedDives(
       dives,

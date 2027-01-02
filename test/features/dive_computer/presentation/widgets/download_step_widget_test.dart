@@ -832,6 +832,37 @@ void main() {
       },
     );
 
+    // Issue #6420: the count on the button is what Review receives.
+    testWidgets('a re-import from a date counts only dives from then on', (
+      tester,
+    ) async {
+      DownloadedDive at(DateTime start) => DownloadedDive(
+        startTime: start,
+        durationSeconds: 1800,
+        maxDepth: 20,
+        profile: const [],
+      );
+      await tester.pumpWidget(
+        _buildWidget(
+          initialState: DownloadState(
+            phase: DownloadPhase.error,
+            errorMessage: 'Connection timed out',
+            newDivesOnly: false,
+            sinceCutoff: DateTime.utc(2026, 9, 30, 23, 59, 59),
+            downloadedDives: [
+              at(DateTime.utc(2026, 10, 3, 9)),
+              at(DateTime.utc(2026, 10, 1)),
+              at(DateTime.utc(2026, 9, 28, 10)),
+            ],
+          ),
+          onImportPartial: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Import 2 downloaded dives'), findsOneWidget);
+    });
+
     testWidgets(
       'does not show import-partial button in error state with no dives',
       (tester) async {

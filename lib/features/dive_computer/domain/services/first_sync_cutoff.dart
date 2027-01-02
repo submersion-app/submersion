@@ -20,6 +20,16 @@ DateTime reimportCutoffDefault(DateTime now) {
   return sameDay.isAfter(monthEnd) ? monthEnd : sameDay;
 }
 
+/// The cutoff that downloads the dives from [date] on. A download keeps what
+/// starts after its cutoff, so a dive at [date] itself, 00:00:00 included,
+/// needs one just before it.
+DateTime reimportCutoff(DateTime date) =>
+    date.subtract(const Duration(seconds: 1));
+
+/// The date a [cutoff] from [reimportCutoff] was made for.
+DateTime reimportDate(DateTime cutoff) =>
+    cutoff.add(const Duration(seconds: 1));
+
 /// Ticks for [t]'s wallclock fields, independent of its isUtc flag.
 ///
 /// Downloaded dive times are reassembled as DateTime.utc from the device's

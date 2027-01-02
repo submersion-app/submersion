@@ -2521,7 +2521,7 @@
   "diveComputer_downloadStep_progressPercent": "{percent}%",
   "diveComputer_downloadStep_progressSemanticLabel": "下载进度：{status}{percent}",
   "diveComputer_downloadStep_onlyFromDate": "仅{date}起的潜水记录",
-  "diveComputer_downloadStep_reimportBody": "重新下载电脑表中的所有潜水记录，或仅下载某个日期起的潜水记录。已在您的潜水日志中的记录会标记为重复。",
+  "diveComputer_downloadStep_reimportBody": "重新下载潜水电脑中的所有潜水记录，或仅下载某个日期起的潜水记录。已在您的潜水日志中的记录会标记为重复。",
   "diveComputer_downloadStep_retry": "重试",
   "diveComputer_downloadStep_importPartialCount": "{count, plural, other{导入 {count} 次已下载的潜水}}",
   "diveComputer_download_computerNotFound": "未找到潜水电脑",

@@ -41459,7 +41459,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveComputer_downloadStep_reimportBody =>
-      '重新下载电脑表中的所有潜水记录，或仅下载某个日期起的潜水记录。已在您的潜水日志中的记录会标记为重复。';
+      '重新下载潜水电脑中的所有潜水记录，或仅下载某个日期起的潜水记录。已在您的潜水日志中的记录会标记为重复。';
 
   @override
   String get diveComputer_downloadStep_retry => '重试';

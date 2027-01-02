@@ -438,7 +438,9 @@ void main() {
       );
       await tester.pump();
 
-      expect(sentCutoffs(), [expected]);
+      // Just before midnight: the download keeps what starts after the cutoff,
+      // and a dive at 00:00:00 is still a dive from that date on.
+      expect(sentCutoffs(), [expected.subtract(const Duration(seconds: 1))]);
       expect(container.read(downloadNotifierProvider).newDivesOnly, isFalse);
     });
 
@@ -467,7 +469,7 @@ void main() {
       await tester.pump();
 
       final sent = sentCutoffs().single! as DateTime;
-      expect(sent.day, 15);
+      expect(sent.add(const Duration(seconds: 1)).day, 15);
       expect(sent.isUtc, isTrue);
     });
 

@@ -126,7 +126,9 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
     // and the auto-start path leave it false so the download proceeds
     // without a cutoff.
     if (_useCutoff && _cutoff != null) {
-      notifier.setSinceCutoff(_cutoff);
+      notifier.setSinceCutoff(
+        widget.forceFullDownload ? reimportCutoff(_cutoff!) : _cutoff,
+      );
     }
 
     // Pass computer so the notifier can persist device info when done.
@@ -448,8 +450,8 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
       label: Text(context.l10n.diveComputer_downloadStep_retry),
     );
 
-    final canImportPartial =
-        widget.onImportPartial != null && state.downloadedDives.isNotEmpty;
+    final importCount = state.divesToImport.length;
+    final canImportPartial = widget.onImportPartial != null && importCount > 0;
     if (!canImportPartial) {
       // No partial dives to keep: retry is the only, and therefore primary,
       // action.
@@ -475,7 +477,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
         icon: const Icon(Icons.download_done),
         label: Text(
           context.l10n.diveComputer_downloadStep_importPartialCount(
-            state.downloadedDives.length,
+            importCount,
           ),
         ),
       ),
