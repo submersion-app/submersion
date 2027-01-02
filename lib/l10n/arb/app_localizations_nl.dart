@@ -611,33 +611,34 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_transfer_confirm => 'Overdragen';
 
   @override
-  String get diveLog_moveToDiver_dialogTitle => 'Move dives to diver';
+  String get diveLog_moveToDiver_dialogTitle =>
+      'Duiken naar duiker verplaatsen';
 
   @override
   String get diveLog_moveToDiver_dialogBody =>
-      'Choose what to do with private links before moving these dives. Kept links remain available to the destination profile; removed links are cleared from the moved dives.';
+      'Kies wat er met privé-koppelingen moet gebeuren voordat je deze duiken verplaatst. Behouden koppelingen blijven beschikbaar in het doelprofiel; verwijderde koppelingen worden uit de verplaatste duiken verwijderd.';
 
   @override
-  String get diveLog_moveToDiver_conflictSite => 'Dive site';
+  String get diveLog_moveToDiver_conflictSite => 'Duiklocatie';
 
   @override
-  String get diveLog_moveToDiver_conflictTrip => 'Trip';
+  String get diveLog_moveToDiver_conflictTrip => 'Reis';
 
   @override
-  String get diveLog_moveToDiver_conflictBuddy => 'Buddy';
+  String get diveLog_moveToDiver_conflictBuddy => 'Duikmaat';
 
   @override
   String get diveLog_moveToDiver_conflictTag => 'Tag';
 
   @override
-  String get diveLog_moveToDiver_conflictDiveType => 'Dive type';
+  String get diveLog_moveToDiver_conflictDiveType => 'Duiktype';
 
   @override
-  String get diveLog_moveToDiver_conflictEquipment => 'Equipment';
+  String get diveLog_moveToDiver_conflictEquipment => 'Uitrusting';
 
   @override
   String get diveLog_moveToDiver_mixedOwners =>
-      'Select dives from one diver profile.';
+      'Selecteer duiken uit één duikerprofiel.';
 
   @override
   String equipment_transfer_done(int count, String name) {

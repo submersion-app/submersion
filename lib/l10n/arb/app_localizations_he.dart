@@ -600,33 +600,32 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_transfer_confirm => 'העברה';
 
   @override
-  String get diveLog_moveToDiver_dialogTitle => 'Move dives to diver';
+  String get diveLog_moveToDiver_dialogTitle => 'העברת צלילות לצולל';
 
   @override
   String get diveLog_moveToDiver_dialogBody =>
-      'Choose what to do with private links before moving these dives. Kept links remain available to the destination profile; removed links are cleared from the moved dives.';
+      'בחרו מה לעשות עם קישורים פרטיים לפני העברת הצלילות. קישורים שנשמרו יישארו זמינים בפרופיל היעד; קישורים שהוסרו יימחקו מהצלילות שהועברו.';
 
   @override
-  String get diveLog_moveToDiver_conflictSite => 'Dive site';
+  String get diveLog_moveToDiver_conflictSite => 'אתר צלילה';
 
   @override
-  String get diveLog_moveToDiver_conflictTrip => 'Trip';
+  String get diveLog_moveToDiver_conflictTrip => 'טיול';
 
   @override
-  String get diveLog_moveToDiver_conflictBuddy => 'Buddy';
+  String get diveLog_moveToDiver_conflictBuddy => 'בן זוג לצלילה';
 
   @override
-  String get diveLog_moveToDiver_conflictTag => 'Tag';
+  String get diveLog_moveToDiver_conflictTag => 'תגית';
 
   @override
-  String get diveLog_moveToDiver_conflictDiveType => 'Dive type';
+  String get diveLog_moveToDiver_conflictDiveType => 'סוג צלילה';
 
   @override
-  String get diveLog_moveToDiver_conflictEquipment => 'Equipment';
+  String get diveLog_moveToDiver_conflictEquipment => 'ציוד';
 
   @override
-  String get diveLog_moveToDiver_mixedOwners =>
-      'Select dives from one diver profile.';
+  String get diveLog_moveToDiver_mixedOwners => 'בחרו צלילות מפרופיל צולל אחד.';
 
   @override
   String equipment_transfer_done(int count, String name) {

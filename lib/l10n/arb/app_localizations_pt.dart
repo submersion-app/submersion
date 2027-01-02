@@ -610,33 +610,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_transfer_confirm => 'Transferir';
 
   @override
-  String get diveLog_moveToDiver_dialogTitle => 'Move dives to diver';
+  String get diveLog_moveToDiver_dialogTitle =>
+      'Mover mergulhos para um mergulhador';
 
   @override
   String get diveLog_moveToDiver_dialogBody =>
-      'Choose what to do with private links before moving these dives. Kept links remain available to the destination profile; removed links are cleared from the moved dives.';
+      'Escolha o que fazer com as ligações privadas antes de mover estes mergulhos. As ligações mantidas continuarão disponíveis no perfil de destino; as removidas serão apagadas dos mergulhos movidos.';
 
   @override
-  String get diveLog_moveToDiver_conflictSite => 'Dive site';
+  String get diveLog_moveToDiver_conflictSite => 'Local de mergulho';
 
   @override
-  String get diveLog_moveToDiver_conflictTrip => 'Trip';
+  String get diveLog_moveToDiver_conflictTrip => 'Viagem';
 
   @override
-  String get diveLog_moveToDiver_conflictBuddy => 'Buddy';
+  String get diveLog_moveToDiver_conflictBuddy => 'Companheiro de mergulho';
 
   @override
-  String get diveLog_moveToDiver_conflictTag => 'Tag';
+  String get diveLog_moveToDiver_conflictTag => 'Etiqueta';
 
   @override
-  String get diveLog_moveToDiver_conflictDiveType => 'Dive type';
+  String get diveLog_moveToDiver_conflictDiveType => 'Tipo de mergulho';
 
   @override
-  String get diveLog_moveToDiver_conflictEquipment => 'Equipment';
+  String get diveLog_moveToDiver_conflictEquipment => 'Equipamento';
 
   @override
   String get diveLog_moveToDiver_mixedOwners =>
-      'Select dives from one diver profile.';
+      'Selecione mergulhos de um só perfil.';
 
   @override
   String equipment_transfer_done(int count, String name) {

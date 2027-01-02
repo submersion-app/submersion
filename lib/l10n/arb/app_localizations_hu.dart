@@ -611,33 +611,34 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_transfer_confirm => 'Átadás';
 
   @override
-  String get diveLog_moveToDiver_dialogTitle => 'Move dives to diver';
+  String get diveLog_moveToDiver_dialogTitle =>
+      'Merülések áthelyezése búvárhoz';
 
   @override
   String get diveLog_moveToDiver_dialogBody =>
-      'Choose what to do with private links before moving these dives. Kept links remain available to the destination profile; removed links are cleared from the moved dives.';
+      'Válaszd ki, mi történjen a privát hivatkozásokkal a merülések áthelyezése előtt. A megtartott hivatkozások elérhetők maradnak a célprofilban; az eltávolított hivatkozások törlődnek az áthelyezett merülésekből.';
 
   @override
-  String get diveLog_moveToDiver_conflictSite => 'Dive site';
+  String get diveLog_moveToDiver_conflictSite => 'Merülőhely';
 
   @override
-  String get diveLog_moveToDiver_conflictTrip => 'Trip';
+  String get diveLog_moveToDiver_conflictTrip => 'Utazás';
 
   @override
-  String get diveLog_moveToDiver_conflictBuddy => 'Buddy';
+  String get diveLog_moveToDiver_conflictBuddy => 'Búvártárs';
 
   @override
-  String get diveLog_moveToDiver_conflictTag => 'Tag';
+  String get diveLog_moveToDiver_conflictTag => 'Címke';
 
   @override
-  String get diveLog_moveToDiver_conflictDiveType => 'Dive type';
+  String get diveLog_moveToDiver_conflictDiveType => 'Merüléstípus';
 
   @override
-  String get diveLog_moveToDiver_conflictEquipment => 'Equipment';
+  String get diveLog_moveToDiver_conflictEquipment => 'Felszerelés';
 
   @override
   String get diveLog_moveToDiver_mixedOwners =>
-      'Select dives from one diver profile.';
+      'Egy búvárprofil merüléseit válaszd ki.';
 
   @override
   String equipment_transfer_done(int count, String name) {

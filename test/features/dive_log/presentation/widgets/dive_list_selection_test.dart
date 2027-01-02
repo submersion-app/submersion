@@ -344,6 +344,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('selection_overflow')));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('selection_delete')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('selection_delete')));
       await tester.pumpAndSettle();
       await tester.tap(
