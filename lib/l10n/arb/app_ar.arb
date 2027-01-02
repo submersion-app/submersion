@@ -13920,10 +13920,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "تجاوز الصعود {rate} لمدة {duration}",
+  "safetyReview_rapidAscent_title": "بلغت سرعة الصعود {rate} كحد أقصى وتجاوزت {limit} لمدة {duration}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -13931,7 +13934,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "كان العمق أعلى من سقف التوقف المطلوب بمقدار {excess} لمدة {duration}",
+  "safetyReview_missedDecoStop_title": "كان العمق أعلى من سقف التوقف المطلوب بما يصل إلى {excess} لمدة {duration}",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

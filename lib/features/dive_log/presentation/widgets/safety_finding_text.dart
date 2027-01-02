@@ -1,5 +1,6 @@
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/safety_review_service.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_sharing_overlay.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -12,12 +13,14 @@ String safetyFindingTitle(
 ) {
   // value is nullable in storage; a missing number (older/corrupt/malformed
   // sync row) must render a neutral placeholder rather than a fabricated 0
-  // that would read as e.g. "Ascent exceeded 0/min".
+  // that would read as e.g. "Ascent peaked at 0/min".
   final value = finding.value;
   const unknown = '--';
   return switch (finding.ruleId) {
+    // The value is the peak, but the duration is the time above the limit.
     SafetyRuleId.rapidAscent => l10n.safetyReview_rapidAscent_title(
       value == null ? unknown : units.formatDepthRate(value, decimals: 0),
+      units.formatDepthRate(SafetyReviewService.rapidAscentLimit, decimals: 0),
       _durationOf(finding),
     ),
     SafetyRuleId.missedDecoStop => l10n.safetyReview_missedDecoStop_title(

@@ -13920,10 +13920,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "El ascenso superó {rate} durante {duration}",
+  "safetyReview_rapidAscent_title": "El ascenso alcanzó un máximo de {rate} y superó {limit} durante {duration}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -13931,7 +13934,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "La profundidad estuvo {excess} por encima del techo de parada requerido durante {duration}",
+  "safetyReview_missedDecoStop_title": "La profundidad estuvo hasta {excess} por encima del techo de parada requerido durante {duration}",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

@@ -26204,13 +26204,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String safetyReview_rapidAscent_title(String rate, String duration) {
-    return 'La remontée a dépassé $rate pendant $duration';
+  String safetyReview_rapidAscent_title(
+    String rate,
+    String limit,
+    String duration,
+  ) {
+    return 'La remontée a culminé à $rate et a dépassé $limit pendant $duration';
   }
 
   @override
   String safetyReview_missedDecoStop_title(String excess, String duration) {
-    return 'La profondeur est restée $excess au-dessus du plafond de palier requis pendant $duration';
+    return 'La profondeur s\'est trouvée jusqu\'à $excess au-dessus du plafond de palier requis pendant $duration';
   }
 
   @override

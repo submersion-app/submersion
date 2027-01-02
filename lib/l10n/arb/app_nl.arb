@@ -13920,10 +13920,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "Opstijging overschreed {rate} gedurende {duration}",
+  "safetyReview_rapidAscent_title": "Opstijging piekte op {rate} en bleef {duration} boven {limit}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -13931,7 +13934,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "Diepte lag {excess} boven het vereiste stopplafond gedurende {duration}",
+  "safetyReview_missedDecoStop_title": "Diepte lag tot {excess} boven het vereiste stopplafond gedurende {duration}",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

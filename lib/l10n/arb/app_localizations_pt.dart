@@ -26143,13 +26143,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String safetyReview_rapidAscent_title(String rate, String duration) {
-    return 'A subida excedeu $rate durante $duration';
+  String safetyReview_rapidAscent_title(
+    String rate,
+    String limit,
+    String duration,
+  ) {
+    return 'A subida atingiu um máximo de $rate e excedeu $limit durante $duration';
   }
 
   @override
   String safetyReview_missedDecoStop_title(String excess, String duration) {
-    return 'A profundidade ficou $excess acima do teto de parada exigido durante $duration';
+    return 'A profundidade ficou até $excess acima do teto de parada exigido durante $duration';
   }
 
   @override

@@ -178,13 +178,19 @@ class SafetyReviewService {
   static const int _minViolationSeconds = 10;
   static const double _ceilingToleranceMeters = 0.5;
 
+  /// The rate, in m/min, above which an ascent counts as rapid. A rapid-ascent
+  /// finding lasts as long as the rate stayed above this, while its value is
+  /// the peak rate, so a title has to name both.
+  static const double rapidAscentLimit =
+      AscentRateCalculator.defaultWarningThreshold;
+
   /// Fixed design thresholds for the rapid-ascent rule (9 m/min caution,
   /// 12 m/min significant). Deliberately independent of the diver's
   /// configurable ascent-rate alarm settings so that changing those settings
   /// cannot silently alter safety findings without an [engineVersion] bump.
   static const AscentRateCalculator _rapidAscentCalculator =
       AscentRateCalculator(
-        warningThreshold: AscentRateCalculator.defaultWarningThreshold,
+        warningThreshold: rapidAscentLimit,
         criticalThreshold: AscentRateCalculator.defaultCriticalThreshold,
       );
 

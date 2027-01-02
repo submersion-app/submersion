@@ -13920,10 +13920,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "La risalita ha superato {rate} per {duration}",
+  "safetyReview_rapidAscent_title": "La risalita ha raggiunto un massimo di {rate} e ha superato {limit} per {duration}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -13931,7 +13934,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "La profondità è rimasta {excess} sopra il ceiling di tappa richiesto per {duration}",
+  "safetyReview_missedDecoStop_title": "La profondità è stata fino a {excess} sopra il ceiling di tappa richiesto per {duration}",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {

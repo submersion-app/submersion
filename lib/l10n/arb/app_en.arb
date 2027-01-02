@@ -16846,10 +16846,13 @@
       }
     }
   },
-  "safetyReview_rapidAscent_title": "Ascent exceeded {rate} for {duration}",
+  "safetyReview_rapidAscent_title": "Ascent peaked at {rate} and stayed above {limit} for {duration}",
   "@safetyReview_rapidAscent_title": {
     "placeholders": {
       "rate": {
+        "type": "String"
+      },
+      "limit": {
         "type": "String"
       },
       "duration": {
@@ -16857,7 +16860,7 @@
       }
     }
   },
-  "safetyReview_missedDecoStop_title": "Depth was {excess} above the required stop ceiling for {duration}",
+  "safetyReview_missedDecoStop_title": "Depth was up to {excess} above the required stop ceiling for {duration}",
   "@safetyReview_missedDecoStop_title": {
     "placeholders": {
       "excess": {
