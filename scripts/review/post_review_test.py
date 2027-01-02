@@ -546,6 +546,10 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(payload["comments"]), 1)
 
+    def test_a_repeated_point_stays_named_in_a_group(self):
+        built = post.build(result([finding(), finding(already_reported=True)]), only={1})
+        self.assertIn("Already reported", built["body"])
+
     def test_a_text_too_long_for_github_is_a_problem(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "r.json")

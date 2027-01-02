@@ -112,7 +112,8 @@ Save the diff to a temporary file with a name unique to this run,
 
 - PR: `gh api -H "Accept: application/vnd.github.diff" repos/<REPO>/pulls/<n> > <file>`
   (GitHub refuses very large diffs; then report the problem, start no checklist
-  agent and count its five questions as yes, with all code files of the PR)
+  agent and count its five questions as yes, with the files in `code_paths` of
+  `review_depth.py`; such a yes is not corrected below)
 - Branch: `git -C <WORK> diff --no-ext-diff --no-color <base>...<head> > <file>`
 
 Fixed detections from `review_depth.py`: schema/migration, native code. Files

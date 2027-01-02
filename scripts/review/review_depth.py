@@ -263,6 +263,7 @@ def summarize(files, truncated=False):
     return {
         "code_lines": code_lines,
         "code_files": len(code_files),
+        "code_paths": code_files,
         "files_total": len(files),
         "depth": "low" if code_lines == 0 else "high",
         "risk_fixed": {"schema": schema, "native": native},

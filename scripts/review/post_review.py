@@ -244,10 +244,11 @@ def build(result, only=None, with_model=False, diff_lines=None):
         # A bug that was there before stays out, whatever weight it was given.
         if weight_of(finding) not in WEIGHTS or str(finding.get("severity")).lower() == "pre_existing":
             continue
-        if only is not None and number not in only:
-            continue
+        # Named also with --only, or a review sent in groups would lose it.
         if finding.get("already_reported"):
             repeated.append(finding)
+            continue
+        if only is not None and number not in only:
             continue
         selected.append(finding)
         body = comment_body(finding)
