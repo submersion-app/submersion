@@ -120,7 +120,7 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
         photoColors?.accent ??
         (shouldShowMap ? Colors.white : (accent ?? colorScheme.primary));
 
-    final adapter = SiteFieldAdapter.instance;
+    final adapter = SiteFieldAdapter(l10n: l10n);
     final slots = config.slots;
     final titleField = resolveCardSlot(slots, 'title', SiteField.siteName);
     final subtitleField = resolveCardSlot(
