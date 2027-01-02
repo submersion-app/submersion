@@ -76170,7 +76170,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: 'The weather of $count dives was fetched for their old times.',
       one: 'The weather of 1 dive was fetched for its old time.',
     );
-    return '$_temp0 Replace it with the weather at the corrected time? Air temperature and surface pressure are kept.';
+    return '$_temp0 Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
   }
 
   @override
@@ -76179,7 +76179,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Air temperature and surface pressure are kept.';
+      'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

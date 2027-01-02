@@ -77328,7 +77328,7 @@ class AppLocalizationsIt extends AppLocalizations {
           'Il meteo di $count immersioni è stato recuperato per i vecchi orari.',
       one: 'Il meteo di 1 immersione è stato recuperato per il vecchio orario.',
     );
-    return '$_temp0 Sostituirlo con il meteo all\'orario corretto? Temperatura dell\'aria e pressione in superficie vengono mantenute.';
+    return '$_temp0 Sostituirlo con il meteo all\'orario corretto? Vengono sostituiti anche i valori meteo inseriti da te accanto a questi dati. La tua descrizione del meteo, la temperatura dell\'aria e la pressione in superficie vengono mantenute.';
   }
 
   @override
@@ -77336,7 +77336,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'Il meteo di questa immersione è stato recuperato per il vecchio orario. Sostituirlo con il meteo all\'orario corretto? Temperatura dell\'aria e pressione in superficie vengono mantenute.';
+      'Il meteo di questa immersione è stato recuperato per il vecchio orario. Sostituirlo con il meteo all\'orario corretto? Vengono sostituiti anche i valori meteo inseriti da te accanto a questi dati. La tua descrizione del meteo, la temperatura dell\'aria e la pressione in superficie vengono mantenute.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';

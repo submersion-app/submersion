@@ -339,6 +339,7 @@ class BulkConditionsService {
               longitude: candidate.longitude,
             ),
             replacing: weatherOf[candidate.id]!,
+            keepOwnDescription: true,
             windSpeed: weather.windSpeed,
             windDirection: weather.windDirection,
             cloudCover: weather.cloudCover,

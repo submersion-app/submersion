@@ -77471,7 +77471,7 @@ class AppLocalizationsFr extends AppLocalizations {
       one:
           'La météo de $count plongée a été récupérée pour son ancienne heure.',
     );
-    return '$_temp0 La remplacer par la météo à l\'heure corrigée ? La température de l\'air et la pression en surface sont conservées.';
+    return '$_temp0 La remplacer par la météo à l\'heure corrigée ? Les valeurs météo que vous avez saisies à côté sont aussi remplacées. Votre description de la météo, la température de l\'air et la pression en surface sont conservées.';
   }
 
   @override
@@ -77480,7 +77480,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'La météo de cette plongée a été récupérée pour son ancienne heure. La remplacer par la météo à l\'heure corrigée ? La température de l\'air et la pression en surface sont conservées.';
+      'La météo de cette plongée a été récupérée pour son ancienne heure. La remplacer par la météo à l\'heure corrigée ? Les valeurs météo que vous avez saisies à côté sont aussi remplacées. Votre description de la météo, la température de l\'air et la pression en surface sont conservées.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => 'Météo du nouveau site ?';

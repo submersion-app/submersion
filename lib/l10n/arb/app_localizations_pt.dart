@@ -77289,7 +77289,7 @@ class AppLocalizationsPt extends AppLocalizations {
       one:
           'Os dados meteorológicos de $count mergulho foram obtidos para a hora antiga.',
     );
-    return '$_temp0 Substituí-los pelos da hora corrigida? A temperatura do ar e a pressão à superfície são mantidas.';
+    return '$_temp0 Substituí-los pelos da hora corrigida? Os valores do tempo que introduziste ao lado desses dados também são substituídos. A tua descrição do tempo, a temperatura do ar e a pressão à superfície são mantidas.';
   }
 
   @override
@@ -77298,7 +77298,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'Os dados meteorológicos deste mergulho foram obtidos para a hora antiga. Substituí-los pelos da hora corrigida? A temperatura do ar e a pressão à superfície são mantidas.';
+      'Os dados meteorológicos deste mergulho foram obtidos para a hora antiga. Substituí-los pelos da hora corrigida? Os valores do tempo que introduziste ao lado desses dados também são substituídos. A tua descrição do tempo, a temperatura do ar e a pressão à superfície são mantidas.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => 'Tempo do novo local?';

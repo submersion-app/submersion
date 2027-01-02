@@ -77166,7 +77166,7 @@ class AppLocalizationsDe extends AppLocalizations {
           'Das Wetter von $count Tauchgängen wurde für die alten Zeiten abgerufen.',
       one: 'Das Wetter von 1 Tauchgang wurde für die alte Zeit abgerufen.',
     );
-    return '$_temp0 Durch das Wetter zur korrigierten Zeit ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.';
+    return '$_temp0 Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
   }
 
   @override
@@ -77175,7 +77175,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'Das Wetter dieses Tauchgangs wurde für die alte Zeit abgerufen. Durch das Wetter zur korrigierten Zeit ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.';
+      'Das Wetter dieses Tauchgangs wurde für die alte Zeit abgerufen. Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

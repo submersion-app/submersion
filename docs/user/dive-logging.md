@@ -386,9 +386,10 @@ another, saving first asks **Weather for the new site?**:
 
 When you correct the time of a dive whose weather was fetched, saving asks
 **Weather for the new time?** in the same way: **Replace** fetches the weather
-at the corrected time, **Keep** leaves it. Submersion does not ask when the new
-time falls in the same hour of the weather data, or for weather you entered
-yourself.
+at the corrected time, **Keep** leaves it. Weather values you entered yourself
+beside the fetched ones are replaced too; your own weather description is kept.
+Submersion does not ask when the new time falls in the same hour of the weather
+data, or for weather you entered entirely yourself.
 
 If you changed weather fields in the same edit, Submersion does not ask and only
 fills the empty fields. Planned dives are never fetched for. To fill the weather

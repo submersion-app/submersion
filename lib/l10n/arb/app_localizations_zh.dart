@@ -72403,7 +72403,7 @@ class AppLocalizationsZh extends AppLocalizations {
       locale: localeName,
       other: '有 $count 次潜水的天气是按旧时间获取的。',
     );
-    return '$_temp0要替换为更正后时间的天气吗？气温和地面气压将保留。';
+    return '$_temp0要替换为更正后时间的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
   }
 
   @override
@@ -72411,7 +72411,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      '此潜水的天气是按旧时间获取的。要替换为更正后时间的天气吗？气温和地面气压将保留。';
+      '此潜水的天气是按旧时间获取的。要替换为更正后时间的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';

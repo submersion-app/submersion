@@ -158,7 +158,8 @@ way.
 > confirmation instead.
 
 After **Shift time by** or **Shift all dives from this import**, Submersion asks
-whether to replace weather that was fetched for the old times. **Undo** then
+whether to replace weather that was fetched for the old times, also on dives
+where you wrote a weather description of your own, which is kept. **Undo** then
 restores the old weather together with the old times.
 
 ### Merging dives recorded by two computers

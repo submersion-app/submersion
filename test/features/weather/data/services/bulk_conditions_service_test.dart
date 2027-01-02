@@ -1133,6 +1133,39 @@ void main() {
       expect((await readRow('bare')).windSpeed, isNull);
     });
 
+    test('replaces fetched weather the diver described, and keeps the '
+        'words', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertWithWeather('described', source: WeatherSource.manual);
+      final stamp = DateTime.utc(2024, 6, 16).millisecondsSinceEpoch;
+      await (db.update(db.dives)..where((t) => t.id.equals('described'))).write(
+        DivesCompanion(
+          weatherDescription: const Value('Flat calm'),
+          weatherFetchedAt: Value(stamp),
+        ),
+      );
+      final (:service, requests: _) = buildService();
+      const ids = {'described'};
+      expect(await service.countFetched(ids), 1);
+      final before = await service.storedConditions(ids);
+
+      expect((await service.refetch(diveIds: ids)).filled, 1);
+
+      final replaced = await readRow('described');
+      expect(replaced.windSpeed, 5.0);
+      expect(replaced.weatherDescription, 'Flat calm');
+      // The read card shows the words only while the source is manual.
+      expect(replaced.weatherSource, WeatherSource.manual.name);
+      expect(replaced.weatherFetchedAt, isNot(stamp));
+
+      await service.restoreConditions(
+        before: before,
+        after: await service.storedConditions(ids),
+      );
+      final restored = await readRow('described');
+      expect((restored.windSpeed, restored.weatherFetchedAt), (1, stamp));
+    });
+
     test('keeps the weather when the archive gives none', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertWithWeather('fetched');

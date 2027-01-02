@@ -137,6 +137,24 @@ void main() {
       );
     });
 
+    test('asks about fetched weather the diver described', () {
+      // Typing a description makes the source manual and keeps the stamp.
+      final described = fetched.copyWith(
+        weatherSource: WeatherSource.manual,
+        weatherDescription: 'Flat calm',
+        weatherFetchedAt: DateTime.utc(2024, 6, 16),
+      );
+      expect(asks(described, at(described, const Duration(hours: 2))), isTrue);
+      // A stamp with nothing fetched left beside it has nothing to replace.
+      final emptied = dive.copyWith(
+        site: located,
+        weatherSource: WeatherSource.manual,
+        weatherConditions: const {WeatherCondition.fog},
+        weatherFetchedAt: DateTime.utc(2024, 6, 16),
+      );
+      expect(asks(emptied, at(emptied, const Duration(hours: 2))), isFalse);
+    });
+
     test('does not ask without weather, without a place or for a plan', () {
       final bare = dive.copyWith(
         site: located,

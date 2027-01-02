@@ -76871,7 +76871,7 @@ class AppLocalizationsNl extends AppLocalizations {
       other: 'Het weer van $count duiken is opgehaald voor de oude tijden.',
       one: 'Het weer van 1 duik is opgehaald voor de oude tijd.',
     );
-    return '$_temp0 Vervangen door het weer op de gecorrigeerde tijd? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+    return '$_temp0 Vervangen door het weer op de gecorrigeerde tijd? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
   }
 
   @override
@@ -76880,7 +76880,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'Het weer van deze duik is opgehaald voor de oude tijd. Vervangen door het weer op de gecorrigeerde tijd? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+      'Het weer van deze duik is opgehaald voor de oude tijd. Vervangen door het weer op de gecorrigeerde tijd? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

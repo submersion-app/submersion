@@ -127,6 +127,24 @@ void main() {
     },
   );
 
+  test('a replace keeps the words of a diver who described the '
+      'weather', () async {
+    // The read card shows them only while the source is manual.
+    await (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(
+      DivesCompanion(
+        weatherDescription: const Value('Flat calm'),
+        weatherSource: Value(WeatherSource.manual.name),
+      ),
+    );
+
+    expect(await fetch(replace: true), isTrue);
+    final stored = await row();
+    expect(stored.windSpeed, 5.0);
+    expect(stored.weatherDescription, 'Flat calm');
+    expect(stored.weatherSource, WeatherSource.manual.name);
+    expect(stored.weatherFetchedAt, isNotNull);
+  });
+
   test('an hour the archive has no values for replaces nothing', () async {
     // The archive answers for the last days with empty hours: a replace
     // would clear the old site's weather and stamp it as fetched.

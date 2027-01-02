@@ -87,15 +87,15 @@ bool shouldAskToReplaceWeather({required Dive stored, required Dive working}) {
 /// Whether saving [working] over [stored] asks the diver if the weather is to
 /// be fetched again for a corrected time (issue #6272): the dive holds weather
 /// a fetch gave it, and its entry moved to another hour of the archive.
-/// Weather the diver entered does not follow the clock, and a sitting that
-/// changed the weather itself is not asked, as for a new site.
+/// Weather the diver entered entirely themselves does not follow the clock,
+/// and a sitting that changed the weather itself is not asked, as for a new
+/// site.
 bool shouldAskToReplaceWeatherForTime({
   required Dive stored,
   required Dive working,
 }) {
   if (working.isPlanned) return false;
-  if (stored.weatherSource != WeatherSource.openMeteo) return false;
-  if (!hasReplaceableWeather(stored)) return false;
+  if (!_holdsFetchedWeather(stored)) return false;
   if (diveWeatherLocation(working, const {}) == null) return false;
   if (WeatherMapper.sameSample(
     stored.effectiveEntryTime,
@@ -111,13 +111,24 @@ bool shouldAskToReplaceWeatherForTime({
 /// is never replaced, and a fetch stamp with no values beside it has
 /// nothing to replace, so a dive with only those is not asked about.
 bool hasReplaceableWeather(Dive dive) =>
+    _hasFetchableValue(dive) || dive.weatherConditions.isNotEmpty;
+
+/// Whether [dive] holds weather of which at least a part was fetched: the
+/// rule the bulk questions use ([DiveConditionsQueries.getFetchedConditions]).
+/// A description the diver typed turns the source to manual and leaves the
+/// fetched values and their stamp, so the stamp counts as well.
+bool _holdsFetchedWeather(Dive dive) =>
+    (dive.weatherSource == WeatherSource.openMeteo ||
+        dive.weatherFetchedAt != null) &&
+    _hasFetchableValue(dive);
+
+bool _hasFetchableValue(Dive dive) =>
     dive.windSpeed != null ||
     dive.windDirection != null ||
     dive.cloudCover != null ||
     dive.precipitation != null ||
     dive.humidity != null ||
-    dive.weatherCode != null ||
-    dive.weatherConditions.isNotEmpty;
+    dive.weatherCode != null;
 
 bool _weatherEdited(Dive stored, Dive working) =>
     stored.windSpeed != working.windSpeed ||
@@ -234,6 +245,7 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
       fetchedFor: fetchedFor,
       // The weather the save left: one edited since wins over this fetch.
       replacing: replacedWeatherOf(dive),
+      keepOwnDescription: true,
       windSpeed: data.windSpeed,
       windDirection: data.windDirection,
       cloudCover: data.cloudCover,

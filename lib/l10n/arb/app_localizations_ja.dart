@@ -74024,7 +74024,7 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$count本のダイブの天気は以前の時刻で取得されています。',
       one: '1本のダイブの天気は以前の時刻で取得されています。',
     );
-    return '$_temp0修正後の時刻の天気に置き換えますか？気温と地表気圧はそのまま残ります。';
+    return '$_temp0修正後の時刻の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
   }
 
   @override
@@ -74032,7 +74032,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'このダイブの天気は以前の時刻で取得されています。修正後の時刻の天気に置き換えますか？気温と地表気圧はそのまま残ります。';
+      'このダイブの天気は以前の時刻で取得されています。修正後の時刻の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';

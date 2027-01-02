@@ -101,19 +101,24 @@ extension DiveConditionsQueries on DiveRepository {
               row.weatherCode == null ||
               row.airTemp == null ||
               row.surfacePressure == null,
-          isFetched:
-              (row.weatherSource == WeatherSource.openMeteo.name ||
-                  row.weatherFetchedAt != null) &&
-              (row.windSpeed != null ||
-                  row.windDirection != null ||
-                  row.cloudCover != null ||
-                  row.precipitation != null ||
-                  row.humidity != null ||
-                  row.weatherCode != null),
+          isFetched: _holdsFetchedWeather(row),
           weather: _storedReplacedWeather(row),
         ),
     ];
   }
+
+  /// Whether [row] holds weather of which at least a part was fetched, as
+  /// [SiteWeatherDive]'s `isFetched` says. The one rule for a moved site and
+  /// for a corrected time.
+  static bool _holdsFetchedWeather(Dive row) =>
+      (row.weatherSource == WeatherSource.openMeteo.name ||
+          row.weatherFetchedAt != null) &&
+      (row.windSpeed != null ||
+          row.windDirection != null ||
+          row.cloudCover != null ||
+          row.precipitation != null ||
+          row.humidity != null ||
+          row.weatherCode != null);
 
   /// Whether any of [conditionsGapColumns] is empty.
   static Expression<bool> _hasConditionsGap($DivesTable t) =>
@@ -177,7 +182,8 @@ extension DiveConditionsQueries on DiveRepository {
 
   /// The logged dives among [diveIds] that have a location and hold weather a
   /// fetch gave them, which went with the time they had then (issue #6272).
-  /// Weather the diver entered is theirs, and is left out.
+  /// Fetched weather the diver described counts, as it does when a site moves;
+  /// weather they entered entirely themselves is left out.
   Future<List<FetchedConditions>> getFetchedConditions(
     Set<String> diveIds,
   ) async {
@@ -187,27 +193,14 @@ extension DiveConditionsQueries on DiveRepository {
     );
     final weatherOf = <String, ReplacedWeather>{
       for (final chunk in seriesIdChunks([for (final c in candidates) c.id]))
-        for (final row
-            in await (_db.select(_db.dives)..where(
-                  (t) =>
-                      t.id.isIn(chunk) &
-                      t.weatherSource.equals(WeatherSource.openMeteo.name),
-                ))
-                .get())
-          row.id: _storedReplacedWeather(row),
+        for (final row in await (_db.select(
+          _db.dives,
+        )..where((t) => t.id.isIn(chunk))).get())
+          if (_holdsFetchedWeather(row)) row.id: _storedReplacedWeather(row),
     };
-    const nothing = (
-      windSpeed: null,
-      windDirection: null,
-      cloudCover: null,
-      precipitation: null,
-      humidity: null,
-      weatherCode: null,
-      weatherConditions: null,
-    );
     return [
       for (final candidate in candidates)
-        if (weatherOf[candidate.id] case final weather? when weather != nothing)
+        if (weatherOf[candidate.id] case final weather?)
           (candidate: candidate, weather: weather),
     ];
   }

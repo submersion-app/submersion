@@ -76826,7 +76826,7 @@ class AppLocalizationsHu extends AppLocalizations {
       other: '$count merülés időjárása a régi időpontra lett lekérve.',
       one: '1 merülés időjárása a régi időpontra lett lekérve.',
     );
-    return '$_temp0 Lecseréled a javított időpont időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.';
+    return '$_temp0 Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
   }
 
   @override
@@ -76835,7 +76835,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'Ennek a merülésnek az időjárása a régi időpontra lett lekérve. Lecseréled a javított időpont időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.';
+      'Ennek a merülésnek az időjárása a régi időpontra lett lekérve. Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

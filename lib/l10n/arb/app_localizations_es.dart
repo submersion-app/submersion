@@ -77348,7 +77348,7 @@ class AppLocalizationsEs extends AppLocalizations {
       one:
           'Los datos meteorológicos de 1 inmersión se obtuvieron para su hora anterior.',
     );
-    return '$_temp0 ¿Sustituirlos por los de la hora corregida? Se conservan la temperatura del aire y la presión en superficie.';
+    return '$_temp0 ¿Sustituirlos por los de la hora corregida? También se sustituyen los valores del tiempo que hayas introducido junto a esos datos. Se conservan tu descripción del tiempo, la temperatura del aire y la presión en superficie.';
   }
 
   @override
@@ -77357,7 +77357,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_edit_timeWeatherReplace_body =>
-      'Los datos meteorológicos de esta inmersión se obtuvieron para su hora anterior. ¿Sustituirlos por los de la hora corregida? Se conservan la temperatura del aire y la presión en superficie.';
+      'Los datos meteorológicos de esta inmersión se obtuvieron para su hora anterior. ¿Sustituirlos por los de la hora corregida? También se sustituyen los valores del tiempo que hayas introducido junto a esos datos. Se conservan tu descripción del tiempo, la temperatura del aire y la presión en superficie.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>
