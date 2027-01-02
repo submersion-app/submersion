@@ -305,6 +305,10 @@ class MapArrows {
   /// The readings of the dives in the view with no site on the map.
   final MapArrowTally offMap;
 
-  /// Dives on the map with nothing recorded.
-  int get notRecorded => bySite.values.fold(0, (n, t) => n + t.notRecorded);
+  /// Dives in the view with nothing recorded, on the map or off it.
+  int get notRecorded =>
+      bySite.values.fold(offMap.notRecorded, (n, t) => n + t.notRecorded);
+
+  /// Whether the layer draws a mark anywhere.
+  bool get drawsAny => bySite.values.any((t) => t.drawsMark);
 }

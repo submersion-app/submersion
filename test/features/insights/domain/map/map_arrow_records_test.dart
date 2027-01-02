@@ -215,14 +215,16 @@ void main() {
     });
   });
 
-  test('what was not recorded adds up over the sites', () {
+  test('what was not recorded adds up over the whole view, on the map or '
+      'off it', () {
     const arrows = MapArrows(
       diverId: 'me',
       bySite: {
         'a': MapArrowTally(notRecorded: 3),
         'b': MapArrowTally(notRecorded: 4, none: 1),
       },
+      offMap: MapArrowTally(notRecorded: 2, variable: 1),
     );
-    expect(arrows.notRecorded, 7);
+    expect(arrows.notRecorded, 9);
   });
 }

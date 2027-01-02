@@ -11,6 +11,7 @@ import 'package:submersion/features/insights/presentation/formatters/map_record_
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/layers/arrow_marks.dart';
 import 'package:submersion/features/insights/presentation/map/layers/ring_marks.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
@@ -27,6 +28,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 const List<SiteAnchoredSource> kSiteAnchoredSources = [
   SeasonsSource(),
   BuddiesSource(),
+  ArrowSource(ArrowLayerKind.current),
+  ArrowSource(ArrowLayerKind.wind),
 ];
 
 /// The marks of the layers drawn around a site (issue #6412): one marker

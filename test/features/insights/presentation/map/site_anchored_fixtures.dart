@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/insights/domain/map/map_arrow_records.dart';
 import 'package:submersion/features/insights/domain/map/map_ring_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/insights/presentation/map/insights_map_layer
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_layer.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_arrow_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
 
@@ -45,6 +47,8 @@ List<Object> ringOverrides({
   required Set<String> on,
   Map<String, List<int>>? months,
   MapBuddies? buddies,
+  MapArrows? currents,
+  MapArrows? winds,
 }) => [
   siteMapAggregatesProvider.overrideWith((ref) async => sites),
   enabledInsightsMapLayersProvider.overrideWith((ref) => on),
@@ -53,6 +57,9 @@ List<Object> ringOverrides({
       (ref) async => MapSeasons(diverId: null, bySite: months),
     ),
   if (buddies != null) mapBuddiesProvider.overrideWith((ref) async => buddies),
+  if (currents != null)
+    mapCurrentsProvider.overrideWith((ref) async => currents),
+  if (winds != null) mapWindsProvider.overrideWith((ref) async => winds),
 ];
 
 Finder get ringMarks => find.byType(SiteAnchoredMark);

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/domain/map/map_ring_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
@@ -11,14 +13,15 @@ import 'package:submersion/features/insights/presentation/map/layers/site_ring_p
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
-import 'package:submersion/core/providers/provider.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../../data/repositories/map_test_seed.dart';
 import 'map_layer_harness.dart';
 import 'site_anchored_fixtures.dart';
 
 void main() {
-  setUp(() async => setUpTestDatabase());
+  late AppDatabase db;
+  setUp(() async => db = await setUpTestDatabase());
   tearDown(tearDownTestDatabase);
 
   const layer = SeasonsLayer();
@@ -160,6 +163,32 @@ void main() {
     await tester.tap(find.text('Retry'));
     await settleMap(tester);
     expect(reads, greaterThan(before));
+  });
+
+  testWidgets('View dives opens every dive at the site', (tester) async {
+    late String site;
+    late List<String> dives;
+    await tester.runAsync(() async {
+      final seed = MapTestSeed(db);
+      site = await seed.site();
+      dives = [for (var i = 0; i < 3; i++) await seed.dive(siteId: site)];
+      await seed.dive(siteId: await seed.site());
+    });
+    expect(
+      await openedFromCard(
+        tester,
+        layer,
+        InsightsMapSelection(kSeasonsLayerId, site),
+        overrides: ringOverrides(
+          sites: [ringSite(site)],
+          on: {kSeasonsLayerId},
+          months: {
+            site: ringMonths({1: 3}),
+          },
+        ),
+      ),
+      dives.reversed,
+    );
   });
 
   testWidgets('frame points are the sites with months', (tester) async {
