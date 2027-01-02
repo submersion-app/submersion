@@ -110,6 +110,7 @@ void main() {
       final weather = FakeMovedWeather({
         dive.id,
       }, entry: DateTime.utc(2026, 5, 7, 10));
+      var diveReads = 0;
       Future<void> move(Invocation _) async =>
           weather.entry = DateTime.utc(2026, 5, 7, 12);
       final mockRepo = MockDiveRepository();
@@ -134,7 +135,10 @@ void main() {
             ...await getBaseOverrides(),
             diveRepositoryProvider.overrideWithValue(mockRepo),
             bulkConditionsServiceProvider.overrideWithValue(weather),
-            diveProvider(dive.id).overrideWith((ref) async => dive),
+            diveProvider(dive.id).overrideWith((ref) async {
+              diveReads++;
+              return dive;
+            }),
             profileSeriesHistoryProvider(dive.id).overrideWith(
               (ref) async => [
                 revision('series-edit', isActive: true),
@@ -181,9 +185,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Weather for the new times?'), findsOneWidget);
 
-      await tester.tap(find.text('Keep'));
-      await tester.pumpAndSettle();
-      expect(weather.refetched, isEmpty);
+      if (deleting) {
+        await tester.tap(find.text('Keep'));
+        await tester.pumpAndSettle();
+        expect(weather.refetched, isEmpty);
+      } else {
+        await tester.tap(find.text('Replace'));
+        await tester.pumpAndSettle();
+        expect(weather.refetched, [
+          {dive.id},
+        ]);
+        // The editor stays, so it reads the dive's new weather.
+        final readsBefore = diveReads;
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(diveReads, greaterThan(readsBefore));
+      }
       // Deleting leaves the editor, switching stays in it.
       expect(find.text('dive page'), deleting ? findsOneWidget : findsNothing);
     });

@@ -497,6 +497,13 @@ void main() {
     expect(weather.refetched, [
       {dive.id},
     ]);
+
+    // The page shows the new weather once the summary is closed.
+    final readsBefore = diveReads;
+    await tester.tap(find.text('OK'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(diveReads, greaterThan(readsBefore));
   });
 
   testWidgets('a set primary within the same hour does not ask', (
