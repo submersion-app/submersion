@@ -60,6 +60,7 @@ void main() {
             o2Sensor4: 1.30,
             o2Sensor5: 1.31,
             o2Sensor6: 1.32,
+            n2Load: 42,
           ),
         ],
       );
@@ -91,6 +92,7 @@ void main() {
       expect(p.o2Sensor4, 1.30);
       expect(p.o2Sensor5, 1.31);
       expect(p.o2Sensor6, 1.32);
+      expect(p.n2Load, 42);
     });
 
     test('passes through null O2 sensors when not present', () {

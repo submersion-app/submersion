@@ -235,6 +235,7 @@ class GarminDiveMapper {
           ndl: sample.ndlSeconds,
           tts: sample.ttsSeconds,
           ceiling: sample.ceiling,
+          n2Load: sample.n2Load,
           pressure: sample.tankPressures?.lastOrNull?.pressureBar,
           tankIndex: sample.tankPressures?.lastOrNull?.tankIndex,
           tankPressures: _byTankIndex(sample.tankPressures),

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/garmin_connect/garmin_connect_client.dart';
 import 'package:submersion/core/services/garmin_connect/garmin_dive_mapper.dart';
+import 'package:submersion/features/dive_computer/data/services/dive_parser.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 
@@ -452,6 +453,23 @@ void main() {
       expect(profile[0].tankIndex, 0);
       expect(profile[1].ceiling, 3.0);
       expect(profile[1].tts, 5);
+    });
+
+    test('keeps the N2 loading the watch recorded through to the stored '
+        'profile points (issue #5447)', () {
+      final result = GarminDiveMapper.map(
+        _dive(
+          profile: const [
+            ImportedProfileSample(timeSeconds: 0, depth: 0.0, n2Load: 0),
+            ImportedProfileSample(timeSeconds: 5, depth: 5.0, n2Load: 12),
+            ImportedProfileSample(timeSeconds: 10, depth: 6.0),
+          ],
+        ),
+        activityId: 1,
+      );
+
+      final points = const DiveParser().parseProfile(result.dive);
+      expect(points.map((p) => p.n2Load), [0, 12, null]);
     });
 
     test('keeps simultaneous tank pressures on one row', () {
