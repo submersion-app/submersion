@@ -274,7 +274,7 @@ Future<bool?> _reads(Ref ref, String path, Duration timeout) async {
   } on FileSystemException {
     return false;
   } on TimeoutException {
-    _log.warning('A video file did not open in time: $path');
+    _log.warning('A video file did not open in time: "$path"');
     return null;
   }
 }

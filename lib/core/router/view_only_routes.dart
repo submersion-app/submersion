@@ -300,6 +300,7 @@ const viewOnlyOpenRoutes = <String>{
   // never reaches the logbook.
   '/report-problem',
   '/report-problem/preview',
+  '/report-problem/preview/log',
   '/my-reports',
   '/settings/trimix-mixer',
   '/settings/diver-profile',

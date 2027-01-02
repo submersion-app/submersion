@@ -135,7 +135,7 @@ mixin _DiveDetailPageCreating
       } on FileSystemException catch (error, stackTrace) {
         if (attempt == _photoDeleteAttempts) {
           _log.warning(
-            'Could not remove copied scan $path after $_photoDeleteAttempts attempts',
+            'Could not remove copied scan "$path" after $_photoDeleteAttempts attempts',
             error: error,
             stackTrace: stackTrace,
           );
@@ -144,7 +144,7 @@ mixin _DiveDetailPageCreating
         await Future<void>.delayed(_photoDeleteRetryDelay);
       } catch (error, stackTrace) {
         _log.warning(
-          'Unexpected error while removing copied scan $path',
+          'Unexpected error while removing copied scan "$path"',
           error: error,
           stackTrace: stackTrace,
         );

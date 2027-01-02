@@ -303,10 +303,10 @@ class CustomAgencyMerger {
         );
       });
       SyncEventBus.notifyLocalChange();
-      _log.info('Merged custom agency $customId into ${target.name}');
+      _log.info('Merged custom agency $customId into another');
     } catch (e, st) {
       _log.error(
-        'Failed to merge agency $customId into ${target.name}',
+        'Failed to merge agency $customId into another',
         error: e,
         stackTrace: st,
       );

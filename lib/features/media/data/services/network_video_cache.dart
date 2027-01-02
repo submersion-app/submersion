@@ -171,7 +171,10 @@ class NetworkVideoCache {
     try {
       return await body();
     } catch (e, st) {
-      _log.warning('$what failed for ${url.host}: $e', stackTrace: st);
+      _log.warning(
+        '$what failed for ${url.scheme}://${url.host}: $e',
+        stackTrace: st,
+      );
       return null;
     }
   }
@@ -220,7 +223,9 @@ class NetworkVideoCache {
       }
       return looksLikeMotionPhoto(head.takeBytes());
     } catch (e) {
-      _log.warning('Motion photo probe failed for ${url.host}: $e');
+      _log.warning(
+        'Motion photo probe failed for ${url.scheme}://${url.host}: $e',
+      );
       return null;
     }
   }
@@ -263,7 +268,7 @@ class NetworkVideoCache {
           type.contains('html')) {
         await _body(response).drain<void>();
         _log.warning(
-          'Motion photo download refused for ${url.host}: '
+          'Motion photo download refused for ${url.scheme}://${url.host}: '
           'HTTP ${response.statusCode}, $type',
         );
         return null;
@@ -280,7 +285,9 @@ class NetworkVideoCache {
       // cut short must not leave a truncated clip that the check above
       // would serve from then on.
       if (!await _cutClip(source, part)) {
-        _log.info('No motion video in the photo from ${url.host}');
+        _log.info(
+          'No motion video in the photo from ${url.scheme}://${url.host}',
+        );
         return null;
       }
       await part.rename(target.path);
@@ -288,7 +295,7 @@ class NetworkVideoCache {
       return target.path;
     } catch (e, st) {
       _log.warning(
-        'Motion photo download failed for ${url.host}: $e',
+        'Motion photo download failed for ${url.scheme}://${url.host}: $e',
         stackTrace: st,
       );
       return null;
@@ -313,7 +320,9 @@ class NetworkVideoCache {
       _log.debug('Video served from cache: $key');
       return target.path;
     }
-    _log.info('Downloading video from ${url.host} into the cache: $key');
+    _log.info(
+      'Downloading video from ${url.scheme}://${url.host} into the cache: $key',
+    );
     await dir.create(recursive: true);
     final part = File('${target.path}.part');
     final transfer = _transfers[key] = CancellableTransfer(onProgress: _tell);
@@ -341,7 +350,7 @@ class NetworkVideoCache {
         // with nobody able to cancel it.
         letGoUnread(response);
         _log.warning(
-          'Video download refused for ${url.host}: '
+          'Video download refused for ${url.scheme}://${url.host}: '
           'HTTP ${response.statusCode}, $type',
         );
         return null;
@@ -359,10 +368,12 @@ class NetworkVideoCache {
       return target.path;
     } catch (e, st) {
       if (e is TransferCancelled) {
-        _log.info('Video download from ${url.host} cancelled: $key');
+        _log.info(
+          'Video download from ${url.scheme}://${url.host} cancelled: $key',
+        );
       } else {
         _log.warning(
-          'Video download failed for ${url.host}: $e',
+          'Video download failed for ${url.scheme}://${url.host}: $e',
           stackTrace: st,
         );
       }

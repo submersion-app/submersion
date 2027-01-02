@@ -301,9 +301,7 @@ class LocationService {
         _log.info('Live positioning failed, trying last known position...');
         position = await Geolocator.getLastKnownPosition();
         if (position != null) {
-          _log.info(
-            'Using last known position: ${position.latitude}, ${position.longitude}',
-          );
+          _log.info('Using last known position');
         }
       }
 
@@ -312,9 +310,7 @@ class LocationService {
         return null;
       }
 
-      _log.info(
-        'Got position: ${position.latitude}, ${position.longitude} (accuracy: ${position.accuracy}m)',
-      );
+      _log.info('Got position (accuracy: ${position.accuracy}m)');
 
       PlaceLookup place = const PlaceLookup.empty();
 
@@ -361,7 +357,7 @@ class LocationService {
     required String languageCode,
   }) async {
     try {
-      _log.info('Reverse geocoding: $latitude, $longitude ($languageCode)');
+      _log.info('Reverse geocoding a position ($languageCode)');
 
       // Try native geocoding first (iOS only, see _useNativeGeocoder)
       if (_useNativeGeocoder) {
@@ -376,9 +372,7 @@ class LocationService {
           );
           if (placemarks.isNotEmpty) {
             final place = placemarks.first;
-            _log.info(
-              'Native geocoded: ${place.locality}, ${place.administrativeArea}, ${place.country}',
-            );
+            _log.info('Native geocoder found a place');
             return await _withBodyOfWater(
               PlaceLookup(
                 country: place.country,
@@ -449,7 +443,7 @@ class LocationService {
           address['town'] as String? ??
           address['village'] as String?;
 
-      _log.info('Web geocoded: $locality, $region, $country');
+      _log.info('Web geocoder found a place');
       return PlaceLookup(
         country: country,
         countryCode: _isoCountryCodeOf(address['country_code'] as String?),
@@ -601,7 +595,7 @@ class LocationService {
     }
 
     try {
-      _log.info('Forward geocoding address: $address');
+      _log.info('Forward geocoding an address');
 
       final url = await NominatimHost.current.resolve(
         buildForwardGeocodeUri(address),
@@ -651,9 +645,7 @@ class LocationService {
                   addressDetails['town'] as String? ??
                   addressDetails['village'] as String?;
 
-              _log.info(
-                'Forward geocoded: $lat, $lon ($locality, $region, $country)',
-              );
+              _log.info('Forward geocoder found a position');
               return LocationResult(
                 latitude: lat,
                 longitude: lon,

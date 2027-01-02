@@ -131,7 +131,7 @@ class LiveDatabaseCopier {
       if (await f.exists()) await f.delete();
     } catch (e, stack) {
       _log.warning(
-        'Failed to delete backup file at $path (continuing)',
+        'Failed to delete backup file at "$path" (continuing)',
         error: e,
         stackTrace: stack,
       );
@@ -150,7 +150,7 @@ class LiveDatabaseCopier {
       }
     } catch (e, stack) {
       _log.warning(
-        'Failed sweeping .tmp files in $backupsDir',
+        'Failed sweeping .tmp files in "$backupsDir"',
         error: e,
         stackTrace: stack,
       );

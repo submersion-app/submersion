@@ -79918,6 +79918,103 @@ class AppLocalizationsPt extends AppLocalizations {
       'Seu último envio ficou sem resposta, então este relatório pode já estar público. Se você o descartar, não poderá mais acompanhá-lo nem removê-lo aqui.';
 
   @override
+  String get problemReport_logSwitch => 'Incluir o log de depuração';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'Privado. Só a equipe do Submersion pode lê-lo.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'O modo de depuração está desativado, então o log tem menos detalhes. Para obter um melhor, ative-o, repita o problema e volte. Seu rascunho é mantido.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'O modo de depuração está ativado. Agora repita o problema e volte. Seu rascunho é mantido.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'Em um navegador, o log cobre apenas o tempo desde que esta página foi aberta.';
+
+  @override
+  String get problemReport_logTitle => 'Log de depuração privado';
+
+  @override
+  String get problemReport_logNote =>
+      'Criptografado neste dispositivo. Só a equipe do Submersion pode lê-lo, não o serviço que o transmite, e ele não aparece no GitHub. É excluído no máximo após 90 dias.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString linhas',
+      one: '$countString linha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return 'De $from a $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'Nomes, lugares e outros dados pessoais são ocultados quando o app os reconhece. Algo pode permanecer, como nomes muito curtos, então confira o log antes de enviá-lo.';
+
+  @override
+  String get problemReport_logRead => 'Ler o log';
+
+  @override
+  String get problemReport_logSendWithout => 'Enviar sem o log';
+
+  @override
+  String get problemReport_logPreparing => 'Preparando o log';
+
+  @override
+  String get problemReport_logEmpty =>
+      'O log de depuração está vazio, então o relatório segue sem ele.';
+
+  @override
+  String get problemReport_logFailed =>
+      'Não foi possível preparar o log de depuração, então o relatório segue sem ele.';
+
+  @override
+  String get problemReport_logConsent =>
+      'Concordo com o envio deste log de depuração à equipe do Submersion';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'O log de depuração não foi aceito, então nada foi enviado. Você pode enviar o relatório sem ele. Seu rascunho foi mantido.';
+
+  @override
+  String get problemReport_logSent =>
+      'O log de depuração foi enviado de forma privada à equipe do Submersion.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'Este relatório já havia chegado sem o log de depuração, e não foi possível adicioná-lo.';
+
+  @override
+  String get problemReport_logSentPrivately =>
+      'Log de depuração enviado de forma privada';
+
+  @override
+  String get problemReport_removeLogNote =>
+      'O log de depuração é excluído imediatamente.';
+
+  @override
+  String get problemReport_logSearch => 'Pesquisar no log';
+
+  @override
+  String get problemReport_logNoMatch => 'Nenhuma linha contém este texto';
+
+  @override
   String get diveComputer_backup_title => 'Computador de reserva';
 
   @override

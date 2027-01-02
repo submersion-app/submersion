@@ -641,7 +641,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
         rootPath: rootPath,
       );
     } catch (e) {
-      _log.warning('Photo resolution failed under $rootPath: $e');
+      _log.warning('Photo resolution failed under "$rootPath": $e');
       resolution = ImportMediaResolution(
         resolvedPathByIndex: const {},
         reRootedCount: 0,
@@ -665,7 +665,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
   /// the photos missing after the import.
   Future<bool> chooseBundledPhotoFolder(String path) async {
     if (!await _folderWriteProbe(path)) {
-      _log.warning('Bundled photo folder is not writable: $path');
+      _log.warning('Bundled photo folder is not writable: "$path"');
       return false;
     }
     state = state.copyWith(bundledPhotoFolderPath: path, photosSkipped: false);

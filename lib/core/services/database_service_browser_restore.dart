@@ -68,7 +68,7 @@ extension DatabaseServiceBrowserRestore on DatabaseService {
       ).timeout(const Duration(seconds: 5));
     } catch (e, stackTrace) {
       _log.warning(
-        'Could not delete the browser library at $path yet',
+        'Could not delete the browser library at "$path" yet',
         error: e,
         stackTrace: stackTrace,
       );

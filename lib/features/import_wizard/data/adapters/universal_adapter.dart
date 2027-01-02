@@ -1116,7 +1116,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
       } catch (e, stackTrace) {
         if (outcomes.isEmpty) rethrow;
         _log.error(
-          'Import stopped before profile $name',
+          'Import stopped after ${outcomes.length} profiles',
           error: e,
           stackTrace: stackTrace,
         );
@@ -1950,7 +1950,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
         // Best-effort: see doc comment. Logged, because this path now
         // writes into a folder the user chose, and a photo that never
         // arrived there should be diagnosable.
-        _log.warning('Failed to attach bundled photo ${job.photoPath}: $e');
+        _log.warning('Failed to attach bundled photo "${job.photoPath}": $e');
       }
       onProgress?.call(done + 1, jobs.length);
     }
@@ -2108,7 +2108,7 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
         );
         attachedCount++;
       } catch (e) {
-        _log.warning('Failed to attach imported photo ${entry.value}: $e');
+        _log.warning('Failed to attach imported photo "${entry.value}": $e');
       }
     }
     if (done > 0) onProgress?.call(done, total);

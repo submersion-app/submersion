@@ -127,7 +127,13 @@ void main() {
     harness = ProblemReportHarness(
       store: MemoryReportStore(
         draft: draft.withUnconfirmed([
-          (title: 'First', fingerprint: 'other', textHash: 'first'),
+          (
+            title: 'First',
+            fingerprint: 'other',
+            textHash: 'first',
+            hasLog: false,
+            sentAt: null,
+          ),
         ]),
       ),
     );

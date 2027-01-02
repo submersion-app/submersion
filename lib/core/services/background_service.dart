@@ -92,7 +92,7 @@ Future<bool> prepareHeadlessDatabaseLocation({
   // and still refuse the open. The same probe the foreground startup uses.
   if (await readProbeError(dbPath) != null) {
     _log.info(
-      'Headless run skipped: no readable database at $dbPath '
+      'Headless run skipped: no readable database at "$dbPath" '
       '(custom location: ${config.isCustomLocation}). Not creating one.',
     );
     return false;
@@ -424,7 +424,7 @@ Future<void> runScheduledBackup({
       missedExtraIds: preferences.getSettings().lastExtraCopyMissingIds,
     );
     log.info(
-      'Automatic backup completed: ${record.filename} '
+      'Automatic backup completed: "${record.filename}" '
       '(location: ${record.location.name})',
       category: _backup,
     );

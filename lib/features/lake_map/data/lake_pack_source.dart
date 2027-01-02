@@ -340,7 +340,7 @@ class LakePackSource implements BathymetrySource {
     }
     if (grid.undecodable.isNotEmpty) {
       _log.warning(
-        '${grid.undecodable.length} lake tiles of ${water.id} do not decode '
+        '${grid.undecodable.length} lake tiles do not decode '
         'in the archive; left out',
       );
     }

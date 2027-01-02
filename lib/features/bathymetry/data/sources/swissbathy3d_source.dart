@@ -290,16 +290,14 @@ class SwissBathy3dSource implements BathymetrySource {
     // for a cold cache spanning dozens of tiles, this keeps a single page
     // view from either taking minutes (one at a time) or hammering the OGD
     // server with dozens of simultaneous requests.
-    final failedTileKeys = <String>[];
+    var failedTiles = 0;
     // Distinct failure messages already logged this call -- since the
     // metadata lookup and zip download are now shared per lake (#1764),
     // one underlying failure reaches every tile awaiting that same shared
     // future, and each would otherwise log its own near-identical warning
     // line (up to 81 times for one bad request) and flood the persistent
-    // log file (GitHub Copilot review). failedTileKeys below still
-    // records every affected tile for the aggregate exception message;
-    // this only dedupes the WARNING LOG line, never which tiles fetch()
-    // reports as failed.
+    // log file (GitHub Copilot review). failedTiles above still counts
+    // every affected tile; this only dedupes the WARNING LOG line.
     final loggedFailureMessages = <String>{};
     // Lakes _fetchTile actually did fresh work for (not served purely from
     // cache) -- see that method's own doc on this parameter. Gates the
@@ -342,22 +340,19 @@ class SwissBathy3dSource implements BathymetrySource {
         // dozens of transiently-failed ones would otherwise pass every
         // floor and get cached by the outer repository as a complete,
         // definitive 'ok' answer, permanently starving the failed tiles of
-        // ever being retried (Copilot review). failedTileKeys flags that
-        // below instead -- and, unlike a bare boolean, also captures WHICH
-        // tile(s) and the underlying [e] (network error, HTTP status, or
-        // timeout) that fetch()'s own caller would otherwise never see:
-        // BathymetryFetchException's message alone used to reach no log at
-        // all once it got here.
-        // The LV95 tile indices pinpoint a real, ~1 km location, so -- like
-        // SwissStacClient's own warnings -- they stay out of this
-        // always-persisted (even with Debug-Modus off) warning and only
-        // reach the debug-level, Debug-Modus-gated line below (GitHub
-        // Copilot review).
+        // ever being retried (Copilot review). failedTiles counts them for
+        // the check below, and the log gets the underlying [e] (network
+        // error, HTTP status, or timeout) that fetch()'s own caller would
+        // otherwise never see.
+        // The LV95 tile indices pinpoint a real, ~1 km location, and a log
+        // can be sent with a problem report (#6239), so they stay out of
+        // it at every level and out of the exception below.
         if (loggedFailureMessages.add(e.toString())) {
           _log.warning('a tile failed', error: e);
+        } else {
+          _log.debug('another tile failed', error: e);
         }
-        _log.debug('tile ${coord.tileE}_${coord.tileN} failed', error: e);
-        failedTileKeys.add('${coord.tileE}_${coord.tileN}');
+        failedTiles++;
         return null;
       }
     });
@@ -388,24 +383,20 @@ class SwissBathy3dSource implements BathymetrySource {
       ).ignore();
     }
 
-    if (failedTileKeys.isNotEmpty) {
+    if (failedTiles > 0) {
       // Whatever DID succeed is already sitting in the per-tile cache, so
       // this costs a retry of only the tiles that actually failed, not a
       // re-download of the whole span -- see the catch block above.
       throw BathymetryFetchException(
-        '${failedTileKeys.length} of ${tileCoords.length} tiles in span '
-        'failed transiently E[$tileEMin..$tileEMax] N[$tileNMin..$tileNMax]: '
-        '${failedTileKeys.join(', ')}',
+        '$failedTiles of ${tileCoords.length} tiles in span '
+        'failed transiently',
       );
     }
 
     if (tiles.isEmpty) {
       // Every tile in the span is a confirmed gap: a stable answer, not a
       // hiccup, so the resolver must not treat it as a failed walk.
-      throw BathymetryNoDataException(
-        'no swissBATHY3D tiles for tile range '
-        'E[$tileEMin..$tileEMax] N[$tileNMin..$tileNMax]',
-      );
+      throw const BathymetryNoDataException('no swissBATHY3D tiles in span');
     }
     return tiles.length == 1 ? tiles.single : _stitchTiles(tiles);
   }

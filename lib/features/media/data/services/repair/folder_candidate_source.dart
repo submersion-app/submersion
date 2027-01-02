@@ -29,7 +29,7 @@ class FolderCandidateSource implements CandidateSource {
     for (final root in roots) {
       final dir = Directory(root);
       if (!await dir.exists()) {
-        _log.warning('Repair scan root missing: $root');
+        _log.warning('Repair scan root missing: "$root"');
         continue;
       }
       try {
@@ -53,7 +53,7 @@ class FolderCandidateSource implements CandidateSource {
       } on FileSystemException catch (e) {
         // Partial harvests are fine: an unreadable subtree just contributes
         // nothing, and the wizard reports what stayed unmatched.
-        _log.warning('Repair scan failed under $root: $e');
+        _log.warning('Repair scan failed under "$root": $e');
       }
     }
 

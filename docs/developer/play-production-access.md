@@ -52,8 +52,8 @@ What the policy said before the rewrite:
 > transmitted to any server owned or operated by Submersion.
 
 That sentence was true then. Since #5979 the project runs one service of its
-own, the relay for problem reports (A.6), so the policy now says that no part of
-the dive log goes to a Submersion server. The problem was the surrounding
+own, the relay for problem reports (A.6), so the policy now says that the dive
+log never goes to a Submersion server. The problem was the surrounding
 claims, which read as "nothing leaves the device except a Google Drive
 backup". What actually leaves the device:
 
@@ -67,7 +67,7 @@ backup". What actually leaves the device:
 | `lr.adobe.io`, `ims-na1.adobelogin.com` | Adobe account OAuth, then photo library queries | User connects Lightroom |
 | `www.googleapis.com`, `oauth2.googleapis.com` | Google account OAuth for Drive scope | User connects Google Drive |
 | iNaturalist, GBIF, NOAA, EMODnet, GMRT and similar | Coordinates, for nearby species and bathymetry | User opens those features |
-| `report.submersion.app` (Submersion's own relay, which publishes on GitHub) | The text of a problem report, app version, platform, a random installation ID, optionally a GitHub username | User previews a report, agrees to publish it and sends it |
+| `report.submersion.app` (Submersion's own relay, which publishes on GitHub) | The text of a problem report, app version, platform, a random installation ID, optionally a GitHub username. Optionally the debug log, encrypted for the maintainers and not published | User previews a report, agrees to publish it and sends it. The debug log needs its own agreement |
 | `api.github.com` | Nothing user-specific; update check | Automatic |
 | `raw.githubusercontent.com` | Nothing user-specific; which server place lookups go to | User makes one of the Nominatim lookups above |
 
@@ -524,7 +524,7 @@ Do **not** tick "Data is end-to-end encrypted" on any row. See 3.4.
 | **App activity: everything else** | No | No analytics. Verified: no Firebase, Sentry, Crashlytics, Amplitude, Mixpanel or any analytics SDK in `pubspec.yaml` |
 | **Web browsing** | No | Not collected |
 | **App info and performance: Crash logs** | No | No crash reporting SDK |
-| **App info and performance: Diagnostics** | Yes | A problem report names the app version, the platform and its version (A.6). Google defines this type as information about the app's performance, which a version number barely is; declared to be safe. There is no automatic diagnostics reporting |
+| **App info and performance: Diagnostics** | Yes, optional | The debug log, if the user adds it to a problem report and agrees to that separately (A.6). Every problem report also names the app version, the platform and its version. There is no automatic diagnostics reporting |
 | **Device or other IDs** | Yes | A random installation ID goes with a problem report, to limit and block abuse (A.6). Also tick the purpose **Fraud prevention, security and compliance**. No advertising ID and no hardware identifier |
 
 #### 3.2.1 Which images leave the device, and which do not
@@ -604,7 +604,7 @@ party's data to be uploaded on their behalf. Add it to the revision in 1.1.
 |---|---|---|
 | Is all user data encrypted in transit? | **Yes** | Every network destination is HTTPS. Verified across `lib/`: no plain `http://` endpoints other than XML namespace URIs, which are identifiers rather than requests |
 | Is data end-to-end encrypted? | **No** | Available but off by default on all three paths. See 3.4 |
-| Do you provide a way for users to request data deletion? | **Yes** | Data can be deleted in-app at any time, uninstalling removes the local database, and cloud sync files are in storage the user controls directly. **Remove** under My reports deletes a problem report's key at once, and privacy@submersion.app takes requests about its public text |
+| Do you provide a way for users to request data deletion? | **Yes** | Data can be deleted in-app at any time, uninstalling removes the local database, and cloud sync files are in storage the user controls directly. **Remove** under My reports deletes a problem report's key and debug log at once (a keyed hash of the key stays for up to 24 hours, to stop a send that is still on its way), and privacy@submersion.app takes requests about its public text |
 | Have you committed to the Play Families Policy? | **No** | Target audience is adults; see 4.4 |
 | Has your app been independently validated against a global security standard? | **No** | Do not claim this without a completed MASA audit |
 
@@ -1094,7 +1094,7 @@ Checked because each one looked like it might be, and was not:
 
 | Destination | Sends | Notes |
 |---|---|---|
-| `report.submersion.app` | The report's text, app version, platform and its version, a random installation ID, a random key for the report, optionally a GitHub username | The relay (`submersion-app/report-relay`, on Cloudflare) publishes the text on GitHub and stores none of it. Sent only after a preview and explicit consent |
+| `report.submersion.app` | The report's text, app version, platform and its version, a random installation ID, a random key for the report, optionally a GitHub username, optionally the debug log | The relay (`submersion-app/report-relay`, on Cloudflare) publishes the text on GitHub and stores none of it. Sent only after a preview and explicit consent. The debug log has its own preview and consent, is encrypted on the device for the maintainers' keys, is never published and is kept for 90 days at most |
 
 The relay sees the IP address and keeps a keyed hash of it for less than 24
 hours. Opening **My reports** asks it whether earlier reports are still open.
@@ -1109,6 +1109,8 @@ Collected from the **VERIFY** markers above:
       not claim end-to-end encryption (1.1, 3.4)
 - [ ] Update the Data safety form for problem reports before the release that
       offers them (3.2, A.6), and recheck the rating questionnaire (4)
+- [ ] Update its Diagnostics row before the release that offers the debug log
+      with a problem report (3.2, A.6)
 - [ ] Confirm the privacy policy is served at a public HTTPS URL (1.1)
 - [ ] Confirm 12 testers stayed opted in for 14 continuous days (1.2)
 - [x] ~~Write the tester recruitment answer~~ Drafted (2)

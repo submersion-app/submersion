@@ -83,7 +83,7 @@ class DeviceStorageService {
         'path': directory,
       });
     } on PlatformException catch (e) {
-      _log.warning('Could not exclude $directory from backup', error: e);
+      _log.warning('Could not exclude "$directory" from backup', error: e);
     } on MissingPluginException {
       return;
     }

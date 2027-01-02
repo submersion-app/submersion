@@ -23,7 +23,7 @@ class GitPushLog {
     } on Object catch (e) {
       final seconds = (watch.elapsedMilliseconds / 1000).toStringAsFixed(1);
       void write() => _log.warning(
-        'Push of $bytes bytes to $_host failed after $seconds s',
+        'Push of $bytes bytes to https://$_host failed after $seconds s',
         error: e,
       );
       if (e is GitException && e.code == GitErrorCode.staleTip) {

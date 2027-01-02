@@ -4887,7 +4887,7 @@ class DiveRepository {
       });
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to search dive summaries: $query',
+        'Failed to search dive summaries',
         error: e,
         stackTrace: stackTrace,
       );

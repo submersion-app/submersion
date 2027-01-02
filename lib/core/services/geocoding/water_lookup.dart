@@ -73,7 +73,7 @@ class WaterLookup {
     final sea = index?.areaAt(latitude, longitude);
     if (sea != null) {
       final name = sea.area.nameIn(languageCode);
-      _log.info('Sea area table: $name');
+      _log.info('Found in the sea area table');
       return (
         name: name,
         evidence: waterEvidenceOfSea(sea, latitude, longitude),
@@ -90,7 +90,11 @@ class WaterLookup {
         NaturalOutline.none,
       );
       final water = nameOf(json);
-      _log.info('Natural layer: ${water ?? 'no water feature'}');
+      _log.info(
+        water == null
+            ? 'Natural layer: no water feature'
+            : 'Found in the natural layer',
+      );
       return (
         name: water,
         evidence: waterEvidenceOfFeature(json, latitude, longitude),

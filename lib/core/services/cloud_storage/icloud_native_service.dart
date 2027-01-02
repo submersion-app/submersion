@@ -110,7 +110,7 @@ class ICloudNativeService {
     if (!HostPlatform.isIOS && !HostPlatform.isMacOS) {
       throw Exception('writeFile only supported on iOS/macOS');
     }
-    _log.info('writeFile: path=$path, size=${data.length} bytes');
+    _log.info('writeFile: path="$path", size=${data.length} bytes');
     final result = await _channel.invokeMethod<bool>('writeFile', {
       'path': path,
       'data': data,
@@ -126,7 +126,7 @@ class ICloudNativeService {
   static Future<void> refreshFolder(String path) async {
     if (!HostPlatform.isIOS && !HostPlatform.isMacOS) return;
     try {
-      _log.info('refreshFolder: $path');
+      _log.info('refreshFolder: "$path"');
       await _channel.invokeMethod<bool>('refreshFolder', {'path': path});
       _log.info('refreshFolder: done');
     } catch (e, stackTrace) {

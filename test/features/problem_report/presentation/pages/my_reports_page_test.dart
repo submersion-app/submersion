@@ -149,8 +149,20 @@ void main() {
               reportId: 'lost',
               token: 'lost-token',
               sends: [
-                (title: 'First try', fingerprint: 'a', textHash: 'a'),
-                (title: 'Chart is empty', fingerprint: 'b', textHash: 'b'),
+                (
+                  title: 'First try',
+                  fingerprint: 'a',
+                  textHash: 'a',
+                  hasLog: false,
+                  sentAt: null,
+                ),
+                (
+                  title: 'Chart is empty',
+                  fingerprint: 'b',
+                  textHash: 'b',
+                  hasLog: false,
+                  sentAt: null,
+                ),
               ],
             ),
           ],
@@ -221,7 +233,13 @@ void main() {
     final draft = ProblemReportDraft.create()
         .copyWith(title: 'Edited since', description: 'It stays blank.')
         .withUnconfirmed(const [
-          (title: 'Chart is empty', fingerprint: 'a', textHash: 'a'),
+          (
+            title: 'Chart is empty',
+            fingerprint: 'a',
+            textHash: 'a',
+            hasLog: false,
+            sentAt: null,
+          ),
         ]);
 
     testWidgets('is listed and opens in the form', (tester) async {

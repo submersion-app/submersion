@@ -1208,7 +1208,7 @@ class DatabaseService {
       // doesn't accumulate on disk. Best-effort; the live DB is untouched.
       await _sweepRestoreTempFiles(destinationPath);
       _log.warning(
-        'Restore source not found at $backupPath; the live database was left '
+        'Restore source not found at "$backupPath"; the live database was left '
         'untouched',
       );
       throw RestoreSourceMissingException(backupPath);

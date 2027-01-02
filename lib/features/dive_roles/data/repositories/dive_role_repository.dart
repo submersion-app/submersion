@@ -135,7 +135,7 @@ class DiveRoleRepository {
       );
       SyncEventBus.notifyLocalChange();
 
-      _log.info('Created dive role $id ($name) for diver: $diverId');
+      _log.info('Created dive role $id for diver: $diverId');
       final created = await getDiveRoleById(id);
       return created!;
     } catch (e, stackTrace) {
@@ -185,7 +185,7 @@ class DiveRoleRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
-      _log.info('Imported dive role $id ($name)');
+      _log.info('Imported dive role $id');
       return true;
     } catch (e, stackTrace) {
       _log.error(
@@ -218,7 +218,7 @@ class DiveRoleRepository {
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
-      _log.info('Renamed dive role $id to $newName');
+      _log.info('Renamed dive role $id');
     } catch (e, stackTrace) {
       _log.error(
         'Failed to rename dive role: $id',

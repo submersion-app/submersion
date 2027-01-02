@@ -177,7 +177,7 @@ class OrphanedBackupScan {
     for (final candidate in candidates) {
       if (known.covers(candidate.path) ||
           !_mayDelete(candidate.path, directory, deviceId)) {
-        _log.warning('Refused to reclaim ${candidate.filename}');
+        _log.warning('Refused to reclaim "${candidate.filename}"');
         continue;
       }
       try {
@@ -187,7 +187,7 @@ class OrphanedBackupScan {
         await file.delete();
         bytes += size;
       } on FileSystemException catch (e) {
-        _log.warning('Could not reclaim ${candidate.filename}: $e');
+        _log.warning('Could not reclaim "${candidate.filename}": $e');
         continue;
       }
     }

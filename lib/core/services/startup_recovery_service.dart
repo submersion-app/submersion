@@ -135,7 +135,7 @@ class StartupRecoveryService {
         db.close();
       }
     } catch (e) {
-      _log.warning('Could not read a dive log at $dbPath: $e');
+      _log.warning('Could not read a dive log at "$dbPath": $e');
       return const UnusableDiveLogInFolder();
     }
   }
@@ -175,12 +175,12 @@ class StartupRecoveryService {
       );
       if (!bookmarked) {
         _log.warning(
-          'Adopted ${found.folderPath} without a security-scoped bookmark; '
+          'Adopted "${found.folderPath}" without a security-scoped bookmark; '
           'the next launch may not be able to reach it',
         );
       }
     } catch (e) {
-      _log.warning('Could not bookmark ${found.folderPath}: $e');
+      _log.warning('Could not bookmark "${found.folderPath}": $e');
     }
   }
 
@@ -234,7 +234,7 @@ class StartupRecoveryService {
       if (!result.isValid) return UnusableBackupFile(path, result.error);
       return RestorableBackupFile(path);
     } catch (e) {
-      _log.warning('Could not check the backup file at $path: $e');
+      _log.warning('Could not check the backup file at "$path": $e');
       return UnusableBackupFile(path, '$e');
     }
   }

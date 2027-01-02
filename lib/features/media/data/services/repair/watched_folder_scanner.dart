@@ -92,7 +92,7 @@ class WatchedFolderScanner {
     for (final root in await watched.getRoots()) {
       final dir = Directory(root);
       if (!await dir.exists()) {
-        _log.warning('Watched root missing: $root');
+        _log.warning('Watched root missing: "$root"');
         continue;
       }
 
@@ -120,12 +120,12 @@ class WatchedFolderScanner {
       filesIndexed += result.filesSeen;
       rehashed += result.hashedCount;
       if (!result.listingComplete) {
-        _log.warning('Watched scan could not fully list $root');
+        _log.warning('Watched scan could not fully list "$root"');
       }
       if (result.hashBudgetExhausted) {
         budgetExhausted = true;
         _log.info(
-          'Hash budget spent under $root; the rest is picked up next pass',
+          'Hash budget spent under "$root"; the rest is picked up next pass',
         );
       }
 

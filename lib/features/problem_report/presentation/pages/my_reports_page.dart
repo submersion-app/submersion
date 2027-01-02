@@ -166,8 +166,11 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
             )
           : _removeButton(
               report.reportId,
-              warning: context.l10n.problemReport_removeUnconfirmedBody(
-                privacyContactEmail,
+              warning: _warning(
+                context.l10n.problemReport_removeUnconfirmedBody(
+                  privacyContactEmail,
+                ),
+                hasLog: report.mayHaveLog(DateTime.now()),
               ),
             ),
       onTap: isDraft ? openForm : null,
@@ -182,11 +185,17 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
     ),
     trailing: _removeButton(
       report.reportId,
-      warning: context.l10n.problemReport_removeBody(privacyContactEmail),
+      warning: _warning(
+        context.l10n.problemReport_removeBody(privacyContactEmail),
+        hasLog: report.isLogStored(DateTime.now()),
+      ),
     ),
     onTap: () =>
         openLinkOrOfferCopy(context, report.issueUrl, launch: widget.launch),
   );
+
+  String _warning(String text, {required bool hasLog}) =>
+      hasLog ? '$text\n\n${context.l10n.problemReport_removeLogNote}' : text;
 
   Widget _title(String title) =>
       Text(title, maxLines: 2, overflow: TextOverflow.ellipsis);
@@ -255,6 +264,8 @@ class _ReportFacts extends StatelessWidget {
         ),
         Text('#${report.issueNumber}'),
         Text(date),
+        if (report.isLogStored(DateTime.now()))
+          Text(l10n.problemReport_logSentPrivately),
       ],
     );
   }

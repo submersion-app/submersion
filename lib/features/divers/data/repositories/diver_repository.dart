@@ -277,7 +277,7 @@ class DiverRepository {
     AppSettings? settings,
   }) async {
     try {
-      _log.info('Creating diver: ${diver.name}');
+      _log.info('Creating diver');
       final id = diver.id.isEmpty ? _uuid.v4() : diver.id;
       final now = DateTime.now();
 
@@ -379,11 +379,7 @@ class DiverRepository {
       _log.info('Created diver with id: $id');
       return diver.copyWith(id: id, createdAt: now, updatedAt: now);
     } catch (e, stackTrace) {
-      _log.error(
-        'Failed to create diver: ${diver.name}',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      _log.error('Failed to create diver', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }

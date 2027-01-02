@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
-/// A problem report sends the diver's own text and an installation ID, which
-/// Apple asks an app to declare (issue #5979).
+/// A problem report sends the diver's own text, an installation ID and, if the
+/// diver agrees, the debug log. Apple asks an app to declare these (issues #5979
+/// and #6239).
 void main() {
   for (final platform in ['ios', 'macos']) {
     test('the $platform privacy manifest declares problem reports', () {
@@ -12,7 +13,11 @@ void main() {
         p.join(platform, 'Runner', 'PrivacyInfo.xcprivacy'),
       ).readAsStringSync();
 
-      for (final type in ['CustomerSupport', 'DeviceID']) {
+      for (final type in [
+        'CustomerSupport',
+        'DeviceID',
+        'OtherDiagnosticData',
+      ]) {
         final entry = RegExp(
           '<dict>\\s*<key>NSPrivacyCollectedDataType</key>\\s*'
           '<string>NSPrivacyCollectedDataType$type</string>(.*?)</dict>',

@@ -163,7 +163,10 @@ class ProblemReportData {
       return stored.hasSameText(from) ? draft : stored;
     }
     if (draft == null || draft.draftId != from.draftId) return draft;
-    return draft.hasSameText(from) ? stored : draft;
+    if (!draft.hasSameText(from)) return draft;
+    return draft.includeLog == from.includeLog
+        ? stored
+        : stored.copyWith(includeLog: draft.includeLog);
   }
 
   Map<String, dynamic> toJson() => {

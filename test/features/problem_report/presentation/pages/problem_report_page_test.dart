@@ -247,7 +247,13 @@ void main() {
     await ProblemReportHarness(
       store: MemoryReportStore(
         draft: draft.withUnconfirmed([
-          (title: 'Sent', fingerprint: 'abc', textHash: 'def'),
+          (
+            title: 'Sent',
+            fingerprint: 'abc',
+            textHash: 'def',
+            hasLog: false,
+            sentAt: null,
+          ),
         ]),
       ),
     ).pump(tester);

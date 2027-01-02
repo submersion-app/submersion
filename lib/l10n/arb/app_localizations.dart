@@ -123325,6 +123325,144 @@ abstract class AppLocalizations {
   /// **'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.'**
   String get problemReport_discardUnconfirmed;
 
+  /// No description provided for @problemReport_logSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Include debug log'**
+  String get problemReport_logSwitch;
+
+  /// No description provided for @problemReport_logSwitchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Private. Only Submersion\'s maintainers can read it.'**
+  String get problemReport_logSwitchNote;
+
+  /// No description provided for @problemReport_logDetailOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug mode is off, so the log holds less detail. For a better one, turn it on, repeat the problem and come back. Your draft is kept.'**
+  String get problemReport_logDetailOff;
+
+  /// No description provided for @problemReport_logDetailOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug mode is on. Now repeat the problem and come back. Your draft is kept.'**
+  String get problemReport_logDetailOn;
+
+  /// No description provided for @problemReport_logBrowserNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In a browser the log only covers the time since this page was opened.'**
+  String get problemReport_logBrowserNote;
+
+  /// No description provided for @problemReport_logTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private debug log'**
+  String get problemReport_logTitle;
+
+  /// No description provided for @problemReport_logNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted on this device. Only Submersion\'s maintainers can read it, not the service that passes it on, and it is not shown on GitHub. It is deleted after 90 days at the latest.'**
+  String get problemReport_logNote;
+
+  /// No description provided for @problemReport_logLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} line} other{{count} lines}}'**
+  String problemReport_logLines(int count);
+
+  /// No description provided for @problemReport_logSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String problemReport_logSpan(String from, String to);
+
+  /// No description provided for @problemReport_logCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Names, places and other personal details are masked where the app recognizes them. Some can remain, very short names for example, so check the log before you send it.'**
+  String get problemReport_logCheck;
+
+  /// No description provided for @problemReport_logRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the log'**
+  String get problemReport_logRead;
+
+  /// No description provided for @problemReport_logSendWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Send without the log'**
+  String get problemReport_logSendWithout;
+
+  /// No description provided for @problemReport_logPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the log'**
+  String get problemReport_logPreparing;
+
+  /// No description provided for @problemReport_logEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The debug log is empty, so the report goes without it.'**
+  String get problemReport_logEmpty;
+
+  /// No description provided for @problemReport_logFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The debug log could not be prepared, so the report goes without it.'**
+  String get problemReport_logFailed;
+
+  /// No description provided for @problemReport_logConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to send this debug log to the maintainers'**
+  String get problemReport_logConsent;
+
+  /// No description provided for @problemReport_failLogRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The debug log was not accepted, so nothing was sent. You can send the report without it. Your draft is kept.'**
+  String get problemReport_failLogRefused;
+
+  /// No description provided for @problemReport_logSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The debug log was sent privately to the maintainers.'**
+  String get problemReport_logSent;
+
+  /// No description provided for @problemReport_logNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'This report had already arrived without the debug log, and the log could not be added.'**
+  String get problemReport_logNotSent;
+
+  /// No description provided for @problemReport_logSentPrivately.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug log sent privately'**
+  String get problemReport_logSentPrivately;
+
+  /// No description provided for @problemReport_removeLogNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The debug log is deleted at once.'**
+  String get problemReport_removeLogNote;
+
+  /// No description provided for @problemReport_logSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the log'**
+  String get problemReport_logSearch;
+
+  /// No description provided for @problemReport_logNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No line contains this text'**
+  String get problemReport_logNoMatch;
+
   /// No description provided for @diveComputer_backup_title.
   ///
   /// In en, this message translates to:

@@ -205,7 +205,7 @@ class NetworkScanService {
     } catch (e, st) {
       // The host, never the URL: a shared album's URL carries its code.
       _log.warning(
-        'Scan failed for media ${row.id} (${uri.host}): $e',
+        'Scan failed for media ${row.id} (${uri.scheme}://${uri.host}): $e',
         stackTrace: st,
       );
       try {

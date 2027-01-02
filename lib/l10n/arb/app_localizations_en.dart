@@ -78767,6 +78767,101 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.';
 
   @override
+  String get problemReport_logSwitch => 'Include debug log';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'Private. Only Submersion\'s maintainers can read it.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'Debug mode is off, so the log holds less detail. For a better one, turn it on, repeat the problem and come back. Your draft is kept.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'Debug mode is on. Now repeat the problem and come back. Your draft is kept.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'In a browser the log only covers the time since this page was opened.';
+
+  @override
+  String get problemReport_logTitle => 'Private debug log';
+
+  @override
+  String get problemReport_logNote =>
+      'Encrypted on this device. Only Submersion\'s maintainers can read it, not the service that passes it on, and it is not shown on GitHub. It is deleted after 90 days at the latest.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString lines',
+      one: '$countString line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'Names, places and other personal details are masked where the app recognizes them. Some can remain, very short names for example, so check the log before you send it.';
+
+  @override
+  String get problemReport_logRead => 'Read the log';
+
+  @override
+  String get problemReport_logSendWithout => 'Send without the log';
+
+  @override
+  String get problemReport_logPreparing => 'Preparing the log';
+
+  @override
+  String get problemReport_logEmpty =>
+      'The debug log is empty, so the report goes without it.';
+
+  @override
+  String get problemReport_logFailed =>
+      'The debug log could not be prepared, so the report goes without it.';
+
+  @override
+  String get problemReport_logConsent =>
+      'I agree to send this debug log to the maintainers';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'The debug log was not accepted, so nothing was sent. You can send the report without it. Your draft is kept.';
+
+  @override
+  String get problemReport_logSent =>
+      'The debug log was sent privately to the maintainers.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'This report had already arrived without the debug log, and the log could not be added.';
+
+  @override
+  String get problemReport_logSentPrivately => 'Debug log sent privately';
+
+  @override
+  String get problemReport_removeLogNote => 'The debug log is deleted at once.';
+
+  @override
+  String get problemReport_logSearch => 'Search the log';
+
+  @override
+  String get problemReport_logNoMatch => 'No line contains this text';
+
+  @override
   String get diveComputer_backup_title => 'Backup computer';
 
   @override

@@ -285,7 +285,7 @@ Future<void> deleteShareCopies(List<File> copies) async {
       try {
         if (await f.exists()) await f.delete();
       } on FileSystemException catch (e) {
-        _log.warning('Could not delete a share copy ${f.path}', error: e);
+        _log.warning('Could not delete a share copy "${f.path}"', error: e);
       }
     }
   }

@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/problem_report/data/debug_log/log_sealer.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
+import 'package:submersion/features/problem_report/domain/debug_log_snapshot.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/domain/report_text_format.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
@@ -41,6 +44,7 @@ class ProblemReportState {
     this.published,
     this.saveFailed = false,
     this.target = const TargetUndecided(),
+    this.logNotSent = false,
   });
 
   final ProblemReportData data;
@@ -62,6 +66,10 @@ class ProblemReportState {
   /// because a browser's Back button ends the page that knew it.
   final SendTarget target;
 
+  /// Whether [published] had arrived earlier without the log that was to go
+  /// with this send. The relay cannot add one to it.
+  final bool logNotSent;
+
   /// The reports that got no answer, so that nobody knows whether they are
   /// public. The draft is one of them after such a send, but not during the
   /// next: that one may still be answered.
@@ -80,6 +88,7 @@ class ProblemReportState {
         error: error,
         published: published,
         target: target,
+        logNotSent: logNotSent,
       );
 }
 
@@ -197,7 +206,8 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     );
   }
 
-  /// Sends the draft. Every failure keeps it.
+  /// Sends the draft, with the debug log if it is to go along. Every failure
+  /// keeps the draft.
   Future<void> send(SendTarget target) async {
     final before = state.requireValue;
     final draft = before.data.draft;
@@ -216,12 +226,25 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     var sends = earlier;
     try {
       final relay = ref.read(reportRelayClientProvider);
+      final log = await _logFor(draft);
       if (earlier.isNotEmpty) {
         final found = await relay.find(draft.token);
-        if (found != null) return await _published(draft, found, earlier);
+        if (found != null) {
+          return await _published(
+            draft,
+            found,
+            earlier,
+            wantedLog: log != null,
+          );
+        }
       }
       final environment = await ref.read(reportEnvironmentProvider.future);
-      final textHash = formatReport(draft, environment).hash;
+      final textHash = formatReport(
+        draft,
+        environment,
+        hasLog: log != null,
+      ).hash;
+      final sealed = log == null ? null : await _seal(log, draft.reportId);
       // Stored before the request: if the answer is lost and the app closed,
       // only this can find the report again, and sending it anew would publish
       // it twice.
@@ -232,6 +255,8 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
           title: draft.title.trim(),
           fingerprint: draftFingerprint(draft),
           textHash: textHash,
+          hasLog: log != null,
+          sentAt: DateTime.now().toUtc(),
         ),
       ];
       if (!await _replaceDraft(draft.withUnconfirmed(sends))) {
@@ -242,10 +267,11 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         environment: environment,
         installationId: before.data.installationId,
         target: target,
+        sealedLog: sealed,
       );
       switch (result) {
         case SendPublished():
-          await _published(draft, result, sends);
+          await _published(draft, result, sends, wantedLog: log != null);
         case SendNeedsChoice(:final issues):
           await _replaceDraft(draft.withUnconfirmed(const []));
           state = AsyncData(
@@ -287,6 +313,52 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
           target: target,
         ),
       );
+    }
+  }
+
+  /// Switches the log off and repeats the last send.
+  Future<void> sendWithoutLog() async {
+    final current = state.requireValue;
+    final draft = current.data.draft;
+    if (draft == null || current.phase == SendPhase.sending) return;
+    state = AsyncData(
+      current.copyWith(
+        data: current.data.withDraft(draft.copyWith(includeLog: false)),
+      ),
+    );
+    await send(current.target);
+  }
+
+  /// The log that goes with [draft]: the one the preview showed. Null when
+  /// there is none, which the preview has said as well.
+  Future<DebugLogSnapshot?> _logFor(ProblemReportDraft draft) async {
+    if (!draft.wantsLog || !ref.read(isLogOfferedProvider)) {
+      return null;
+    }
+    try {
+      final log = await ref.read(debugLogSnapshotProvider.future);
+      return log.isEmpty ? null : log;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Seals [log] before anything is on its way, so a failure is no send whose
+  /// outcome is unknown. The report can still go without the log.
+  Future<Uint8List> _seal(DebugLogSnapshot log, String reportId) async {
+    try {
+      return await sealLog(
+        text: log.text,
+        reportId: reportId,
+        publicKeys: ref.read(maintainerLogKeysProvider),
+      );
+    } on Object catch (e, stackTrace) {
+      _logger.error(
+        'Debug log could not be sealed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      throw const RelayException(RelayError.logRefused);
     }
   }
 
@@ -364,21 +436,21 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   }
 
   /// The entry for [report], titled as the text that became public.
-  SentReport _sentReport(UnsettledReport report, SendPublished result) =>
-      SentReport(
-        reportId: report.reportId,
-        token: report.token,
-        title: report.sends
-            .firstWhere(
-              (send) => send.textHash == result.textHash,
-              orElse: () => report.sends.first,
-            )
-            .title,
-        issueNumber: result.issueNumber,
-        issueUrl: result.issueUrl,
-        sentAt: DateTime.now().toUtc(),
-        isComment: result.isComment,
-      );
+  SentReport _sentReport(UnsettledReport report, SendPublished result) {
+    final arrived = report.sends
+        .where((send) => send.textHash == result.textHash)
+        .firstOrNull;
+    return SentReport(
+      reportId: report.reportId,
+      token: report.token,
+      title: (arrived ?? report.sends.first).title,
+      issueNumber: result.issueNumber,
+      issueUrl: result.issueUrl,
+      sentAt: arrived?.sentAt ?? DateTime.now().toUtc(),
+      isComment: result.isComment,
+      hasLog: arrived?.hasLog ?? false,
+    );
+  }
 
   /// Forgets a sent or unsettled report, at the relay first: without its token
   /// the diver could never ask for that again.
@@ -455,12 +527,14 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     );
   }
 
-  /// Ends a send of [draft] whose report is public.
+  /// Ends a send of [draft] whose report is public. [wantedLog] tells whether
+  /// this send was to take the debug log along.
   Future<void> _published(
     ProblemReportDraft draft,
     SendPublished result,
-    List<UnconfirmedSend> sends,
-  ) {
+    List<UnconfirmedSend> sends, {
+    required bool wantedLog,
+  }) {
     final (:data, :entry) = _withPublished(
       UnsettledReport(
         reportId: draft.reportId,
@@ -475,6 +549,11 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         saveFailed: state.requireValue.saveFailed,
         phase: SendPhase.published,
         published: entry,
+        logNotSent:
+            wantedLog &&
+            sends.any(
+              (send) => send.textHash == result.textHash && !send.hasLog,
+            ),
       ),
     );
     return flush();

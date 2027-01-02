@@ -79444,6 +79444,104 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az utolsó küldésre nem érkezett válasz, ezért a bejelentés már nyilvános lehet. Ha elveti, itt többé nem követheti és nem távolíthatja el.';
 
   @override
+  String get problemReport_logSwitch => 'Hibakeresési napló csatolása';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'Privát. Csak a Submersion fejlesztői olvashatják.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'A hibakeresési mód ki van kapcsolva, ezért a napló kevésbé részletes. Jobb naplóhoz kapcsolja be, ismételje meg a hibát, majd térjen vissza. A piszkozata megmarad.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'A hibakeresési mód be van kapcsolva. Most ismételje meg a hibát, majd térjen vissza. A piszkozata megmarad.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'Böngészőben a napló csak az oldal megnyitása óta eltelt időt tartalmazza.';
+
+  @override
+  String get problemReport_logTitle => 'Privát hibakeresési napló';
+
+  @override
+  String get problemReport_logNote =>
+      'Ezen az eszközön titkosítva. Csak a Submersion fejlesztői olvashatják, a továbbító szolgáltatás nem, és a GitHubon sem jelenik meg. Legkésőbb 90 nap után törlődik.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString sor',
+      one: '$countString sor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return '$from és $to között';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'A neveket, helyeket és más személyes adatokat az alkalmazás elrejti, ahol felismeri őket. Maradhat benne ilyen adat, például nagyon rövid név, ezért küldés előtt nézze át a naplót.';
+
+  @override
+  String get problemReport_logRead => 'Napló elolvasása';
+
+  @override
+  String get problemReport_logSendWithout => 'Küldés napló nélkül';
+
+  @override
+  String get problemReport_logPreparing => 'Napló előkészítése';
+
+  @override
+  String get problemReport_logEmpty =>
+      'A hibakeresési napló üres, ezért a bejelentés napló nélkül megy el.';
+
+  @override
+  String get problemReport_logFailed =>
+      'A hibakeresési naplót nem sikerült előkészíteni, ezért a bejelentés napló nélkül megy el.';
+
+  @override
+  String get problemReport_logConsent =>
+      'Hozzájárulok, hogy a Submersion fejlesztői megkapják ezt a hibakeresési naplót';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'A hibakeresési napló nem volt elfogadható, ezért semmi sem lett elküldve. A bejelentést napló nélkül is elküldheti. A piszkozata megmarad.';
+
+  @override
+  String get problemReport_logSent =>
+      'A hibakeresési naplót a Submersion fejlesztői privát módon megkapták.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'Ez a bejelentés korábban már megérkezett a hibakeresési napló nélkül, és a naplót nem lehetett hozzáadni.';
+
+  @override
+  String get problemReport_logSentPrivately =>
+      'Hibakeresési napló privát módon elküldve';
+
+  @override
+  String get problemReport_removeLogNote =>
+      'A hibakeresési napló azonnal törlődik.';
+
+  @override
+  String get problemReport_logSearch => 'Keresés a naplóban';
+
+  @override
+  String get problemReport_logNoMatch =>
+      'Egyik sor sem tartalmazza ezt a szöveget';
+
+  @override
   String get diveComputer_backup_title => 'Tartalék komputer';
 
   @override

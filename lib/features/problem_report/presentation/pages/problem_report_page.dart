@@ -10,6 +10,7 @@ import 'package:submersion/features/problem_report/domain/problem_report_draft.d
 import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
+import 'package:submersion/features/problem_report/presentation/widgets/report_log_switch.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_page_body.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_sending_bar.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_steps_field.dart';
@@ -250,6 +251,11 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
         (state) => state.value?.saveFailed ?? false,
       ),
     );
+    final includeLog = ref.watch(
+      problemReportNotifierProvider.select(
+        (state) => state.value?.data.draft?.includeLog,
+      ),
+    );
     // A browser's Back button leaves the preview even during a send. Text
     // typed now would be lost when the send ends.
     final isSending = ref.watch(
@@ -355,6 +361,14 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
                           onChanged: (text) =>
                               _edit((draft) => draft.copyWith(expected: text)),
                         ),
+                        if (ref.watch(isLogOfferedProvider))
+                          ReportLogSwitch(
+                            // The preview can switch it off as well.
+                            value: includeLog ?? _draft.includeLog,
+                            onChanged: (value) => _edit(
+                              (draft) => draft.copyWith(includeLog: value),
+                            ),
+                          ),
                       ],
                       _Field(
                         controller: _github,

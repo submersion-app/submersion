@@ -65,7 +65,7 @@ class S3MediaObjectStore
     // signature or the key id.
     final scope = url.queryParameters['X-Amz-Credential']?.split('/');
     _log.info(
-      'Video link for ${url.host}${url.hasPort ? ':${url.port}' : ''}'
+      'Video link for ${url.scheme}://${url.host}${url.hasPort ? ':${url.port}' : ''}'
       '${url.path} signed for region '
       '${scope != null && scope.length > 2 ? scope[2] : 'unknown'}',
     );

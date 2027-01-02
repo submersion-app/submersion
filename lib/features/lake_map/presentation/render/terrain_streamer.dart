@@ -492,7 +492,7 @@ class TerrainStreamer {
         sampling: _tileSampling,
       );
     } on Object catch (e) {
-      _log.warning('Lake imagery tile $tile failed', error: e);
+      _log.warning('A lake imagery tile failed', error: e);
       return null;
     }
   }
@@ -604,7 +604,7 @@ class TerrainStreamer {
       failures: failures,
     );
     // One line per tile, not one per retry.
-    if (failures == 1) _log.warning('Lake tile $id failed', error: error);
+    if (failures == 1) _log.warning('A lake tile failed', error: error);
     // Nothing landed: a tile not on screen is simply absent again.
     if (!_live.containsKey(id)) _rebuilds.forget(id);
   }

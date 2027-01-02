@@ -402,7 +402,7 @@ final videoFrameStatsProvider = FutureProvider.autoDispose
         );
       } catch (e, stackTrace) {
         _log.warning(
-          'Frame extraction failed for ${key.path}',
+          'Frame extraction failed for "${key.path}"',
           error: e,
           stackTrace: stackTrace,
         );

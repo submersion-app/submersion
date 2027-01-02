@@ -183,7 +183,7 @@ class PreDowngradeBackupService {
     } catch (e, stack) {
       _log.warning(
         'Could not read the size of the preserved newer database at '
-        '$finalPath; recording it as 0 bytes, which the backup list shows as '
+        '"$finalPath"; recording it as 0 bytes, which the backup list shows as '
         '"0 B". The copy itself is intact.',
         error: e,
         stackTrace: stack,
@@ -213,7 +213,7 @@ class PreDowngradeBackupService {
       // mismatch screen with a copy they cannot see.
       _log.warning(
         'Could not register the preserved newer database; the .db is on disk '
-        'at $finalPath',
+        'at "$finalPath"',
         error: e,
         stackTrace: stack,
       );

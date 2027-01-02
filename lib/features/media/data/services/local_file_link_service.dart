@@ -120,7 +120,7 @@ class LocalFileLinkService {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
     if (linkedPaths.contains(path)) {
-      _log.info('Skipping already-linked $path for dive $diveId');
+      _log.info('Skipping already-linked "$path" for dive $diveId');
       return null;
     }
     // Fail fast rather than write a row that is broken from birth: a file
@@ -137,7 +137,7 @@ class LocalFileLinkService {
     } catch (e) {
       // Metadata is a nicety; the link itself must not depend on a
       // readable EXIF block.
-      _log.warning('Could not read metadata for $path: $e');
+      _log.warning('Could not read metadata for "$path": $e');
     }
 
     final handle = await _handles.create(path);
@@ -235,7 +235,7 @@ class LocalFileLinkService {
     }
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
     if (linkedPaths.contains(path)) {
-      _log.info('Skipping already-linked $path');
+      _log.info('Skipping already-linked "$path"');
       return null;
     }
     final file = File(path);
@@ -249,7 +249,7 @@ class LocalFileLinkService {
       try {
         metadata = await _readMetadata(file);
       } catch (e) {
-        _log.warning('Could not read metadata for $path: $e');
+        _log.warning('Could not read metadata for "$path": $e');
       }
     }
 
@@ -303,7 +303,7 @@ class LocalFileLinkService {
     try {
       metadata = await _readMetadata(file);
     } catch (e) {
-      _log.warning('Could not read metadata for $path: $e');
+      _log.warning('Could not read metadata for "$path": $e');
     }
 
     final handle = await _handles.create(path);

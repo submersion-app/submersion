@@ -146,7 +146,7 @@ class ICloudStorageProvider
         'iCloud is not available. Please sign in to iCloud in System Settings.',
       );
     }
-    _log.info('iCloud container available at: ${container.path}');
+    _log.info('iCloud container available at: "${container.path}"');
   }
 
   @override
@@ -179,7 +179,7 @@ class ICloudStorageProvider
 
       final containerPath = await _lookupContainerPath();
       if (containerPath != null) {
-        _log.info('iCloud container path: $containerPath');
+        _log.info('iCloud container path: "$containerPath"');
         final container = Directory(containerPath);
 
         final exists = await container.exists();
@@ -239,13 +239,15 @@ class ICloudStorageProvider
       // Step 1: Resolve the destination folder with timeout
       _log.info('uploadFile: Step 1 - resolving destination folder...');
       final targetFolder = await _resolveUploadFolder(folderId);
-      _log.info('uploadFile: Step 1 DONE - destination: $targetFolder');
+      _log.info('uploadFile: Step 1 DONE - destination: "$targetFolder"');
 
       final filePath = path.join(targetFolder, filename);
 
       // Step 2: Write directly to iCloud using native file coordination
       // Native code handles direct file write with timeout
-      _log.info('uploadFile: Step 2 - writing to iCloud via native: $filePath');
+      _log.info(
+        'uploadFile: Step 2 - writing to iCloud via native: "$filePath"',
+      );
       await _writeIntoContainer(filePath, data).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
@@ -254,7 +256,7 @@ class ICloudStorageProvider
       );
       _log.info('uploadFile: Step 2 DONE - write complete');
 
-      _log.info('uploadFile: SUCCESS - $filePath');
+      _log.info('uploadFile: SUCCESS - "$filePath"');
       return UploadResult(fileId: filePath, uploadTime: DateTime.now());
     } catch (e, stackTrace) {
       _log.error('uploadFile: FAILED - $e', error: e, stackTrace: stackTrace);
@@ -502,7 +504,7 @@ class ICloudStorageProvider
         await folder.create(recursive: true);
       }
 
-      _log.info('Created folder in iCloud: $folderPath');
+      _log.info('Created folder in iCloud: "$folderPath"');
       return folderPath;
     } catch (e, stackTrace) {
       _log.error(
@@ -533,7 +535,7 @@ class ICloudStorageProvider
 
     if (!await _syncFolder!.exists()) {
       await _syncFolder!.create(recursive: true);
-      _log.info('Created sync folder: $syncFolderPath');
+      _log.info('Created sync folder: "$syncFolderPath"');
     }
 
     return syncFolderPath;

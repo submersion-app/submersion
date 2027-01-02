@@ -80106,6 +80106,103 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre dernier envoi est resté sans réponse, ce rapport est donc peut-être déjà public. Si vous le supprimez, vous ne pourrez plus le suivre ni le retirer ici.';
 
   @override
+  String get problemReport_logSwitch => 'Joindre le journal de débogage';
+
+  @override
+  String get problemReport_logSwitchNote =>
+      'Privé. Seule l\'équipe de Submersion peut le lire.';
+
+  @override
+  String get problemReport_logDetailOff =>
+      'Le mode débogage est désactivé, le journal est donc moins détaillé. Pour en obtenir un meilleur, activez-le, reproduisez le problème et revenez. Votre brouillon est conservé.';
+
+  @override
+  String get problemReport_logDetailOn =>
+      'Le mode débogage est activé. Reproduisez maintenant le problème et revenez. Votre brouillon est conservé.';
+
+  @override
+  String get problemReport_logBrowserNote =>
+      'Dans un navigateur, le journal ne couvre que la période écoulée depuis l\'ouverture de cette page.';
+
+  @override
+  String get problemReport_logTitle => 'Journal de débogage privé';
+
+  @override
+  String get problemReport_logNote =>
+      'Chiffré sur cet appareil. Seule l\'équipe de Submersion peut le lire, pas le service qui le transmet, et il n\'apparaît pas sur GitHub. Il est supprimé au plus tard après 90 jours.';
+
+  @override
+  String problemReport_logLines(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString lignes',
+      one: '$countString ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String problemReport_logSpan(String from, String to) {
+    return 'Du $from au $to';
+  }
+
+  @override
+  String get problemReport_logCheck =>
+      'Les noms, les lieux et les autres données personnelles sont masqués lorsque l\'application les reconnaît. Il peut en rester, par exemple des noms très courts. Vérifiez donc le journal avant de l\'envoyer.';
+
+  @override
+  String get problemReport_logRead => 'Lire le journal';
+
+  @override
+  String get problemReport_logSendWithout => 'Envoyer sans le journal';
+
+  @override
+  String get problemReport_logPreparing => 'Préparation du journal';
+
+  @override
+  String get problemReport_logEmpty =>
+      'Le journal de débogage est vide, le rapport part donc sans lui.';
+
+  @override
+  String get problemReport_logFailed =>
+      'Le journal de débogage n\'a pas pu être préparé, le rapport part donc sans lui.';
+
+  @override
+  String get problemReport_logConsent =>
+      'J\'accepte l\'envoi de ce journal de débogage à l\'équipe de Submersion';
+
+  @override
+  String get problemReport_failLogRefused =>
+      'Le journal de débogage n\'a pas été accepté, rien n\'a donc été envoyé. Vous pouvez envoyer le rapport sans lui. Votre brouillon est conservé.';
+
+  @override
+  String get problemReport_logSent =>
+      'Le journal de débogage a été envoyé en privé à l\'équipe de Submersion.';
+
+  @override
+  String get problemReport_logNotSent =>
+      'Ce rapport était déjà arrivé sans le journal de débogage, qui n\'a pas pu y être ajouté.';
+
+  @override
+  String get problemReport_logSentPrivately =>
+      'Journal de débogage envoyé en privé';
+
+  @override
+  String get problemReport_removeLogNote =>
+      'Le journal de débogage est supprimé immédiatement.';
+
+  @override
+  String get problemReport_logSearch => 'Rechercher dans le journal';
+
+  @override
+  String get problemReport_logNoMatch => 'Aucune ligne ne contient ce texte';
+
+  @override
   String get diveComputer_backup_title => 'Ordinateur de secours';
 
   @override

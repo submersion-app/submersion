@@ -238,7 +238,7 @@ class BuddyRepository {
   /// Create a new buddy
   Future<domain.Buddy> createBuddy(domain.Buddy buddy) async {
     try {
-      _log.info('Creating buddy: ${buddy.name}');
+      _log.info('Creating buddy');
       final id = buddy.id.isEmpty ? _uuid.v4() : buddy.id;
       final now = DateTime.now();
 
@@ -289,11 +289,7 @@ class BuddyRepository {
         updatedAt: now,
       );
     } catch (e, stackTrace) {
-      _log.error(
-        'Failed to create buddy: ${buddy.name}',
-        error: e,
-        stackTrace: stackTrace,
-      );
+      _log.error('Failed to create buddy', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
@@ -346,14 +342,14 @@ class BuddyRepository {
 
       if (results.isNotEmpty) {
         final row = results.first;
-        _log.info('Found existing buddy: $trimmedName');
+        _log.info('Found existing buddy');
         final found = _mapRowToBuddy(_db.buddies.map(row.data));
         final hydrated = (await _withPrimaryCerts([found])).first;
         return (buddy: hydrated, created: false);
       }
 
       // Create new buddy
-      _log.info('Creating new buddy from import: $trimmedName');
+      _log.info('Creating new buddy from import');
       final newBuddy = domain.Buddy(
         id: _uuid.v4(),
         diverId: diverId,
@@ -366,7 +362,7 @@ class BuddyRepository {
       return (buddy: await createBuddy(newBuddy), created: true);
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to find or create buddy: $name',
+        'Failed to find or create buddy',
         error: e,
         stackTrace: stackTrace,
       );

@@ -398,7 +398,7 @@ class BathymetryRepository {
       return await _pinnedFallback(key);
     } catch (e, stackTrace) {
       _log.warning(
-        'getGrid($key) degraded to null',
+        'getGrid degraded to null',
         error: e,
         stackTrace: stackTrace,
       );
@@ -663,7 +663,7 @@ class BathymetryRepository {
       )..where((t) => t.cacheKey.equals(row.cacheKey))).write(update);
     } catch (e, stackTrace) {
       _log.warning(
-        'cache bookkeeping for ${row.cacheKey} failed',
+        'cache bookkeeping failed',
         error: e,
         stackTrace: stackTrace,
       );

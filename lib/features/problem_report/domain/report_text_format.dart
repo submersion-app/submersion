@@ -7,7 +7,10 @@ import 'package:submersion/features/problem_report/domain/problem_report_draft.d
 /// Version of the rules in this file. The relay builds the same text and
 /// refuses to publish when the two differ, so any change to the output needs a
 /// new version here and in the relay.
-const reportFormatVersion = 1;
+///
+/// Version 2 says that the debug log was sent along. A report without one
+/// stays on version 1, which every relay knows.
+int reportFormatVersionFor({required bool hasLog}) => hasLog ? 2 : 1;
 
 /// Longest line inside a block, in code points. GitHub does not wrap `<pre>`.
 const _lineLength = 100;
@@ -65,14 +68,19 @@ List<String> filledSteps(ProblemReportDraft draft) => [
 ];
 
 /// Identifies what the diver wrote, whichever build and system it is sent
-/// from.
+/// from and with or without the debug log.
 String draftFingerprint(ProblemReportDraft draft) => formatReport(
   draft,
   const ReportEnvironment(appVersion: '', platform: '', osVersion: ''),
 ).hash;
 
-/// Builds the public text of [draft].
-PublicReport formatReport(ProblemReportDraft draft, ReportEnvironment env) {
+/// Builds the public text of [draft]. With [hasLog] it says that the debug log
+/// was sent, which only goes with a bug.
+PublicReport formatReport(
+  ProblemReportDraft draft,
+  ReportEnvironment env, {
+  bool hasLog = false,
+}) {
   final isBug = draft.kind == ReportKind.bug;
   final steps = [for (final step in filledSteps(draft)) _oneLine(step)];
   final expected = _clean(draft.expected);
@@ -105,6 +113,7 @@ PublicReport formatReport(ProblemReportDraft draft, ReportEnvironment env) {
         text: [
           _oneLine('Submersion ${env.appVersion}'),
           _oneLine('${env.platform} ${env.osVersion}'),
+          if (hasLog) 'Debug log: sent privately to the maintainers',
         ].join('\n'),
       ),
     ],

@@ -458,7 +458,7 @@ class LocalFileResolver
       }
       _log.debug(
         'localPath did not open (${failure.name}), falling back to '
-        'bookmark: $localPath [item ${item.id}]',
+        'bookmark: "$localPath" [item ${item.id}]',
         error: error,
       );
       // The volume may have gone away since: a temporary condition, not a
@@ -613,7 +613,7 @@ class LocalFileResolver
     try {
       return await _volumeOnline(path);
     } on FileSystemException catch (e) {
-      _log.debug('Volume probe failed for $path; assuming online', error: e);
+      _log.debug('Volume probe failed for "$path"; assuming online', error: e);
       return true;
     }
   }

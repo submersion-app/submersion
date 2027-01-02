@@ -1251,6 +1251,33 @@ nodata_value -9999
       },
     );
 
+    // A tile number tells where a dive site is, to about a kilometre, and the
+    // log can go along with a problem report (issue #6239).
+    test(
+      'neither the log nor the exception tells which tiles failed',
+      () async {
+        final source = buildSource((_) async => http.Response('error', 500));
+        final messages = <String>[];
+        final subscription = LoggerService.logStream.listen(
+          (entry) => messages.add(entry.message),
+        );
+        addTearDown(subscription.cancel);
+
+        try {
+          await source.fetch(zurichseePoint, spanMeters: 8000);
+          fail('The fetch should fail');
+        } on BathymetryFetchException catch (e) {
+          messages.add('$e');
+        }
+
+        expect(messages.where((m) => m.contains('tile')), isNotEmpty);
+        expect(
+          messages.where((m) => m.contains(RegExp(r'\d{4}_\d{4}|\d{4}\.\.'))),
+          isEmpty,
+        );
+      },
+    );
+
     test('throws when every tile in the span fails transiently, so the '
         'resolver falls through instead of caching a false negative', () async {
       const boundaryPoint = GeoPoint(47.354865314, 8.563694834);

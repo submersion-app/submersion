@@ -298,8 +298,7 @@ class ChangesetReader {
           // its shape and timing: a debug log that goes silent here is
           // otherwise indistinguishable from a hang.
           _log.info(
-            'Adopting base seq $baseSeq from peer $peerId'
-            '${peerName != null ? ' ($peerName)' : ''}: '
+            'Adopting base seq $baseSeq from peer $peerId: '
             '${manifest.basePartCount ?? 0} parts, '
             '${manifest.baseBytes ?? 0} bytes '
             '(cursor at $lastApplied, head ${manifest.headSeq})',
@@ -403,8 +402,7 @@ class ChangesetReader {
           readFailedPeerNames[peerId] = peerName;
         }
         _log.warning(
-          'Failed to read peer $peerId'
-          '${peerName != null ? ' ($peerName)' : ''}; '
+          'Failed to read peer $peerId; '
           'cursor kept for retry next sync',
           error: e,
           stackTrace: stackTrace,

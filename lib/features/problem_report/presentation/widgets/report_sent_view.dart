@@ -12,6 +12,7 @@ class ReportSentView extends StatelessWidget {
     super.key,
     required this.report,
     required this.isEarlierVersion,
+    required this.isLogMissing,
     required this.onOpen,
     required this.onDone,
   });
@@ -21,6 +22,9 @@ class ReportSentView extends StatelessWidget {
   /// Whether the diver has changed the text since [report] went out. The new
   /// text was not sent and is still a draft.
   final bool isEarlierVersion;
+
+  /// Whether the debug log was to go along, but [report] had arrived without.
+  final bool isLogMissing;
   final VoidCallback onOpen;
   final VoidCallback onDone;
 
@@ -65,6 +69,16 @@ class ReportSentView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: text.bodyMedium,
         ),
+        if (report.hasLog || isLogMissing) ...[
+          const SizedBox(height: Spacing.s8),
+          Text(
+            report.hasLog
+                ? l10n.problemReport_logSent
+                : l10n.problemReport_logNotSent,
+            textAlign: TextAlign.center,
+            style: text.bodyMedium,
+          ),
+        ],
         const SizedBox(height: Spacing.s24),
         OutlinedButton.icon(
           icon: const Icon(Icons.open_in_new),

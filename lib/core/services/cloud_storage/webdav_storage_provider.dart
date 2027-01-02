@@ -88,7 +88,7 @@ class WebDavStorageProvider
     } finally {
       client.close();
     }
-    _log.info('WebDAV probe succeeded for ${config.host}');
+    _log.info('WebDAV probe succeeded');
   }
 
   /// Validates unsaved [config] with the same probe as [authenticate] and

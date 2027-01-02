@@ -130,7 +130,7 @@ void main() {
     // A warning reaches the log file without debug mode.
     expect(line.level, LogLevel.warning);
     final match = RegExp(
-      r'^Push of (\d+) bytes to git\.example\.org '
+      r'^Push of (\d+) bytes to https://git\.example\.org '
       r'failed after (\d+\.\d) s',
     ).firstMatch(line.message);
     expect(match, isNotNull, reason: line.message);

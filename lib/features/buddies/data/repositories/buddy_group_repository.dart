@@ -180,7 +180,7 @@ class BuddyGroupRepository {
       return (await getGroup(id))!;
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to create buddy group ${group.name}',
+        'Failed to create buddy group',
         error: e,
         stackTrace: stackTrace,
       );

@@ -281,7 +281,7 @@ Future<bool> _linkedFileStands(Ref ref, String path) async {
     try {
       online = await volumeOnline(path);
     } on FileSystemException catch (e) {
-      _log.debug('Volume probe failed for $path; assuming online', error: e);
+      _log.debug('Volume probe failed for "$path"; assuming online', error: e);
     }
     return online && await File(path).exists();
   }
@@ -292,7 +292,7 @@ Future<bool> _linkedFileStands(Ref ref, String path) async {
         .run(path, stands)
         .timeout(ref.read(linkedFileStatTimeoutProvider));
   } on TimeoutException {
-    _log.warning('A linked file did not answer in time: $path');
+    _log.warning('A linked file did not answer in time: "$path"');
     return false;
   }
 }

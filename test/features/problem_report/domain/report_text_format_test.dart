@@ -8,14 +8,16 @@ import 'package:submersion/features/problem_report/domain/report_text_format.dar
 
 /// The cases the relay runs too. Their results were worked out separately from
 /// this code, so a change here that alters the public text fails.
-final _cases =
-    (jsonDecode(
+final _cases = [
+  for (final name in ['format_v1.json', 'format_v2.json'])
+    ...(jsonDecode(
               File(
-                p.join('test', 'fixtures', 'problem_report', 'format_v1.json'),
+                p.join('test', 'fixtures', 'problem_report', name),
               ).readAsStringSync(),
             )
             as List)
-        .cast<Map<String, dynamic>>();
+        .cast<Map<String, dynamic>>(),
+];
 
 void main() {
   group('formatReport matches the shared case', () {
@@ -31,6 +33,7 @@ void main() {
             platform: env['platform'] as String,
             osVersion: env['osVersion'] as String,
           ),
+          hasLog: input['hasLog'] as bool? ?? false,
         );
 
         expect(report.title, c['title']);
@@ -38,6 +41,11 @@ void main() {
         expect(report.hash, c['hash']);
       });
     }
+  });
+
+  test('a report without a log stays on the format every relay knows', () {
+    expect(reportFormatVersionFor(hasLog: false), 1);
+    expect(reportFormatVersionFor(hasLog: true), 2);
   });
 
   test('a change request leaves out the hidden bug fields', () {

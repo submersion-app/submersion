@@ -129,7 +129,7 @@ Future<void> deliverPlanExport(
         }
     }
   } catch (e, st) {
-    _log.error('Could not export "$title"', error: e, stackTrace: st);
+    _log.error('Could not export the plan', error: e, stackTrace: st);
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.plannerCanvas_export_failed(e.toString()))),
     );

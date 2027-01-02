@@ -64,7 +64,7 @@ Future<int> attachResolvedOwnerMedia({
       );
       attached++;
     } catch (e) {
-      _log.warning('Failed to attach imported file $path: $e');
+      _log.warning('Failed to attach imported file "$path": $e');
     }
   }
   return attached;

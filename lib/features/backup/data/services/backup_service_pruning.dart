@@ -210,7 +210,7 @@ extension BackupServicePruning on BackupService {
         // Best-effort, as below: a backup this platform refuses to delete
         // stays in history and is retried on every future prune.
         _log.warning(
-          'Failed to prune local copy of ${record.filename}; will retry',
+          'Failed to prune local copy of "${record.filename}"; will retry',
           error: e,
           stackTrace: st,
         );
@@ -233,7 +233,7 @@ extension BackupServicePruning on BackupService {
     if (ref == null || _keptForAnother(record, ref)) return;
     if (isSafRef(ref)) {
       await _safPort.delete(ref);
-      _log.info('Deleted SAF backup: $ref');
+      _log.info('Deleted SAF backup: "$ref"');
       return;
     }
     final path = await File(ref).exists()
@@ -241,7 +241,7 @@ extension BackupServicePruning on BackupService {
         : await _relocatedIntoDefaultFolder(ref);
     if (path == null || (path != ref && _keptForAnother(record, path))) return;
     await File(path).delete();
-    _log.info('Deleted local file: $path');
+    _log.info('Deleted local file: "$path"');
   }
 
   /// Whether another record than [record] has its file at [ref].
@@ -249,7 +249,7 @@ extension BackupServicePruning on BackupService {
     final shared = _preferences.getHistory().any(
       (r) => r.id != record.id && r.localPath == ref,
     );
-    if (shared) _log.info('Kept local file another backup still uses: $ref');
+    if (shared) _log.info('Kept local file another backup still uses: "$ref"');
     return shared;
   }
 
@@ -321,7 +321,7 @@ extension BackupServicePruning on BackupService {
           // As for a single delete: a cloud copy this backend refuses to
           // delete does not keep its record in history.
           _log.warning(
-            'Failed to delete pruned cloud backup ${record.filename}',
+            'Failed to delete pruned cloud backup "${record.filename}"',
             error: e,
             stackTrace: st,
           );
@@ -362,7 +362,7 @@ extension BackupServicePruning on BackupService {
         // Left in history, it is retried on every future prune rather than
         // silently forgotten.
         _log.warning(
-          'Failed to prune old backup ${record.filename}; will retry next '
+          'Failed to prune old backup "${record.filename}"; will retry next '
           'time',
           error: e,
           stackTrace: st,
