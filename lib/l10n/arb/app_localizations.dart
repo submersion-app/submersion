@@ -1096,6 +1096,60 @@ abstract class AppLocalizations {
   /// **'Transfer'**
   String get equipment_transfer_confirm;
 
+  /// No description provided for @diveLog_moveToDiver_dialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move dives to diver'**
+  String get diveLog_moveToDiver_dialogTitle;
+
+  /// No description provided for @diveLog_moveToDiver_dialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to do with private links before moving these dives. Kept links remain available to the destination profile; removed links are cleared from the moved dives.'**
+  String get diveLog_moveToDiver_dialogBody;
+
+  /// No description provided for @diveLog_moveToDiver_conflictSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive site'**
+  String get diveLog_moveToDiver_conflictSite;
+
+  /// No description provided for @diveLog_moveToDiver_conflictTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get diveLog_moveToDiver_conflictTrip;
+
+  /// No description provided for @diveLog_moveToDiver_conflictBuddy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy'**
+  String get diveLog_moveToDiver_conflictBuddy;
+
+  /// No description provided for @diveLog_moveToDiver_conflictTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get diveLog_moveToDiver_conflictTag;
+
+  /// No description provided for @diveLog_moveToDiver_conflictDiveType.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive type'**
+  String get diveLog_moveToDiver_conflictDiveType;
+
+  /// No description provided for @diveLog_moveToDiver_conflictEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get diveLog_moveToDiver_conflictEquipment;
+
+  /// No description provided for @diveLog_moveToDiver_mixedOwners.
+  ///
+  /// In en, this message translates to:
+  /// **'Select dives from one diver profile.'**
+  String get diveLog_moveToDiver_mixedOwners;
+
   /// Snackbar after transferring equipment to another profile.
   ///
   /// In en, this message translates to:

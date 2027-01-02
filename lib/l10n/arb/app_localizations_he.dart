@@ -600,6 +600,34 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_transfer_confirm => 'העברה';
 
   @override
+  String get diveLog_moveToDiver_dialogTitle => 'העברת צלילות לצולל';
+
+  @override
+  String get diveLog_moveToDiver_dialogBody =>
+      'בחרו מה לעשות עם קישורים פרטיים לפני העברת הצלילות. קישורים שנשמרו יישארו זמינים בפרופיל היעד; קישורים שהוסרו יימחקו מהצלילות שהועברו.';
+
+  @override
+  String get diveLog_moveToDiver_conflictSite => 'אתר צלילה';
+
+  @override
+  String get diveLog_moveToDiver_conflictTrip => 'טיול';
+
+  @override
+  String get diveLog_moveToDiver_conflictBuddy => 'בן זוג לצלילה';
+
+  @override
+  String get diveLog_moveToDiver_conflictTag => 'תגית';
+
+  @override
+  String get diveLog_moveToDiver_conflictDiveType => 'סוג צלילה';
+
+  @override
+  String get diveLog_moveToDiver_conflictEquipment => 'ציוד';
+
+  @override
+  String get diveLog_moveToDiver_mixedOwners => 'בחרו צלילות מפרופיל צולל אחד.';
+
+  @override
   String equipment_transfer_done(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

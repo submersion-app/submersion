@@ -580,6 +580,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_transfer_confirm => '转移';
 
   @override
+  String get diveLog_moveToDiver_dialogTitle => '将潜水记录移至潜水员';
+
+  @override
+  String get diveLog_moveToDiver_dialogBody =>
+      '移动这些潜水记录前，请选择如何处理私有链接。保留的链接仍可在目标资料中使用；移除的链接将从已移动的潜水记录中清除。';
+
+  @override
+  String get diveLog_moveToDiver_conflictSite => '潜水地点';
+
+  @override
+  String get diveLog_moveToDiver_conflictTrip => '行程';
+
+  @override
+  String get diveLog_moveToDiver_conflictBuddy => '潜伴';
+
+  @override
+  String get diveLog_moveToDiver_conflictTag => '标签';
+
+  @override
+  String get diveLog_moveToDiver_conflictDiveType => '潜水类型';
+
+  @override
+  String get diveLog_moveToDiver_conflictEquipment => '装备';
+
+  @override
+  String get diveLog_moveToDiver_mixedOwners => '请选择同一潜水员资料中的潜水记录。';
+
+  @override
   String equipment_transfer_done(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

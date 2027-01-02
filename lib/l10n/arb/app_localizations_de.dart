@@ -612,6 +612,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_transfer_confirm => 'Übertragen';
 
   @override
+  String get diveLog_moveToDiver_dialogTitle =>
+      'Tauchgänge zu einem Taucher verschieben';
+
+  @override
+  String get diveLog_moveToDiver_dialogBody =>
+      'Wähle vor dem Verschieben dieser Tauchgänge, was mit privaten Verknüpfungen geschehen soll. Beibehaltene Verknüpfungen bleiben im Zielprofil verfügbar; entfernte Verknüpfungen werden aus den verschobenen Tauchgängen gelöscht.';
+
+  @override
+  String get diveLog_moveToDiver_conflictSite => 'Tauchplatz';
+
+  @override
+  String get diveLog_moveToDiver_conflictTrip => 'Reise';
+
+  @override
+  String get diveLog_moveToDiver_conflictBuddy => 'Tauchpartner';
+
+  @override
+  String get diveLog_moveToDiver_conflictTag => 'Tag';
+
+  @override
+  String get diveLog_moveToDiver_conflictDiveType => 'Tauchtyp';
+
+  @override
+  String get diveLog_moveToDiver_conflictEquipment => 'Ausrüstung';
+
+  @override
+  String get diveLog_moveToDiver_mixedOwners =>
+      'Wähle Tauchgänge aus einem einzigen Taucherprofil.';
+
+  @override
   String equipment_transfer_done(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

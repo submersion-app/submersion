@@ -582,6 +582,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_transfer_confirm => '譲渡';
 
   @override
+  String get diveLog_moveToDiver_dialogTitle => 'ダイバーにダイブを移動';
+
+  @override
+  String get diveLog_moveToDiver_dialogBody =>
+      'ダイブを移動する前に、非公開リンクの扱いを選択してください。保持したリンクは移動先プロフィールで利用でき、削除したリンクは移動するダイブから削除されます。';
+
+  @override
+  String get diveLog_moveToDiver_conflictSite => 'ダイブサイト';
+
+  @override
+  String get diveLog_moveToDiver_conflictTrip => 'トリップ';
+
+  @override
+  String get diveLog_moveToDiver_conflictBuddy => 'バディ';
+
+  @override
+  String get diveLog_moveToDiver_conflictTag => 'タグ';
+
+  @override
+  String get diveLog_moveToDiver_conflictDiveType => 'ダイブタイプ';
+
+  @override
+  String get diveLog_moveToDiver_conflictEquipment => '器材';
+
+  @override
+  String get diveLog_moveToDiver_mixedOwners => '1つのダイバープロフィールのダイブを選択してください。';
+
+  @override
   String equipment_transfer_done(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

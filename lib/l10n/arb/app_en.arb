@@ -202,6 +202,15 @@
     }
   },
   "equipment_transfer_confirm": "Transfer",
+  "diveLog_moveToDiver_dialogTitle": "Move dives to diver",
+  "diveLog_moveToDiver_dialogBody": "Choose what to do with private links before moving these dives. Kept links remain available to the destination profile; removed links are cleared from the moved dives.",
+  "diveLog_moveToDiver_conflictSite": "Dive site",
+  "diveLog_moveToDiver_conflictTrip": "Trip",
+  "diveLog_moveToDiver_conflictBuddy": "Buddy",
+  "diveLog_moveToDiver_conflictTag": "Tag",
+  "diveLog_moveToDiver_conflictDiveType": "Dive type",
+  "diveLog_moveToDiver_conflictEquipment": "Equipment",
+  "diveLog_moveToDiver_mixedOwners": "Select dives from one diver profile.",
   "equipment_transfer_done": "{count, plural, one{Transferred {count} item to {name}} other{Transferred {count} items to {name}}}",
   "@equipment_transfer_done": {
     "description": "Snackbar after transferring equipment to another profile.",

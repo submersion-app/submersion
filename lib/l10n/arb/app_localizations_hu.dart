@@ -611,6 +611,36 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_transfer_confirm => 'Átadás';
 
   @override
+  String get diveLog_moveToDiver_dialogTitle =>
+      'Merülések áthelyezése búvárhoz';
+
+  @override
+  String get diveLog_moveToDiver_dialogBody =>
+      'Válaszd ki, mi történjen a privát hivatkozásokkal a merülések áthelyezése előtt. A megtartott hivatkozások elérhetők maradnak a célprofilban; az eltávolított hivatkozások törlődnek az áthelyezett merülésekből.';
+
+  @override
+  String get diveLog_moveToDiver_conflictSite => 'Merülőhely';
+
+  @override
+  String get diveLog_moveToDiver_conflictTrip => 'Utazás';
+
+  @override
+  String get diveLog_moveToDiver_conflictBuddy => 'Búvártárs';
+
+  @override
+  String get diveLog_moveToDiver_conflictTag => 'Címke';
+
+  @override
+  String get diveLog_moveToDiver_conflictDiveType => 'Merüléstípus';
+
+  @override
+  String get diveLog_moveToDiver_conflictEquipment => 'Felszerelés';
+
+  @override
+  String get diveLog_moveToDiver_mixedOwners =>
+      'Egy búvárprofil merüléseit válaszd ki.';
+
+  @override
   String equipment_transfer_done(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -610,6 +610,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_transfer_confirm => 'Transferir';
 
   @override
+  String get diveLog_moveToDiver_dialogTitle =>
+      'Mover mergulhos para um mergulhador';
+
+  @override
+  String get diveLog_moveToDiver_dialogBody =>
+      'Escolha o que fazer com as ligações privadas antes de mover estes mergulhos. As ligações mantidas continuarão disponíveis no perfil de destino; as removidas serão apagadas dos mergulhos movidos.';
+
+  @override
+  String get diveLog_moveToDiver_conflictSite => 'Local de mergulho';
+
+  @override
+  String get diveLog_moveToDiver_conflictTrip => 'Viagem';
+
+  @override
+  String get diveLog_moveToDiver_conflictBuddy => 'Companheiro de mergulho';
+
+  @override
+  String get diveLog_moveToDiver_conflictTag => 'Etiqueta';
+
+  @override
+  String get diveLog_moveToDiver_conflictDiveType => 'Tipo de mergulho';
+
+  @override
+  String get diveLog_moveToDiver_conflictEquipment => 'Equipamento';
+
+  @override
+  String get diveLog_moveToDiver_mixedOwners =>
+      'Selecione mergulhos de um só perfil.';
+
+  @override
   String equipment_transfer_done(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

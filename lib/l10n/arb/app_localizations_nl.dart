@@ -611,6 +611,36 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_transfer_confirm => 'Overdragen';
 
   @override
+  String get diveLog_moveToDiver_dialogTitle =>
+      'Duiken naar duiker verplaatsen';
+
+  @override
+  String get diveLog_moveToDiver_dialogBody =>
+      'Kies wat er met privé-koppelingen moet gebeuren voordat je deze duiken verplaatst. Behouden koppelingen blijven beschikbaar in het doelprofiel; verwijderde koppelingen worden uit de verplaatste duiken verwijderd.';
+
+  @override
+  String get diveLog_moveToDiver_conflictSite => 'Duiklocatie';
+
+  @override
+  String get diveLog_moveToDiver_conflictTrip => 'Reis';
+
+  @override
+  String get diveLog_moveToDiver_conflictBuddy => 'Duikmaat';
+
+  @override
+  String get diveLog_moveToDiver_conflictTag => 'Tag';
+
+  @override
+  String get diveLog_moveToDiver_conflictDiveType => 'Duiktype';
+
+  @override
+  String get diveLog_moveToDiver_conflictEquipment => 'Uitrusting';
+
+  @override
+  String get diveLog_moveToDiver_mixedOwners =>
+      'Selecteer duiken uit één duikerprofiel.';
+
+  @override
   String equipment_transfer_done(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

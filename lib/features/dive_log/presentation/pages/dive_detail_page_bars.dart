@@ -95,6 +95,24 @@ mixin _DiveDetailPageBars
         _runOperation(() => _addHeartRate(dive));
       case 'logForBuddy':
         _logForBuddy(dive);
+      case 'moveToDiver':
+        _runOperation(() async {
+          final moved = await showMoveDivesToDiver(
+            context,
+            ref,
+            diveIds: [dive.id],
+            fromDiverId: dive.diverId,
+          );
+          if (moved && mounted) {
+            ref.invalidate(diveProvider(dive.id));
+            ref.invalidate(divesProvider);
+            ref.invalidate(diveListNotifierProvider);
+            ref.invalidate(paginatedDiveListProvider);
+            ref.invalidate(diveStatisticsProvider);
+            ref.invalidate(diveNumberingInfoProvider);
+          }
+          return moved;
+        });
       case 'linkPreDive':
         _runOperation(() => _linkPreDiveChecklist(dive));
       case 'unlinkPreDive':
