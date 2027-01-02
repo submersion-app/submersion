@@ -82,6 +82,17 @@ void main() {
     expect(latest!.weightKg, 83.5);
   });
 
+  test('of two entries for one day, the one changed last is first', () async {
+    final day = DateTime(2026, 6, 1);
+    await repository.createEntry(entry(day, 81.0));
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await repository.createEntry(entry(day, 83.5));
+
+    final entries = await repository.getEntriesForDiver(diverId);
+    expect(entries.map((e) => e.weightKg), [83.5, 81.0]);
+    expect((await repository.latestEntry(diverId))!.weightKg, 83.5);
+  });
+
   test('latestEntry returns null with no entries', () async {
     expect(await repository.latestEntry(diverId), isNull);
   });

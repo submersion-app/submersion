@@ -278,6 +278,21 @@ void main() {
     expect(find.text('Allow active energy'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  testWidgets('active energy allowed in the Settings app is seen on the way '
+      'back', (tester) async {
+    final export = FakeHealthExportService()..energyAuthorized = false;
+    await pump(tester, export: export);
+    await turnOnSaving(tester);
+    expect(find.text('Allow active energy'), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    export.energyAuthorized = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Allow active energy'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('turning saving off unbinds the diver', (tester) async {
     await pump(tester, export: FakeHealthExportService());
     await turnOnSaving(tester);

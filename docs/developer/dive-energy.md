@@ -21,7 +21,8 @@ energy. The Compendium's own 5.5 (code 18206) is for a professional diver, so
 it is not the source of the default.
 
 The estimator uses the length of the exported workout, when that was measured,
-and the latest body-mass entry measured on or before the dive. Of two entries
+and the latest body-mass entry measured on or before the dive. An entry is
+stored with its day alone, so it covers every dive of that day. Of two entries
 at the same time, the one changed last counts. It never applies a later weight
 to a historical dive. If a measured length or a historical weight is
 unavailable, no estimate is written and an earlier one is deleted.
@@ -74,7 +75,8 @@ Without permission for Active Energy the workout is saved without it. The
 record notes that calories were left out, and the dive is saved again once the
 permission is there. The record also notes whether Health may still hold energy
 Submersion saved, because a workout deleted in Health can leave its energy
-sample behind. Only then does cleanup wait for the permission.
+sample behind. Only then does cleanup wait for the permission. Permission to
+save workouts matters to a cleanup only while Health still holds one.
 
 The workout's metadata carries the dive's own version beside the sync version.
 When Health already holds a later sync version, that separates a later edit of
@@ -84,6 +86,12 @@ correction, which is replaced at a higher version.
 Combining dives done one after another adds up their energy. Consolidating two
 recordings of one dive moves the candidates the kept dive lacks. Undo and the
 change log put every candidate back.
+
+Imported energy leaves a dive with its last Apple Watch recording: a split moves
+it to the new dive, and removing the recording deletes it. Left behind, it would
+keep marking the dive as one Health already has. Separating a combined dive
+deletes its energy, because the parts of the sum are not stored, and each dive
+is estimated again for its own length.
 
 ### Acceptance check on an isolated iPhone and paired Watch
 

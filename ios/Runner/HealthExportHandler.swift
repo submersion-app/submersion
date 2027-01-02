@@ -163,7 +163,8 @@ class HealthExportHandler: NSObject {
         // it raises an Objective-C exception, which Swift cannot catch, or it
         // fails the request with an error before asking the diver anything.
         // The dive series go in one guarded request; if it is refused either
-        // way, the core types are asked for alone.
+        // way, the core types are asked for alone, unless the diver has
+        // answered for every one of them already.
         let askCore: () -> Void = { [weak self] in
             guard let self = self else {
                 finish(false, nil)
@@ -173,9 +174,10 @@ class HealthExportHandler: NSObject {
                 toShare: Self.coreShareTypes, read: nil, completion: finish)
         }
         let afterAll: (Bool, Error?) -> Void = { [weak self] success, error in
-            let refused = error != nil || !success
-            if refused,
-               self?.store.authorizationStatus(for: Self.workoutType) == .notDetermined {
+            let statuses = Self.coreShareTypes.compactMap {
+                self?.store.authorizationStatus(for: $0)
+            }
+            if Self.asksCoreAlone(error != nil || !success, statuses) {
                 askCore()
             } else {
                 finish(success, error)
@@ -188,6 +190,13 @@ class HealthExportHandler: NSObject {
         if raised != nil {
             askCore()
         }
+    }
+
+    /// Whether the core types are asked for alone after a request with the
+    /// dive series, if Health [refused] it. Workouts may be allowed from
+    /// before energy was saved, and energy still be unasked.
+    static func asksCoreAlone(_ refused: Bool, _ statuses: [HKAuthorizationStatus]) -> Bool {
+        refused && statuses.contains(.notDetermined)
     }
 
     private func canShare(_ type: HKObjectType) -> Bool {
@@ -236,6 +245,16 @@ class HealthExportHandler: NSObject {
         hasWorkout: Bool, workoutHasEnergy: Bool, mayHoldEnergy: Bool
     ) -> Bool {
         hasWorkout ? workoutHasEnergy : mayHoldEnergy
+    }
+
+    /// What stops a delete, or nil. Workout permission counts only while
+    /// Health still holds a workout for the dive: without one there is
+    /// nothing of that type to delete, and the dive's record can go.
+    static func deletionError(
+        hasWorkout: Bool, workouts: Bool, energy: Bool, needsEnergy: Bool
+    ) -> String? {
+        permissionError(
+            workouts: workouts || !hasWorkout, energy: energy, needsEnergy: needsEnergy)
     }
 
     /// Whether energy left in Health must go before a workout with energy is
@@ -490,9 +509,10 @@ class HealthExportHandler: NSObject {
                     seriesTypes(of: $0).contains(Self.energyType)
                 },
                 mayHoldEnergy: mayHoldEnergy)
-            if let code = Self.permissionError(workouts: canShare(Self.workoutType),
-                                               energy: canShare(Self.energyType),
-                                               needsEnergy: needsEnergy) {
+            if let code = Self.deletionError(hasWorkout: !existing.isEmpty,
+                                             workouts: canShare(Self.workoutType),
+                                             energy: canShare(Self.energyType),
+                                             needsEnergy: needsEnergy) {
                 reply(result, Self.error(code, nil))
                 return
             }

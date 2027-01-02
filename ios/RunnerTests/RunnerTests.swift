@@ -251,6 +251,29 @@ final class DiveEnergySampleTests: XCTestCase {
     }
   }
 
+  func testDeletingNeedsWorkoutPermissionOnlyWhileAWorkoutIsLeft() {
+    func error(hasWorkout: Bool, workouts: Bool, energy: Bool, needsEnergy: Bool) -> String? {
+      HealthExportHandler.deletionError(
+        hasWorkout: hasWorkout, workouts: workouts, energy: energy, needsEnergy: needsEnergy)
+    }
+    XCTAssertEqual(
+      error(hasWorkout: true, workouts: false, energy: true, needsEnergy: false), "notAuthorized")
+    XCTAssertNil(error(hasWorkout: false, workouts: false, energy: false, needsEnergy: false))
+    XCTAssertNil(error(hasWorkout: false, workouts: false, energy: true, needsEnergy: true))
+    XCTAssertEqual(
+      error(hasWorkout: false, workouts: false, energy: false, needsEnergy: true),
+      "energyNotAuthorized")
+  }
+
+  func testARefusedRequestAsksAgainWhileAnyCoreTypeIsUnasked() {
+    let asksAgain = HealthExportHandler.asksCoreAlone
+    // Workouts were allowed before energy was saved.
+    XCTAssertTrue(asksAgain(true, [.sharingAuthorized, .notDetermined]))
+    XCTAssertTrue(asksAgain(true, [.notDetermined, .notDetermined]))
+    XCTAssertFalse(asksAgain(true, [.sharingAuthorized, .sharingDenied]))
+    XCTAssertFalse(asksAgain(false, [.sharingAuthorized, .notDetermined]))
+  }
+
   func testRetryRequiresMatchingEnergyAndSeries() {
     XCTAssertTrue(HealthExportHandler.matchesEnergy(saved: 300, hasSample: true, requested: 300))
     XCTAssertTrue(HealthExportHandler.matchesEnergy(saved: nil, hasSample: false, requested: nil))

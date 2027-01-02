@@ -369,11 +369,11 @@ not happen yet. Submersion never imports the workouts it saved itself.
 
 The active energy is an estimate from the dive's length and your body weight,
 and it counts toward the Move ring. It uses the last weight you logged on or
-before the dive, so a dive with no weight that early, or with only a bottom
-time, is saved without it. Correcting a weight updates the dives it covers. If
-you turn on saving without allowing Active Energy, dives are still saved,
-without calories: **Allow active energy** in this section asks for it, and adds
-the calories to the dives already saved.
+before the day of the dive, so a dive with no weight that early, or with only a
+bottom time, is saved without it. Correcting a weight updates the dives it
+covers. If you turn on saving without allowing Active Energy, dives are still
+saved, without calories: **Allow active energy** in this section asks for it,
+and adds the calories to the dives already saved.
 
 When you delete a dive that was saved to Apple Health, here or on another
 device, its workout is deleted from Health too, even after the switch is turned

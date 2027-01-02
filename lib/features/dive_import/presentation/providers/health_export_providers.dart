@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -23,11 +25,17 @@ final healthExportServiceProvider = Provider<HealthExportService?>((ref) {
 /// with the workouts, but a diver can refuse it alone, and one who turned
 /// saving on before energy was saved was never asked.
 // no-tick: a HealthKit permission, not a query result. Read again after each
-// request for it.
-final healthExportEnergyAllowedProvider = FutureProvider.autoDispose<bool>(
-  (ref) async =>
-      await ref.watch(healthExportServiceProvider)?.canSaveEnergy() ?? false,
-);
+// request for it, and when the app comes back to the front: one refused
+// earlier can only be given in the Settings app.
+final healthExportEnergyAllowedProvider = FutureProvider.autoDispose<bool>((
+  ref,
+) async {
+  final service = ref.watch(healthExportServiceProvider);
+  if (service == null) return false;
+  final backInFront = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(backInFront.dispose);
+  return service.canSaveEnergy();
+});
 
 // no-tick: the records are device preferences, read when asked for.
 final healthExportRecordStoreProvider = Provider<HealthExportRecordStore>(

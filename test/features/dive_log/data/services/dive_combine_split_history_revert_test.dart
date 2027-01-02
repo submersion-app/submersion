@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
@@ -145,14 +146,32 @@ void main() {
         now: 1000,
       );
 
+      await (db.update(
+        db.diveComputers,
+      )..where((c) => c.id.equals('dc-a'))).write(
+        const DiveComputersCompanion(
+          manufacturer: Value('Apple'),
+          model: Value('Apple Watch'),
+        ),
+      );
+      final energy = DiveEnergyRepository();
+      await energy.upsertImported(
+        diveId: 'dive-1',
+        activeKilocalories: 150,
+        sourceId: 'workout-1',
+        sourceName: 'Apple Watch',
+      );
+
       await DiveSplitService(
         diveRepo,
       ).split(diveId: 'dive-1', sourceId: 'src-a');
+      expect(await energy.candidatesForDive('dive-1'), isEmpty);
 
       expect(
         await undo(await operationLabelled(ChangeLogLabels.splitDive)),
         isTrue,
       );
+      expect((await energy.resolvedForDive('dive-1'))?.activeKilocalories, 150);
 
       expect(await diveIds(), {'dive-1'});
       final series = await profileSeries.getSeriesForDive('dive-1');
@@ -229,8 +248,11 @@ void main() {
       };
       final before = await seriesOf(mergedId);
       expect(before, isNotEmpty);
+      final energy = DiveEnergyRepository();
+      await energy.setManualOverride(diveId: mergedId, activeKilocalories: 300);
 
       await DiveUncombineService(diveRepo).separate(diveId: mergedId);
+      expect(await energy.candidatesForDive(mergedId), isEmpty);
 
       expect(
         await undo(await operationLabelled(ChangeLogLabels.splitDive)),
@@ -239,6 +261,7 @@ void main() {
 
       expect(await diveIds(), {mergedId});
       expect(await seriesOf(mergedId), before);
+      expect((await energy.resolvedForDive(mergedId))?.activeKilocalories, 300);
       expect(await fkViolations(), isEmpty);
     });
   });
@@ -351,6 +374,41 @@ void main() {
       )..where((t) => t.id.equals('health-s'))).getSingle();
       expect(health.diveId, 's');
       expect(await fkViolations(), isEmpty);
+    });
+
+    test('undone keeps no copy of energy that is back in place', () async {
+      await seedDownload(
+        't',
+        entry: DateTime.utc(2026, 7, 1, 9),
+        computerId: 'dc-a',
+      );
+      await seedDownload(
+        's',
+        entry: DateTime.utc(2026, 7, 1, 9, 1),
+        computerId: 'dc-b',
+      );
+      await DiveEnergyRepository().setManualOverride(
+        diveId: 't',
+        activeKilocalories: 300,
+      );
+      final service = DiveConsolidationService(diveRepo);
+      final outcome = await service.apply(
+        targetDiveId: 't',
+        secondaryDiveIds: ['s'],
+      );
+
+      await service.undo(outcome.snapshot);
+      await operationLabelled(ChangeLogLabels.undoMerge);
+
+      // A revert would report the row as one it could not bring back.
+      await ChangeLogRepository().settleAll();
+      final copies = await db
+          .customSelect(
+            'SELECT 1 FROM change_log_events '
+            "WHERE table_name = 'dive_energy_records' AND action = 'D'",
+          )
+          .get();
+      expect(copies, isEmpty);
     });
   });
 }

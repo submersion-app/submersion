@@ -47,7 +47,10 @@ class _BodyWeightEntryDialogState extends ConsumerState<BodyWeightEntryDialog> {
   final _heightFeetController = TextEditingController();
   final _heightInchesController = TextEditingController();
   final _bodyFatController = TextEditingController();
-  DateTime _measuredAt = DateTime.now();
+
+  /// The day alone, as the date picker gives it: the dialog shows no time,
+  /// and the weight counts for a dive made earlier the same day.
+  DateTime _measuredAt = DateUtils.dateOnly(DateTime.now());
 
   @override
   void dispose() {

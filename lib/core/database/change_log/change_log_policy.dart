@@ -655,10 +655,13 @@ const Map<String, Set<String>> changeLogOptInUpdateColumns = {
 /// while their record lives, as well as its updates. A table whose opt-in
 /// is limited to some columns ([changeLogOptInUpdateColumns]) keeps its
 /// updates only: a review deleting a finding that stopped firing is a
-/// sweep, not the diver's change.
+/// sweep, not the diver's change. Active energy is the exception: removing a
+/// watch's recording or separating a combined dive deletes values nothing
+/// can make again.
 bool changeLogOptInKeepsDeletes(String table) =>
     changeLogOptInUpdateTables.contains(table) &&
-    !changeLogOptInUpdateColumns.containsKey(table);
+    (!changeLogOptInUpdateColumns.containsKey(table) ||
+        table == 'dive_energy_records');
 
 /// Whether an opted-in operation notes the rows it adds to [table], so its
 /// revert takes them away: a re-parse replaces a series with a new one

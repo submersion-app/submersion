@@ -243,7 +243,13 @@ void main() {
         expect(changeLogTables[table], ChangeLogClass.deleteCopyOnly);
         expect(changeLogOptInUpdateTables, contains(table));
         expect(changeLogOptInUpdateColumns[table], {'dive_id'});
-        expect(changeLogOptInKeepsDeletes(table), isFalse, reason: table);
+        // Removing a source or separating a combined dive deletes energy
+        // while the dive lives, and nothing can make a watch's value again.
+        expect(
+          changeLogOptInKeepsDeletes(table),
+          table == 'dive_energy_records',
+          reason: table,
+        );
         expect(changeLogOptInLogsInserts(table), isFalse, reason: table);
       }
     },
