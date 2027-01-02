@@ -32,10 +32,7 @@ void main() {
   const notes = ValueKey('insights_map_currentNotes');
 
   MapHeadingTally heading(int dives, [CurrentStrength? strength]) =>
-      MapHeadingTally(
-        dives: dives,
-        strengths: {?strength: dives},
-      );
+      MapHeadingTally(dives: dives, strengths: {?strength: dives});
 
   Future<ProviderContainer> pump(
     WidgetTester tester,
