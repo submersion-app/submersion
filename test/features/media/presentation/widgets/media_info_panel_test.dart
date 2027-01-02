@@ -22,6 +22,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/features/media/presentation/providers/media_health_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_info_gear_section.dart';
 import 'package:submersion/features/media/presentation/providers/media_provenance_providers.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 import '../../../../helpers/fake_photo_picker_service.dart';
@@ -787,6 +789,34 @@ void main() {
       );
 
       expect(find.text('Copy now'), findsNothing);
+    });
+
+    // Issue #5815.
+    group('for a photo library item that keeps only a thumbnail', () {
+      final on = [
+        libraryThumbnailRuleProvider.overrideWith(
+          (ref) async => const LibraryThumbnailRule(apple: true),
+        ),
+      ];
+
+      testWidgets('says so, and offers no full copy', (tester) async {
+        await pump(
+          tester,
+          _item(remoteThumbUploadedAt: DateTime(2026, 7)),
+          extra: on,
+        );
+
+        expect(find.text('Thumbnail only'), findsOneWidget);
+        expect(find.text('Copy now'), findsNothing);
+      });
+
+      testWidgets('still offers to copy one with nothing in the store', (
+        tester,
+      ) async {
+        await pump(tester, _item(), extra: on);
+
+        expect(find.text('Copy now'), findsOneWidget);
+      });
     });
 
     testWidgets('Copy now enqueues a repair upload', (tester) async {

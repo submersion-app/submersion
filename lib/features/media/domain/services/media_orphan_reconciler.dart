@@ -27,9 +27,10 @@ bool? reconciledOrphanFlag({
 /// resolving it: the deferred look at a photo's original behind a cached
 /// thumbnail (issue #3337).
 ///
-/// Held to the same rule. Only [VerifyResult.available] and
-/// [VerifyResult.notFound] are findings about the bytes; every other verdict
-/// is a failure to reach them and writes nothing.
+/// Held to the same rule. Only [VerifyResult.available],
+/// [VerifyResult.notFound] and [VerifyResult.keptAsThumbnail] are findings
+/// about the bytes; every other verdict is a failure to reach them and
+/// writes nothing.
 bool? orphanFlagForVerdict({
   required bool currentlyOrphaned,
   required VerifyResult verdict,
@@ -41,6 +42,10 @@ bool? orphanFlagForVerdict({
   VerifyResult.notFound => reconciledOrphanFlag(
     currentlyOrphaned: currentlyOrphaned,
     failure: UnavailableKind.notFound,
+  ),
+  VerifyResult.keptAsThumbnail => reconciledOrphanFlag(
+    currentlyOrphaned: currentlyOrphaned,
+    failure: UnavailableKind.keptAsThumbnail,
   ),
   VerifyResult.unauthenticated ||
   VerifyResult.transientError ||
@@ -57,7 +62,11 @@ bool? _desiredFlag(UnavailableKind? failure) {
   // Bytes arrived, so the source demonstrably still has it.
   if (failure == null) return false;
   return switch (failure) {
-    // The ONLY positive finding: the source was consulted and does not have
+    // Gone from the phone, as it may be: nothing is missing, and a row marked
+    // before the switch was turned on is put right (issue #5815).
+    UnavailableKind.keptAsThumbnail => false,
+
+    // The ONLY finding of absence: the source was consulted and does not have
     // this item. Every other kind below describes a failure to reach the
     // source, which teaches nothing about whether the bytes still exist.
     UnavailableKind.notFound => true,

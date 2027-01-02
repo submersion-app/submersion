@@ -119,6 +119,19 @@ record why in the pull request.
   refactor in a UI path with no visible change, select “No visible UI change”
   and explain why; changes outside UI paths should remove the Screenshots
   section.
+- **Opening the PR with `gh`:** it cannot upload images, so capture the
+  screenshots yourself and attach them through a secret gist, without being
+  asked and without handing the files to the maintainer. Each author keeps one
+  gist for this project, described `PR screenshots: submersion-app/submersion`:
+  find it with `gh gist list --limit 1000`, or `gh gist create` it from a short
+  text file if there is none. A gist lists at most 300 files, so past 280 start
+  the next one, described with ` (2)`, ` (3)` appended, and use the
+  highest-numbered gist (details in docs/contributing/pull-requests.md).
+  `gh gist clone` it, add the images as
+  `<pr>-<nn>-<screen>-<state>.png` because a gist has no folders, push, then
+  embed them in the description with raw URLs pinned to that gist commit:
+  `https://gist.githubusercontent.com/<owner>/<gist id>/raw/<commit>/<file>`.
+  Do not tick “No visible UI change” to get past a missing screenshot.
 
 ## Commits
 

@@ -15,6 +15,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media_store/data/kept_copies_lookup.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 
 import '../../../../helpers/in_memory_media_object_store.dart';
@@ -61,6 +62,12 @@ class _ScriptedRemote extends MediaStoreResolver {
 class _ConnectorNative extends FakeLocalFileResolver {
   @override
   MediaSourceType get sourceType => MediaSourceType.serviceConnector;
+}
+
+/// The native resolver registered for photo library rows.
+class _GalleryNative extends FakeLocalFileResolver {
+  @override
+  MediaSourceType get sourceType => MediaSourceType.platformGallery;
 }
 
 MediaItem _item({
@@ -481,6 +488,121 @@ void main() {
   // keep calling resolveThumbnail.
   // Issue #6062: a photo the app picked itself is drawn without a look at
   // its original, whose finding would be written down and synced.
+  // Issue #5815: a photo library item of which the store keeps a thumbnail.
+  group('a library item with only a thumbnail in the store', () {
+    late _GalleryNative gallery;
+    MediaItem item({MediaType type = MediaType.photo, DateTime? original}) =>
+        _item(
+          contentHash: 'abc',
+          remoteThumbUploadedAt: DateTime(2026),
+          remoteUploadedAt: original,
+          mediaType: type,
+        ).copyWith(sourceType: MediaSourceType.platformGallery);
+    final thumb = BytesData(bytes: Uint8List.fromList([5]));
+
+    MediaTileResolver over({KeptFind? kept}) => MediaTileResolver(
+      registry: MediaSourceResolverRegistry({
+        MediaSourceType.platformGallery: gallery,
+      }),
+      remote: () async => remote,
+      kept: kept,
+    );
+
+    Future<TileResolution> ask(
+      UnavailableData native, {
+      bool thumbnail = false,
+      MediaItem? row,
+      KeptFind? kept,
+    }) {
+      gallery = _GalleryNative()..data = native;
+      return over(
+        kept: kept,
+      ).resolve(row ?? item(), thumbnail: thumbnail, thumbnailTarget: target);
+    }
+
+    for (final kind in [
+      UnavailableKind.fromOtherDevice,
+      UnavailableKind.notFound,
+      UnavailableKind.keptAsThumbnail,
+      UnavailableKind.accessDenied,
+    ]) {
+      test('shows it full size when the library says ${kind.name}', () async {
+        remote.answer = thumb;
+        final r = await ask(UnavailableData(kind: kind));
+        expect(r.data, thumb);
+        expect(remote.lastThumbnail, isTrue);
+        expect(r.libraryThumbnail, isTrue);
+        expect(r.nativeFailure, kind);
+      });
+    }
+
+    test('a slow original is still waited for', () async {
+      remote.answer = thumb;
+      final r = await ask(
+        const UnavailableData(kind: UnavailableKind.stillFetching),
+      );
+      expect(r.data, isA<UnavailableData>());
+      expect(r.libraryThumbnail, isFalse);
+      expect(remote.calls, 0);
+    });
+
+    test('a limited selection keeps its way back to the photo', () async {
+      remote.answer = thumb;
+      final r = await ask(
+        const UnavailableData(
+          kind: UnavailableKind.accessDenied,
+          limitedAccess: true,
+        ),
+      );
+      expect((r.data as UnavailableData).limitedAccess, isTrue);
+      expect(r.libraryThumbnail, isFalse);
+    });
+
+    test('a full copy the row does not record yet comes first', () async {
+      remote
+        ..answer = thumb
+        ..probeAnswer = BytesData(bytes: Uint8List.fromList([9, 9]));
+      final r = await ask(
+        const UnavailableData(kind: UnavailableKind.fromOtherDevice),
+      );
+      expect(r.data, remote.probeAnswer);
+      expect(r.libraryThumbnail, isFalse);
+    });
+
+    test('an offline copy shows in full', () async {
+      final kept = BytesData(bytes: Uint8List.fromList([7]));
+      final r = await ask(
+        const UnavailableData(kind: UnavailableKind.notFound),
+        kept: (item, {required thumbnail}) async => thumbnail ? null : kept,
+      );
+      expect(r.data, kept);
+      expect(r.libraryThumbnail, isFalse);
+    });
+
+    test('a thumbnail that cannot be had keeps the reason', () async {
+      final r = await ask(
+        const UnavailableData(kind: UnavailableKind.fromOtherDevice),
+      );
+      expect((r.data as UnavailableData).kind, UnavailableKind.fromOtherDevice);
+      expect(r.libraryThumbnail, isFalse);
+    });
+
+    test(
+      'a tile of it says so too, and one with a full copy does not',
+      () async {
+        remote.answer = thumb;
+        const native = UnavailableData(kind: UnavailableKind.fromOtherDevice);
+        expect((await ask(native, thumbnail: true)).libraryThumbnail, isTrue);
+        final full = item(original: DateTime(2026));
+        expect(
+          (await ask(native, thumbnail: true, row: full)).libraryThumbnail,
+          isFalse,
+        );
+        expect((await ask(native, row: full)).libraryThumbnail, isFalse);
+      },
+    );
+  });
+
   group('a thumbnail asked for without a look at the original', () {
     Future<MediaSourceData> ask(
       FakeLocalFileResolver native, {

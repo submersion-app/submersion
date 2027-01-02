@@ -63,15 +63,17 @@ class CoverPhotoRepository {
   /// draw, so one whose original is gone still shows. As `storeConfirmed`
   /// asks for the header's request: a video draws only its poster, the stored
   /// thumbnail, and a photo only its original or the smaller upload, save a
-  /// connected service's, whose thumbnail stands in. Drawing such a copy
-  /// anywhere else, as in the photo grid, flags the row as missing, so the
-  /// flag alone does not say there is nothing to show.
+  /// connected service's or a photo library's, whose thumbnail stands in
+  /// (`isLibraryThumbnailOnly`, issue #5815). Drawing such a copy anywhere
+  /// else, as in the photo grid, flags the row as missing, so the flag alone
+  /// does not say there is nothing to show.
   static final _inMediaStore =
       '(m.content_hash IS NOT NULL AND CASE '
       "WHEN m.file_type = 'video' THEN m.remote_thumb_uploaded_at IS NOT NULL "
       'ELSE m.remote_uploaded_at IS NOT NULL '
       'OR m.remote_compressed_uploaded_at IS NOT NULL '
-      "OR (m.source_type = '${MediaSourceType.serviceConnector.name}' "
+      "OR (m.source_type IN ('${MediaSourceType.serviceConnector.name}', "
+      "'${MediaSourceType.platformGallery.name}') "
       'AND m.remote_thumb_uploaded_at IS NOT NULL) END)';
 
   /// The rule for [owner] as SQL over the media row `m`, with [ownerId] the

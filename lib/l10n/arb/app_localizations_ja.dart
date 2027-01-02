@@ -24281,6 +24281,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'すべてのダイブに適用';
 
   @override
+  String get plannerSeries_openCircuitOnly => 'オープンサーキットのダイブでのみ使用されます';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tankを充填';
   }
@@ -35044,6 +35047,350 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_map_legend_photoDensityHigh => '写真が多い';
+
+  @override
+  String get insights_map_group_places => '場所';
+
+  @override
+  String get insights_map_layer_incidents => 'ヒヤリハット';
+
+  @override
+  String get insights_map_layer_findings => '安全上の所見';
+
+  @override
+  String get insights_map_layer_diveCentres => 'ダイブセンター';
+
+  @override
+  String get insights_map_layer_chambers => '緊急用チャンバー';
+
+  @override
+  String get insights_map_layer_wishList => '潜りたいリスト';
+
+  @override
+  String get insights_map_layer_undived => '未潜水のサイト';
+
+  @override
+  String get insights_map_layer_landmarks => '目印';
+
+  @override
+  String get insights_map_legend_notFiltered => 'フィルターの影響を受けません';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => '情報レベルを含める';
+
+  @override
+  String get insights_map_legend_findingsOff => '安全レビューはオフです';
+
+  @override
+  String get insights_map_centreSize_dives => 'ダイブ数';
+
+  @override
+  String get insights_map_centreSize_fills => 'ガス充填';
+
+  @override
+  String get insights_map_centreSize_same => '同じ大きさ';
+
+  @override
+  String get insights_map_legend_centreSizeDives => 'マークが大きいほどダイブ数が多い';
+
+  @override
+  String get insights_map_legend_centreSizeFills => 'マークが大きいほどガス充填が多い';
+
+  @override
+  String get insights_map_legend_passportFills => 'タンク自体の履歴にある充填は場所がないため数えません';
+
+  @override
+  String get insights_map_card_openCentre => 'センターを開く';
+
+  @override
+  String get insights_map_option_rings => '距離リング';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed => '潜水事故への対応は未確認';
+
+  @override
+  String get insights_map_legend_straightLine => '直線距離であり、移動時間ではありません。';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'この一覧は完全ではありません。リングのない場所にもチャンバーがある場合があります。';
+
+  @override
+  String get insights_map_legend_chambersNoSites => '距離を測る基準になるサイトがまだありません';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'チャンバー一覧';
+
+  @override
+  String get insights_map_card_notDivedYet => 'まだ潜っていません';
+
+  @override
+  String get insights_map_card_onWishList => '潜りたいリストにあります';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives、$years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from〜$to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '空気 $count';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return 'ナイトロックス $count';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '酸素 $count';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return 'トライミックス $count';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return 'ヘリオックス $count';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '混合ガス未記録 $count';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return '$near、$mid、$farのリング';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return '最寄りのサイト: $site（$distance）';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return '確認日: $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return '深度: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return '方位: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ヒヤリハット$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ヒヤリハット$count件は地図上に配置できません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この表示のダイブ$count本は未レビューです',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'サイトのないダイブ$count本の所見は地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '所見$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ダイブ$count本で$findings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ダイブセンター$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ダイブセンター$countか所に位置情報がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ガス充填$count件にダイブセンターの記載がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ガス充填$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'チャンバー$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'チャンバー$countか所に位置情報がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'サイト$countか所は、ここに載っているチャンバーから$distance以上離れています',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '潜りたいサイト$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '潜りたいサイト$countか所に位置情報がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '未潜水のサイト$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '未潜水のサイト$countか所に位置情報がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '拡大すると目印$countか所が表示されます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '目印$countか所は地図上に配置できません',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
@@ -57298,6 +57645,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get columnConfig_slot_stat2 => '統計2';
 
   @override
+  String get columnConfig_slot_stat3 => '統計3（任意）';
+
+  @override
+  String get columnConfig_slot_stat4 => '統計4（任意）';
+
+  @override
+  String get columnConfig_slot_empty => '空';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      '任意の統計は、リストの幅が十分なときだけ表示されます。統計4は最後に表示されます。行の高さは変わりません。';
+
+  @override
   String get columnConfig_slot_subtitle => 'サブタイトル';
 
   @override
@@ -67176,6 +67536,249 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_photos_quality => 'アップロード品質';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple => 'Apple「写真」の項目はサムネイルのみ保存';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      '元の写真とビデオは写真ライブラリに残ります。お使いの他のAppleデバイスはそこから見つけます。その他のデバイスとWebアプリにはサムネイルが表示されます。';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'このスマートフォンのライブラリの写真はサムネイルのみ保存';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      '元の写真とビデオはこのスマートフォンに残ります。Googleフォトが空き容量を増やすと、Submersionではサムネイルしか表示できなくなります。';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return '今は何もアップロードされません。元のコピーが必要な場合は「$action」を使ってください。';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'この設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return '$accountから元のコピーを削除しますか？';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed => '元のコピーを削除しますか？';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最大$countString件の写真とビデオ、約$size。それぞれのサムネイルは残り、写真ライブラリからは何も削除されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '最大$countString件の写真とビデオ、約$size。それぞれのサムネイルは残り、このスマートフォンからは何も削除されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'このデバイスのライブラリで見つかった項目のコピーのみが削除されます。';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'このスマートフォンのライブラリで見つかった項目のコピーのみが削除されます。';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'SubmersionではiCloud写真がオンかどうかを確認できません。オフの場合、元のコピーはこのデバイスにしかありません。';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'SubmersionではGoogleフォトがこれらをバックアップ済みかどうかを確認できません。';
+
+  @override
+  String get settings_photos_fullCopies_keep => '残す';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'コピーを削除';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => '元のコピーを削除';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最大$countString件、約$size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '残り$countString件';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。このデバイスのライブラリで見つかりませんでした。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。このスマートフォンのライブラリで見つかりませんでした。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。Submersionはこのデバイスの写真ライブラリ全体にアクセスできません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。アップロード後に写真が変更されています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'コピーの削除を開始できませんでした。もう一度お試しください。';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '元のコピーを削除中、残り$countString件';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      '元のコピーを削除中';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      '元のコピーを削除済み';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      '元のコピーを保持：このデバイスのライブラリで見つかりません';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      '元のコピーを保持：写真ライブラリ全体へのアクセス権がありません';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      '元のコピーを保持：アップロード後に写真が変更されています';
+
+  @override
+  String get media_info_backupThumbnailKept => 'サムネイルのみ';
+
+  @override
+  String get media_info_checkThumbnailKept => 'このスマートフォンにはありません。サムネイルは保持されます。';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept => 'このスマートフォンにありません';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは$deviceの写真ライブラリにあります。',
+      'other': 'サムネイルのみ。元の写真は$deviceの写真ライブラリにあります。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは追加元の写真ライブラリにあります。',
+      'other': 'サムネイルのみ。元の写真は追加元の写真ライブラリにあります。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオはこのスマートフォンにありません。Googleフォトで探してください。',
+      'other': 'サムネイルのみ。元の写真はこのスマートフォンにありません。Googleフォトで探してください。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは写真ライブラリにもうありません。',
+      'other': 'サムネイルのみ。元の写真は写真ライブラリにもうありません。',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => '添付済みのものをすべてアップロード';
 
   @override
@@ -70752,6 +71355,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       '緊急時プランでどれだけ深く・長くするかを設定し、ターンのルールと割合を選びます。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary => '緊急時プランの範囲です。';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      '緊急時プランでどれだけ深く・長くするかを設定します。';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

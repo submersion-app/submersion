@@ -283,8 +283,10 @@ void main() {
       final mapped = result.trips.single;
       expect(mapped.id, trip);
       expect(mapped.name, 'Bonaire');
-      expect(mapped.start, day(1));
-      expect(mapped.end, day(8));
+      // A trip's days are the device's own midnights, as its page reads
+      // them.
+      expect(mapped.start, day(1).toLocal());
+      expect(mapped.end, day(8).toLocal());
       expect(mapped.type, TripType.resort);
       expect(mapped.divesInScope, 4);
       expect(mapped.sitePoints.toSet(), {

@@ -312,7 +312,7 @@ final dashboardGaugesProvider = FutureProvider<DashboardGauges>((ref) async {
   final activeSession = await ref.watch(preDiveActiveSessionProvider.future);
   final courses = await ref.watch(activeCoursesProgressProvider.future);
   final uploads =
-      ref.watch(mediaTransferSummaryProvider).valueOrNull?.total ?? 0;
+      ref.watch(mediaTransferSummaryProvider).valueOrNull?.uploads ?? 0;
   // Counts the copy taken before an upgrade (issue #4204).
   final lastBackup = ref.watch(newestBackupTimeProvider);
   final syncEnabled = ref.watch(isSyncEnabledProvider);

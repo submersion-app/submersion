@@ -171,11 +171,12 @@ hosts them and puts the Markdown in for you.
 
 `gh` and the REST API cannot upload images, so a PR opened from the command line
 attaches them through a secret gist instead. Each author keeps one gist for this
-project:
+project and starts a numbered next one only when it is nearly full:
 
 1. Find your gist described `PR screenshots: submersion-app/submersion` with
-   `gh gist list --limit 1000`. If there is none, `gh gist create` a short text
-   file and give it that description.
+   `gh gist list --limit 1000`. If there are several, take the highest-numbered
+   one. If there is none, `gh gist create` a short text file and give it that
+   description. Check that the gist has room for your images (see below).
 2. `gh gist clone` it. A gist has no folders, so name the images
    `<pr>-<nn>-<screen>-<state>.png`. Copy them in, commit and push.
 3. Embed them in the description with raw URLs pinned to that commit:
@@ -183,6 +184,14 @@ project:
 
 Deleting the gist breaks the images in every PR that links it, so keep it. Treat
 a PR as not ready for review until its screenshots are there.
+
+The gist API lists at most 300 files of a gist; past that it silently returns
+only the first 300 and nothing warns you. Before adding images, count the files
+in your gist (`gh api gists/<gist id> --jq '.files | length'`). If the new ones
+would take it past 280, start the next gist instead and describe it with a
+running number, `PR screenshots: submersion-app/submersion (2)`, and so on.
+Upload to the highest-numbered gist. Keep the full ones: earlier PRs still link
+them.
 
 A filled-out section looks like this:
 

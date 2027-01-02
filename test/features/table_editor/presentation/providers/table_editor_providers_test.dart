@@ -3,7 +3,8 @@ import 'dart:ui' show Locale;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_field.dart';
-import 'package:submersion/core/constants/enums.dart' show WeightType;
+import 'package:submersion/core/constants/enums.dart'
+    show EntryMethod, WeightType;
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/database/database.dart'
     show DiveWeightsCompanion;
@@ -16,6 +17,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart'
     as domain;
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/dive_sites/domain/constants/site_field.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as sites;
 
@@ -240,6 +242,62 @@ void providerIntegration() {
 
       expect(container.read(tableEditorSiteEntityProvider).hasError, isTrue);
     });
+  });
+
+  // The cell menu and an edited cell take the screen's language, so a cell
+  // read in another one would disagree with both (issue #6380).
+  test('on System the sheet speaks the first platform language the app has, '
+      'as the screens do', () async {
+    final dispatcher =
+        TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher;
+    dispatcher.localesTestValue = const [Locale('ko'), Locale('de')];
+    addTearDown(dispatcher.clearLocalesTestValue);
+    final db = await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    await insertDiver(db, 'me');
+    final diver = MockCurrentDiverIdNotifier();
+    await diver.setCurrentDiver('me');
+    final container = ProviderContainer(
+      overrides: [
+        currentDiverIdProvider.overrideWith((ref) => diver),
+        settingsProvider.overrideWith(
+          (ref) => MockSettingsNotifier(const AppSettings(locale: 'system')),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    Future<T> settle<T>(T? Function() read) async {
+      for (var i = 0; i < 100; i++) {
+        final v = read();
+        if (v != null) return v;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      fail('provider never settled');
+    }
+
+    final dives = await settle(
+      () => container.read(tableEditorDiveEntityProvider).value,
+    );
+    final dive = domain.Dive(
+      id: 'd1',
+      dateTime: DateTime(2026, 1, 1),
+      exitMethod: EntryMethod.shore,
+    );
+    expect(dives.adapter.extractValue(DiveField.exitMethod, dive), 'Ufer');
+
+    final siteEntity = await settle(
+      () => container.read(tableEditorSiteEntityProvider).value,
+    );
+    const site = SiteWithDiveCount(
+      site: sites.DiveSite(
+        id: 's1',
+        name: 'Reef',
+        exitMethods: [EntryMethod.shore],
+      ),
+      diveCount: 0,
+    );
+    expect(siteEntity.adapter.extractValue(SiteField.exitMethod, site), 'Ufer');
   });
 
   test('the real providers load rows, weights and descriptors', () async {
