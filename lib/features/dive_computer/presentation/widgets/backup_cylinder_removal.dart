@@ -102,7 +102,8 @@ class _BackupCylinderDialogState extends State<_BackupCylinderDialog> {
     BackupCylinderResult result;
     try {
       result = await widget.sweep.remove(
-        selection,
+        widget.plan,
+        includeReadings: _includeReadings,
         onProgress: (done, total) {
           if (mounted) {
             setState(() => _progress = total == 0 ? 1 : done / total);

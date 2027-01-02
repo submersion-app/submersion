@@ -892,6 +892,28 @@ void main() {
         expect(service.capturedLeaveOutTankIds, {'b2'});
       });
 
+      testWidgets('the choice survives another alignment', (tester) async {
+        final service = await open(tester, [
+          cylinder('b1', leftOut: true),
+          cylinder('b2'),
+        ]);
+        for (final id in const ['b1', 'b2']) {
+          final tile = find.byKey(ValueKey('unmatched_$id'));
+          await tester.ensureVisible(tile);
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+        }
+
+        final starts = find.text('Align starts');
+        await tester.ensureVisible(starts);
+        await tester.tap(starts);
+        await tester.pumpAndSettle();
+        await confirm(tester);
+
+        expect(service.capturedAlignment, ConsolidationAlignment.starts);
+        expect(service.capturedLeaveOutTankIds, {'b2'});
+      });
+
       testWidgets('untouched, the preset choice is passed on', (tester) async {
         final service = await open(tester, [cylinder('b1', leftOut: true)]);
         await confirm(tester);

@@ -42,15 +42,25 @@ backup **and** it holds nothing beyond its mix, size and role:
 | Nothing | yes | yes |
 | A pressure, a pressure series, a usage time, a gas switch or an event | no | only when ticked |
 | A value or name the diver set, linked gear, a tagged cylinder, a trip cylinder or a fill card | no | never |
-| Nothing, but no cylinder of its computer matched and it is the gas that computer was set to | no | never |
+| Nothing but the gear link or name the transmitter registry gave its channel | yes | yes |
+| Nothing, but it is the gas its computer was set to | no | never |
 
 `cylinderHolds` reads what a cylinder holds, and `soleGasOf` picks the gas a
 computer was set to, for both the merge and the bulk removal. Each cylinder is
 judged by its own computer, not by the dive's: a dive merged earlier can hold
-several. One the diver added by hand belongs to no computer.
+several. One the diver added by hand belongs to no computer. Before a merge it
+is told apart by having no computer, source index, source or transmitter: a
+file import names the computer on the dive only, and the source on its
+cylinders. After a merge every cylinder carries the computer, so the bulk
+removal takes only those with a source index, which leaves file imports alone.
+
+An edit is read from the hand-set marks and, for edits older than the marks and
+for the working pressure, material and preset, which have none, from the change
+log. An edit that is in neither cannot be recognized.
 
 A dive never loses its last cylinder to breathe from. If the primary dive has
-none (a suit inflation bottle does not count), nothing is left out.
+none (a suit inflation bottle and an untouched starter cylinder do not count),
+nothing is left out.
 
 ## Decisions
 
@@ -71,8 +81,9 @@ none (a suit inflation bottle does not count), nothing is left out.
   merge restores it. Alternative: keep left-out cylinders with the data
   source. Rejected as a second store for data that is a gas list entry with no
   reading.
-- **A computer keeps one gas.** If none of a backup's cylinders matched, the
-  one it was set to stays: the diluent, else the first one breathed from. The
+- **A computer keeps the gas it was set to**, also when others of its
+  cylinders matched: the diluent, else the first back gas, else the first one
+  breathed from, which is the order the analysis looks in. The
   analysis of a single computer's recording uses only the cylinders of that
   computer and falls back to air without one, which would show wrong ppO2, CNS
   and decompression. The diver can still untick it in **Combine dives**.
@@ -80,6 +91,13 @@ none (a suit inflation bottle does not count), nothing is left out.
   download can merge dozens of dives, and a question per dive would stall it.
   Keeping is the choice that loses nothing. **Combine dives** shows it, with a
   note that it has readings.
+- **The bulk removal judges each dive again** inside the transaction that
+  removes from it, so a cylinder edited or read since the count was shown, here
+  or by a sync, stays. It drops the dive's safety review, which was graded on
+  the removed cylinders.
+- **An unrecorded sharing counts as possible.** A merge records the computers
+  that share a cylinder, but not a recording that names none. When such a
+  recording was merged into the backup's dive, the backup's cylinders stay.
 - **The bulk removal is a separate action** and does not run when the switch is
   turned on. Turning on a setting should not change past dives.
 - **The import switch is offered only where one dive computer is the source.**

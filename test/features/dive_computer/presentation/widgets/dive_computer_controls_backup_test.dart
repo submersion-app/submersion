@@ -43,14 +43,17 @@ class _FakeSweep implements BackupCylinderSweep {
   final announced = <List<String>>[];
 
   @override
-  Future<BackupCylinderPlan> plan(String computerId) async => found;
+  Future<BackupCylinderPlan> plan(String computerId, {String? diveId}) async =>
+      found;
 
   @override
   Future<BackupCylinderResult> remove(
-    Map<String, List<String>> tanksByDive, {
+    BackupCylinderPlan plan, {
+    required bool includeReadings,
     void Function(int done, int total)? onProgress,
   }) async {
     if (failWith case final error?) throw error;
+    final tanksByDive = plan.selected(includeReadings: includeReadings);
     removed.add(tanksByDive);
     onProgress?.call(1, 1);
     return (
@@ -69,6 +72,7 @@ class _FakeSweep implements BackupCylinderSweep {
 }
 
 const _both = BackupCylinderPlan(
+  computerId: _computerId,
   unused: {
     'a': ['a1', 'a2'],
     'b': ['b1'],
@@ -92,7 +96,7 @@ Widget _page(_RecordingNotifier notifier, {required bool isBackup}) {
       settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       diveComputerNotifierProvider.overrideWith((ref) => notifier),
       backupCylinderSweepProvider.overrideWithValue(
-        _FakeSweep(const BackupCylinderPlan(unused: {}, withReadings: {})),
+        _FakeSweep(const BackupCylinderPlan(computerId: _computerId)),
       ),
       diveComputerByIdProvider(_computerId).overrideWith(
         (ref) async => DiveComputer(
@@ -218,7 +222,7 @@ void main() {
         tester,
         _FakeSweep(
           BackupCylinderPlan(
-            unused: const {},
+            computerId: _computerId,
             withReadings: _both.withReadings,
           ),
         ),
@@ -289,7 +293,13 @@ void main() {
       };
       await open(
         tester,
-        _FakeSweep(BackupCylinderPlan(unused: many, withReadings: many)),
+        _FakeSweep(
+          BackupCylinderPlan(
+            computerId: _computerId,
+            unused: many,
+            withReadings: many,
+          ),
+        ),
       );
       expect(tester.takeException(), isNull);
       expect(find.textContaining('15000'), findsWidgets);

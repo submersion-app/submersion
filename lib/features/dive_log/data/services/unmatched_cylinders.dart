@@ -2,10 +2,12 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart' hide Dive, DiveTank;
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/computer_recorded_tank.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
+import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 
 /// What a cylinder holds that is more than an entry in a computer's gas
 /// list (issue #6410).
@@ -19,9 +21,39 @@ enum CylinderHold {
   readings,
 }
 
+/// Whether the diver changed the size, mix or role of cylinder `t`, read off
+/// the change log: a cylinder edited before hand-set marks existed has none,
+/// and its working pressure, material and preset never get one. A change no
+/// operation claims is the diver's, as the log itself reads it. Bound to the
+/// labels of the diver's own bulk edits; any other label is a job that
+/// rewrites cylinders by itself.
+const _editedByDiver =
+    'EXISTS (SELECT 1 FROM change_log_events e '
+    'JOIN change_log_fields f ON f.event_id = e.id '
+    'LEFT JOIN change_log_operations o ON o.id = e.operation_id '
+    "WHERE e.table_name = 'dive_tanks' AND e.record_id = t.id "
+    "AND e.action = 'U' AND f.column_name IN ('o2_percent', 'he_percent', "
+    "'volume', 'working_pressure', 'tank_material', 'preset_name', "
+    "'tank_role') "
+    "AND (o.id IS NULL OR (o.source IN ('manual', 'agent') "
+    "AND (o.label IS NULL OR o.label IN ('${ChangeLogLabels.bulkEdit}', "
+    "'${ChangeLogLabels.tableEditor}')))))";
+
+/// The diver's registry entry for the channel cylinder `t` came in on. A
+/// download links its gear and names the cylinder from it, whether or not
+/// the transmitter reported anything (`applyTransmitterRegistry`).
+const _registryEntry =
+    'FROM transmitters x '
+    'JOIN dives d ON d.id = t.dive_id '
+    'LEFT JOIN cylinder_config_items i '
+    'ON i.transmitter_equipment_id = x.transmitter_equipment_id '
+    'WHERE x.dive_computer_id = COALESCE(t.computer_id, d.computer_id) '
+    'AND x.channel_index = t.source_tank_index';
+
 /// What each of [tankIds] holds of its own. One with nothing but its mix,
 /// size and role is not in the answer: a gas a computer had programmed
-/// leaves exactly that behind.
+/// leaves exactly that behind, with the gear link and the name of the
+/// channel's transmitter when the diver registered one.
 Future<Map<String, CylinderHold>> cylinderHolds(
   AppDatabase db,
   Iterable<String> tankIds,
@@ -33,13 +65,20 @@ Future<Map<String, CylinderHold>> cylinderHolds(
         .customSelect(
           'SELECT t.id, '
           "(COALESCE(t.hand_set_fields, '[]') NOT IN ('', '[]') "
-          "OR COALESCE(t.tank_name, '') <> '' "
-          'OR t.equipment_id IS NOT NULL OR t.passport_id IS NOT NULL '
+          'OR t.passport_id IS NOT NULL '
           'OR t.twin_passport_id IS NOT NULL '
           'OR t.regulator_equipment_id IS NOT NULL '
           "OR COALESCE(t.extra_regulator_ids, '[]') NOT IN ('', '[]') "
           'OR t.trip_cylinder_id IS NOT NULL OR t.fill_card_id IS NOT NULL '
-          'OR t.surface_breathing_duration IS NOT NULL) AS by_diver, '
+          'OR t.surface_breathing_duration IS NOT NULL '
+          'OR $_editedByDiver) AS by_diver, '
+          "(COALESCE(t.tank_name, '') <> '' "
+          'OR t.equipment_id IS NOT NULL) AS is_identified, '
+          "((COALESCE(t.tank_name, '') = '' OR EXISTS (SELECT 1 "
+          '$_registryEntry AND TRIM(i.label) = t.tank_name)) '
+          'AND (t.equipment_id IS NULL OR EXISTS (SELECT 1 '
+          '$_registryEntry AND x.equipment_id = t.equipment_id))) '
+          'AS by_registry, '
           '(t.start_pressure IS NOT NULL OR t.end_pressure IS NOT NULL '
           'OR COALESCE(t.usage_duration, 0) > 0 '
           'OR EXISTS (SELECT 1 FROM tank_pressure_series s '
@@ -53,6 +92,9 @@ Future<Map<String, CylinderHold>> cylinderHolds(
           variables: [for (final id in chunk) Variable.withString(id)],
           readsFrom: {
             db.diveTanks,
+            db.dives,
+            db.transmitters,
+            db.cylinderConfigItems,
             db.tankPressureSeries,
             db.gasSwitches,
             db.diveProfileEvents,
@@ -61,9 +103,15 @@ Future<Map<String, CylinderHold>> cylinderHolds(
         .get();
     for (final row in rows) {
       final id = row.read<String>('id');
-      if (row.read<bool>('by_diver')) {
+      final hasReadings = row.read<bool>('has_readings');
+      // A link the registry made says the cylinder was there only once its
+      // transmitter reported something.
+      final isIdentified =
+          row.read<bool>('is_identified') &&
+          (hasReadings || !row.read<bool>('by_registry'));
+      if (row.read<bool>('by_diver') || isIdentified) {
         holds[id] = CylinderHold.diver;
-      } else if (row.read<bool>('has_readings')) {
+      } else if (hasReadings) {
         holds[id] = CylinderHold.readings;
       }
     }
@@ -92,9 +140,9 @@ class UnmatchedCylinder {
   /// Whether its computer is marked as a backup.
   final bool fromBackup;
 
-  /// Whether the merged dive would hold no gas of its computer without it:
-  /// none of that computer's cylinders matched, and this is the one it was
-  /// set to ([soleGasOf]).
+  /// Whether it is the gas its computer was set to ([soleGasOf]), which the
+  /// merged dive would not hold without it: the computer's other cylinders,
+  /// matched or not, do not say what its recording starts on.
   final bool isSoleGas;
 
   /// Whether the merge leaves it out unless the diver says otherwise: only a
@@ -102,19 +150,38 @@ class UnmatchedCylinder {
   bool get leftOutByDefault => fromBackup && hold == null && !isSoleGas;
 }
 
-/// The cylinder that alone says which gas a computer was set to, out of
-/// [tanks], all it lists on a dive in order: the diluent, else the first one
-/// breathed from. Without it, that computer's recording would be analysed as
-/// if it had run on air. Null when it lists none.
-T? soleGasOf<T>(Iterable<T> tanks, TankRole Function(T tank) roleOf) {
-  T? first;
-  for (final tank in tanks) {
-    final role = roleOf(tank);
-    if (role == TankRole.diluent) return tank;
-    if (role.isBreathingGas) first ??= tank;
-  }
-  return first;
+/// How early the analysis of one computer's recording looks at a cylinder of
+/// [role] for the gas it starts on, lowest first: the diluent, then a back
+/// gas, then any other it breathes from. Null for one it never does.
+int? startingGasRank(TankRole role) {
+  if (!role.isBreathingGas) return null;
+  if (role == TankRole.diluent) return 0;
+  return backmountRoles.contains(role) ? 1 : 2;
 }
+
+/// The cylinder that alone says which gas a computer was set to, out of
+/// [tanks], all it lists on a dive in order: the first of the best
+/// [startingGasRank]. Without it, that computer's recording would be analysed
+/// on another gas, or as if it had run on air. Null when it lists none.
+T? soleGasOf<T>(Iterable<T> tanks, TankRole Function(T tank) roleOf) {
+  T? best;
+  int? bestRank;
+  for (final tank in tanks) {
+    final rank = startingGasRank(roleOf(tank));
+    if (rank == null || (bestRank != null && rank >= bestRank)) continue;
+    best = tank;
+    bestRank = rank;
+  }
+  return best;
+}
+
+/// Whether a computer's reading brought [tank], and not the diver by hand:
+/// the rule the merge attributes cylinders by. A file import names the
+/// computer on the dive only, and on the cylinder the source it came from.
+bool _isFromReading(DiveTank tank) =>
+    isComputerRecordedTank(tank) ||
+    tank.sourceId != null ||
+    tank.transmitterSerial != null;
 
 /// The cylinders [plan] would add to the primary dive, in its order.
 ///
@@ -140,13 +207,19 @@ Future<List<UnmatchedCylinder>> unmatchedCylindersOf(
     for (final tank in dive.tanks) {
       if (isMatched(tank) || removedTankIds.contains(tank.id)) continue;
       final computer = tank.computerId ?? dive.computerId;
+      // What that computer listed: no placeholder, nor one added by hand.
       final listed = dive.tanks.where(
-        (t) => (t.computerId ?? dive.computerId) == computer,
+        (t) =>
+            _isFromReading(t) &&
+            !removedTankIds.contains(t.id) &&
+            ((t.computerId ?? dive.computerId) == computer ||
+                (t.sharedComputerIds?.contains(computer) ?? false)),
       );
-      final soleGas =
-          !listed.any((t) => t.role.isBreathingGas && isMatched(t)) &&
-          soleGasOf(listed, (t) => t.role)?.id == tank.id;
-      unmatched.add((tank: tank, dive: dive, soleGas: soleGas));
+      unmatched.add((
+        tank: tank,
+        dive: dive,
+        soleGas: soleGasOf(listed, (t) => t.role)?.id == tank.id,
+      ));
     }
   }
   if (unmatched.isEmpty) return const [];
@@ -159,7 +232,7 @@ Future<List<UnmatchedCylinder>> unmatchedCylindersOf(
   };
   // A cylinder the diver added by hand is no computer's.
   bool isFromBackup(DiveTank tank, Dive dive) {
-    if (!isComputerRecordedTank(tank)) return false;
+    if (!_isFromReading(tank)) return false;
     final computer = tank.computerId ?? dive.computerId;
     if (computer == null) return false;
     if (treatAsBackup != null && computer == dive.computerId) {

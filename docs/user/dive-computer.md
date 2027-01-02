@@ -174,13 +174,13 @@ Turn on **Backup computer** on the computer's page to leave them out. From then 
 - A cylinder both computers list stays one cylinder, and keeps the pressures of either.
 - A cylinder only the backup lists is left out, unless it has pressures, a gas switch or something you entered yourself.
 - If your main computer recorded no cylinder to breathe from, the backup's are all added.
-- If none of the backup's cylinders match, the one it was set to (the diluent, or the first one you breathe from) stays, so its own recording is still calculated with the right gas.
+- The gas the backup was set to (the diluent, or the first back gas) stays when your main computer does not list it, even if other cylinders match, so the backup's own recording is still calculated with the right gas.
 
 On a dive where the backup is the only or the primary computer, its cylinders count as usual.
 
 You can decide differently for one import: on the review step of a dive computer download, open **Options** and change **Leave out extra cylinders**. In **Combine dives**, every cylinder only the other computer lists has a tick of its own, and your main computer is selected as the primary one even if the backup started first.
 
-For dives merged earlier, unlock the page and choose **Remove extra cylinders from past dives** under the setting. Submersion shows how many cylinders on how many dives it would remove. Cylinders with pressures or a gas switch are only included if you tick them, and any you edited are never removed. The removal is one entry in the [change log](change-log.md), so you can undo it there.
+For dives merged earlier, unlock the page and choose **Remove extra cylinders from past dives** under the setting. Submersion shows how many cylinders on how many dives it would remove. Cylinders with pressures or a gas switch are only included if you tick them. Cylinders you added or edited stay, as do any that came from a file import. An edit made before Submersion kept track of them, or one that has since left the change log, cannot be recognized, so look through the dives afterwards if you corrected cylinders long ago. The removal is one entry in the [change log](change-log.md), so you can undo it there.
 
 ## Using more than one computer
 

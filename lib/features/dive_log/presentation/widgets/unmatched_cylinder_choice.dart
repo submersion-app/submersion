@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
@@ -46,9 +47,24 @@ class _UnmatchedCylinderChoiceState extends State<UnmatchedCylinderChoice> {
   @override
   void didUpdateWidget(UnmatchedCylinderChoice old) {
     super.didUpdateWidget(old);
-    // Another primary or alignment: other cylinders match.
-    if (!identical(old.plan, widget.plan)) _load();
+    if (!_matchesSame(old.plan, widget.plan)) _load();
   }
+
+  /// Whether [a] and [b] match the same cylinders, so the diver's ticks still
+  /// stand. Another primary does not; another alignment only moves the
+  /// recordings in time.
+  static bool _matchesSame(DiveConsolidationPlan a, DiveConsolidationPlan b) =>
+      identical(a, b) ||
+      (a.primary.id == b.primary.id &&
+          const SetEquality<String>().equals(
+            {for (final d in a.secondaries) d.id},
+            {for (final d in b.secondaries) d.id},
+          ) &&
+          const SetEquality<String>().equals(a.duplicateIds, b.duplicateIds) &&
+          const MapEquality<String, String>().equals(
+            a.tankMerges,
+            b.tankMerges,
+          ));
 
   Future<void> _load() async {
     final plan = widget.plan;
@@ -62,7 +78,7 @@ class _UnmatchedCylinderChoiceState extends State<UnmatchedCylinderChoice> {
       // The merge still runs, by each computer's setting.
       return;
     }
-    if (!mounted || !identical(plan, widget.plan)) return;
+    if (!mounted || !_matchesSame(plan, widget.plan)) return;
     setState(() {
       _cylinders = cylinders;
       _leftOut = {
