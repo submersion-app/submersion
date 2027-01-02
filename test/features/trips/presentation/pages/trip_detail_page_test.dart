@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_fonts.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +34,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/divers/presentation/providers/item_shares_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/pdf_text.dart';
 import '../../../../helpers/shared_items_fixture.dart';
 
 void _setMobileTestSurfaceSize(WidgetTester tester) {
@@ -914,22 +918,75 @@ void main() {
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
-    final exportStats = TripWithStats(trip: exportTrip, diveCount: 0);
+    late List<String> reports;
+    setUp(() {
+      reports = [];
+      PdfFonts.debugLatinFontLoader = (_) async => throw StateError('offline');
+      debugBrowserDownload = (bytes, name, mime) async {
+        expect(name, 'trip_Export_Trip.pdf');
+        expect(mime, 'application/pdf');
+        expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+        reports.add(pdfVisibleText(bytes));
+        return name;
+      };
+    });
+    tearDown(() {
+      PdfFonts.debugLatinFontLoader = null;
+      debugBrowserDownload = null;
+    });
 
-    Future<void> pumpExportPage(WidgetTester tester) async {
+    Future<void> pumpExportPage(
+      WidgetTester tester, {
+      List<Dive> dives = const [],
+      TripWithStats? stats,
+    }) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final exportStats =
+          stats ??
+          TripWithStats(
+            trip: exportTrip,
+            diveCount: dives.length,
+            totalRuntime: dives.fold<int>(
+              0,
+              (sum, d) => sum + (d.runtime?.inSeconds ?? 0),
+            ),
+          );
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            tripStoryProvider(exportTrip.id).overrideWith(
+              (ref) async => buildTripStory(
+                trip: exportTrip,
+                dives: dives,
+                itineraryDays: [],
+                mediaByDiveId: {},
+                sightingsByDiveId: {},
+                checklistItems: [],
+                today: DateTime(2024, 6, 1),
+              ),
+            ),
             tripWithStatsProvider(
               exportTrip.id,
             ).overrideWith((ref) async => exportStats),
+            divesForTripProvider(
+              exportTrip.id,
+            ).overrideWith((ref) async => dives),
             diveIdsForTripProvider(
               exportTrip.id,
-            ).overrideWith((ref) async => <String>[]),
+            ).overrideWith((ref) async => dives.map((d) => d.id).toList()),
             tripListNotifierProvider.overrideWith(
               (ref) => _MockTripListNotifier([]),
             ),
-            settingsProvider.overrideWith((ref) => _MockSettingsNotifier()),
+            settingsProvider.overrideWith(
+              (ref) => _MockSettingsNotifier(
+                const AppSettings(
+                  depthUnit: DepthUnit.feet,
+                  dateFormat: DateFormatPreference.yyyymmdd,
+                ),
+              ),
+            ),
           ],
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -957,18 +1014,119 @@ void main() {
       expect(find.text('CSV export coming soon'), findsOneWidget);
     });
 
-    testWidgets('tapping PDF export shows coming-soon snackbar', (
-      tester,
-    ) async {
+    Future<void> openExportSheet(
+      WidgetTester tester, {
+      List<Dive> dives = const [],
+      TripWithStats? stats,
+    }) async {
       _setMobileTestSurfaceSize(tester);
-      await pumpExportPage(tester);
+      await pumpExportPage(tester, dives: dives, stats: stats);
       await tester.tap(find.byIcon(Icons.more_vert));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Export'));
       await tester.pumpAndSettle();
+    }
+
+    Future<void> exportPdf(WidgetTester tester) async {
       await tester.tap(find.text('Export to PDF'));
       await tester.pumpAndSettle();
-      expect(find.text('PDF export coming soon'), findsOneWidget);
+    }
+
+    testWidgets(
+      'PDF exports the trip summary and the dives shown for this profile',
+      (tester) async {
+        await openExportSheet(
+          tester,
+          dives: [
+            Dive(
+              id: 'parent',
+              maxDepth: 30,
+              dateTime: DateTime(2024, 5, 1),
+              tripId: exportTrip.id,
+              runtime: const Duration(minutes: 32),
+            ),
+            Dive(
+              id: 'side',
+              dateTime: DateTime(2024, 5, 2),
+              tripId: 'side-trip',
+              runtime: const Duration(minutes: 45),
+            ),
+          ],
+        );
+        await exportPdf(tester);
+        expect(reports.single, contains('Export Trip'));
+        expect(reports.single, contains('2 Dives'));
+        expect(reports.single, contains('Total Runtime: 1h 17m'));
+        expect(reports.single, contains('Max Depth: 98.4ft'));
+        expect(reports.single, contains('2024-05-01'));
+        expect(reports.single, contains('Duration: 32 min'));
+        expect(reports.single, contains('Duration: 45 min'));
+        expect(find.text('Exporting...'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'PDF qualifies the runtime when only some side-trip entries count',
+      (tester) async {
+        await openExportSheet(
+          tester,
+          stats: TripWithStats(
+            trip: exportTrip,
+            diveCount: 1,
+            totalRuntime: 32 * 60,
+          ),
+          dives: [
+            for (final minutes in [32, 45, 50, 60])
+              Dive(
+                id: 'd$minutes',
+                tripId: 'side-trip',
+                dateTime: DateTime(2024, 5, 2, 10, minutes),
+                runtime: Duration(minutes: minutes),
+                excludedFromStats: minutes == 45,
+                isPlanned: minutes == 50,
+                isDraft: minutes == 60,
+                notes: 'Entry $minutes',
+              ),
+          ],
+        );
+        await exportPdf(tester);
+        final report = reports.single;
+        expect(report, contains('4 Dives'));
+        for (final minutes in [32, 45, 50, 60]) {
+          expect(report, contains('Entry $minutes'));
+        }
+        expect(report, contains('Duration: 32 min'));
+        expect(report, contains('Duration: 45 min'));
+        expect(report, contains('Duration: 50 min'));
+        expect(report, isNot(contains('Duration: 60 min')));
+        expect(report, contains('Total Runtime (1 Dive): 32m'));
+      },
+    );
+
+    testWidgets('PDF still exports the cover for a trip without dives', (
+      tester,
+    ) async {
+      await openExportSheet(tester);
+      await exportPdf(tester);
+      expect(reports.single, contains('0 Dives'));
+      expect(reports.single, contains('Export Trip'));
+    });
+
+    testWidgets('dismissing the sheet does not export', (tester) async {
+      await openExportSheet(tester);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.text('Export to PDF'), findsNothing);
+      expect(reports, isEmpty);
+    });
+
+    testWidgets('PDF failure is reported on the trip page', (tester) async {
+      debugBrowserDownload = (_, _, _) async => throw Exception('save failed');
+      await openExportSheet(tester);
+      await exportPdf(tester);
+      expect(find.textContaining('save failed'), findsOneWidget);
+      expect(find.text('Exporting...'), findsNothing);
+      expect(reports, isEmpty);
     });
   });
 
@@ -1252,7 +1410,7 @@ void main() {
 /// Mock settings notifier that returns default AppSettings without SharedPreferences.
 class _MockSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _MockSettingsNotifier() : super(const AppSettings());
+  _MockSettingsNotifier([super.state = const AppSettings()]);
 
   @override
   Future<void> setMapStyle(MapStyle style) async =>

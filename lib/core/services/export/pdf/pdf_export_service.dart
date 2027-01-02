@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show Rect;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
@@ -61,6 +62,7 @@ class PdfExportService {
     required UnitFormatter units,
     TripWithStats? stats,
     PdfLocalization? localization,
+    Rect? sharePositionOrigin,
   }) async {
     final loc = localization ?? PdfLocalization.english();
     final l10n = loc.l10n;
@@ -131,7 +133,11 @@ class PdfExportService {
                 pw.SizedBox(height: 10),
                 pw.Text(
                   l10n.pdf_labelValue(
-                    l10n.pdf_totalRuntime,
+                    // The report lists every trip entry, but statistics omit
+                    // excluded dives, plans and drafts.
+                    stats.diveCount == dives.length
+                        ? l10n.pdf_totalRuntime
+                        : '${l10n.pdf_totalRuntime} (${l10n.pdf_coverDiveCount(stats.diveCount)})',
                     stats.formattedRuntime,
                   ),
                   style: const pw.TextStyle(fontSize: 14),
@@ -216,6 +222,7 @@ class PdfExportService {
       bytes,
       tripPdfFileName(trip.name),
       'application/pdf',
+      sharePositionOrigin: sharePositionOrigin,
     );
   }
 
