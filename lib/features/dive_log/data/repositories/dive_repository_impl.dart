@@ -193,8 +193,12 @@ ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
 ///
 /// [dateTime] is the dive's wall clock (entry time when recorded, otherwise the
 /// dive date), used to pick the hour to sample from the archive response.
+///
+/// [siteId] is the dive's site when the candidate was read, so a write of the
+/// fetched weather can tell a dive that moved since.
 typedef ConditionsCandidate = ({
   String id,
+  String? siteId,
   DateTime dateTime,
   double latitude,
   double longitude,
@@ -1554,6 +1558,7 @@ class DiveRepository {
         final query = _db.selectOnly(dives)
           ..addColumns([
             dives.id,
+            dives.siteId,
             dives.entryTime,
             dives.diveDateTime,
             dives.entryLatitude,
@@ -1584,6 +1589,7 @@ class DiveRepository {
             diveDateTime,
             (
               id: id,
+              siteId: row.read(dives.siteId),
               dateTime: DateTime.fromMillisecondsSinceEpoch(
                 row.read(dives.entryTime) ?? diveDateTime,
                 isUtc: true,
@@ -1617,11 +1623,13 @@ class DiveRepository {
   /// The provenance stamp is only applied when the dive carries no
   /// [WeatherSource] yet, so hand-entered weather is never relabelled as
   /// provider data. With [fetchedFor], nothing is written when the dive is no
-  /// longer at that site and entry time. Returns whether anything was
-  /// written.
+  /// longer at that site and entry time, and with [place], when that is no
+  /// longer the location a fetch would use for it. Returns whether anything
+  /// was written.
   Future<bool> fillDiveConditions(
     String diveId, {
     WeatherFetchedFor? fetchedFor,
+    ConditionsPlace? place,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1640,6 +1648,9 @@ class DiveRepository {
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
         if (fetchedFor != null && !_stillFetchedFor(row, fetchedFor)) {
+          return false;
+        }
+        if (place != null && await _conditionsPlaceOf(diveId) != place) {
           return false;
         }
 
@@ -1774,14 +1785,20 @@ class DiveRepository {
   /// empty, as the manual fetch does: they are often the dive computer's own
   /// readings. The description is never touched. The source and fetch time
   /// are stamped with the write. Writes nothing when the dive is gone, when
-  /// it is no longer where [fetchedFor] says (saved again meanwhile), or when
+  /// it is no longer where [fetchedFor] says (saved again meanwhile), when
+  /// [place] is given and no longer the location a fetch would use, or when
   /// its weather is no longer [replacing], the weather it held when the fetch
   /// started: a weather edit saved meanwhile is the diver's newer word.
+  ///
+  /// With [keepOwnDescription], manual weather the diver described stays
+  /// manual: the read card shows their words only then (issue #6273).
   /// Returns whether it wrote.
   Future<bool> replaceDiveConditions(
     String diveId, {
     required WeatherFetchedFor fetchedFor,
+    ConditionsPlace? place,
     required ReplacedWeather replacing,
+    bool keepOwnDescription = false,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1800,6 +1817,9 @@ class DiveRepository {
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
         if (!_stillFetchedFor(row, fetchedFor)) return false;
+        if (place != null && await _conditionsPlaceOf(diveId) != place) {
+          return false;
+        }
         if (_storedReplacedWeather(row) != replacing) return false;
 
         Value<T> fill<T extends Object>(T? current, T? incoming) =>
@@ -1807,6 +1827,10 @@ class DiveRepository {
             ? Value(incoming)
             : const Value.absent();
 
+        final keepManual =
+            keepOwnDescription &&
+            row.weatherSource == WeatherSource.manual.name &&
+            (row.weatherDescription ?? '').trim().isNotEmpty;
         final now = DateTime.now().millisecondsSinceEpoch;
         await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
           DivesCompanion(
@@ -1828,7 +1852,9 @@ class DiveRepository {
             ),
             airTemp: fill(row.airTemp, airTemp),
             surfacePressure: fill(row.surfacePressure, surfacePressure),
-            weatherSource: Value(source.name),
+            weatherSource: keepManual
+                ? const Value.absent()
+                : Value(source.name),
             weatherFetchedAt: Value(weatherStamp(fetchedAt)),
             updatedAt: Value(now),
           ),

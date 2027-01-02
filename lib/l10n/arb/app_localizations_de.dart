@@ -10394,6 +10394,29 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Keine Antwort vom Wetterdienst für $count Tauchgänge',
+      one: 'Keine Antwort vom Wetterdienst für 1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Tauchgänge haben sich inzwischen geändert und blieben, wie sie waren',
+      one: '1 Tauchgang hat sich inzwischen geändert und blieb, wie er war',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -77144,6 +77167,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_edit_siteWeatherReplace_replace => 'Ersetzen';
+
+  @override
+  String get diveSites_moveWeather_title => 'Wetter aktualisieren?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Tauchgänge bei $site haben Wetterdaten, die für die alte Position abgerufen wurden.',
+      one:
+          '1 Tauchgang bei $site hat Wetterdaten, die für die alte Position abgerufen wurden.',
+    );
+    return '$_temp0 Durch das Wetter an der neuen Position ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
 
   @override
   String get settings_conflict_field_linked => 'Verknüpft';

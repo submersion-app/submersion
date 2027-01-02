@@ -37,6 +37,12 @@ Three quick-capture buttons are provided:
 
 You can also type decimal latitude and longitude directly. Coordinates are validated on save (latitude −90 to 90, longitude −180 to 180).
 
+**Weather of the dives there.** The weather of a dive is looked up at its site's position, so a change of the coordinates can matter for the dives there:
+
+- When a site without coordinates gets some, a message after saving says how many of its dives are missing conditions, with **Fetch conditions**. Only empty fields are filled. Dives with a GPS position of their own are not counted.
+- When you move a site far, saving is followed by the question **Update the weather?**, once for all its dives with weather that was fetched for the old position, also those where you wrote a description of your own. **Replace** fetches it for the new position; **Keep** changes nothing. Wind, sky and humidity you entered yourself on these dives are replaced too, because the log cannot tell them from the fetched values. Your own description, air temperature and surface pressure are kept, and dives whose weather you entered entirely yourself are left alone. If the weather service could not be reached, or you cancelled, the summary offers **Retry** for the dives that are left. Use it before you close the summary: the question is not asked again until you move the site again.
+- A small correction leaves the weather as it is. What counts as far follows **Auto site matching** in **Settings > Data > Advanced > Import options**: more than 500 m for **Strict**, 1,000 m for **Balanced** and 2,000 m for **Relaxed**.
+
 > [!TIP]
 > You do not need to be at the dive site to add it. Use **Pick From Map** to place a pin anywhere in the world, or type in coordinates you have from a GPS device or chart.
 

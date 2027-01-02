@@ -16238,6 +16238,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dive had nothing to fill} other{{count} dives had nothing to fill}}'**
   String diveLog_fetchConditions_summaryUnchanged(int count);
 
+  /// Summary of a conditions fetch: dives whose request failed, such as without a connection, where trying again may help (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No answer from the weather service for 1 dive} other{No answer from the weather service for {count} dives}}'**
+  String diveLog_fetchConditions_summaryUnreached(int count);
+
+  /// No description provided for @diveLog_fetchConditions_summaryChangedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive changed meanwhile and was left as it was} other{{count} dives changed meanwhile and were left as they were}}'**
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count);
+
   /// Confirm text for fetching conditions on selected dives (issue #4329): how many of the checked dives can be filled
   ///
   /// In en, this message translates to:
@@ -119381,6 +119393,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace'**
   String get diveLog_edit_siteWeatherReplace_replace;
+
+  /// Site page: title of the question asked after a site was moved far, when its dives hold weather fetched for the old position (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'Update the weather?'**
+  String get diveSites_moveWeather_title;
+
+  /// Site page: body of that question; count is the number of dives, site the site's name
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String diveSites_moveWeather_body(int count, String site);
 
   /// No description provided for @settings_conflict_field_linked.
   ///

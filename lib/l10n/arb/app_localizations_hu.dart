@@ -10383,6 +10383,29 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count merüléshez nem érkezett válasz az időjárás-szolgáltatástól',
+      one: '1 merüléshez nem érkezett válasz az időjárás-szolgáltatástól',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés időközben megváltozott, ezért érintetlen maradt',
+      one: '1 merülés időközben megváltozott, ezért érintetlen maradt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -76805,6 +76828,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_edit_siteWeatherReplace_replace => 'Csere';
+
+  @override
+  String get diveSites_moveWeather_title => 'Frissíted az időjárást?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count merülés időjárása itt: $site a régi helyzethez lett lekérve.',
+      one: '1 merülés időjárása itt: $site a régi helyzethez lett lekérve.',
+    );
+    return '$_temp0 Lecseréled az új helyzet időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
 
   @override
   String get settings_conflict_field_linked => 'Összekapcsolva';

@@ -10584,6 +10584,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      many: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      few: 'لم ترد خدمة الطقس بشأن $count غطسات',
+      two: 'لم ترد خدمة الطقس بشأن غطستين',
+      one: 'لم ترد خدمة الطقس بشأن غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيرت $count غطسة في هذه الأثناء وتُركت كما هي',
+      many: 'تغيرت $count غطسة في هذه الأثناء وتُركت كما هي',
+      few: 'تغيرت $count غطسات في هذه الأثناء وتُركت كما هي',
+      two: 'تغيرت غطستان في هذه الأثناء وتُركتا كما هما',
+      one: 'تغيرت غطسة واحدة في هذه الأثناء وتُركت كما هي',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -78705,6 +78733,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_edit_siteWeatherReplace_replace => 'استبدال';
+
+  @override
+  String get diveSites_moveWeather_title => 'تحديث الطقس؟';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      many: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      few: '$count غطسات في $site لديها طقس تم جلبه للموقع القديم.',
+      two: 'غطستان في $site لديهما طقس تم جلبه للموقع القديم.',
+      one: 'غطسة واحدة في $site لديها طقس تم جلبه للموقع القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+  }
 
   @override
   String get settings_conflict_field_linked => 'مرتبط';

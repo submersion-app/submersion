@@ -6114,6 +6114,16 @@
       }
     }
   },
+  "diveLog_fetchConditions_summaryUnreached": "{count, plural, =1{No answer from the weather service for 1 dive} other{No answer from the weather service for {count} dives}}",
+  "@diveLog_fetchConditions_summaryUnreached": {"description": "Summary of a conditions fetch: dives whose request failed, such as without a connection, where trying again may help (issue #6273)", "placeholders": {"count": {"type": "int"}}},
+  "diveLog_fetchConditions_summaryChangedMeanwhile": "{count, plural, =1{1 dive changed meanwhile and was left as it was} other{{count} dives changed meanwhile and were left as they were}}",
+  "@diveLog_fetchConditions_summaryChangedMeanwhile": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, =1{{count} of {total} selected dives is missing conditions.} other{{count} of {total} selected dives are missing conditions.}} Only empty fields are filled, so nothing you have already entered will change.",
   "@diveLog_fetchConditions_confirmBodySelected": {"description": "Confirm text for fetching conditions on selected dives (issue #4329): how many of the checked dives can be filled", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, =1{{count} dive has no site location or GPS fix and will be skipped.} other{{count} dives have no site location or GPS fix and will be skipped.}}",
@@ -44474,6 +44484,10 @@
   "@diveLog_edit_siteWeatherReplace_keep": {"description": "Dive editor: site weather question, keep the stored weather"},
   "diveLog_edit_siteWeatherReplace_replace": "Replace",
   "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
+  "diveSites_moveWeather_title": "Update the weather?",
+  "@diveSites_moveWeather_title": {"description": "Site page: title of the question asked after a site was moved far, when its dives hold weather fetched for the old position (issue #6273)"},
+  "diveSites_moveWeather_body": "{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.",
+  "@diveSites_moveWeather_body": {"description": "Site page: body of that question; count is the number of dives, site the site's name", "placeholders": {"count": {"type": "int"}, "site": {"type": "String"}}},
   "settings_conflict_field_linked": "Linked",
   "settings_conflict_field_siteDiveTypeIds": "Dive types here",
   "siteWeather_title": "Weather",

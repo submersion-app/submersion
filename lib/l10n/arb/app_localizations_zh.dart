@@ -9863,6 +9863,26 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天气服务未回应 $count 次潜水的请求',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水在此期间已更改，保持原样',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -72386,6 +72406,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_edit_siteWeatherReplace_replace => '替换';
+
+  @override
+  String get diveSites_moveWeather_title => '更新天气？';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$site有 $count 次潜水的天气是按旧位置获取的。',
+      one: '$site有 1 次潜水的天气是按旧位置获取的。',
+    );
+    return '$_temp0要替换为新位置的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
+  }
 
   @override
   String get settings_conflict_field_linked => '已关联';

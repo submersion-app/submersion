@@ -10409,6 +10409,29 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sin respuesta del servicio meteorológico para $count inmersiones',
+      one: 'Sin respuesta del servicio meteorológico para 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count inmersiones cambiaron entretanto y se dejaron como estaban',
+      one: '1 inmersión cambió entretanto y se dejó como estaba',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -77325,6 +77348,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_edit_siteWeatherReplace_replace => 'Sustituir';
+
+  @override
+  String get diveSites_moveWeather_title => '¿Actualizar el tiempo?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count inmersiones en $site tienen el tiempo obtenido para la posición anterior.',
+      one:
+          '1 inmersión en $site tiene el tiempo obtenido para la posición anterior.',
+    );
+    return '$_temp0 ¿Sustituirlo por el tiempo en la nueva posición? También se sustituyen los valores del tiempo que hayas introducido junto a esos datos. Se conservan tu descripción del tiempo, la temperatura del aire y la presión en superficie.';
+  }
 
   @override
   String get settings_conflict_field_linked => 'Vinculado';

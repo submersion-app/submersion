@@ -10436,6 +10436,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aucune réponse du service météo pour $count plongées',
+      one: 'Aucune réponse du service météo pour $count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plongées ont changé entre-temps et sont restées telles quelles',
+      one: '$count plongée a changé entre-temps et est restée telle quelle',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -77447,6 +77470,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_edit_siteWeatherReplace_replace => 'Remplacer';
+
+  @override
+  String get diveSites_moveWeather_title => 'Mettre à jour la météo ?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count plongées à $site ont une météo récupérée pour l\'ancienne position.',
+      one:
+          '$count plongée à $site a une météo récupérée pour l\'ancienne position.',
+    );
+    return '$_temp0 La remplacer par la météo à la nouvelle position ? Les valeurs météo que vous avez saisies à côté sont aussi remplacées. Votre description de la météo, la température de l\'air et la pression en surface sont conservées.';
+  }
 
   @override
   String get settings_conflict_field_linked => 'Lié';

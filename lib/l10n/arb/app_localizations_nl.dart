@@ -10348,6 +10348,28 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Geen antwoord van de weerdienst voor $count duiken',
+      one: 'Geen antwoord van de weerdienst voor 1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken zijn intussen gewijzigd en bleven zoals ze waren',
+      one: '1 duik is intussen gewijzigd en bleef zoals die was',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String diveLog_fetchConditions_confirmBodySelected(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -76851,6 +76873,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_siteWeatherReplace_replace => 'Vervangen';
+
+  @override
+  String get diveSites_moveWeather_title => 'Weer bijwerken?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count duiken bij $site hebben weer dat voor de oude positie is opgehaald.',
+      one: '1 duik bij $site heeft weer dat voor de oude positie is opgehaald.',
+    );
+    return '$_temp0 Vervangen door het weer op de nieuwe positie? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
+  }
 
   @override
   String get settings_conflict_field_linked => 'Gekoppeld';
