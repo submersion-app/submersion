@@ -2,6 +2,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
+import 'package:submersion/features/weather/data/services/weather_write_refresh.dart';
 
 /// The weather of the dives at a site whose coordinates changed (issue
 /// #6273).
@@ -57,57 +58,59 @@ class SiteWeatherService {
     ];
     final total = weatherById.length;
     final elsewhere = total - candidates.length;
-    var filled = 0;
+    final written = <String>{};
     var unavailable = 0;
     var unreached = 0;
     var changedMeanwhile = elsewhere;
     final retryIds = {for (final dive in candidates) dive.id};
     void report() => onProgress?.call(
       BulkConditionsProgress(
-        completed: filled + unavailable + unreached + changedMeanwhile,
+        completed: written.length + unavailable + unreached + changedMeanwhile,
         total: total,
       ),
     );
-    final cancelled = await _conditions.fetchEach(
-      candidates,
-      isCancelled: isCancelled,
-      requestTimeout: requestTimeout,
-      onUnreached: (_) {
-        unreached++;
-        report();
-      },
-      onEach: (candidate, weather) async {
-        retryIds.remove(candidate.id);
-        final replacing = weatherById[candidate.id];
-        if (weather == null || !weather.hasReplacingValues) {
-          unavailable++;
-        } else if (replacing != null &&
-            await _dives.replaceDiveConditions(
-              candidate.id,
-              fetchedFor: (siteId: siteId, entryTime: candidate.dateTime),
-              place: place,
-              replacing: replacing,
-              keepOwnDescription: true,
-              windSpeed: weather.windSpeed,
-              windDirection: weather.windDirection,
-              cloudCover: weather.cloudCover,
-              precipitation: weather.precipitation,
-              humidity: weather.humidity,
-              weatherCode: weather.weatherCode,
-              airTemp: weather.airTemp,
-              surfacePressure: weather.surfacePressure,
-              source: WeatherSource.openMeteo,
-              fetchedAt: DateTime.now(),
-            )) {
-          filled++;
-        } else {
-          changedMeanwhile++;
-        }
-        report();
-      },
-    );
+    final cancelled = await _conditions
+        .fetchEach(
+          candidates,
+          isCancelled: isCancelled,
+          requestTimeout: requestTimeout,
+          onUnreached: (_) {
+            unreached++;
+            report();
+          },
+          onEach: (candidate, weather) async {
+            retryIds.remove(candidate.id);
+            final replacing = weatherById[candidate.id];
+            if (weather == null || !weather.hasReplacingValues) {
+              unavailable++;
+            } else if (replacing != null &&
+                await _dives.replaceDiveConditions(
+                  candidate.id,
+                  fetchedFor: (siteId: siteId, entryTime: candidate.dateTime),
+                  place: place,
+                  replacing: replacing,
+                  keepOwnDescription: true,
+                  windSpeed: weather.windSpeed,
+                  windDirection: weather.windDirection,
+                  cloudCover: weather.cloudCover,
+                  precipitation: weather.precipitation,
+                  humidity: weather.humidity,
+                  weatherCode: weather.weatherCode,
+                  airTemp: weather.airTemp,
+                  surfacePressure: weather.surfacePressure,
+                  source: WeatherSource.openMeteo,
+                  fetchedAt: DateTime.now(),
+                )) {
+              written.add(candidate.id);
+            } else {
+              changedMeanwhile++;
+            }
+            report();
+          },
+        )
+        .whenComplete(() => refreshAfterWeatherWrite(written));
     return BulkConditionsResult(
-      filled: filled,
+      filled: written.length,
       unavailable: unavailable,
       unreached: unreached,
       unchanged: 0,

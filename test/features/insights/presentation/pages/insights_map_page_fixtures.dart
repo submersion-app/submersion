@@ -6,16 +6,20 @@ import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/insights/domain/map/map_arrow_records.dart';
 import 'package:submersion/features/insights/domain/map/map_chamber_records.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
 import 'package:submersion/features/insights/domain/map/map_place_records.dart';
+import 'package:submersion/features/insights/domain/map/map_ring_records.dart';
 import 'package:submersion/features/insights/domain/map/map_safety_records.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_arrow_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_place_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_ring_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_route_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_safety_providers.dart';
 import 'package:submersion/features/safety/domain/entities/emergency_info.dart';
@@ -38,6 +42,9 @@ final kMapDate = DateTime.utc(2025, 3, 10, 9);
 const kLongChamberName =
     'Hyperbaric and Diving Medicine Unit, Queen Elizabeth Hospital, '
     'Martindales Road, St. Michael';
+const kLongBuddyName =
+    'Maximiliana Alexandrovna Featherstonehaugh-Cholmondeley '
+    '(Port Douglas)';
 const kLongCentreName =
     'Buddy Dive Resort and Technical Diving Training Centre, Kralendijk';
 
@@ -102,6 +109,50 @@ Future<List<Object>> mapPageOverrides({
             value: 40,
           ),
         ],
+  ),
+  mapSeasonsProvider.overrideWith(
+    (ref) async => const MapSeasons(
+      diverId: null,
+      bySite: {
+        'a': [0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 0, 0],
+      },
+    ),
+  ),
+  mapBuddiesProvider.overrideWith(
+    (ref) async => const MapBuddies(
+      diverId: null,
+      buddies: [MapBuddy(id: 'kim', label: kLongBuddyName, dives: 3)],
+      bySite: {
+        'a': MapBuddySite(byBuddy: {'kim': 3}, noBuddy: 1, dives: 4),
+      },
+    ),
+  ),
+  // Both arrows point south, side by side in their lanes.
+  mapCurrentsProvider.overrideWith(
+    (ref) async => const MapArrows(
+      diverId: null,
+      bySite: {
+        'a': MapArrowTally(
+          headings: {CurrentDirection.south: MapHeadingTally(dives: 4)},
+        ),
+      },
+    ),
+  ),
+  mapWindsProvider.overrideWith(
+    (ref) async => const MapArrows(
+      diverId: null,
+      bySite: {
+        'a': MapArrowTally(
+          headings: {
+            CurrentDirection.north: MapHeadingTally(
+              dives: 4,
+              speedSum: 20,
+              speedDives: 4,
+            ),
+          },
+        ),
+      },
+    ),
   ),
   mapPlannedSitesProvider.overrideWith(
     (ref) async => MapPlannedSites([

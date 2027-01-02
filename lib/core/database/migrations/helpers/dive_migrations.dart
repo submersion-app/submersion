@@ -2,7 +2,7 @@ part of '../app_database_migrations.dart';
 
 /// Dives, dive tanks and the values derived from a dive.
 extension DiveMigrations on AppDatabase {
-  /// v837: explicit validity for pressure-test and sensor-corrupt recordings.
+  /// v847: explicit validity for pressure-test and sensor-corrupt recordings.
   /// Additive and defaulted, so old readers retain their prior meaning.
   Future<void> _assertDiveRecordingValidityColumn() => _addColumnIfMissing(
     'dives',

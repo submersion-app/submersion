@@ -100,6 +100,7 @@ extension _DiveComputerAdapterImportSteps on DiveComputerAdapter {
         targetDiveId: targetDiveId,
         secondaryDiveIds: [newDiveId],
         placements: {newDiveId: ?placementSeconds},
+        treatAsBackup: _treatAsBackup,
       );
       return (outcome: _ConsolidateOutcome.consolidated, diveId: newDiveId);
     } on UnreadableSeriesException catch (e) {

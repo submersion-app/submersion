@@ -732,6 +732,7 @@ final covered = <String, String>{
     'setFavoriteComputer',
     'setAutoDownloadDisabled',
     'setSidemountStandIn',
+    'setBackup',
   ])
     '$diveLog/dive_computer_repository_impl.dart:$method': 'dive_computers',
   // A computer's record is its gear item's: made, renamed and deleted

@@ -7,7 +7,7 @@ extension BeforeOpenChildColumns on AppDatabase {
   /// one a renumbered rung skipped, may lack. Each is column only, with no
   /// backfill, so none can touch diver data.
   Future<void> _assertChildRowColumns() async {
-    // v837: dives.recording_validity (issue #2020). A restored or sync-adopted
+    // v847: dives.recording_validity (issue #2020). A restored or sync-adopted
     // database may skip onUpgrade, so keep the additive column readable.
     await _assertDiveRecordingValidityColumn();
 
@@ -118,6 +118,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v426: dive_computers' sidemount stand-in setting (issue #5484), for the
     // same reason.
     await _assertDiveComputerStandInColumns();
+
+    // v840: dive_computers.is_backup (issue #6410), for the same reason.
+    await _assertDiveComputerBackupColumn();
 
     // v354: dives.is_draft (issue #637). Every dive read selects the whole
     // row, for the same reason as the tank columns.

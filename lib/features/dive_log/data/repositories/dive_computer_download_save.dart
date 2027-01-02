@@ -113,6 +113,10 @@ db.DiveComputersCompanion diveComputerSaveColumns({
           ) ??
           computer.standInLeftSlot,
     ),
+    isBackup: Value(
+      pick(stored?.isBackup, start?.isBackup, computer.isBackup) ??
+          computer.isBackup,
+    ),
     notes: Value(
       pick(stored?.notes, start?.notes, computer.notes, storedWins: true) ??
           computer.notes,

@@ -436,7 +436,12 @@ The primary hotfix path is fix-on-main, beta, promote quickly. If `main`
 genuinely cannot ship, the legacy tag-driven `release.yml` still exists.
 Expected to be rare, and it leaves more to a human than promotion does:
 
-1. Branch from the last stable tag and cherry-pick the fix.
+1. Branch from the last stable tag and cherry-pick the fix. A tag push runs
+   the workflow files of the tagged commit, so check that the branch's
+   `release.yml` names the `release` environment. Older tags, such as
+   `v1.8.9.10361`, do not: cherry-pick the change that added it (issue #6037)
+   as well, or every signing and store secret is empty and the web deploy is
+   skipped.
 2. Set the build number on that branch, in `pubspec.yaml`
    (`version: X.Y.Z+N`), to an `N` above every build already shipped. The tag
    does not set it: `release.yml` passes `build-all.yml` no build number, so

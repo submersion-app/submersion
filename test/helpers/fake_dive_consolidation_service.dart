@@ -1,6 +1,8 @@
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/unmatched_cylinders.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
 
 /// Records calls made to [DiveConsolidationService.apply] and
@@ -49,6 +51,15 @@ class FakeDiveConsolidationService extends DiveConsolidationService {
   String? capturedTargetDiveId;
   List<String>? capturedSecondaryDiveIds;
   ConsolidationAlignment? capturedAlignment;
+  Set<String>? capturedLeaveOutTankIds;
+
+  /// What [unmatchedCylinders] answers.
+  List<UnmatchedCylinder> unmatched = const [];
+
+  @override
+  Future<List<UnmatchedCylinder>> unmatchedCylinders(
+    DiveConsolidationPlan plan,
+  ) async => unmatched;
 
   /// The snapshot [undo] was last called with, or null if it never completed.
   DiveMergeSnapshot? undoneSnapshot;
@@ -67,10 +78,13 @@ class FakeDiveConsolidationService extends DiveConsolidationService {
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
     Map<String, int> placements = const {},
+    Set<String>? leaveOutTankIds,
+    bool? treatAsBackup,
   }) async {
     capturedTargetDiveId = targetDiveId;
     capturedSecondaryDiveIds = secondaryDiveIds;
     capturedAlignment = alignment;
+    capturedLeaveOutTankIds = leaveOutTankIds;
     final error = applyError;
     if (error != null) throw error;
     return DiveConsolidationOutcome(

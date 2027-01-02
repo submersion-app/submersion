@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -14,6 +15,10 @@ import '../../../../helpers/test_app.dart';
 /// map, its legend block and options under the map, and its card for the
 /// selected mark. No tiles are drawn, so nothing animates forever.
 ///
+/// As on the page, a tap nothing on the map takes clears the selection, and
+/// a layer can ask for its bounds to be framed ([onFrame], or
+/// [onFrameAround] for the longitude they are measured from too).
+///
 /// Returns the container, for reading and setting providers.
 Future<ProviderContainer> pumpMapLayer(
   WidgetTester tester,
@@ -24,6 +29,10 @@ Future<ProviderContainer> pumpMapLayer(
   double zoom = 11,
   Size size = const Size(900, 900),
   AppSettings settings = const AppSettings(),
+  Locale locale = const Locale('en'),
+  double? textScale,
+  void Function(LatLngBounds bounds)? onFrame,
+  void Function(LatLngBounds bounds, double worldCentre)? onFrameAround,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -33,33 +42,47 @@ Future<ProviderContainer> pumpMapLayer(
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     testApp(
-      locale: const Locale('en'),
+      locale: locale,
       overrides: [
         ...await getBaseOverrides(
           settingsNotifier: MockSettingsNotifier(settings),
         ),
         ...overrides,
       ],
-      child: Builder(
-        builder: (context) {
+      child: Consumer(
+        builder: (context, ref, _) {
           final legend = layer.buildLegend(context);
           final options = layer.buildOptions(context);
-          return Column(
+          final page = Column(
             children: [
               Expanded(
-                child: FlutterMap(
-                  options: MapOptions(
-                    initialCenter: center,
-                    initialZoom: zoom,
-                    maxZoom: 19,
+                child: InsightsMapFrame(
+                  zoomToBounds:
+                      (
+                        bounds, {
+                        maxZoom = kInsightsClusterMaxZoom,
+                        worldCentre = 0,
+                      }) {
+                        onFrame?.call(bounds);
+                        onFrameAround?.call(bounds, worldCentre);
+                      },
+                  child: FlutterMap(
+                    options: MapOptions(
+                      initialCenter: center,
+                      initialZoom: zoom,
+                      maxZoom: 19,
+                      onTap: (_, _) =>
+                          ref.read(selectedMapItemProvider.notifier).state =
+                              null,
+                    ),
+                    children: [
+                      for (final l in [...alsoDrawn, layer])
+                        KeyedSubtree(
+                          key: ValueKey('draw_${l.id}'),
+                          child: l.buildMapLayer(context),
+                        ),
+                    ],
                   ),
-                  children: [
-                    for (final l in [...alsoDrawn, layer])
-                      KeyedSubtree(
-                        key: ValueKey('draw_${l.id}'),
-                        child: l.buildMapLayer(context),
-                      ),
-                  ],
                 ),
               ),
               ?options,
@@ -75,6 +98,13 @@ Future<ProviderContainer> pumpMapLayer(
                 },
               ),
             ],
+          );
+          // Left to the platform's own scale unless the test gives one.
+          if (textScale == null) return page;
+          return MediaQuery.withClampedTextScaling(
+            minScaleFactor: textScale,
+            maxScaleFactor: textScale,
+            child: page,
           );
         },
       ),

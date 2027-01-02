@@ -37,6 +37,9 @@ jobs:
   precheck:
     name: Compute version and gate
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     # Which runs start a beta. A manual dispatch does. A completed CI/CD run
     # does only when it succeeded and was a push to this repository's main.
     # The trigger's `branches: [main]` filter matches the triggering run's head
@@ -230,6 +233,9 @@ jobs:
       group: beta-publish-release
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -337,6 +343,9 @@ jobs:
   upload-testflight-ios:
     name: Upload iOS beta to TestFlight
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     needs: [precheck, build]
     if: needs.precheck.outputs.proceed == 'true' && inputs.skip-publish != true
     concurrency:
@@ -421,6 +430,9 @@ jobs:
   upload-testflight-macos:
     name: Upload macOS beta to TestFlight
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     needs: [precheck, build]
     if: needs.precheck.outputs.proceed == 'true' && inputs.skip-publish != true
     concurrency:
@@ -505,6 +517,9 @@ jobs:
   upload-play:
     name: Upload Android beta to Play
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     needs: [precheck, build]
     if: needs.precheck.outputs.proceed == 'true' && inputs.skip-publish != true
     concurrency:

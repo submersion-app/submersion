@@ -173,6 +173,19 @@ void main() {
     expect(fetches, isEmpty);
   });
 
+  testWidgets('a corrected time replaces the weather at the dive\'s own '
+      'position', (tester) async {
+    final f = await followUp(tester);
+    final before = dive.copyWith(entryLocation: here);
+    final after = before.copyWith(
+      dateTime: dive.dateTime.add(const Duration(hours: 3)),
+    );
+    await run(tester, f, before: before, after: after, replaceWeather: true);
+    final (fetchedDive, at, replace) = fetches.single;
+    expect(fetchedDive.effectiveEntryTime, after.effectiveEntryTime);
+    expect((at, replace), (here, true));
+  });
+
   testWidgets('a replace the archive cannot answer is reported', (
     tester,
   ) async {

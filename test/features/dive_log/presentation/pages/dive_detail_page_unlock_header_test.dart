@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/pages/dive_site_weather.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_altitude_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
@@ -188,6 +189,92 @@ void main() {
     expect(merged.runtime, const Duration(hours: 1));
     expect(merged.exitTime, entry.add(const Duration(hours: 1)));
     expect(merged.entryTime, entry);
+  });
+
+  group('the weather of a dive whose time is corrected (issue #6272)', () {
+    const home = GeoPoint(12.5, -68.25);
+    final weathered = headed.copyWith(
+      site: const DiveSite(id: 'home', name: 'Home', location: home),
+      windSpeed: 3.0,
+      weatherSource: WeatherSource.openMeteo,
+    );
+
+    /// Saves the dive moved by [shift], and to [site] when given; returns the
+    /// fetches, which fill as the question is answered.
+    Future<({FakeSave save, List<(DateTime, GeoPoint, bool)> fetches})> move(
+      WidgetTester tester,
+      Duration shift, {
+      DiveSite? site,
+    }) async {
+      final fetches = <(DateTime, GeoPoint, bool)>[];
+      final page = await pumpPage(
+        tester,
+        stored: weathered,
+        extra: [
+          diveWeatherFetchProvider.overrideWithValue((
+            dive,
+            location, {
+            required replace,
+          }) async {
+            fetches.add((dive.effectiveEntryTime, location, replace));
+            return true;
+          }),
+        ],
+      );
+      await unlock(tester);
+      await openHeader(tester);
+      if (site != null) assign(tester, site);
+      controllerOf(tester).session!.set(diveEntryField, entry.add(shift));
+      await settle(tester);
+      await done(tester);
+      await save(tester);
+      return (save: page.save, fetches: fetches);
+    }
+
+    testWidgets('is fetched again for the new time on Replace', (tester) async {
+      final moved = await move(tester, const Duration(days: 1));
+      expect(find.text('Weather for the new time?'), findsOneWidget);
+      expect(moved.fetches, isEmpty);
+
+      await tester.tap(find.text('Replace'));
+      await settle(tester);
+
+      expect(moved.save.calls, hasLength(1));
+      expect(moved.fetches, [(entry.add(const Duration(days: 1)), home, true)]);
+    });
+
+    testWidgets('stays on Keep, and the dive is saved', (tester) async {
+      final moved = await move(tester, const Duration(days: 1));
+      await tester.tap(find.text('Keep'));
+      await settle(tester);
+
+      expect(moved.save.calls, hasLength(1));
+      expect(moved.fetches, isEmpty);
+    });
+
+    testWidgets('is not asked about within the same hour', (tester) async {
+      final moved = await move(tester, const Duration(minutes: 5));
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(moved.save.calls, hasLength(1));
+      expect(moved.fetches, isEmpty);
+    });
+
+    testWidgets('a new site and a new time ask once', (tester) async {
+      const there = GeoPoint(13, -69);
+      final moved = await move(
+        tester,
+        const Duration(days: 1),
+        site: const DiveSite(id: 'wall', name: 'Wall', location: there),
+      );
+      expect(find.text('Weather for the new site?'), findsOneWidget);
+      await tester.tap(find.text('Replace'));
+      await settle(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(moved.fetches, [
+        (entry.add(const Duration(days: 1)), there, true),
+      ]);
+    });
   });
 
   testWidgets('the planned switch turned on saves a plan with no number', (

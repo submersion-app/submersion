@@ -146,6 +146,10 @@ final Map<String, ConflictField> equipmentFields = {
     (l) => EquipmentField.isActive.localizedDisplayName(l),
     FieldKind.boolean,
   ),
+  'isBackup': ConflictField(
+    (l) => l.diveComputer_backup_title,
+    FieldKind.boolean,
+  ),
   'isCustom': ConflictField(
     (l) => l.settings_conflict_field_isCustom,
     FieldKind.boolean,

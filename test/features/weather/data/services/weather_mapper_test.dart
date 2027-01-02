@@ -4,6 +4,40 @@ import 'package:submersion/features/weather/data/services/weather_mapper.dart';
 
 void main() {
   group('WeatherMapper', () {
+    test('sameSample agrees with the hour a fetch picks', () {
+      final times = [
+        for (var h = 0; h < 24; h++)
+          '2024-06-15T${h.toString().padLeft(2, '0')}:00',
+      ];
+      // Each hour's temperature is the hour itself.
+      final hourly = {
+        'time': times,
+        'temperature_2m': [for (var h = 0; h < 24; h++) h.toDouble()],
+      };
+      double? picked(DateTime t) =>
+          WeatherMapper.mapApiResponse(hourly, targetHour: t).airTemp;
+      final entries = [
+        for (var m = 0; m < 24 * 60; m += 10)
+          DateTime.utc(2024, 6, 15, m ~/ 60, m % 60),
+      ];
+      final ten = DateTime.utc(2024, 6, 15, 10);
+      final last = DateTime.utc(2024, 6, 15, 23);
+      for (final entry in entries) {
+        for (final other in [ten, last]) {
+          expect(
+            WeatherMapper.sameSample(entry, other),
+            picked(entry) == picked(other),
+            reason: '$entry against $other',
+          );
+        }
+      }
+      // The same hour of another day is another sample.
+      expect(
+        WeatherMapper.sameSample(ten, ten.add(const Duration(days: 1))),
+        isFalse,
+      );
+    });
+
     group('mapCloudCover', () {
       test('0-20% maps to clear', () {
         expect(WeatherMapper.mapCloudCover(0), CloudCover.clear);

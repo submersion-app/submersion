@@ -34,7 +34,7 @@ UDDF's app-specific metadata.
 
 ## Current implementation boundary
 
-Schema v837 stores the validity and the shared statistics scope excludes only
+Schema v847 stores the validity and the shared statistics scope excludes only
 `nonExposure`. Existing rows default to `valid`. The remaining analysis
 consumers must preserve `uncertainExposure` as an explicit unknown when they
 cannot obtain a valid alternate source; no consumer may replace it with zero

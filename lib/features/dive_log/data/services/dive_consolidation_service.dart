@@ -20,6 +20,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/data/services/consolidation_copy_matcher.dart';
 import 'package:submersion/features/dive_log/data/services/consolidation_sighting_times.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_field_fill.dart';
+import 'package:submersion/features/dive_log/data/services/unmatched_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
@@ -95,16 +96,39 @@ class DiveConsolidationService {
   /// cylinder the new-dive form added and the diver never touched, merged
   /// with none of the other dive's, is a placeholder and goes (issue
   /// #5798), the target's and a secondary's alike.
+  ///
+  /// [leaveOutTankIds] are the secondaries' cylinders the diver chose not to
+  /// add (issue #6410); one that merged into a target cylinder is not added
+  /// anyway. Null leaves the choice to each computer's backup setting
+  /// ([UnmatchedCylinder.leftOutByDefault]), which [treatAsBackup] overrides
+  /// for this merge. A cylinder left out is recorded
+  /// as removed, so a re-parse does not add it back. None is left out when
+  /// the target would be left with no cylinder to breathe from.
   Future<DiveConsolidationOutcome> apply({
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
     Map<String, int> placements = const {},
+    Set<String>? leaveOutTankIds,
+    bool? treatAsBackup,
   }) => _applyInner(
     targetDiveId: targetDiveId,
     secondaryDiveIds: secondaryDiveIds,
     alignment: alignment,
     placements: placements,
+    leaveOutTankIds: leaveOutTankIds,
+    treatAsBackup: treatAsBackup,
+  );
+
+  /// The cylinders [plan] would add to [targetDiveId] that match none there,
+  /// for the diver to choose from.
+  Future<List<UnmatchedCylinder>> unmatchedCylinders(
+    DiveConsolidationPlan plan,
+  ) async => unmatchedCylindersOf(
+    _db,
+    plan,
+    // As [apply] sees it: a placeholder it takes away is no cylinder.
+    removedTankIds: await unclaimedStarterIdsOfFold(plan),
   );
 
   /// Runs [body] in one transaction filed under one change log entry
@@ -133,6 +157,8 @@ class DiveConsolidationService {
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
     required Map<String, int> placements,
+    Set<String>? leaveOutTankIds,
+    bool? treatAsBackup,
   }) async {
     final allIds = [targetDiveId, ...secondaryDiveIds];
     // Every series this operation will carry across has to decode: it
@@ -212,6 +238,18 @@ class DiveConsolidationService {
         plan,
         among: {for (final r in snapshot.tankRows) r.id},
       );
+      // Read before anything is written, from the secondaries as they are.
+      final leftOutIds = {
+        for (final u in await unmatchedCylindersOf(
+          _db,
+          plan,
+          removedTankIds: starterIds,
+          treatAsBackup: treatAsBackup,
+        ))
+          if (leaveOutTankIds?.contains(u.tankId) ?? u.leftOutByDefault)
+            u.tankId,
+      };
+      final leftOut = <RemovedCylinder>[];
       await deleteStarterCylinders(_db, starterIds);
       final keptTankRows = [
         for (final r in snapshot.tankRows)
@@ -526,6 +564,20 @@ class DiveConsolidationService {
               ..sort((a, b) => a.tankOrder.compareTo(b.tankOrder));
         for (final tank in secTanks) {
           if (starterIds.contains(tank.id)) continue;
+          if (leftOutIds.contains(tank.id)) {
+            // An entry naming no computer would hide the target's own
+            // cylinder of that index, and no re-parse can add one back from
+            // a dive with no computer ([combinedRemovedCylinders]).
+            final computerId = tank.computerId ?? secRow.computerId;
+            if (computerId != null) {
+              leftOut.add(
+                RemovedCylinder.fromRow(
+                  tank.copyWith(computerId: Value(computerId)),
+                ),
+              );
+            }
+            continue;
+          }
           final mergeInto = plan.tankMerges[tank.id];
           if (mergeInto != null) {
             tankIdMap[tank.id] = mergeInto;
@@ -646,7 +698,9 @@ class DiveConsolidationService {
         // computerId column to carry). A cylinder the fold removed (#5798)
         // leaves its events naming none, as its removal does on the target.
         String? eventTank(String? id) =>
-            id == null || starterIds.contains(id) ? null : tankIdMap[id] ?? id;
+            id == null || starterIds.contains(id) || leftOutIds.contains(id)
+            ? null
+            : tankIdMap[id] ?? id;
         for (final row in snapshot.eventRows.where(
           (r) => r.diveId == secondary.id,
         )) {
@@ -1054,9 +1108,10 @@ class DiveConsolidationService {
                 ..where(_db.dives.id.equals(targetDiveId)))
               .map((r) => r.read(_db.dives.removedCylinders))
               .getSingleOrNull();
+      // So do the ones this merge left out (issue #6410).
       final removedCylinders = RemovedCylinders.union(
-        storedRemoved,
-        foldedRemoved,
+        RemovedCylinders.union(storedRemoved, foldedRemoved),
+        leftOut.isEmpty ? null : RemovedCylinders(removed: leftOut).encode(),
       );
 
       // Touch the target so sync carries the consolidation.

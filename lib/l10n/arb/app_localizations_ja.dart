@@ -8835,6 +8835,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => '流れの向き';
 
   @override
+  String get diveLog_edit_hint_currentDirection => '水が流れていく向き';
+
+  @override
   String get diveLog_edit_label_currentStrength => '流れの強さ';
 
   @override
@@ -16002,6 +16005,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'タグを編集';
+
+  @override
+  String get equipment_bulkType_action => '種類を変更';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '接続済みのダイブコンピューターまたはトランスミッター$count件の種類は変更されません',
+      one: '接続済みのダイブコンピューターまたはトランスミッター1件の種類は変更されません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'すでに$typeです';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -35527,6 +35549,239 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get insights_map_layer_seasons => '季節';
+
+  @override
+  String get insights_map_layer_buddies => 'バディ';
+
+  @override
+  String get insights_map_layer_current => '流れ';
+
+  @override
+  String get insights_map_layer_wind => '風';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing => '1月が上、時計回り';
+
+  @override
+  String get insights_map_seasons_legendStrength => '各サイトで最も多い月を基準に、少ない順から多い順';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives（$countか月）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return '最も多い月: $month、$dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'バディ';
+
+  @override
+  String get insights_map_buddies_all => 'すべてのバディ';
+
+  @override
+  String get insights_map_buddies_noneToPick => 'この表示にバディはいません';
+
+  @override
+  String get insights_map_buddies_others => 'その他のバディ';
+
+  @override
+  String get insights_map_buddies_noLinked => 'バディのリンクなし';
+
+  @override
+  String get insights_map_buddies_legendShare => '各サイトのダイブに占める割合';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブはバディ名がテキストのみです',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バディのいるダイブ$count本は地図上にサイトがありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バディのリンクがないダイブ$count本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total本中$count本が$nameと一緒',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => '決まった向きなし';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'サイトごとに最大2方向。矢印をタップするとすべて表示されます。';
+
+  @override
+  String get insights_map_current_legendPoints => '矢印は水が流れていく向きを示します';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この表示のダイブ$count本は流れの記録がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '地図上にサイトがないダイブ$count本の流れは描かれていません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total本中$count本で流れを記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives、多くは弱い';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives、多くはやや強い';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives、多くは強い';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives、強さの記録なし';
+  }
+
+  @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text（強さの記録は$count本）';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => '強さのみ';
+
+  @override
+  String get insights_map_wind_legendPoints => '矢印は風が吹いていく向きを示します。北風は南を指します。';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この表示のダイブ$count本は風の記録がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '地図上にサイトがないダイブ$count本の風は描かれていません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total本中$count本で風を記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives、平均$speed';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives、風速の記録なし';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text（風速の記録は$count本）';
+  }
+
+  @override
+  String get insights_map_wind_calm => '無風';
+
+  @override
+  String get insights_map_wind_speedOnly => '風速のみ';
+
+  @override
+  String insights_map_wind_stepBelow(String speed) {
+    return '$speed未満';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from以上$to未満';
+  }
+
+  @override
+  String insights_map_wind_stepFrom(String speed) {
+    return '$speed以上';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
 
   @override
@@ -36662,6 +36917,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => '訪れた国';
+
+  @override
+  String get insights_geographic_crossings_empty => '国が設定されたサイトでのダイブはありません';
+
+  @override
+  String get insights_geographic_crossings_error => '国境データの読み込みに失敗しました';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      '各年の最初の国と、国が変わるたびに国旗を1つ表示';
+
+  @override
+  String get insights_geographic_crossings_title => '越えた国境';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => '探索した地域はありません';
@@ -43649,7 +43922,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付けます';
+      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付け、位置がわかるダイブの天気を取得します';
 
   @override
   String get settings_siteMatch_usePhone_title => 'スマートフォンの位置情報を使用';
@@ -74222,6 +74495,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'オフラインの湖';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => '新しい時刻の天気にしますか？';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブの天気は以前の時刻で取得されています。',
+      one: '1本のダイブの天気は以前の時刻で取得されています。',
+    );
+    return '$_temp0修正後の時刻の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => '新しい時刻の天気にしますか？';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'このダイブの天気は以前の時刻で取得されています。修正後の時刻の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';
 
   @override
@@ -76484,4 +76778,84 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       '前回の送信に応答がなかったため、この報告はすでに公開されている可能性があります。破棄すると、ここで状況を確認したり削除したりできなくなります。';
+
+  @override
+  String get diveComputer_backup_title => 'バックアップ用コンピュータ';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'このコンピュータのダイブを別のコンピュータのダイブに統合するとき、このコンピュータにしかないシリンダーは追加しません。圧力またはガス切替のあるシリンダーは残ります。';
+
+  @override
+  String get diveComputer_backup_removePast => '過去のダイブから余分なシリンダーを削除';
+
+  @override
+  String get diveComputer_backup_removeTitle => '余分なシリンダーを削除しますか？';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      '別のコンピュータがプライマリのダイブで、このコンピュータにしかないシリンダーです。';
+
+  @override
+  String get diveComputer_backup_unused => '圧力もガス切替もなし';
+
+  @override
+  String get diveComputer_backup_withReadings => '圧力またはガス切替のあるシリンダーも削除';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count。記録された値も削除されます。';
+  }
+
+  @override
+  String get diveComputer_backup_remove => '削除';
+
+  @override
+  String get diveComputer_backup_noneFound => '余分なシリンダーはありません';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return '$countを削除しました';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => '一部を元に戻せませんでした';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle => 'もう一方のコンピュータにしかないシリンダー';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint => 'チェックしたシリンダーがダイブに追加されます。';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => '圧力またはガス切替あり';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => '編集済み';
+
+  @override
+  String get universalImport_label_leaveOutCylinders => '余分なシリンダーを追加しない';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'バックアップ用コンピュータ向け：ダイブを統合するとき、このコンピュータにしかないシリンダーは追加しません。圧力またはガス切替のあるシリンダーは残ります。';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'バックアップ用コンピュータの余分なシリンダーを削除';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives本のダイブ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: 'シリンダー$cylinders本',
+    );
+    return '$_temp0の$_temp1';
+  }
 }

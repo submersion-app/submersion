@@ -9175,6 +9175,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => 'Strömungsrichtung';
 
   @override
+  String get diveLog_edit_hint_currentDirection => 'Wohin das Wasser fließt';
+
+  @override
   String get diveLog_edit_label_currentStrength => 'Strömungsstärke';
 
   @override
@@ -16592,6 +16595,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'Tags bearbeiten';
+
+  @override
+  String get equipment_bulkType_action => 'Typ ändern';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verbundene Tauchcomputer oder Sender behalten ihren Typ',
+      one: '1 verbundener Tauchcomputer oder Sender behält seinen Typ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Bereits vom Typ $type';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -37145,6 +37167,262 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get insights_map_layer_seasons => 'Jahreszeiten';
+
+  @override
+  String get insights_map_layer_buddies => 'Tauchpartner';
+
+  @override
+  String get insights_map_layer_current => 'Strömung';
+
+  @override
+  String get insights_map_layer_wind => 'Wind';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing => 'Januar oben, im Uhrzeigersinn';
+
+  @override
+  String get insights_map_seasons_legendStrength =>
+      'Weniger bis mehr Tauchgänge, gemessen am stärksten Monat jedes Tauchplatzes';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives in $count Monaten',
+      one: '$dives in $count Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return 'Stärkster Monat: $month, $dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'Tauchpartner';
+
+  @override
+  String get insights_map_buddies_all => 'Alle Tauchpartner';
+
+  @override
+  String get insights_map_buddies_noneToPick =>
+      'Keine Tauchpartner in dieser Ansicht';
+
+  @override
+  String get insights_map_buddies_others => 'Weitere';
+
+  @override
+  String get insights_map_buddies_noLinked => 'Kein verknüpfter Tauchpartner';
+
+  @override
+  String get insights_map_buddies_legendShare =>
+      'Anteil an den Tauchgängen jedes Tauchplatzes';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge nennen einen Tauchpartner nur im Text',
+      one: '$count Tauchgang nennt einen Tauchpartner nur im Text',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Tauchgänge mit Tauchpartner haben keinen Tauchplatz auf der Karte',
+      one:
+          '$count Tauchgang mit Tauchpartner hat keinen Tauchplatz auf der Karte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge ohne verknüpften Tauchpartner',
+      one: '$count Tauchgang ohne verknüpften Tauchpartner',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count von $total Tauchgängen mit $name',
+      one: '$count von $total Tauchgang mit $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => 'Keine eindeutige Richtung';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'Bis zu zwei Richtungen pro Tauchplatz. Tippe auf einen Pfeil, um alle zu sehen.';
+
+  @override
+  String get insights_map_current_legendPoints =>
+      'Pfeile zeigen, wohin das Wasser fließt';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Für $count Tauchgänge in dieser Ansicht ist keine Strömung erfasst',
+      one: 'Für $count Tauchgang in dieser Ansicht ist keine Strömung erfasst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Die Strömung von $count Tauchgängen ohne Tauchplatz auf der Karte wird nicht gezeichnet',
+      one:
+          'Die Strömung von $count Tauchgang ohne Tauchplatz auf der Karte wird nicht gezeichnet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Strömung bei $count von $total Tauchgängen erfasst',
+      one: 'Strömung bei $count von $total Tauchgang erfasst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives, meist leicht';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives, meist mäßig';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives, meist stark';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives, Stärke nicht erfasst';
+  }
+
+  @override
+  String insights_map_current_cardStrengthPartial(String text, int count) {
+    return '$text (Stärke bei $count erfasst)';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => 'Nur Stärke';
+
+  @override
+  String get insights_map_wind_legendPoints =>
+      'Pfeile zeigen, wohin der Wind weht. Ein Nordwind zeigt nach Süden.';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Für $count Tauchgänge in dieser Ansicht ist kein Wind erfasst',
+      one: 'Für $count Tauchgang in dieser Ansicht ist kein Wind erfasst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Der Wind von $count Tauchgängen ohne Tauchplatz auf der Karte wird nicht gezeichnet',
+      one:
+          'Der Wind von $count Tauchgang ohne Tauchplatz auf der Karte wird nicht gezeichnet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Wind bei $count von $total Tauchgängen erfasst',
+      one: 'Wind bei $count von $total Tauchgang erfasst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives, im Schnitt $speed';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives, Geschwindigkeit nicht erfasst';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedPartial(String text, int count) {
+    return '$text (Geschwindigkeit bei $count erfasst)';
+  }
+
+  @override
+  String get insights_map_wind_calm => 'Windstill';
+
+  @override
+  String get insights_map_wind_speedOnly => 'Nur Geschwindigkeit';
+
+  @override
+  String insights_map_wind_stepBelow(String speed) {
+    return 'Unter $speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from bis unter $to';
+  }
+
+  @override
+  String insights_map_wind_stepFrom(String speed) {
+    return 'Ab $speed';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Artensichtungen';
 
   @override
@@ -38341,6 +38619,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'Besuchte Länder';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'Keine Tauchgänge an einem Platz mit Land';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Ländergrenzen konnten nicht geladen werden';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Das erste Land jedes Jahres, dann eine Flagge für jeden Länderwechsel';
+
+  @override
+  String get insights_geographic_crossings_title => 'Ländergrenzen überquert';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'Keine erkundeten Regionen';
@@ -45599,7 +45897,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen';
+      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen und das Wetter für Tauchgänge mit bekannter Position abrufen';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77371,6 +77669,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline-Seen';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Wetter für die neuen Zeiten?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Das Wetter von $count Tauchgängen wurde für die alten Zeiten abgerufen.',
+      one: 'Das Wetter von 1 Tauchgang wurde für die alte Zeit abgerufen.',
+    );
+    return '$_temp0 Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Wetter für die neue Zeit?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Das Wetter dieses Tauchgangs wurde für die alte Zeit abgerufen. Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Wetter für den neuen Tauchplatz?';
 
@@ -79748,4 +80070,95 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get problemReport_discardUnconfirmed =>
       'Auf deinen letzten Versand kam keine Antwort, der Bericht ist also vielleicht schon öffentlich. Wenn du ihn verwirfst, kannst du ihn hier nicht mehr verfolgen oder entfernen.';
+
+  @override
+  String get diveComputer_backup_title => 'Backup-Computer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Werden seine Tauchgänge mit denen eines anderen Computers zusammengeführt, bleiben Flaschen weg, die nur dieser Computer aufführt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Zusätzliche Flaschen aus früheren Tauchgängen entfernen';
+
+  @override
+  String get diveComputer_backup_removeTitle =>
+      'Zusätzliche Flaschen entfernen?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Diese Flaschen führt nur dieser Computer auf, bei Tauchgängen mit einem anderen primären Computer.';
+
+  @override
+  String get diveComputer_backup_unused => 'Ohne Druckwerte oder Gaswechsel';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Auch Flaschen mit Druckwerten oder Gaswechsel entfernen';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Deren Messwerte werden ebenfalls entfernt.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Entfernen';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'Keine zusätzlichen Flaschen gefunden';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Entfernt: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Es konnte nicht alles wiederhergestellt werden';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Flaschen nur auf dem anderen Computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Angekreuzte Flaschen werden zum Tauchgang hinzugefügt.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Hat Druckwerte oder einen Gaswechsel';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Von dir bearbeitet';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Zusätzliche Flaschen weglassen';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Für einen Backup-Computer: Beim Zusammenführen werden Flaschen, die nur dieser Computer aufführt, nicht hinzugefügt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Zusätzliche Flaschen eines Backup-Computers entfernt';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders Flaschen',
+      one: '$cylinders Flasche',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives Tauchgängen',
+      one: '$dives Tauchgang',
+    );
+    return '$_temp0 bei $_temp1';
+  }
 }

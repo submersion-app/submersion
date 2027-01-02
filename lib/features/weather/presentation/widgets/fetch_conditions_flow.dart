@@ -1,10 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
+import 'package:submersion/features/weather/data/services/weather_mapper.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
+
+const _log = LoggerService('FetchConditionsFlow');
 
 /// Runs a conditions fetch: count, confirm, progress, summary.
 ///
@@ -131,6 +137,125 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
       onProgress: onProgress,
       isCancelled: isCancelled,
     ),
+  );
+}
+
+/// Asks whether the weather of the dives in [diveIds] is to be replaced, after
+/// their times were corrected, and fetches it for the new times on a yes
+/// (issue #6272). Asks nothing when none of them holds fetched weather:
+/// weather the diver entered does not follow the clock.
+///
+/// [operationId] is the change-log operation that moved the dives. The
+/// replacement is filed under it, so that undoing or reverting that operation
+/// takes the weather back with the times.
+///
+/// Returns what takes the replaced weather back, for a caller whose undo is
+/// not that of an operation; null when nothing was replaced. When what the
+/// replacement left cannot be read, it is one that fails, so that the undo
+/// does not pass for a whole one. Never throws itself: the times are already
+/// moved, and a failure here must not read as theirs.
+Future<Future<void> Function()?> offerWeatherForNewTimes({
+  required BuildContext context,
+  required BulkConditionsService service,
+  required Set<String> diveIds,
+  String? operationId,
+}) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final int count;
+  final Map<String, StoredConditions> before;
+  try {
+    count = await service.countFetched(diveIds);
+    if (count == 0) return null;
+    before = await service.storedConditions(diveIds);
+  } catch (e) {
+    if (context.mounted) messenger.showSnackBar(SnackBar(content: Text('$e')));
+    return null;
+  }
+  if (!context.mounted) return null;
+  final replace = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.diveLog_fetchConditions_newTimesTitle),
+      content: Text(l10n.diveLog_fetchConditions_newTimesBody(count)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(l10n.diveLog_edit_siteWeatherReplace_keep),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(l10n.diveLog_edit_siteWeatherReplace_replace),
+        ),
+      ],
+    ),
+  );
+  if (replace != true || !context.mounted) return null;
+  ConditionsRun refetch(Set<String> ids) =>
+      ({required onProgress, required isCancelled}) => service.refetch(
+        diveIds: ids,
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+        operationId: operationId,
+      );
+  await showConditionsRun(
+    context: context,
+    total: count,
+    run: refetch(diveIds),
+    retry: refetch,
+  );
+  try {
+    final after = await service.storedConditions(diveIds);
+    if (mapEquals(before, after)) return null;
+    return () => service.restoreConditions(before: before, after: after);
+  } catch (e, stackTrace) {
+    if (context.mounted) messenger.showSnackBar(SnackBar(content: Text('$e')));
+    return () => Future.error(e, stackTrace);
+  }
+}
+
+/// When the dives of [diveIds] that hold fetched weather were entered, to hand
+/// to [offerWeatherForMovedDives] once a change that may move them is made.
+/// Never throws: a failed read is logged, and only costs the question.
+Future<Map<String, DateTime>> readWeatherTimes(
+  BulkConditionsService service,
+  Set<String> diveIds,
+) async {
+  try {
+    return await service.fetchedTimes(diveIds);
+  } catch (e, stackTrace) {
+    _log.warning(
+      'Could not read the times of fetched weather',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return const {};
+  }
+}
+
+/// [offerWeatherForNewTimes] for a change that moves a dive only sometimes,
+/// such as making another recording the primary one: two computers on one dive
+/// mostly start within seconds (issue #6272). Asks about the dives of
+/// [before], from [readWeatherTimes], whose weather is now that of another
+/// hour.
+Future<Future<void> Function()?> offerWeatherForMovedDives({
+  required BuildContext context,
+  required BulkConditionsService service,
+  required Map<String, DateTime> before,
+  String? operationId,
+}) async {
+  if (before.isEmpty) return null;
+  final now = await readWeatherTimes(service, before.keys.toSet());
+  final moved = {
+    for (final MapEntry(key: id, value: time) in now.entries)
+      if (!WeatherMapper.sameSample(before[id]!, time)) id,
+  };
+  if (moved.isEmpty || !context.mounted) return null;
+  return offerWeatherForNewTimes(
+    context: context,
+    service: service,
+    diveIds: moved,
+    operationId: operationId,
   );
 }
 
