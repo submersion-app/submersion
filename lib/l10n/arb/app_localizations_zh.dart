@@ -8697,6 +8697,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => '水流方向';
 
   @override
+  String get diveLog_edit_hint_currentDirection => '水流去往的方向';
+
+  @override
   String get diveLog_edit_label_currentStrength => '水流强度';
 
   @override
@@ -34857,6 +34860,228 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '$count 个地标无法放到地图上',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get insights_map_layer_seasons => '季节';
+
+  @override
+  String get insights_map_layer_buddies => '潜伴';
+
+  @override
+  String get insights_map_layer_current => '水流';
+
+  @override
+  String get insights_map_layer_wind => '风';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label：$value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing => '一月在顶部，顺时针排列';
+
+  @override
+  String get insights_map_seasons_legendStrength => '潜水次数由少到多，以各潜水点最多的月份为准';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives，分布在 $count 个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return '最多的月份：$month，$dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => '潜伴';
+
+  @override
+  String get insights_map_buddies_all => '所有潜伴';
+
+  @override
+  String get insights_map_buddies_noneToPick => '此视图中没有潜伴';
+
+  @override
+  String get insights_map_buddies_others => '其他潜伴';
+
+  @override
+  String get insights_map_buddies_noLinked => '未关联潜伴';
+
+  @override
+  String get insights_map_buddies_legendShare => '占各潜水点潜水次数的比例';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水仅在文字中提到潜伴',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次有潜伴的潜水在地图上没有潜水点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次未关联潜伴的潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 次潜水中有 $count 次与 $name 同潜',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => '没有单一方向';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo => '每个潜水点最多显示两个方向。点按潜水点可查看全部。';
+
+  @override
+  String get insights_map_current_legendPoints => '箭头指向水流去往的方向';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此视图中有 $count 次潜水未记录水流',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次在地图上没有潜水点的潜水，其水流未绘制',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 次潜水中有 $count 次记录了水流',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives，多为轻微';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives，多为中等';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives，多为强';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives，未记录强度';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => '仅有强度';
+
+  @override
+  String get insights_map_wind_legendPoints => '箭头指向风吹去的方向。北风指向南方。';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此视图中有 $count 次潜水未记录风',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次在地图上没有潜水点的潜水，其风未绘制',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 次潜水中有 $count 次记录了风',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives，平均 $speed';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives，未记录风速';
+  }
+
+  @override
+  String get insights_map_wind_calm => '无风';
+
+  @override
+  String get insights_map_wind_speedOnly => '仅有风速';
+
+  @override
+  String insights_map_wind_stepUpTo(String speed) {
+    return '不超过 $speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String insights_map_wind_stepAbove(String speed) {
+    return '超过 $speed';
   }
 
   @override

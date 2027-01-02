@@ -9187,6 +9187,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => 'Direction du courant';
 
   @override
+  String get diveLog_edit_hint_currentDirection =>
+      'Le sens dans lequel l\'eau s\'écoule';
+
+  @override
   String get diveLog_edit_label_currentStrength => 'Force du courant';
 
   @override
@@ -37164,6 +37168,249 @@ class AppLocalizationsFr extends AppLocalizations {
       one: '$count repère ne peut pas être placé sur la carte',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get insights_map_layer_seasons => 'Saisons';
+
+  @override
+  String get insights_map_layer_buddies => 'Binômes';
+
+  @override
+  String get insights_map_layer_current => 'Courant';
+
+  @override
+  String get insights_map_layer_wind => 'Vent';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label : $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing =>
+      'Janvier en haut, dans le sens horaire';
+
+  @override
+  String get insights_map_seasons_legendStrength =>
+      'De moins à plus de plongées, par rapport au mois le plus actif de chaque site';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives sur $count mois',
+      one: '$dives sur $count mois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return 'Mois le plus actif : $month, $dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'Binôme';
+
+  @override
+  String get insights_map_buddies_all => 'Tous les binômes';
+
+  @override
+  String get insights_map_buddies_noneToPick => 'Aucun binôme dans cette vue';
+
+  @override
+  String get insights_map_buddies_others => 'Autres';
+
+  @override
+  String get insights_map_buddies_noLinked => 'Aucun binôme associé';
+
+  @override
+  String get insights_map_buddies_legendShare =>
+      'Part des plongées de chaque site';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées ne nomment un binôme que dans le texte',
+      one: '$count plongée ne nomme un binôme que dans le texte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées en binôme n\'ont pas de site sur la carte',
+      one: '$count plongée en binôme n\'a pas de site sur la carte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées sans binôme associé',
+      one: '$count plongée sans binôme associé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count plongées sur $total avec $name',
+      one: '$count plongée sur $total avec $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => 'Pas de direction unique';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'Jusqu\'à deux directions par site. Touchez un site pour les voir toutes.';
+
+  @override
+  String get insights_map_current_legendPoints =>
+      'Les flèches indiquent le sens dans lequel l\'eau s\'écoule';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées de cette vue n\'ont pas de courant enregistré',
+      one: '$count plongée de cette vue n\'a pas de courant enregistré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Le courant de $count plongées sans site sur la carte n\'est pas dessiné',
+      one:
+          'Le courant de $count plongée sans site sur la carte n\'est pas dessiné',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Courant enregistré sur $count plongées sur $total',
+      one: 'Courant enregistré sur $count plongée sur $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives, le plus souvent faible';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives, le plus souvent modéré';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives, le plus souvent fort';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives, force non enregistrée';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => 'Force seule';
+
+  @override
+  String get insights_map_wind_legendPoints =>
+      'Les flèches indiquent le sens dans lequel le vent souffle. Un vent du nord pointe vers le sud.';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées de cette vue n\'ont pas de vent enregistré',
+      one: '$count plongée de cette vue n\'a pas de vent enregistré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Le vent de $count plongées sans site sur la carte n\'est pas dessiné',
+      one:
+          'Le vent de $count plongée sans site sur la carte n\'est pas dessiné',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Vent enregistré sur $count plongées sur $total',
+      one: 'Vent enregistré sur $count plongée sur $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives, $speed en moyenne';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives, vitesse non enregistrée';
+  }
+
+  @override
+  String get insights_map_wind_calm => 'Calme';
+
+  @override
+  String get insights_map_wind_speedOnly => 'Vitesse seule';
+
+  @override
+  String insights_map_wind_stepUpTo(String speed) {
+    return 'Jusqu\'à $speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return 'De $from à $to';
+  }
+
+  @override
+  String insights_map_wind_stepAbove(String speed) {
+    return 'Plus de $speed';
   }
 
   @override

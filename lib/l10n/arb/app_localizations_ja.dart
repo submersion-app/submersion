@@ -8823,6 +8823,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => '流れの向き';
 
   @override
+  String get diveLog_edit_hint_currentDirection => '水が流れていく向き';
+
+  @override
   String get diveLog_edit_label_currentStrength => '流れの強さ';
 
   @override
@@ -35387,6 +35390,229 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '目印$countか所は地図上に配置できません',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get insights_map_layer_seasons => '季節';
+
+  @override
+  String get insights_map_layer_buddies => 'バディ';
+
+  @override
+  String get insights_map_layer_current => '流れ';
+
+  @override
+  String get insights_map_layer_wind => '風';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing => '1月が上、時計回り';
+
+  @override
+  String get insights_map_seasons_legendStrength => '各サイトで最も多い月を基準に、少ない順から多い順';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives（$countか月）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return '最も多い月: $month、$dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'バディ';
+
+  @override
+  String get insights_map_buddies_all => 'すべてのバディ';
+
+  @override
+  String get insights_map_buddies_noneToPick => 'この表示にバディはいません';
+
+  @override
+  String get insights_map_buddies_others => 'その他のバディ';
+
+  @override
+  String get insights_map_buddies_noLinked => 'バディのリンクなし';
+
+  @override
+  String get insights_map_buddies_legendShare => '各サイトのダイブに占める割合';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブはバディ名がテキストのみです',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バディのいるダイブ$count本は地図上にサイトがありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バディのリンクがないダイブ$count本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total本中$count本が$nameと一緒',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => '決まった向きなし';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'サイトごとに最大2方向。サイトをタップするとすべて表示されます。';
+
+  @override
+  String get insights_map_current_legendPoints => '矢印は水が流れていく向きを示します';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この表示のダイブ$count本は流れの記録がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '地図上にサイトがないダイブ$count本の流れは描かれていません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total本中$count本で流れを記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives、多くは弱い';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives、多くはやや強い';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives、多くは強い';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives、強さの記録なし';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => '強さのみ';
+
+  @override
+  String get insights_map_wind_legendPoints => '矢印は風が吹いていく向きを示します。北風は南を指します。';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この表示のダイブ$count本は風の記録がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '地図上にサイトがないダイブ$count本の風は描かれていません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total本中$count本で風を記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives、平均$speed';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives、風速の記録なし';
+  }
+
+  @override
+  String get insights_map_wind_calm => '無風';
+
+  @override
+  String get insights_map_wind_speedOnly => '風速のみ';
+
+  @override
+  String insights_map_wind_stepUpTo(String speed) {
+    return '$speedまで';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from〜$to';
+  }
+
+  @override
+  String insights_map_wind_stepAbove(String speed) {
+    return '$speed超';
   }
 
   @override

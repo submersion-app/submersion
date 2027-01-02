@@ -103,6 +103,24 @@ abstract final class MapDataColors {
   static const Color findingsCaution = Color(0xFF6B5B73);
   static const Color findingsSignificant = Color(0xFF453750);
 
+  /// The month ring's tones (issue #6412), few dives to a site's busiest
+  /// month. The lightest still stands out from the outline, so a month with
+  /// one dive never looks like a month with none, which is an outline alone.
+  static const List<Color> seasonsTones = [
+    Color(0xFF4A8F89),
+    Color(0xFF2F7F78),
+    Color(0xFF1C635D),
+    seasons,
+  ];
+
+  /// The hues of the layers drawn around a site (issue #6412). Buddies in
+  /// the split ring take [categorical] colors; [buddies] is the ring of one
+  /// picked buddy who has none.
+  static const Color seasons = Color(0xFF0B4640);
+  static const Color buddies = Color(0xFF5E35B1);
+  static const Color current = Color(0xFF0277BD);
+  static const Color wind = Color(0xFF546E7A);
+
   /// The layer hues by name, for the checks that hold them apart.
   static const Map<String, Color> layerHues = {
     'entryExit': entryExit,
@@ -124,6 +142,10 @@ abstract final class MapDataColors {
     'findingsInfo': findingsInfo,
     'findingsCaution': findingsCaution,
     'findingsSignificant': findingsSignificant,
+    'seasons': seasons,
+    'buddies': buddies,
+    'current': current,
+    'wind': wind,
   };
 
   /// The color of class [index] of [classCount], spread across the ramp so

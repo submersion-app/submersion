@@ -9121,6 +9121,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_label_currentDirection => 'Stromingsrichting';
 
   @override
+  String get diveLog_edit_hint_currentDirection =>
+      'De richting waarin het water stroomt';
+
+  @override
   String get diveLog_edit_label_currentStrength => 'Stromingssterkte';
 
   @override
@@ -36848,6 +36852,250 @@ class AppLocalizationsNl extends AppLocalizations {
       one: '$count oriëntatiepunt kan niet op de kaart worden geplaatst',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get insights_map_layer_seasons => 'Seizoenen';
+
+  @override
+  String get insights_map_layer_buddies => 'Buddy\'s';
+
+  @override
+  String get insights_map_layer_current => 'Stroming';
+
+  @override
+  String get insights_map_layer_wind => 'Wind';
+
+  @override
+  String insights_map_card_labelValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get insights_map_seasons_legendRing =>
+      'Januari bovenaan, met de klok mee';
+
+  @override
+  String get insights_map_seasons_legendStrength =>
+      'Van minder naar meer duiken, ten opzichte van de drukste maand van elke duikstek';
+
+  @override
+  String insights_map_seasons_cardSummary(String dives, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$dives in $count maanden',
+      one: '$dives in $count maand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_seasons_cardBusiest(String month, String dives) {
+    return 'Drukste maand: $month, $dives';
+  }
+
+  @override
+  String get insights_map_buddies_option => 'Buddy';
+
+  @override
+  String get insights_map_buddies_all => 'Alle buddy\'s';
+
+  @override
+  String get insights_map_buddies_noneToPick =>
+      'Geen buddy\'s in deze weergave';
+
+  @override
+  String get insights_map_buddies_others => 'Anderen';
+
+  @override
+  String get insights_map_buddies_noLinked => 'Geen gekoppelde buddy';
+
+  @override
+  String get insights_map_buddies_legendShare =>
+      'Aandeel van de duiken op elke duikstek';
+
+  @override
+  String insights_map_buddies_legendTextOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken noemen een buddy alleen in de tekst',
+      one: '$count duik noemt een buddy alleen in de tekst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken met een buddy hebben geen duikstek op de kaart',
+      one: '$count duik met een buddy heeft geen duikstek op de kaart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardNoLinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken zonder gekoppelde buddy',
+      one: '$count duik zonder gekoppelde buddy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_buddies_cardShare(int count, int total, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count van $total duiken met $name',
+      one: '$count van $total duik met $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_arrows_legendNoSingle => 'Geen eenduidige richting';
+
+  @override
+  String get insights_map_arrows_legendUpToTwo =>
+      'Maximaal twee richtingen per duikstek. Tik op een duikstek om ze allemaal te zien.';
+
+  @override
+  String get insights_map_current_legendPoints =>
+      'Pijlen wijzen in de richting waarin het water stroomt';
+
+  @override
+  String insights_map_current_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voor $count duiken in deze weergave is geen stroming vastgelegd',
+      one: 'Voor $count duik in deze weergave is geen stroming vastgelegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'De stroming van $count duiken zonder duikstek op de kaart wordt niet getekend',
+      one:
+          'De stroming van $count duik zonder duikstek op de kaart wordt niet getekend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Stroming vastgelegd bij $count van $total duiken',
+      one: 'Stroming vastgelegd bij $count van $total duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_current_cardMostlyLight(String dives) {
+    return '$dives, meestal licht';
+  }
+
+  @override
+  String insights_map_current_cardMostlyModerate(String dives) {
+    return '$dives, meestal matig';
+  }
+
+  @override
+  String insights_map_current_cardMostlyStrong(String dives) {
+    return '$dives, meestal sterk';
+  }
+
+  @override
+  String insights_map_current_cardStrengthUnknown(String dives) {
+    return '$dives, sterkte niet vastgelegd';
+  }
+
+  @override
+  String get insights_map_current_strengthOnly => 'Alleen sterkte';
+
+  @override
+  String get insights_map_wind_legendPoints =>
+      'Pijlen wijzen in de richting waarin de wind waait. Een noordenwind wijst naar het zuiden.';
+
+  @override
+  String insights_map_wind_legendNotRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voor $count duiken in deze weergave is geen wind vastgelegd',
+      one: 'Voor $count duik in deze weergave is geen wind vastgelegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_legendOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'De wind van $count duiken zonder duikstek op de kaart wordt niet getekend',
+      one:
+          'De wind van $count duik zonder duikstek op de kaart wordt niet getekend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardRecorded(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Wind vastgelegd bij $count van $total duiken',
+      one: 'Wind vastgelegd bij $count van $total duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_wind_cardAverage(String dives, String speed) {
+    return '$dives, gemiddeld $speed';
+  }
+
+  @override
+  String insights_map_wind_cardSpeedUnknown(String dives) {
+    return '$dives, snelheid niet vastgelegd';
+  }
+
+  @override
+  String get insights_map_wind_calm => 'Windstil';
+
+  @override
+  String get insights_map_wind_speedOnly => 'Alleen snelheid';
+
+  @override
+  String insights_map_wind_stepUpTo(String speed) {
+    return 'Tot $speed';
+  }
+
+  @override
+  String insights_map_wind_stepBetween(String from, String to) {
+    return '$from tot $to';
+  }
+
+  @override
+  String insights_map_wind_stepAbove(String speed) {
+    return 'Boven $speed';
   }
 
   @override
