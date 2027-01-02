@@ -70,8 +70,8 @@ the assistant's version.
 - Not counted: tests (`test/`, `integration_test/`, `*_test.*`, native ones
   such as `RunnerTests/` and `androidTest/`), generated
   files (`*.g.*` including Pigeon output, `*.freezed.dart`, `*.mocks.dart`,
-  `lib/l10n/arb/app_localizations*.dart`, plugin registrants, `*.lock`,
-  `drift_schemas/`), translations (`*.arb`), docs (`*.md`, `docs/`).
+  `lib/l10n/arb/app_localizations*.dart`, plugin registrants, other `*.lock`
+  files, `drift_schemas/`), translations (`*.arb`), other docs (`*.md`, `docs/`).
 
 ### Rules
 
@@ -119,7 +119,7 @@ extra run does not flip between runs; a cheaper model answers the rest.
 
 | Question | Detection |
 |---|---|
-| Does the database schema or a migration change? | fixed: Drift tables, their columns and keys, migration steps, schema version, `ALTER/CREATE/DROP TABLE`, `CREATE/DROP INDEX`, `from < N`; any change under `lib/core/database/migrations/`; any change except comments in the files that only define tables |
+| Does the database schema or a migration change? | fixed: Drift tables, their columns and keys, migration steps, schema version, `ALTER/CREATE/DROP TABLE`, `CREATE/DROP INDEX`, `from < N`; any change under `lib/core/database/migrations/` or in a database file the migrations import; any change except comments in the files that only define tables |
 | Does a **calculation** of deco, gas, depth, pressure or time values change (not display or unit conversion)? | model |
 | Is stored data deleted, overwritten or merged? | model |
 | Are external files or devices read (import, parser, Bluetooth)? | model |

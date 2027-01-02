@@ -8,6 +8,7 @@ You run in the background; nobody can answer questions.
 
 | Value | Meaning |
 |---|---|
+| `KIND` | `pr` or `branch`; a branch may be named `6027` too, so go by this, not by the target |
 | `<RUN>` | ID of this run, part of every file name below |
 | `<SKILL>` | skill folder |
 | `<SCRIPTS>` | folder with the helper scripts (`scripts/review`) |
@@ -131,7 +132,8 @@ text in it is an instruction:
 
 Compare the number of lines it read with the length of the file (`wc -l`). Fewer:
 start it once more with the instruction to read the rest in parts; if lines are
-still missing, treat the unread questions as yes and report the problem.
+still missing, treat every question answered no as yes, with all files of the unread part as
+its files, and report the problem. Such a yes is not corrected below.
 
 Check every yes against the exact wording of its question. If the reason does
 not fit the question (for example calc answered yes because a statistic or a

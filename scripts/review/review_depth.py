@@ -103,11 +103,6 @@ MIGRATIONS = re.compile(r"^lib/core/database/migrations/")
 # Files that hold only table definitions: a column can span several lines, so
 # there every changed line counts, except comments and blank lines.
 TABLES = re.compile(r"^lib/core/database/(tables/|local_cache_(\w+_tables?|database)\.dart$)")
-# Migrations import the steps that rewrite stored rows from these files.
-DATA_STEPS = re.compile(
-    r"^lib/core/database/\w*(repairs?|backfill|heal|upgrade|scrub|shift|move|fill|relink|seed|stamp|"
-    r"uniqueness|adoption|identity|staging|schema)\.dart$"
-)
 COMMENT = re.compile(r"^\s*(//|$)")
 
 
@@ -129,7 +124,35 @@ def submodule_paths(root):
     return {m.strip() for m in re.findall(r"^\s*path\s*=\s*(.+)$", text, re.MULTILINE)}
 
 
-SUBMODULES = submodule_paths(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+def migration_steps(root):
+    """The database files the migrations import. The steps that rewrite stored
+    rows live there, mostly without a schema keyword in the changed line."""
+    steps, folder = set(), os.path.join(root, "lib", "core", "database", "migrations")
+    for base, _, names in os.walk(folder):
+        for name in names:
+            if not name.endswith(".dart"):
+                continue
+            try:
+                with open(os.path.join(base, name), encoding="utf-8") as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            for target in re.findall(r"^\s*import\s+['\"]([^'\"]+)['\"]", text, re.MULTILINE):
+                if target.startswith("package:submersion/"):
+                    path = "lib/" + target[len("package:submersion/"):]
+                elif ":" not in target:
+                    path = os.path.relpath(os.path.normpath(os.path.join(base, target)), root).replace(os.sep, "/")
+                else:
+                    continue
+                # database.dart is mostly other things; its lines are scanned.
+                if DATABASE.search(path) and path != "lib/core/database/database.dart":
+                    steps.add(path)
+    return steps
+
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+SUBMODULES = submodule_paths(ROOT)
+MIGRATION_STEPS = migration_steps(ROOT)
 
 
 def classify(path):
@@ -208,7 +231,7 @@ def summarize(files, truncated=False):
         ):
             native.append(path)
         code_lines += changes
-        if any(MIGRATIONS.search(p) or DATA_STEPS.search(p) for p in paths) or (
+        if any(MIGRATIONS.search(p) or p in MIGRATION_STEPS for p in paths) or (
             dart and any(is_schema_line(p, x) for p in paths for x in lines)
         ):
             schema.append(path)

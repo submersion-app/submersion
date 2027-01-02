@@ -261,7 +261,13 @@ class SummarizeTest(unittest.TestCase):
         self.assertEqual(result["no_patch"], [])
 
     def test_data_steps_of_migrations_are_schema(self):
-        for name, schema in (("dive_rating_repair", True), ("imported_computer_backfill", True), ("statement_trace_interceptor", False)):
+        for name, schema in (
+            ("dive_rating_repair", True),
+            ("profile_series_pack", True),
+            ("legacy_owner_columns", True),
+            ("statement_trace_interceptor", False),
+            ("database", False),
+        ):
             path = "lib/core/database/%s.dart" % name
             out = depth.summarize([entry(path, patch="@@ -1 +1 @@\n+  return a + b;")])
             self.assertEqual(out["risk_fixed"]["schema"], [path] if schema else [])
