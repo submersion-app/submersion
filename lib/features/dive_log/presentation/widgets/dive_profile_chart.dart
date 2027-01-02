@@ -1525,17 +1525,23 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   // a click, as fl_chart's bubble does. Null while nothing may be read out.
   Offset? _readoutCursor;
 
+  // The pointer behind [_readoutCursor], on the screen: a page scrolling the
+  // chart under a resting mouse sends no event, so the cursor's place on the
+  // chart is worked out from this again ([_placeNativeBubble]).
+  Offset _readoutPointer = Offset.zero;
+
   // Whether the chart was given new data since the readout's rows were read.
   bool _readoutStale = false;
 
-  /// Takes [position] as the pointer's. A pinch or a pan is not a readout, so
-  /// its moves leave [_readoutCursor] alone.
-  void _trackPointer(Offset position) {
-    _lastPointerLocal = position;
+  /// Takes [event]'s position as the pointer's. A pinch or a pan is not a
+  /// readout, so its moves leave [_readoutCursor] alone.
+  void _trackPointer(PointerEvent event) {
+    _lastPointerLocal = event.localPosition;
     if (widget.tooltipPresentation == TooltipPresentation.nativeBubble &&
         _activePointerCount < 2 &&
         !_touchDragClaimed) {
-      _readoutCursor = position;
+      _readoutCursor = event.localPosition;
+      _readoutPointer = event.position;
     }
   }
 
@@ -1561,10 +1567,16 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     if (box is! RenderBox || !box.attached || !box.hasSize) return;
     final visible = visibleBoundsOf(box);
     final fits = _bubbleBottom - _bubbleHeight >= visible.top;
-    if (fits == _bubbleFits && visible == _visibleBounds) return;
+    final held = _readoutCursor;
+    final cursor = held == null ? null : box.globalToLocal(_readoutPointer);
+    // Within rounding, the chart has not moved under the pointer.
+    final moved =
+        held != null && cursor != null && (cursor - held).distance > 0.01;
+    if (fits == _bubbleFits && visible == _visibleBounds && !moved) return;
     _updatePlot(() {
       _bubbleFits = fits;
       _visibleBounds = visible;
+      if (moved) _readoutCursor = cursor;
     });
   }
 
@@ -3944,7 +3956,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
               onPointerDown: (event) {
                 _activePointerCount++;
                 _activePointerKind = event.kind;
-                _trackPointer(event.localPosition);
+                _trackPointer(event);
                 if (event.kind == PointerDeviceKind.touch) {
                   _touchPositions[event.pointer] = event.localPosition;
                 }
@@ -3984,7 +3996,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
               onPointerMove: (event) {
                 if (_rangeDragActive) return;
                 final prev = _lastPointerLocal;
-                _trackPointer(event.localPosition);
+                _trackPointer(event);
                 if (event.kind == PointerDeviceKind.touch) {
                   _touchPositions[event.pointer] = event.localPosition;
                 }
@@ -4148,8 +4160,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 // ProfileCursorTooltip below), which otherwise only moved on
                 // a drag: a plain mouse hover carries no PointerDownEvent or
                 // PointerMoveEvent through this Listener, only this one.
-                if (_lastPointerLocal != event.localPosition) {
-                  _updatePlot(() => _trackPointer(event.localPosition));
+                // The readout's cursor moves with a scroll as well, so it can
+                // be elsewhere with the pointer back where it last was.
+                if (_lastPointerLocal != event.localPosition ||
+                    (_readoutCursor != null &&
+                        _readoutCursor != event.localPosition)) {
+                  _updatePlot(() => _trackPointer(event));
                 }
                 // fl_chart's touch callback already handled this event; when
                 // it resolved a sample that sample is the selection, so this
@@ -4178,7 +4194,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 // enter but no hover, and fl_chart reads a sample out for it.
                 onEnter: (event) {
                   if (isDragCrossing(event)) return;
-                  _updatePlot(() => _trackPointer(event.localPosition));
+                  _updatePlot(() => _trackPointer(event));
                 },
                 onExit: (event) {
                   // Mid-drag, not a hover leaving: onPointerUp lets the mouse

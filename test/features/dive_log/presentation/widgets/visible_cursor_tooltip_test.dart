@@ -216,6 +216,32 @@ void main() {
     expect(_card, findsOneWidget);
   });
 
+  testWidgets('the readout stays beside a resting mouse while the page '
+      'scrolls the chart under it', (tester) async {
+    final scroll = await pumpPage(tester);
+    scroll.jumpTo(above);
+    await tester.pumpAndSettle();
+    final mouse = await hoverPlot(tester, offset: const Offset(0, -20));
+    final at = tester.getCenter(find.byType(LineChart)) + const Offset(0, -20);
+    expect(tester.getRect(_card).top, closeTo(at.dy, 0.5));
+    final left = tester.getRect(_card).left;
+
+    for (final scrolled in [20.0, 50.0, 10.0]) {
+      scroll.jumpTo(above + scrolled);
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getRect(_card).top, closeTo(at.dy, 0.5));
+      expect(tester.getRect(_card).left, closeTo(left, 0.5));
+    }
+
+    // Moved as far as the page was, the mouse is over the same spot of the
+    // chart as at first; the card still goes with it.
+    await mouse.moveBy(const Offset(0, -10));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.getRect(_card).top, closeTo(at.dy - 10, 0.5));
+  });
+
   testWidgets('new data under a resting cursor keeps the readout', (
     tester,
   ) async {
