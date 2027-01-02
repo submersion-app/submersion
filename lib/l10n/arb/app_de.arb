@@ -15272,6 +15272,7 @@
   "dataQuality_profileMerge_button": "Tauchgänge mit gleichem Profil zusammenführen ({count})",
   "dataQuality_profileMerge_title": "Tauchgänge mit gleichem Profil zusammenführen",
   "dataQuality_profileMerge_body": "Jeden dieser Tauchgänge haben zwei Computer aufgezeichnet. Der zuerst geloggte Tauchgang bleibt mit Datum, Uhrzeit und Einträgen bestehen, außer du tauschst die beiden. Die andere Aufzeichnung kommt als zweiter Computer dazu.",
+  "dataQuality_profileMerge_changed": "Einige dieser Tauchgänge haben sich geändert, während die Liste offen war. Geänderte Paare sind aktualisiert und abgewählt, nicht mehr passende Paare entfallen.",
   "dataQuality_profileMerge_selected": "{count} von {total} ausgewählt",
   "dataQuality_profileMerge_adds": "Dazu kommt {recording}",
   "dataQuality_profileMerge_swap": "Den anderen Tauchgang behalten",

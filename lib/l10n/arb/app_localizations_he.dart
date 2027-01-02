@@ -50846,6 +50846,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'שני מחשבים הקליטו כל אחת מהצלילות האלה. הצלילה שנרשמה ראשונה נשארת, עם התאריך, השעה והפרטים שלה, אלא אם תחליפו בין השתיים. ההקלטה השנייה מתווספת אליה כמחשב שני.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'חלק מהצלילות האלה השתנו בזמן שהרשימה הייתה פתוחה. זוגות שהשתנו עודכנו והסימון שלהם בוטל, וזוגות שכבר אינם תואמים הוסרו.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return 'נבחרו $count מתוך $total';
   }

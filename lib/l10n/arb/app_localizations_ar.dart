@@ -52927,6 +52927,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'سجّل جهازا كمبيوتر كل غوصة من هذه الغوصات. تبقى الغوصة التي سجلتها أولاً بتاريخها ووقتها وبياناتها ما لم تبدّل بين الغوصتين، ويُضاف إليها التسجيل الآخر ككمبيوتر ثانٍ.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'تغيّرت بعض هذه الغوصات أثناء فتح القائمة. حُدّثت الأزواج التي تغيّرت وأُلغي تحديدها، وأُزيلت الأزواج التي لم تعد متطابقة.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return 'تم تحديد $count من $total';
   }

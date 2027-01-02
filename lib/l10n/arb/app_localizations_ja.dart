@@ -49795,6 +49795,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'これらのダイブは、それぞれ2台のコンピューターで記録されています。先に記録したダイブが日付、時刻、入力内容とともに残り、もう一方の記録は2台目のコンピューターとして追加されます。残すダイブは入れ替えできます。';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'リストを開いている間に、一部のダイブが変更されました。変更された組は更新して選択を外し、一致しなくなった組は除きました。';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '$total件中$count件を選択';
   }

@@ -32123,6 +32123,10 @@
   "@dataQuality_profileMerge_body": {
     "description": "Explains the bulk merge above the list of pairs."
   },
+  "dataQuality_profileMerge_changed": "Some of these dives changed while the list was open. Pairs that changed are updated and unticked, and pairs that no longer match are gone.",
+  "@dataQuality_profileMerge_changed": {
+    "description": "Notice at the top of the sheet when a sync or an edit changed some of the listed dives before the merge was confirmed. Nothing was merged yet."
+  },
   "dataQuality_profileMerge_selected": "{count} of {total} selected",
   "@dataQuality_profileMerge_selected": {
     "description": "Checkbox that ticks all pairs or none, naming how many are ticked.",

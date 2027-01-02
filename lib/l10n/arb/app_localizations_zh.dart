@@ -48963,6 +48963,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '这些潜水各由两台电脑记录。最先记录的潜水会保留其日期、时间和内容，另一份记录将作为第二台电脑添加进去。您也可以交换两者，改为保留另一次潜水。';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      '列表打开期间，其中一些潜水发生了变化。有变化的配对已更新并取消勾选，不再匹配的配对已移除。';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '已选择 $count/$total';
   }

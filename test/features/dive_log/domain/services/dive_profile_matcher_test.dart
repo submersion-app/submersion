@@ -11,6 +11,7 @@ void main() {
   ProfileFit fitOf(double error) => ProfileFit(
     offsetSeconds: 0,
     depthError: error,
+    recordedDepthError: error,
     meanDepthDifference: error,
     allowedError: 0.6,
     depthSpread: 6,

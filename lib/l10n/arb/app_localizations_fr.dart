@@ -52191,6 +52191,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Deux ordinateurs ont enregistré chacune de ces plongées. La première enregistrée reste, avec sa date, son heure et ses données, sauf si vous inversez les deux. L\'autre enregistrement y est ajouté comme second ordinateur.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'Certaines de ces plongées ont changé pendant que la liste était ouverte. Les paires modifiées sont mises à jour et décochées, et celles qui ne correspondent plus sont retirées.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '$count sur $total sélectionnées';
   }

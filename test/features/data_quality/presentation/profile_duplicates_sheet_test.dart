@@ -8,13 +8,13 @@ import 'package:submersion/features/data_quality/presentation/widgets/profile_du
 
 import '../../../helpers/test_app.dart';
 
-ProfileDuplicatePair _pair(int n) => ProfileDuplicatePair(
+ProfileDuplicatePair _pair(int n, {int placement = 0}) => ProfileDuplicatePair(
   keepDiveId: 'keep$n',
   mergeDiveId: 'merge$n',
   mergeComputer: 'Nerd 2',
   clockDifference: Duration(minutes: n == 1 ? 68 : 0),
   meanDepthDifference: 0.3,
-  placementSeconds: 0,
+  placementSeconds: placement,
 );
 
 /// The overview before a bulk merge (issue #6392).
@@ -23,8 +23,14 @@ void main() {
   late Completer<ProfileDuplicateMergeResult> gate;
   late bool closed;
   late bool divesReloading;
+  late ProfileDuplicateMergeResult? result;
+
+  /// What the dives give when the sheet checks them again.
+  late List<ProfileDuplicatePair?> Function(List<ProfileDuplicatePair>) now;
 
   setUp(() {
+    now = (pairs) => pairs;
+    result = null;
     ran = null;
     closed = false;
     divesReloading = false;
@@ -39,13 +45,14 @@ void main() {
         child: Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              await showProfileDuplicatesSheet(
+              result = await showProfileDuplicatesSheet(
                 context,
                 pairs: [for (var i = 1; i <= pairs; i++) _pair(i)],
                 identityOf: (id) => divesReloading
                     ? null
                     : DiveIdentityLabel(headline: 'Dive $id'),
                 formatDepth: (m) => '$m m',
+                recheck: (pairs) async => now(pairs),
                 run: (chosen, _) {
                   ran = chosen;
                   return gate.future;
@@ -141,6 +148,82 @@ void main() {
       const ProfileDuplicateMergeResult(merged: [], failed: 0, snapshots: []),
     );
     await tester.pumpAndSettle();
+  });
+
+  const changed = 'Some of these dives changed while the list was open.';
+
+  testWidgets('a pair that changed meanwhile is shown again, not merged', (
+    tester,
+  ) async {
+    await open(tester, 3);
+    now = (_) => [_pair(1), _pair(2, placement: 600), null];
+    await tester.tap(find.text('Merge 3 dives'));
+    await tester.pumpAndSettle();
+    expect(ran, isNull);
+    expect(closed, isFalse);
+    expect(find.textContaining(changed), findsOneWidget);
+    expect(find.text('Dive keep3'), findsNothing);
+    // Only the changed pair lost its tick.
+    expect(find.text('1 of 2 selected'), findsOneWidget);
+
+    now = (pairs) => pairs;
+    await tester.scrollUntilVisible(
+      find.text('Dive keep2'),
+      100,
+      scrollable: find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.tap(find.text('Dive keep2'));
+    await tester.pump();
+    await tester.tap(find.text('Merge 2 dives'));
+    await tester.pump();
+    expect(ran, [_pair(1), _pair(2, placement: 600)]);
+    gate.complete(
+      const ProfileDuplicateMergeResult(merged: [], failed: 0, snapshots: []),
+    );
+    await tester.pumpAndSettle();
+    expect(closed, isTrue);
+  });
+
+  testWidgets('a change to a pair left out does not stop the run', (
+    tester,
+  ) async {
+    await open(tester, 2);
+    await tester.tap(find.text('Dive keep2'));
+    await tester.pump();
+    now = (_) => [_pair(1), null];
+    await tester.tap(find.text('Merge 1 dive'));
+    await tester.pump();
+    expect(ran, [_pair(1)]);
+    gate.complete(
+      const ProfileDuplicateMergeResult(merged: [], failed: 0, snapshots: []),
+    );
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('with no pair left it closes, nothing merged', (tester) async {
+    await open(tester, 2);
+    now = (_) => [null, null];
+    await tester.tap(find.text('Merge 2 dives'));
+    await tester.pumpAndSettle();
+    expect(closed, isTrue);
+    expect(ran, isNull);
+    expect(result!.merged, isEmpty);
+    expect(result!.failed, 0);
+  });
+
+  testWidgets('the notice is in view after a long list was scrolled', (
+    tester,
+  ) async {
+    await open(tester, 120);
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    now = (pairs) => [_pair(1, placement: 600), ...pairs.skip(1)];
+    await tester.tap(find.text('Merge 120 dives'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(changed).hitTestable(), findsOneWidget);
   });
 
   testWidgets('Cancel closes it and merges nothing', (tester) async {

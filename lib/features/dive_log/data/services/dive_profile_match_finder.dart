@@ -203,9 +203,8 @@ class DiveProfileMatchFinder {
       if (!accepted.contains(relation)) continue;
       final fit = _matcher.fit(other.trace, recording.trace);
       if (fit == null) continue;
-      // They agree sample for sample: one recording stored twice, whatever
-      // the two copies call their computer.
-      if (fit.depthError < DiveProfileMatcher.sameRecordingMeters) continue;
+      // Whatever the two copies call their computer.
+      if (fit.isSameRecording) continue;
       fits[other] = fit;
     }
     final best = _matcher.pick(fits);

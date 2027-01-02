@@ -51772,6 +51772,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ezeket a merüléseket két számítógép is rögzítette. Az elsőként naplózott merülés marad meg, a dátumával, idejével és adataival, hacsak fel nem cseréled a kettőt. A másik felvétel második számítógépként kerül hozzá.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'Néhány merülés megváltozott, amíg a lista nyitva volt. A megváltozott párok frissültek és nincsenek kijelölve, a már nem egyező párok kikerültek.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '$count / $total kiválasztva';
   }

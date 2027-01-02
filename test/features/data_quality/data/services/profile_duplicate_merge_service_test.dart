@@ -9,6 +9,7 @@ import 'package:submersion/features/data_quality/domain/detectors/duplicate_dete
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_profile_matcher.dart';
 
 import '../../../../helpers/profile_match_fixtures.dart';
 import '../../../../helpers/test_database.dart';
@@ -192,6 +193,67 @@ void main() {
     await dives.bulkDeleteDives(['a-second1']);
     expect(await service.previewAll(findings), isEmpty);
   });
+
+  /// What a sync does to the recording of [id] while the overview is open.
+  Future<void> replaceProfile(String id, List<DepthReading> readings) async {
+    final dive = (await dives.getDiveById(id))!;
+    await dives.bulkDeleteDives([id]);
+    await dives.createDive(
+      recordedDive(
+        id,
+        dive.entryTime!,
+        readings,
+        model: dive.diveComputerModel,
+      ),
+    );
+    await (db.update(db.dives)..where((d) => d.id.equals(id))).write(
+      const DivesCompanion(createdAt: Value(2000)),
+    );
+  }
+
+  test('a profile replaced since the overview is not merged', () async {
+    await logPair(1);
+    await logPair(2);
+    final pairs = await service.previewAll(await scan());
+    await replaceProfile('a-second1', recordDive(wallDive));
+    expect(await service.recheck(pairs), [null, pairs.last]);
+
+    final result = await service.mergeAll(pairs);
+    expect(result.failed, 1);
+    expect(result.merged.single.keepDiveId, 'first2');
+    expect(await ids(), {'first1', 'a-second1', 'first2'});
+  });
+
+  test('a pair that now lines up elsewhere is not merged as shown', () async {
+    await logPair(1);
+    final pairs = await service.previewAll(await scan());
+    await replaceProfile(
+      'a-second1',
+      recordDive(reefDive, ripple: 0.2, lead: 600),
+    );
+    final result = await service.mergeAll(pairs);
+    expect(result.failed, 1);
+    expect(await ids(), {'first1', 'a-second1'});
+
+    final fresh = (await service.recheck(pairs)).single!;
+    expect(fresh.placementSeconds, closeTo(-600, 10));
+    expect((await service.mergeAll([fresh])).merged, [fresh]);
+    final added = (await db.select(db.diveDataSources).get()).singleWhere(
+      (s) => s.diveId == 'first1' && !s.isPrimary,
+    );
+    expect(added.timeOffsetSeconds, closeTo(-600, 10));
+  });
+
+  test(
+    'checking again changes nothing while the dives stay the same',
+    () async {
+      await logPair(1);
+      await logPair(2);
+      final pairs = await service.previewAll(await scan());
+      final shown = [pairs.first.swapped(), pairs.last];
+      expect(await service.recheck(shown), shown);
+    },
+  );
 
   test('a pair that fails leaves the others merged', () async {
     await logPair(1);

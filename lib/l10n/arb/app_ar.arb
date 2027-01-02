@@ -15089,6 +15089,7 @@
   "dataQuality_profileMerge_button": "دمج الغوصات ذات الملف نفسه ({count})",
   "dataQuality_profileMerge_title": "دمج الغوصات ذات الملف نفسه",
   "dataQuality_profileMerge_body": "سجّل جهازا كمبيوتر كل غوصة من هذه الغوصات. تبقى الغوصة التي سجلتها أولاً بتاريخها ووقتها وبياناتها ما لم تبدّل بين الغوصتين، ويُضاف إليها التسجيل الآخر ككمبيوتر ثانٍ.",
+  "dataQuality_profileMerge_changed": "تغيّرت بعض هذه الغوصات أثناء فتح القائمة. حُدّثت الأزواج التي تغيّرت وأُلغي تحديدها، وأُزيلت الأزواج التي لم تعد متطابقة.",
   "dataQuality_profileMerge_selected": "تم تحديد {count} من {total}",
   "dataQuality_profileMerge_adds": "يُضاف {recording}",
   "dataQuality_profileMerge_swap": "الاحتفاظ بالغوصة الأخرى",

@@ -52037,6 +52037,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dois computadores registraram cada um destes mergulhos. Fica o que você registrou primeiro, com data, hora e dados, a menos que você troque os dois. A outra gravação é adicionada a ele como segundo computador.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'Alguns destes mergulhos mudaram enquanto a lista estava aberta. Os pares alterados foram atualizados e desmarcados, e os que não correspondem mais saíram da lista.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '$count de $total selecionados';
   }

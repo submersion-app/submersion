@@ -64,7 +64,10 @@ use it:
 
 A dive of the same computer is never a candidate. Any shared computer or
 serial counts as the same, and so does an equal model where a serial is
-missing, also when the computer was registered twice. Profiles that agree within 3 cm are one recording stored twice.
+missing, also when the computer was registered twice. Profiles that
+agree within 3 cm as recorded are one recording stored twice. The ratio between
+the sensors stays in for that check: without it, two computers that differ by
+the ratio alone would look like a copy.
 
 ### What the diver sees
 
@@ -74,6 +77,10 @@ missing, also when the computer was registered twice. Profiles that agree within
 - The **Duplicates** chip of the inbox has a button that lists all such pairs
   with a checkbox each, merges the ticked ones and offers one Undo. Each pair
   is searched again first, because the dives may have changed since the scan.
+  It is searched once more when the diver confirms: if a ticked pair changed,
+  for example through a sync, nothing is merged and the updated list asks
+  again. Right before its own merge each pair is checked a last time, and one
+  that changed during the run counts as failed.
   The dive logged first stays, unless the diver swaps the two.
 
 ## Decisions

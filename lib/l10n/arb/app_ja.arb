@@ -15463,6 +15463,7 @@
   "dataQuality_profileMerge_button": "同じプロファイルのダイブを統合（{count}）",
   "dataQuality_profileMerge_title": "同じプロファイルのダイブを統合",
   "dataQuality_profileMerge_body": "これらのダイブは、それぞれ2台のコンピューターで記録されています。先に記録したダイブが日付、時刻、入力内容とともに残り、もう一方の記録は2台目のコンピューターとして追加されます。残すダイブは入れ替えできます。",
+  "dataQuality_profileMerge_changed": "リストを開いている間に、一部のダイブが変更されました。変更された組は更新して選択を外し、一致しなくなった組は除きました。",
   "dataQuality_profileMerge_selected": "{total}件中{count}件を選択",
   "dataQuality_profileMerge_adds": "追加: {recording}",
   "dataQuality_profileMerge_swap": "もう一方のダイブを残す",

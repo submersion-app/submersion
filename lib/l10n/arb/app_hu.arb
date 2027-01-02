@@ -15089,6 +15089,7 @@
   "dataQuality_profileMerge_button": "Azonos profilú merülések összevonása ({count})",
   "dataQuality_profileMerge_title": "Azonos profilú merülések összevonása",
   "dataQuality_profileMerge_body": "Ezeket a merüléseket két számítógép is rögzítette. Az elsőként naplózott merülés marad meg, a dátumával, idejével és adataival, hacsak fel nem cseréled a kettőt. A másik felvétel második számítógépként kerül hozzá.",
+  "dataQuality_profileMerge_changed": "Néhány merülés megváltozott, amíg a lista nyitva volt. A megváltozott párok frissültek és nincsenek kijelölve, a már nem egyező párok kikerültek.",
   "dataQuality_profileMerge_selected": "{count} / {total} kiválasztva",
   "dataQuality_profileMerge_adds": "Hozzáadva: {recording}",
   "dataQuality_profileMerge_swap": "A másik merülés megtartása",

@@ -51740,6 +51740,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Twee computers hebben elk van deze duiken vastgelegd. De duik die je het eerst logde blijft, met datum, tijd en gegevens, tenzij je de twee omwisselt. De andere opname komt erbij als tweede computer.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'Sommige van deze duiken zijn gewijzigd terwijl de lijst open was. Gewijzigde paren zijn bijgewerkt en uitgevinkt, paren die niet meer overeenkomen zijn verwijderd uit de lijst.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '$count van $total geselecteerd';
   }

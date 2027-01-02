@@ -146,6 +146,18 @@ void main() {
     expect(await DiveProfileMatchFinder().findForDive('a'), isNull);
   });
 
+  test('sensors that differ by a constant ratio are no copy', () async {
+    // Fresh against salt water: nothing is left once the ratio is out.
+    final other = recordDive(reefDive, scale: 1.03);
+    final later = start.add(const Duration(hours: 1));
+    await log('a', start, recordDive(reefDive));
+    expect((await download(later, readings: other))?.diveId, 'a');
+
+    await log('b', later, other, model: 'Nerd 2');
+    expect((await DiveProfileMatchFinder().findForDive('a'))?.diveId, 'b');
+    expect((await DiveProfileMatchFinder().findForDive('b'))?.diveId, 'a');
+  });
+
   test('a logged pair needs both computers named', () async {
     // Coarser depths, as a second app may store them: not sample for sample
     // the same, and nothing says another computer recorded it.

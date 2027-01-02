@@ -65,6 +65,7 @@ class ProfileFit {
   const ProfileFit({
     required this.offsetSeconds,
     required this.depthError,
+    required this.recordedDepthError,
     required this.meanDepthDifference,
     required this.allowedError,
     required this.depthSpread,
@@ -76,6 +77,9 @@ class ProfileFit {
   /// Root mean square depth difference in metres, once a constant ratio
   /// between the two sensors (fresh against salt water) is taken out.
   final double depthError;
+
+  /// The same error between the depths as recorded, the ratio left in.
+  final double recordedDepthError;
 
   /// Mean depth difference in metres as the two computers show it.
   final double meanDepthDifference;
@@ -93,6 +97,12 @@ class ProfileFit {
   bool get isMatch =>
       depthError <= allowedError &&
       depthError <= DiveProfileMatcher.maxErrorShareOfSpread * depthSpread;
+
+  /// Whether the two are one recording stored twice, not two computers.
+  /// Judged on the depths as recorded: two sensors that differ by a constant
+  /// ratio leave no error once it is taken out.
+  bool get isSameRecording =>
+      recordedDepthError < DiveProfileMatcher.sameRecordingMeters;
 
   /// 0.75 at the edge of [isMatch], 1 for a perfect fit, so a profile match
   /// always reads as probable and never as an exact hit it is not.
@@ -222,11 +232,14 @@ class DiveProfileMatcher {
     final ratio = sumBB <= 0
         ? 1.0
         : (sumAB / sumBB).clamp(1 - _maxSensorRatio, 1 + _maxSensorRatio);
-    final squared = sumAA - 2 * ratio * sumAB + ratio * ratio * sumBB;
+    double errorAt(double ratio) => math.sqrt(
+      math.max(0, (sumAA - 2 * ratio * sumAB + ratio * ratio * sumBB) / n),
+    );
     final mean = sumA / n;
     return ProfileFit(
       offsetSeconds: shift * gridSeconds,
-      depthError: math.sqrt(math.max(0, squared / n)),
+      depthError: errorAt(ratio),
+      recordedDepthError: errorAt(1),
       meanDepthDifference: sumAbs / n,
       allowedError:
           _allowedErrorMeters +

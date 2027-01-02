@@ -189,4 +189,20 @@ void main() {
     await settle(tester);
     expect(await diveIds(tester), {'second'});
   });
+
+  testWidgets('a dive deleted under the open overview is not merged', (
+    tester,
+  ) async {
+    await logPair(tester);
+    await open(tester, _duplicate(byProfile: true));
+    await tester.tap(find.byKey(mergeProfileDuplicatesKey));
+    await settle(tester);
+    await tester.runAsync(() => DiveRepository().bulkDeleteDives(['second']));
+
+    await tester.tap(find.text('Merge 1 dive'));
+    await settle(tester);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.text('Nothing to repair here'), findsOneWidget);
+    expect(await diveIds(tester), {'first'});
+  });
 }

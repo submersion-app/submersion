@@ -51241,6 +51241,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries, unless you swap the two. The other recording is added to it as a second computer.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'Some of these dives changed while the list was open. Pairs that changed are updated and unticked, and pairs that no longer match are gone.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '$count of $total selected';
   }

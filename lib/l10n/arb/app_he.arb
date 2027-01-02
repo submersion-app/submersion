@@ -15089,6 +15089,7 @@
   "dataQuality_profileMerge_button": "מיזוג צלילות עם אותו פרופיל ({count})",
   "dataQuality_profileMerge_title": "מיזוג צלילות עם אותו פרופיל",
   "dataQuality_profileMerge_body": "שני מחשבים הקליטו כל אחת מהצלילות האלה. הצלילה שנרשמה ראשונה נשארת, עם התאריך, השעה והפרטים שלה, אלא אם תחליפו בין השתיים. ההקלטה השנייה מתווספת אליה כמחשב שני.",
+  "dataQuality_profileMerge_changed": "חלק מהצלילות האלה השתנו בזמן שהרשימה הייתה פתוחה. זוגות שהשתנו עודכנו והסימון שלהם בוטל, וזוגות שכבר אינם תואמים הוסרו.",
   "dataQuality_profileMerge_selected": "נבחרו {count} מתוך {total}",
   "dataQuality_profileMerge_adds": "מתווסף: {recording}",
   "dataQuality_profileMerge_swap": "להשאיר את הצלילה השנייה",

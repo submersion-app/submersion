@@ -170,6 +170,10 @@ the pairs you do not want and confirm. The dive you logged first stays, with
 its date, time and entries. To keep the other one, tap the swap button beside
 the pair. **Undo** takes all of them back.
 
+If a sync or an edit changes one of the chosen dives while the list is open,
+nothing is merged yet. Submersion updates the list, unticks the pairs that
+changed and asks you to confirm again.
+
 Only dives that both name their computer are paired this way. When one of them
 names none, for example after a file import, it may be a second copy of the same
 recording, so Submersion leaves it to you to merge.

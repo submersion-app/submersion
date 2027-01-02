@@ -52098,6 +52098,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dos ordenadores registraron cada una de estas inmersiones. Se conserva la que registraste primero, con su fecha, hora y datos, salvo que intercambies las dos. La otra grabación se le añade como segundo ordenador.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'Algunas de estas inmersiones cambiaron mientras la lista estaba abierta. Las parejas modificadas se han actualizado y desmarcado, y las que ya no coinciden se han quitado.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '$count de $total seleccionadas';
   }

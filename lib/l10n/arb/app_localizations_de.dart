@@ -51961,6 +51961,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jeden dieser Tauchgänge haben zwei Computer aufgezeichnet. Der zuerst geloggte Tauchgang bleibt mit Datum, Uhrzeit und Einträgen bestehen, außer du tauschst die beiden. Die andere Aufzeichnung kommt als zweiter Computer dazu.';
 
   @override
+  String get dataQuality_profileMerge_changed =>
+      'Einige dieser Tauchgänge haben sich geändert, während die Liste offen war. Geänderte Paare sind aktualisiert und abgewählt, nicht mehr passende Paare entfallen.';
+
+  @override
   String dataQuality_profileMerge_selected(int count, int total) {
     return '$count von $total ausgewählt';
   }

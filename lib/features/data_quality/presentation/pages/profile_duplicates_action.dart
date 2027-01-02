@@ -88,10 +88,17 @@ Future<void> runMergeProfileDuplicates(
     pairs: pairs,
     identityOf: identityOf,
     formatDepth: formatDepth,
+    recheck: service.recheck,
     run: (chosen, onProgress) =>
         service.mergeAll(chosen, onProgress: onProgress),
   );
   if (result == null) return;
+  if (result.merged.isEmpty && result.failed == 0) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.dataQuality_repair_noChange)),
+    );
+    return;
+  }
 
   void refresh() {
     // The ids the findings name are gone or changed: a rescan retires or

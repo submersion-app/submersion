@@ -15089,6 +15089,7 @@
   "dataQuality_profileMerge_button": "Mesclar mergulhos com o mesmo perfil ({count})",
   "dataQuality_profileMerge_title": "Mesclar mergulhos com o mesmo perfil",
   "dataQuality_profileMerge_body": "Dois computadores registraram cada um destes mergulhos. Fica o que você registrou primeiro, com data, hora e dados, a menos que você troque os dois. A outra gravação é adicionada a ele como segundo computador.",
+  "dataQuality_profileMerge_changed": "Alguns destes mergulhos mudaram enquanto a lista estava aberta. Os pares alterados foram atualizados e desmarcados, e os que não correspondem mais saíram da lista.",
   "dataQuality_profileMerge_selected": "{count} de {total} selecionados",
   "dataQuality_profileMerge_adds": "Adiciona {recording}",
   "dataQuality_profileMerge_swap": "Manter o outro mergulho",

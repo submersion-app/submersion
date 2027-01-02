@@ -80646,6 +80646,12 @@ abstract class AppLocalizations {
   /// **'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries, unless you swap the two. The other recording is added to it as a second computer.'**
   String get dataQuality_profileMerge_body;
 
+  /// Notice at the top of the sheet when a sync or an edit changed some of the listed dives before the merge was confirmed. Nothing was merged yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these dives changed while the list was open. Pairs that changed are updated and unticked, and pairs that no longer match are gone.'**
+  String get dataQuality_profileMerge_changed;
+
   /// Checkbox that ticks all pairs or none, naming how many are ticked.
   ///
   /// In en, this message translates to:
