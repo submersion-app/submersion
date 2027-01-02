@@ -358,6 +358,50 @@ void main() {
         ]);
       });
 
+      test('a start gas logged late does not empty the cylinder at once', () {
+        // The computer logs the start gas 30 s in. The guessed half minute on
+        // air before it is no evidence that air was breathed.
+        final result = synthesizeEstimatedTankPressures(
+          existing: const {},
+          tanks: [
+            _tank(id: 'air', start: 200, end: 190),
+            _tank(id: 'stage', start: 200, end: 50, order: 1),
+            _tank(id: 'ean', start: 200, end: 80, order: 2, gasMix: ean50),
+          ],
+          gasSwitches: [_switch(tankId: 'ean', timestamp: 30)],
+          diveDurationSeconds: 3000,
+          onLoop: false,
+        );
+
+        expect(line(result, 'stage'), [(0, 200.0), (3000, 50.0)]);
+      });
+
+      test('a cylinder that feeds a loop keeps the whole dive', () {
+        // A rebreather dive saved as open circuit: the role still says what
+        // the cylinder fed.
+        for (final role in [TankRole.diluent, TankRole.oxygenSupply]) {
+          final result = synthesizeEstimatedTankPressures(
+            existing: const {},
+            tanks: [
+              _tank(id: 'back', start: 200, end: 100, gasMix: ean50),
+              _tank(id: 'loop', start: 200, end: 150, order: 1, role: role),
+              _tank(
+                id: 'bailout',
+                start: 200,
+                end: 120,
+                order: 2,
+                role: TankRole.bailout,
+              ),
+            ],
+            gasSwitches: [_switch(tankId: 'bailout', timestamp: 3000)],
+            diveDurationSeconds: 6000,
+            onLoop: false,
+          );
+
+          expect(line(result, 'loop'), [(0, 200.0), (6000, 150.0)]);
+        }
+      });
+
       test('a switch to a cylinder the dive does not hold is no evidence', () {
         final result = synthesizeEstimatedTankPressures(
           existing: const {},
