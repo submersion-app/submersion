@@ -1022,7 +1022,8 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// open them.
   Future<bool> _handleIncomingFiles(List<String> shared) async {
     // Buddy cards shared with other files open on their own (issue #3728).
-    final (:cards, others: paths) = splitBuddyCardPaths(shared);
+    final (:cards, others: withoutCards) = splitBuddyCardPaths(shared);
+    final (:subplans, others: paths) = splitSubplanPaths(withoutCards);
     for (final path in cards) {
       final navContext = rootNavigatorKey.currentContext;
       if (navContext == null || !navContext.mounted) return false;
@@ -1035,6 +1036,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       } on FileSystemException catch (e) {
         _reportShareError(e);
       }
+    }
+    for (final path in subplans) {
+      if (!await _handleIncomingPath(path)) return false;
     }
     if (paths.isEmpty) return true;
     final router = ref.read(appRouterProvider);
@@ -1059,6 +1063,17 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       router.push('/transfer/import-wizard');
     }
     return true;
+  }
+
+  Future<bool> _handleIncomingPath(String path) async {
+    final Uint8List bytes;
+    try {
+      bytes = await File(path).readAsBytes();
+    } catch (error) {
+      _reportShareError(error);
+      return true;
+    }
+    return _handleIncomingFile(bytes, File(path).uri.pathSegments.last);
   }
 
   Locale? _resolveLocale(String localeSetting) =>

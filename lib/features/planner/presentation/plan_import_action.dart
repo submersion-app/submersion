@@ -33,10 +33,11 @@ Future<void> pickAndImportSubplan(
   final navigator = Navigator.of(context);
   try {
     if (bytes == null) {
-      final result = await FilePicker.pickFile(type: FileType.any);
-      final path = result?.path;
-      if (path == null) return;
-      bytes = await File(path).readAsBytes();
+      final file = await FilePicker.pickFile(type: FileType.any);
+      if (file == null) return;
+      // Read through the picker handle: Android SAF and browser-backed
+      // picks need not expose a local path.
+      bytes = await file.readAsBytes();
     }
     if (!context.mounted) return;
     final planId = await importSubplanBytes(

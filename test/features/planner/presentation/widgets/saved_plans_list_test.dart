@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../../../../helpers/mock_file_picker_platform.dart';
 
@@ -85,6 +86,52 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Import'), findsOneWidget);
+  });
+
+  testWidgets('reads a picker handle without a local path', (tester) async {
+    final original = FilePickerPlatform.instance;
+    addTearDown(() => FilePickerPlatform.instance = original);
+    final picker = MockFilePickerPlatform()
+      ..pickFilesResult = [
+        FakePlatformFile.contentUri(
+          Uri.parse('content://downloads/plan.subplan'),
+          name: 'plan.subplan',
+          bytes: Uint8List.fromList('{}'.codeUnits),
+        ),
+      ];
+    FilePickerPlatform.instance = picker;
+
+    final router = GoRouter(
+      initialLocation: '/plans',
+      routes: [
+        GoRoute(
+          path: '/plans',
+          builder: (_, _) => const Scaffold(body: SavedPlansList()),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          divePlanSummariesProvider.overrideWith((ref) async => summaries),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import'));
+    await tester.pumpAndSettle();
+
+    // The handle was read and rejected as an invalid document. A null-path
+    // implementation would silently return without showing this error.
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 
   for (final populated in [false, true]) {

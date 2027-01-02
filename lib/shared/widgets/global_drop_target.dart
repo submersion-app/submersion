@@ -160,7 +160,8 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
   Future<void> _importDiveLogs(List<String> dropped) async {
     if (dropped.isEmpty || !mounted) return;
     // Buddy cards in a drop of several files open on their own.
-    final (:cards, others: paths) = splitBuddyCardPaths(dropped);
+    final (:cards, others: withoutCards) = splitBuddyCardPaths(dropped);
+    final (:subplans, others: paths) = splitSubplanPaths(withoutCards);
     if (dropped.length > 1) {
       for (final path in cards) {
         await _openBuddyCardFile(path);
@@ -168,6 +169,10 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
       }
     } else {
       paths.addAll(cards);
+    }
+    for (final path in subplans) {
+      await _importSinglePath(path);
+      if (!mounted) return;
     }
     if (paths.isEmpty) return;
     // Re-read: a media import that ran first may have moved the user on.
@@ -192,9 +197,13 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
     }
 
     // Single file: keep the existing byte-based path (share-intent parity).
+    await _importSinglePath(paths.single);
+  }
+
+  Future<void> _importSinglePath(String path) async {
     final Uint8List bytes;
     try {
-      bytes = await File(paths.first).readAsBytes();
+      bytes = await File(path).readAsBytes();
     } catch (e) {
       // Logged even when the target is gone; only the snackbar needs it.
       reportIncomingFileError(
@@ -209,7 +218,9 @@ class _GlobalDropTargetState extends ConsumerState<GlobalDropTarget> {
 
     if (!mounted) return;
 
-    final fileName = p.basename(paths.first);
+    final fileName = p.basename(path);
+    final currentPath = GoRouterState.of(context).uri.path;
+    bool isImportRunning() => ref.read(importJobProvider).isRunning;
     final outcome = await handleIncomingFile(
       bytes: bytes,
       fileName: fileName,

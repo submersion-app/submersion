@@ -14,10 +14,13 @@ import 'package:submersion/shared/services/incoming_file_handler.dart'
     show isSubplanFileName;
 
 const _log = LoggerService('FileShareHandler');
+const _launchEchoWindow = Duration(seconds: 1);
 
 /// dart:io implementation of the file share handler delegate.
 class FileShareHandlerDelegate {
   StreamSubscription<List<SharedMediaFile>>? _subscription;
+  final _launchEchoPaths = <String>{};
+  final _launchEchoTimers = <String, Timer>{};
 
   // Keep only weak event identity. A new share can point to the same path
   // and bytes, including after changing the recipient or deleting a plan.
@@ -35,15 +38,12 @@ class FileShareHandlerDelegate {
   }) {
     if (!_isMobile) return;
 
-    // The plugin has no durable event ID. While its launch read is pending,
-    // the same cold-start document can arrive through the live channel too.
-    // Forget those paths as soon as the launch response arrives.
-    Set<String>? launching = {};
     _subscription = ReceiveSharingIntent.instance.getMediaStream().listen((
       files,
     ) {
       if (files.length == 1 && isSubplanFileName(files.single.path)) {
-        launching?.add(files.single.path);
+        if (_consumeLaunchEcho(files.single.path)) return;
+        _armLaunchEcho(files.single.path);
       }
       unawaited(
         handleMediaFiles(
@@ -74,8 +74,14 @@ class FileShareHandlerDelegate {
             );
           }
           final alreadyDelivered =
-              files.length == 1 && launching!.contains(files.single.path);
-          launching = null;
+              files.length == 1 &&
+              isSubplanFileName(files.single.path) &&
+              _consumeLaunchEcho(files.single.path);
+          if (!alreadyDelivered &&
+              files.length == 1 &&
+              isSubplanFileName(files.single.path)) {
+            _armLaunchEcho(files.single.path);
+          }
           if (alreadyDelivered) return Future<void>.value();
           return handleMediaFiles(
             files,
@@ -85,7 +91,6 @@ class FileShareHandlerDelegate {
           );
         })
         .catchError((Object error) {
-          launching = null;
           onError?.call(error);
         });
   }
@@ -168,5 +173,25 @@ class FileShareHandlerDelegate {
 
   void dispose() {
     _subscription?.cancel();
+    for (final timer in _launchEchoTimers.values) {
+      timer.cancel();
+    }
+    _launchEchoTimers.clear();
+    _launchEchoPaths.clear();
+  }
+
+  void _armLaunchEcho(String path) {
+    _launchEchoPaths.add(path);
+    _launchEchoTimers[path]?.cancel();
+    _launchEchoTimers[path] = Timer(_launchEchoWindow, () {
+      _launchEchoPaths.remove(path);
+      _launchEchoTimers.remove(path);
+    });
+  }
+
+  bool _consumeLaunchEcho(String path) {
+    if (!_launchEchoPaths.remove(path)) return false;
+    _launchEchoTimers.remove(path)?.cancel();
+    return true;
   }
 }

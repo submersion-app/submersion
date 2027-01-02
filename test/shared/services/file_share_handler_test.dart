@@ -79,6 +79,59 @@ void main() {
       },
     );
 
+    test(
+      'coalesces an initial-first plan echo without blocking later shares',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+
+        final streamController =
+            StreamController<List<SharedMediaFile>>.broadcast();
+        final tempDir = await Directory.systemTemp.createTemp('share_echo_');
+        final tempFile = File('${tempDir.path}/plan.subplan');
+        await tempFile.writeAsString('{}');
+
+        try {
+          ReceiveSharingIntent.setMockValues(
+            initialMedia: [
+              SharedMediaFile(path: tempFile.path, type: SharedMediaType.file),
+            ],
+            mediaStream: streamController.stream,
+          );
+
+          var received = 0;
+          final handler = FileShareHandler(
+            onFileReceived: (bytes, name) async => received++,
+          );
+          handler.initialize();
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          expect(received, 1);
+
+          // A distinct event object is the live echo of the initial share.
+          streamController.add([
+            SharedMediaFile(path: tempFile.path, type: SharedMediaType.file),
+          ]);
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          expect(received, 1);
+
+          // Once the bounded echo window expires, the same path is an
+          // intentional new share again.
+          await Future<void>.delayed(const Duration(milliseconds: 1100));
+          streamController.add([
+            SharedMediaFile(path: tempFile.path, type: SharedMediaType.file),
+          ]);
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          expect(received, 2);
+
+          handler.dispose();
+          await streamController.close();
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+          await tempDir.delete(recursive: true);
+        }
+      },
+    );
+
     group('handleMediaFiles', () {
       test('returns early for empty file list', () async {
         var callbackCalled = false;

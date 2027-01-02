@@ -149,6 +149,22 @@ Future<IncomingFileOutcome> handleIncomingFile({
   ],
 );
 
+/// Separates native planner documents from paths that belong in the generic
+/// dive-log importer. Callers dispatch these paths through the native planner
+/// importer before passing the remainder to the wizard.
+({List<String> subplans, List<String> others}) splitSubplanPaths(
+  List<String> paths,
+) => (
+  subplans: [
+    for (final path in paths)
+      if (isSubplanFileName(path)) path,
+  ],
+  others: [
+    for (final path in paths)
+      if (!isSubplanFileName(path)) path,
+  ],
+);
+
 /// Multi-file counterpart of [handleIncomingFile], for a share-sheet intent
 /// carrying several files at once. The files enter the import wizard as one
 /// batch, the way several dropped files do in [GlobalDropTarget].

@@ -398,6 +398,16 @@ void main() {
   // Plain tests, not testWidgets: loading reads the files through dart:io,
   // whose futures never complete under testWidgets' fake async zone.
   group('handleIncomingFiles', () {
+    test('splits native planner documents from wizard batches', () async {
+      final split = splitSubplanPaths(const [
+        'one.subplan',
+        'dive.uddf',
+        'TWO.SUBPLAN',
+      ]);
+      expect(split.subplans, ['one.subplan', 'TWO.SUBPLAN']);
+      expect(split.others, ['dive.uddf']);
+    });
+
     test('turns files away while an import runs on alone (#3554)', () async {
       final result = await handleIncomingFiles(
         paths: [p.join(Directory.systemTemp.path, 'a.uddf')],
