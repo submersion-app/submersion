@@ -47,8 +47,11 @@ import 'package:submersion/features/dive_log/data/repositories/profile_sparkline
 import 'package:submersion/features/dive_log/data/repositories/source_profile_grouping.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
+import 'package:submersion/features/dive_log/data/services/data_source_segments.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/primary_switch_keeper.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
@@ -193,8 +196,12 @@ ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
 ///
 /// [dateTime] is the dive's wall clock (entry time when recorded, otherwise the
 /// dive date), used to pick the hour to sample from the archive response.
+///
+/// [siteId] is the dive's site when the candidate was read, so a write of the
+/// fetched weather can tell a dive that moved since.
 typedef ConditionsCandidate = ({
   String id,
+  String? siteId,
   DateTime dateTime,
   double latitude,
   double longitude,
@@ -1554,6 +1561,7 @@ class DiveRepository {
         final query = _db.selectOnly(dives)
           ..addColumns([
             dives.id,
+            dives.siteId,
             dives.entryTime,
             dives.diveDateTime,
             dives.entryLatitude,
@@ -1584,6 +1592,7 @@ class DiveRepository {
             diveDateTime,
             (
               id: id,
+              siteId: row.read(dives.siteId),
               dateTime: DateTime.fromMillisecondsSinceEpoch(
                 row.read(dives.entryTime) ?? diveDateTime,
                 isUtc: true,
@@ -1617,11 +1626,13 @@ class DiveRepository {
   /// The provenance stamp is only applied when the dive carries no
   /// [WeatherSource] yet, so hand-entered weather is never relabelled as
   /// provider data. With [fetchedFor], nothing is written when the dive is no
-  /// longer at that site and entry time. Returns whether anything was
-  /// written.
+  /// longer at that site and entry time, and with [place], when that is no
+  /// longer the location a fetch would use for it. Returns whether anything
+  /// was written.
   Future<bool> fillDiveConditions(
     String diveId, {
     WeatherFetchedFor? fetchedFor,
+    ConditionsPlace? place,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1640,6 +1651,9 @@ class DiveRepository {
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
         if (fetchedFor != null && !_stillFetchedFor(row, fetchedFor)) {
+          return false;
+        }
+        if (place != null && await _conditionsPlaceOf(diveId) != place) {
           return false;
         }
 
@@ -1774,14 +1788,20 @@ class DiveRepository {
   /// empty, as the manual fetch does: they are often the dive computer's own
   /// readings. The description is never touched. The source and fetch time
   /// are stamped with the write. Writes nothing when the dive is gone, when
-  /// it is no longer where [fetchedFor] says (saved again meanwhile), or when
+  /// it is no longer where [fetchedFor] says (saved again meanwhile), when
+  /// [place] is given and no longer the location a fetch would use, or when
   /// its weather is no longer [replacing], the weather it held when the fetch
   /// started: a weather edit saved meanwhile is the diver's newer word.
+  ///
+  /// With [keepOwnDescription], manual weather the diver described stays
+  /// manual: the read card shows their words only then (issue #6273).
   /// Returns whether it wrote.
   Future<bool> replaceDiveConditions(
     String diveId, {
     required WeatherFetchedFor fetchedFor,
+    ConditionsPlace? place,
     required ReplacedWeather replacing,
+    bool keepOwnDescription = false,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1800,6 +1820,9 @@ class DiveRepository {
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
         if (!_stillFetchedFor(row, fetchedFor)) return false;
+        if (place != null && await _conditionsPlaceOf(diveId) != place) {
+          return false;
+        }
         if (_storedReplacedWeather(row) != replacing) return false;
 
         Value<T> fill<T extends Object>(T? current, T? incoming) =>
@@ -1807,6 +1830,10 @@ class DiveRepository {
             ? Value(incoming)
             : const Value.absent();
 
+        final keepManual =
+            keepOwnDescription &&
+            row.weatherSource == WeatherSource.manual.name &&
+            (row.weatherDescription ?? '').trim().isNotEmpty;
         final now = DateTime.now().millisecondsSinceEpoch;
         await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
           DivesCompanion(
@@ -1828,7 +1855,9 @@ class DiveRepository {
             ),
             airTemp: fill(row.airTemp, airTemp),
             surfacePressure: fill(row.surfacePressure, surfacePressure),
-            weatherSource: Value(source.name),
+            weatherSource: keepManual
+                ? const Value.absent()
+                : Value(source.name),
             weatherFetchedAt: Value(weatherStamp(fetchedAt)),
             updatedAt: Value(now),
           ),
@@ -2699,13 +2728,71 @@ class DiveRepository {
     String diveId,
     ProfileDepthSummary depths, {
     required int now,
-  }) => (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-    DivesCompanion(
+    PrimarySwitchKeeper? keep,
+  }) {
+    final companion = DivesCompanion(
       maxDepth: Value(depths.maxDepth),
       avgDepth: Value(depths.avgDepth),
       updatedAt: Value(now),
-    ),
-  );
+    );
+    return (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
+      keep?.apply(companion) ?? companion,
+    );
+  }
+
+  /// What a bulk switch of [diveId] leaves as it is, read now, before the
+  /// switch's own writes: the values the diver set by hand, and the ones they
+  /// set before marks existed, found against what the dive shows now (issues
+  /// #5528 and #6318). [sources] is every source row of the dive in shown
+  /// order, [series] every profile series.
+  Future<PrimarySwitchKeeper> _switchKeeperOf(
+    String diveId,
+    List<DiveDataSourcesData> sources,
+    List<ProfileSeries> series,
+  ) async {
+    final stored = await (_db.select(
+      _db.dives,
+    )..where((t) => t.id.equals(diveId))).getSingle();
+    final edited = (await _profileSeries.liveEditIds(diveId)).isNotEmpty;
+    final shownRows = shownDataSourceRows(
+      sources,
+      liveSourceIds: {
+        for (final s in series)
+          if (s.isPrimary) ?s.sourceId,
+      },
+    );
+    final shown = wholeRecording(shownRows, series: series);
+    DiveDataSourcesData filled(DiveDataSourcesData row) =>
+        withDerivedFigures(row, series);
+    final recorded = [for (final row in sources) filled(row)];
+    final source = filled(shown.source);
+    return PrimarySwitchKeeper(
+      stored,
+      corrected: correctedBeforeSwitch(
+        stored,
+        shown: source,
+        recorded: recorded,
+        segments: shown.segmentCount > 1
+            ? [for (final row in shownRows) filled(row)]
+            : const [],
+        averages: shown.segmentCount > 1
+            ? [
+                for (final row in sources)
+                  ?wholeRecording(
+                    dataSourceStrandOf(sources, row),
+                    series: series,
+                  ).source.avgDepth,
+              ]
+            : const [],
+        depthsFromEdit: edited,
+      ),
+      keepsSurfaceInterval: surfaceIntervalSetByHand(
+        stored,
+        shown: source,
+        recorded: recorded,
+      ),
+    );
+  }
 
   /// Load downsampled profile points for multiple dives in a single query.
   ///
@@ -11101,9 +11188,24 @@ class DiveRepository {
   Future<void> setPrimaryDataSource({
     required String diveId,
     required String computerReadingId,
+  }) => _switchPrimaryDataSource(diveId, computerReadingId, keepHandSet: false);
+
+  /// [setPrimaryDataSource] for a switch of many dives at once, where nobody
+  /// looks at each one (issue #6318): the values the diver set by hand (issue
+  /// #4909) stay as they are. Returns whether the dive was switched, false
+  /// when it no longer has the source.
+  Future<bool> setPrimaryDataSourceKeepingHandSet({
+    required String diveId,
+    required String computerReadingId,
+  }) => _switchPrimaryDataSource(diveId, computerReadingId, keepHandSet: true);
+
+  Future<bool> _switchPrimaryDataSource(
+    String diveId,
+    String computerReadingId, {
+    required bool keepHandSet,
   }) async {
     try {
-      await _db.transaction(() async {
+      final switched = await _db.transaction(() async {
         // Load the reading that is being promoted, without its raw download
         // (issue #4253): the switch reads only its scalars.
         final sources = await _sourceRowsInShownOrder(diveId);
@@ -11111,14 +11213,24 @@ class DiveRepository {
             .where((row) => row.id == computerReadingId)
             .firstOrNull;
 
-        if (newPrimary == null) return;
+        if (newPrimary == null) return false;
 
         final now = DateTime.now().millisecondsSinceEpoch;
+        final series = await _profileSeries.getSeriesForDive(diveId);
+        final keep = keepHandSet
+            ? await _switchKeeperOf(diveId, sources, series)
+            : null;
+        // A combined dive has one row and one series per segment of the
+        // computer, and shows all of them (issue #6318).
+        final strand = dataSourceStrandOf(sources, newPrimary);
         await _makeDataSourcePrimary(
           diveId,
           newPrimary,
           now: now,
           sources: sources,
+          series: series,
+          recording: wholeRecording(strand, series: series),
+          keep: keep,
         );
 
         // Swap isPrimary on the profile series.
@@ -11132,16 +11244,15 @@ class DiveRepository {
         // rendering, because getDiveById and getMergedProfile do not filter
         // on the flag, while getDiveProfile, getAscentDescentRates and the
         // data-quality prefilters silently skipped it.
-        if (await _profileSeries.ownsAny(
-          diveId,
-          sourceId: newPrimary.id,
-          computerId: newPrimary.computerId,
-        )) {
+        final owners = [
+          for (final row in strand)
+            (sourceId: row.id, computerId: row.computerId),
+        ];
+        if (await _profileSeries.ownsAnyOf(diveId, owners)) {
           await _profileSeries.demoteAll(diveId, now: now);
-          await _profileSeries.promoteWinnerOwnedBy(
+          await _profileSeries.promoteWinnersOwnedByAny(
             diveId,
-            sourceId: newPrimary.id,
-            computerId: newPrimary.computerId,
+            owners,
             now: now,
           );
         }
@@ -11150,10 +11261,12 @@ class DiveRepository {
         // live now describes the dive instead (issue #3931).
         final editDepths = await _profileSeries.liveEditDepthSummary(diveId);
         if (editDepths != null) {
-          await _writeDepthSummary(diveId, editDepths, now: now);
+          await _writeDepthSummary(diveId, editDepths, now: now, keep: keep);
         }
+        return true;
       });
-      SyncEventBus.notifyLocalChange();
+      if (switched) SyncEventBus.notifyLocalChange();
+      return switched;
     } catch (e, stackTrace) {
       _log.error(
         'Failed to set primary computer $computerReadingId for dive $diveId',
@@ -11171,13 +11284,25 @@ class DiveRepository {
   /// live. Run inside a transaction.
   ///
   /// [sources] is every source row of [diveId] in shown order, for a caller
-  /// that has just read them; it is read here otherwise.
+  /// that has just read them; it is read here otherwise, as is [series],
+  /// every profile series of the dive.
+  ///
+  /// [recording] is what every segment of [newPrimary]'s computer recorded,
+  /// for a caller that makes all of them live; the dive takes [newPrimary]'s
+  /// own figures otherwise.
+  ///
+  /// [keep] takes out of the write what the dive keeps ([_switchKeeperOf]).
   Future<void> _makeDataSourcePrimary(
     String diveId,
     DiveDataSourcesData newPrimary, {
     required int now,
     List<DiveDataSourcesData>? sources,
+    List<ProfileSeries>? series,
+    WholeRecording? recording,
+    PrimarySwitchKeeper? keep,
   }) async {
+    final combined = recording != null && recording.segmentCount > 1;
+    final figures = recording?.source ?? newPrimary;
     sources ??= await _sourceRowsInShownOrder(diveId);
     final timing = dataSourceStrandTiming(sources, newPrimary);
 
@@ -11216,13 +11341,15 @@ class DiveRepository {
     // Bottom time is derived from the new primary's own profile, never
     // taken from its duration, which is the runtime it measured (issue
     // #2421). With no profile to derive from, the dive keeps its own.
-    final allSeries = await _profileSeries.getSeriesForDive(diveId);
-    final derivedBottomTime = sourceBottomTimeSeconds(
-      allSeries,
-      sourceId: newPrimary.id,
-      computerId: newPrimary.computerId,
-      runtimeSeconds: runtime,
-    );
+    final allSeries = series ?? await _profileSeries.getSeriesForDive(diveId);
+    final derivedBottomTime = combined
+        ? recording.bottomTimeSeconds
+        : sourceBottomTimeSeconds(
+            allSeries,
+            sourceId: newPrimary.id,
+            computerId: newPrimary.computerId,
+            runtimeSeconds: runtime,
+          );
 
     // The summary follows the rules a promotion, split and uncombine share
     // (source_summary_carry.dart): a glitched temperature stays off the
@@ -11235,46 +11362,48 @@ class DiveRepository {
     final diveRow = await (_db.select(
       _db.dives,
     )..where((t) => t.id.equals(diveId))).getSingle();
-    final deco = carriedDecoSettings(newPrimary, diveRow);
-    final exposure = carriedExposure(newPrimary, diveRow);
+    final deco = carriedDecoSettings(figures, diveRow);
+    final exposure = carriedExposure(figures, diveRow);
 
     // Update the dives record with the new primary's metadata.
-    await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-      DivesCompanion(
-        diveComputerModel: Value(newPrimary.computerModel),
-        diveComputerSerial: Value(newPrimary.computerSerial),
-        maxDepth: Value(newPrimary.maxDepth ?? diveRow.maxDepth),
-        avgDepth: Value(
-          newPrimary.avgDepth ??
-              sourceAvgDepth(
-                allSeries,
-                sourceId: newPrimary.id,
-                computerId: newPrimary.computerId,
-              ) ??
-              diveRow.avgDepth,
-        ),
-        bottomTime: derivedBottomTime != null
-            ? Value(derivedBottomTime)
-            : const Value.absent(),
-        runtime: Value(runtime),
-        waterTemp: Value(carriedWaterTemp(newPrimary, diveRow)),
-        entryTime: Value(timing.entryMs),
-        exitTime: Value(timing.exitMs),
-        surfaceIntervalSeconds: Value(
-          newPrimary.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
-        ),
-        cnsEnd: exposure.cnsEnd,
-        otu: exposure.otu,
-        decoAlgorithm: deco.algorithm,
-        gradientFactorLow: deco.gfLow,
-        gradientFactorHigh: deco.gfHigh,
-        decoConservatism: deco.conservatism,
-        updatedAt: Value(now),
+    final companion = DivesCompanion(
+      diveComputerModel: Value(newPrimary.computerModel),
+      diveComputerSerial: Value(newPrimary.computerSerial),
+      maxDepth: Value(figures.maxDepth ?? diveRow.maxDepth),
+      avgDepth: Value(
+        figures.avgDepth ??
+            sourceAvgDepth(
+              allSeries,
+              sourceId: newPrimary.id,
+              computerId: newPrimary.computerId,
+            ) ??
+            diveRow.avgDepth,
       ),
+      bottomTime: derivedBottomTime != null
+          ? Value(derivedBottomTime)
+          : const Value.absent(),
+      runtime: Value(runtime),
+      waterTemp: Value(carriedWaterTemp(figures, diveRow)),
+      entryTime: Value(timing.entryMs),
+      exitTime: Value(timing.exitMs),
+      surfaceIntervalSeconds: Value(
+        figures.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
+      ),
+      cnsEnd: exposure.cnsEnd,
+      otu: exposure.otu,
+      decoAlgorithm: deco.algorithm,
+      gradientFactorLow: deco.gfLow,
+      gradientFactorHigh: deco.gfHigh,
+      decoConservatism: deco.conservatism,
+      updatedAt: Value(now),
+    );
+    await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
+      keep?.apply(companion) ?? companion,
     );
     // A value the switch replaced is no longer the one the diver set, so
-    // its mark goes, as after a promotion (issue #4909).
-    await carryHandSetMarks(_db, diveId, [diveRow]);
+    // its mark goes, as after a promotion (issue #4909). One it kept from
+    // before marks existed gets its mark here.
+    await carryHandSetMarks(_db, diveId, [keep?.marked ?? diveRow]);
 
     // Publish the change: nothing was marked here, so a primary chosen
     // on this device never reached another one (#2644). Every source of
@@ -11302,6 +11431,53 @@ class DiveRepository {
       _syncRepository,
       diveId,
     );
+  }
+
+  /// The data sources of each of [diveIds], by dive, primary first and then
+  /// oldest, as stored: rows [getDataSources] shows as one are not joined. A
+  /// dive with no source is absent. For a bulk action, so a selection of any
+  /// size takes a few statements.
+  Future<Map<String, List<DiveDataSource>>> getDataSourcesForDives(
+    List<String> diveIds,
+  ) async {
+    final byDive = await _sourceRowsInShownOrderForDives(diveIds);
+    final names = await _friendlyNamesFor([
+      for (final rows in byDive.values) ...rows,
+    ]);
+    return {
+      for (final MapEntry(:key, :value) in byDive.entries)
+        key: [for (final row in value) _mapRowToDataSource(row, names)],
+    };
+  }
+
+  /// The computer each of [diveIds] shows although none of its sources is
+  /// primary, as a Combine leaves it. A dive with a primary source is absent,
+  /// and so is one whose halves came from different computers, or from none:
+  /// it shows no one computer.
+  Future<Map<String, String>> getShownComputersWithoutPrimary(
+    List<String> diveIds,
+  ) async {
+    final rowsByDive = await _sourceRowsInShownOrderForDives(diveIds);
+    final unmarked = {
+      for (final MapEntry(:key, :value) in rowsByDive.entries)
+        if (value.isNotEmpty && !value.any((row) => row.isPrimary)) key: value,
+    };
+    if (unmarked.isEmpty) return const {};
+    final live = await _profileSeries.liveSourceIdsForDives(unmarked.keys);
+    final out = <String, String>{};
+    for (final MapEntry(key: diveId, value: rows) in unmarked.entries) {
+      final computers = {
+        for (final row in shownDataSourceRows(
+          rows,
+          liveSourceIds: live[diveId] ?? const {},
+        ))
+          row.computerId,
+      };
+      if (computers.length != 1) continue;
+      final computerId = computers.single;
+      if (computerId != null) out[diveId] = computerId;
+    }
+    return out;
   }
 
   /// Resolves a `{ computerId -> friendly name }` map for the given source

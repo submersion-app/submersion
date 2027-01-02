@@ -8244,6 +8244,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => '平均水深';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温\n(最高/最低/平均)';
+
+  @override
   String get diveLog_detail_label_buddy => 'バディ';
 
   @override
@@ -10002,6 +10005,28 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$count本のダイブは入力する項目がありませんでした',
       one: '1本のダイブは入力する項目がありませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブは天気サービスから応答がありませんでした',
+      one: '1本のダイブは天気サービスから応答がありませんでした',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブは途中で変更されたため、そのままにしました',
+      one: '1本のダイブは途中で変更されたため、そのままにしました',
     );
     return '$_temp0';
   }
@@ -12329,13 +12354,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '共有ガス要件に使用するバディ／チーム倍率。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'ストレス時RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'このプランで使う緊急時の呼吸量です。プランナーのデフォルトに従うには「ストレス時RMV係数」を選びます。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'ストレス時RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'ストレス時RMVが入力されていない場合に使用する倍率。ボトムRMV × この倍率 = ストレス時RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '「プランナーのデフォルト」で変更';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '浮上を始める前に、水深にとどまって問題に対処する時間（分）です。その間に消費するガスは緊急用のガス量に加算されます。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '酸素濃度が低い、中程度、高いガスごとに分けた減圧時のppO2上限です。オンにすると、単一の減圧時ppO2上限に代わって使われます。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'オープンサーキットへのベイルアウト開始時に、二酸化炭素の蓄積で高くなる呼吸量です。設定した継続時間が過ぎると、プランはストレス時RMVを使います。';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '問題対処時間';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'ガス切り替え時の最短停止時間（秒）です。0 にすると追加の停止はありません。';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'ガス切り替え停止';
@@ -13123,6 +13178,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '場所の検索に失敗しました。接続を確認して、もう一度お試しください。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '候補: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'サイトの位置と種類に基づきます。タップして使用します。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => 'この座標から取得';
 
   @override
@@ -13517,8 +13581,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '座標のあるサイト$count件で、国、地域、町、水域のいずれかが空欄です。',
-      one: '座標のあるサイト1件で、国、地域、町、水域のいずれかが空欄です。',
+      other: '座標のあるサイト$count件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
+      one: '座標のあるサイト1件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -44340,6 +44404,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'メインソースを設定';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'これらのダイブで最初に表示するデータのコンピュータを選んでください。メモ、評価、その他の入力した値はそのまま残ります。';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      '各ダイブに表示されるダイブコンピューターは、別のものを入力していた場合も、選択したものになります。';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      '以前のバージョンのアプリで変更した保守性とボトムタイムは置き換えられることがあります。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '切り替え対象: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'スキップ（すでにメイン）: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'スキップ（データなし）: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '選択したダイブには、切り替え可能な別のコンピュータがありません。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'メインソースを設定しました。切り替えたダイブ: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '切り替えできなかったダイブ: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'メインソースを元に戻しました';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'メインソースを設定';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'コンディションを取得';
 
   @override
@@ -74040,6 +74153,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => '置き換え';
 
   @override
+  String get diveSites_moveWeather_title => '天気を更新しますか？';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$siteのダイブ$count本に、以前の位置で取得した天気があります。',
+      one: '$siteのダイブ1本に、以前の位置で取得した天気があります。',
+    );
+    return '$_temp0新しい位置の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'リンク';
 
   @override
@@ -75253,6 +75380,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance（水底沿い $bed）';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return '方位: $heading（真北基準）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '方位は真北基準';
 
   @override
   String get lakeMap_sources_title => 'データソース';

@@ -13264,6 +13264,12 @@ abstract class AppLocalizations {
   /// **'Avg Depth'**
   String get diveLog_detail_label_avgDepth;
 
+  /// No description provided for @diveLog_detail_label_waterTempMaxMinAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Temp\n(max/min/avg)'**
+  String get diveLog_detail_label_waterTempMaxMinAvg;
+
   /// No description provided for @diveLog_detail_label_buddy.
   ///
   /// In en, this message translates to:
@@ -16237,6 +16243,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 dive had nothing to fill} other{{count} dives had nothing to fill}}'**
   String diveLog_fetchConditions_summaryUnchanged(int count);
+
+  /// Summary of a conditions fetch: dives whose request failed, such as without a connection, where trying again may help (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{No answer from the weather service for 1 dive} other{No answer from the weather service for {count} dives}}'**
+  String diveLog_fetchConditions_summaryUnreached(int count);
+
+  /// No description provided for @diveLog_fetchConditions_summaryChangedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive changed meanwhile and was left as it was} other{{count} dives changed meanwhile and were left as they were}}'**
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count);
 
   /// Confirm text for fetching conditions on selected dives (issue #4329): how many of the checked dives can be filled
   ///
@@ -20102,11 +20120,23 @@ abstract class AppLocalizations {
   /// **'RMV factor'**
   String get divePlanner_gasOptions_sacFactor;
 
+  /// No description provided for @divePlanner_gasOptions_sacFactorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy/team multiplier used for shared-gas requirements.'**
+  String get divePlanner_gasOptions_sacFactorHelp;
+
   /// No description provided for @divePlanner_gasOptions_sacStressed.
   ///
   /// In en, this message translates to:
   /// **'Stressed RMV'**
   String get divePlanner_gasOptions_sacStressed;
+
+  /// No description provided for @divePlanner_gasOptions_sacStressedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency breathing rate for this plan. Choose Stressed RMV factor to follow your planner defaults instead.'**
+  String get divePlanner_gasOptions_sacStressedHelp;
 
   /// No description provided for @divePlanner_gasOptions_sacStressedFactor.
   ///
@@ -20114,11 +20144,47 @@ abstract class AppLocalizations {
   /// **'Stressed RMV factor'**
   String get divePlanner_gasOptions_sacStressedFactor;
 
+  /// No description provided for @divePlanner_gasOptions_sacStressedFactorHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier used when no Stressed RMV is entered: Bottom RMV × this factor = Stressed RMV.'**
+  String get divePlanner_gasOptions_sacStressedFactorHelp;
+
+  /// No description provided for @divePlanner_gasOptions_stressedChangeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Change in Planner Defaults'**
+  String get divePlanner_gasOptions_stressedChangeDefault;
+
+  /// No description provided for @divePlanner_gasOptions_problemSolvingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes spent at depth dealing with a problem before the ascent starts. The gas breathed in that time is added to the emergency gas.'**
+  String get divePlanner_gasOptions_problemSolvingHelp;
+
+  /// No description provided for @divePlanner_gasOptions_ppO2BandsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate deco ppO2 limits for gases with low, medium and high oxygen content. When on, they replace the single deco ppO2 limit.'**
+  String get divePlanner_gasOptions_ppO2BandsHelp;
+
+  /// No description provided for @divePlanner_gasOptions_hypercapniaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A higher breathing rate at the start of an open-circuit bailout, caused by carbon dioxide build-up. Once its duration is over, the plan uses the stressed RMV.'**
+  String get divePlanner_gasOptions_hypercapniaHelp;
+
   /// No description provided for @divePlanner_gasOptions_problemSolvingMinutes.
   ///
   /// In en, this message translates to:
   /// **'Problem solving time'**
   String get divePlanner_gasOptions_problemSolvingMinutes;
+
+  /// About Gas explanation of the minimum gas switch stop time in the planner
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum stop duration in seconds at each gas switch. Setting this to 0 disables the extra stop.'**
+  String get divePlanner_gasOptions_gasSwitchStopHelp;
 
   /// Minimum stop time enforced at every gas switch, main plan and bailout alike; 0 means no floor
   ///
@@ -21447,6 +21513,18 @@ abstract class AppLocalizations {
   /// **'Location lookup failed. Check your connection and try again.'**
   String get diveSites_edit_snackbar_lookupFailed;
 
+  /// Button under a dive site's water type that takes the water type worked out from its position, e.g. Suggested: Fresh Water
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {waterType}'**
+  String diveSites_edit_waterType_suggested(String waterType);
+
+  /// Tooltip of the suggested water type
+  ///
+  /// In en, this message translates to:
+  /// **'Based on the site\'s position and type. Tap to use it.'**
+  String get diveSites_edit_waterType_suggestedTooltip;
+
   /// Tooltip of the altitude suggested from the site's coordinates on the Altitude card
   ///
   /// In en, this message translates to:
@@ -22054,7 +22132,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveSites_backfill_confirm_body.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 site with coordinates has an empty country, region, town or body of water.} other{{count} sites with coordinates have an empty country, region, town or body of water.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.'**
+  /// **'{count, plural, =1{1 site with coordinates has an empty country, region, town, body of water or water type.} other{{count} sites with coordinates have an empty country, region, town, body of water or water type.}} Submersion will look each one up on OpenStreetMap and fill only the empty fields. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.'**
   String diveSites_backfill_confirm_body(int count, int minutes);
 
   /// No description provided for @diveSites_backfill_confirm_start.
@@ -71760,6 +71838,78 @@ abstract class AppLocalizations {
   /// **'None of the selected dives have stored raw data to re-parse.'**
   String get reparseBatch_noneWithRawData;
 
+  /// No description provided for @diveLog_selection_tooltip_setPrimarySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Set primary source'**
+  String get diveLog_selection_tooltip_setPrimarySource;
+
+  /// No description provided for @diveLog_primarySource_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.'**
+  String get diveLog_primarySource_body;
+
+  /// No description provided for @diveLog_primarySource_computerShown.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive computer shown on each dive becomes the chosen one, also where you entered another.'**
+  String get diveLog_primarySource_computerShown;
+
+  /// No description provided for @diveLog_primarySource_olderEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'Conservatism and bottom time you changed in an older version of the app may be replaced.'**
+  String get diveLog_primarySource_olderEdits;
+
+  /// No description provided for @diveLog_primarySource_switched.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be switched: {count}'**
+  String diveLog_primarySource_switched(int count);
+
+  /// No description provided for @diveLog_primarySource_skippedAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped, already primary: {count}'**
+  String diveLog_primarySource_skippedAlready(int count);
+
+  /// No description provided for @diveLog_primarySource_skippedNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped, no data from it: {count}'**
+  String diveLog_primarySource_skippedNoData(int count);
+
+  /// No description provided for @diveLog_primarySource_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected dives has another computer to switch to.'**
+  String get diveLog_primarySource_none;
+
+  /// No description provided for @diveLog_primarySource_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary source set. Dives switched: {count}'**
+  String diveLog_primarySource_done(int count);
+
+  /// No description provided for @diveLog_primarySource_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives that could not be switched: {count}'**
+  String diveLog_primarySource_failed(int count);
+
+  /// No description provided for @diveLog_primarySource_undone.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary source put back'**
+  String get diveLog_primarySource_undone;
+
+  /// No description provided for @changeLog_label_setPrimarySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the primary source'**
+  String get changeLog_label_setPrimarySource;
+
   /// Selection bar action that fetches conditions for the checked dives (issue #4329)
   ///
   /// In en, this message translates to:
@@ -119412,6 +119562,18 @@ abstract class AppLocalizations {
   /// **'Replace'**
   String get diveLog_edit_siteWeatherReplace_replace;
 
+  /// Site page: title of the question asked after a site was moved far, when its dives hold weather fetched for the old position (issue #6273)
+  ///
+  /// In en, this message translates to:
+  /// **'Update the weather?'**
+  String get diveSites_moveWeather_title;
+
+  /// Site page: body of that question; count is the number of dives, site the site's name
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive at {site} has weather that was fetched for the old position.} other{{count} dives at {site} have weather that was fetched for the old position.}} Replace it with the weather at the new position? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String diveSites_moveWeather_body(int count, String site);
+
   /// No description provided for @settings_conflict_field_linked.
   ///
   /// In en, this message translates to:
@@ -121319,6 +121481,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} ({bed} along the bottom)'**
   String lakeMap_measure_sectionBed(String distance, String bed);
+
+  /// Lake map measurement with one section: its compass heading, e.g. 042° NE, relative to true (not magnetic) north
+  ///
+  /// In en, this message translates to:
+  /// **'Heading: {heading} (true north)'**
+  String lakeMap_measure_heading(String heading);
+
+  /// Lake map measurement with several sections: says that the headings listed after it are relative to true (not magnetic) north
+  ///
+  /// In en, this message translates to:
+  /// **'Headings from true north'**
+  String get lakeMap_measure_headingsTrueNorth;
 
   /// Lake map: title of the sheet listing the sources of the depth data on screen
   ///

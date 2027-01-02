@@ -8123,6 +8123,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => '平均深度';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温\n(最高/最低/平均)';
+
+  @override
   String get diveLog_detail_label_buddy => '潜伴';
 
   @override
@@ -9858,6 +9861,26 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 次潜水没有可填充的内容',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天气服务未回应 $count 次潜水的请求',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水在此期间已更改，保持原样',
     );
     return '$_temp0';
   }
@@ -12168,13 +12191,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV 系数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '用于计算共享气体需求的队友/团队乘数。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => '压力 RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      '此计划使用的应急呼吸速率。选择“压力 RMV 系数”可改为采用计划器默认值。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => '压力 RMV 系数';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      '未输入应激 RMV 时使用：底部 RMV × 此系数 = 应激 RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '在“计划器默认值”中更改';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '开始上升前在深处处理问题所用的分钟数。这段时间消耗的气体会计入应急气体。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '按气体含氧量低、中、高分别设置的减压 ppO2 上限。启用后，将取代单一的减压 ppO2 上限。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      '开放循环应急上升开始时，因二氧化碳积聚而升高的呼吸速率。设定时长结束后，计划改用压力 RMV。';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '问题处理时间';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      '每次切换气体时的最短停留时间（秒）。设为 0 可取消额外停留。';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => '换气停留';
@@ -12953,6 +13006,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_snackbar_lookupFailed => '地点查找失败。请检查网络连接后重试。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '建议：$waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      '根据潜点的位置和类型得出。点按即可使用。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => '根据这些坐标找到';
 
   @override
@@ -13346,8 +13408,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个有坐标的潜点缺少国家、地区、城镇或水域。',
-      one: '1 个有坐标的潜点缺少国家、地区、城镇或水域。',
+      other: '$count 个有坐标的潜点缺少国家、地区、城镇、水域或水体类型。',
+      one: '1 个有坐标的潜点缺少国家、地区、城镇、水域或水体类型。',
     );
     return '$_temp0 Submersion 将在 OpenStreetMap 上逐个查找，并仅填写空白字段。大约需要 $minutes 分钟。';
   }
@@ -43600,6 +43662,54 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reparseBatch_noneWithRawData => '所选潜水均没有可重新解析的原始数据。';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource => '设置主要来源';
+
+  @override
+  String get diveLog_primarySource_body =>
+      '选择这些潜水优先显示哪台电脑的数据。你输入的备注、评分和其他值保持不变。';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      '每次潜水显示的潜水电脑将变为所选的电脑，即使你填写过其他电脑。';
+
+  @override
+  String get diveLog_primarySource_olderEdits => '你在旧版应用中更改过的保守程度和底部时间可能会被替换。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '将切换：$count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return '已跳过，已是主要来源：$count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return '已跳过，没有该电脑的数据：$count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '所选潜水都没有可切换的其他电脑。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return '已设置主要来源。已切换的潜水：$count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '无法切换的潜水：$count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => '已恢复主要来源';
+
+  @override
+  String get changeLog_label_setPrimarySource => '已设置主要来源';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => '获取环境条件';
 
   @override
@@ -72422,6 +72532,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => '替换';
 
   @override
+  String get diveSites_moveWeather_title => '更新天气？';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$site有 $count 次潜水的天气是按旧位置获取的。',
+      one: '$site有 1 次潜水的天气是按旧位置获取的。',
+    );
+    return '$_temp0要替换为新位置的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
+  }
+
+  @override
   String get settings_conflict_field_linked => '已关联';
 
   @override
@@ -73621,6 +73745,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance（沿水底 $bed）';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return '航向：$heading（真北）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '航向以真北为准';
 
   @override
   String get lakeMap_sources_title => '数据来源';

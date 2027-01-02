@@ -982,9 +982,9 @@ request.
 
 **Retired in v1.8.9 (issue #6135).** The Dive Planner works out the same dive:
 its Quick Plan is the single-level start, and the plan shows the no-stop time,
-the ceiling, the stops and the time to surface. It does not show the
-calculator's GF99, surface GF or 16-compartment tissue loading readouts, and it
-offers salt, fresh or a custom salinity where the calculator also had Standard
+the ceiling, the stops and the time to surface. Results shows GF99, the
+leading compartment, surface GF and tissue loading at bottom time or the
+sample nearest the chart cursor (#6180). The planner offers salt, fresh or a custom salinity where the calculator also had Standard
 (EN13319) and Brackish presets. Old links and saved shortcuts open the planner.
 The entries below are kept as history.
 

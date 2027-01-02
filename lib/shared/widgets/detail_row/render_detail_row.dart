@@ -10,7 +10,9 @@ enum DetailRowSlot { label, value }
 
 /// Lays out a label cell and a value: the label cell in a column as wide
 /// as the group's widest label (or this row's own, outside a group),
-/// capped at [maxLabelShare] of the row, then [gap], then the value.
+/// capped at [maxLabelShare] of the row, then [gap], then the value. With
+/// [valueOnOneLine], a value too wide for what is left goes below the label
+/// instead, with the whole row to itself.
 class DetailRowLayout
     extends SlottedMultiChildRenderObjectWidget<DetailRowSlot, RenderBox> {
   const DetailRowLayout({
@@ -21,6 +23,7 @@ class DetailRowLayout
     required this.ownLabelWidth,
     required this.gap,
     required this.maxLabelShare,
+    this.valueOnOneLine = false,
   });
 
   final Widget label;
@@ -31,6 +34,7 @@ class DetailRowLayout
   final double ownLabelWidth;
   final double gap;
   final double maxLabelShare;
+  final bool valueOnOneLine;
 
   @override
   Iterable<DetailRowSlot> get slots => DetailRowSlot.values;
@@ -47,6 +51,7 @@ class DetailRowLayout
     ownLabelWidth: ownLabelWidth,
     gap: gap,
     maxLabelShare: maxLabelShare,
+    valueOnOneLine: valueOnOneLine,
     textDirection: Directionality.of(context),
   );
 
@@ -57,6 +62,7 @@ class DetailRowLayout
       ..ownLabelWidth = ownLabelWidth
       ..gap = gap
       ..maxLabelShare = maxLabelShare
+      ..valueOnOneLine = valueOnOneLine
       ..textDirection = Directionality.of(context);
   }
 }
@@ -68,11 +74,13 @@ class RenderDetailRow extends RenderBox
     required double ownLabelWidth,
     required double gap,
     required double maxLabelShare,
+    required bool valueOnOneLine,
     required TextDirection textDirection,
   }) : _column = column,
        _ownLabelWidth = ownLabelWidth,
        _gap = gap,
        _maxLabelShare = maxLabelShare,
+       _valueOnOneLine = valueOnOneLine,
        _textDirection = textDirection;
 
   DetailLabelColumn? _column;
@@ -103,6 +111,13 @@ class RenderDetailRow extends RenderBox
   set maxLabelShare(double value) {
     if (value == _maxLabelShare) return;
     _maxLabelShare = value;
+    markNeedsLayout();
+  }
+
+  bool _valueOnOneLine;
+  set valueOnOneLine(bool value) {
+    if (value == _valueOnOneLine) return;
+    _valueOnOneLine = value;
     markNeedsLayout();
   }
 
@@ -167,16 +182,29 @@ class RenderDetailRow extends RenderBox
     return width.isFinite ? math.min(natural, width * _maxLabelShare) : natural;
   }
 
-  ({Size size, Size label, Size value, double column}) _computeLayout(
+  /// Whether the value goes below the label in a row [width] wide, for want
+  /// of room beside a label column [column] wide.
+  bool _stacks(double width, double column) =>
+      _valueOnOneLine &&
+      width.isFinite &&
+      column > 0 &&
+      _value!.getMaxIntrinsicWidth(double.infinity) >
+          width - column - _gapAfter(column);
+
+  ({Size size, Size label, Size value, double column, bool stacked})
+  _computeLayout(
     BoxConstraints constraints,
     Size Function(RenderBox child, BoxConstraints constraints) layoutChild,
   ) {
     final label = _label!;
     final value = _value!;
     final column = _columnWidth(constraints.maxWidth);
+    final stacked = _stacks(constraints.maxWidth, column);
     final gap = _gapAfter(column);
     final labelSize = layoutChild(label, BoxConstraints(maxWidth: column));
-    final valueMax = constraints.maxWidth.isFinite
+    final valueMax = stacked
+        ? constraints.maxWidth
+        : constraints.maxWidth.isFinite
         ? math.max(0.0, constraints.maxWidth - column - gap)
         : double.infinity;
     final valueSize = layoutChild(value, BoxConstraints(maxWidth: valueMax));
@@ -184,9 +212,20 @@ class RenderDetailRow extends RenderBox
         ? constraints.maxWidth
         : column + gap + valueSize.width;
     final size = constraints.constrain(
-      Size(width, math.max(labelSize.height, valueSize.height)),
+      Size(
+        width,
+        stacked
+            ? labelSize.height + valueSize.height
+            : math.max(labelSize.height, valueSize.height),
+      ),
     );
-    return (size: size, label: labelSize, value: valueSize, column: column);
+    return (
+      size: size,
+      label: labelSize,
+      value: valueSize,
+      column: column,
+      stacked: stacked,
+    );
   }
 
   @override
@@ -202,16 +241,19 @@ class RenderDetailRow extends RenderBox
     size = layout.size;
     final labelData = _label!.parentData! as BoxParentData;
     final valueData = _value!.parentData! as BoxParentData;
-    final valueStart = layout.column + _gapAfter(layout.column);
+    final valueStart = layout.stacked
+        ? 0.0
+        : layout.column + _gapAfter(layout.column);
+    final valueTop = layout.stacked ? layout.label.height : 0.0;
     switch (_textDirection) {
       case TextDirection.ltr:
         labelData.offset = Offset.zero;
-        valueData.offset = Offset(valueStart, 0);
+        valueData.offset = Offset(valueStart, valueTop);
       case TextDirection.rtl:
         labelData.offset = Offset(size.width - layout.label.width, 0);
         valueData.offset = Offset(
           size.width - valueStart - layout.value.width,
-          0,
+          valueTop,
         );
     }
   }
@@ -233,6 +275,9 @@ class RenderDetailRow extends RenderBox
     double Function(RenderBox child, double width) childHeight,
   ) {
     final column = _columnWidth(width);
+    if (_stacks(width, column)) {
+      return childHeight(_label!, column) + childHeight(_value!, width);
+    }
     final valueWidth = width.isFinite
         ? math.max(0.0, width - column - _gapAfter(column))
         : double.infinity;

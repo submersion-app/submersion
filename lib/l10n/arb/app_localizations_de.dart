@@ -8568,6 +8568,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Durchschn. Tiefe';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Wassertemp.\n(max/min/Ø)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Tauchpartner';
 
   @override
@@ -10389,6 +10393,29 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: 'Bei $count Tauchgängen gab es nichts zu füllen',
       one: 'Bei 1 Tauchgang gab es nichts zu füllen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Keine Antwort vom Wetterdienst für $count Tauchgänge',
+      one: 'Keine Antwort vom Wetterdienst für 1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Tauchgänge haben sich inzwischen geändert und blieben, wie sie waren',
+      one: '1 Tauchgang hat sich inzwischen geändert und blieb, wie er war',
     );
     return '$_temp0';
   }
@@ -12790,15 +12817,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'AMV-Faktor';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplikator für Partner-/Teamgas bei gemeinsamem Gasbedarf.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'AMV unter Stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Atemminutenvolumen im Notfall für diesen Plan. „Gestresster AMV-Faktor“ wählen, um stattdessen den Planer-Standardwerten zu folgen.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Gestresster AMV-Faktor';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Wird verwendet, wenn kein Stress-AMV eingegeben ist: Grund-AMV × dieser Faktor = Stress-AMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'In „Planer-Standardwerte“ ändern';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minuten auf Tiefe, um ein Problem zu lösen, bevor der Aufstieg beginnt. Das in dieser Zeit veratmete Gas kommt zum Notfallgas hinzu.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Getrennte Deko-ppO2-Grenzen für Gase mit niedrigem, mittlerem und hohem Sauerstoffanteil. Wenn aktiv, ersetzen sie die einzelne Deko-ppO2-Grenze.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Ein erhöhtes Atemminutenvolumen zu Beginn eines Bailouts mit offenem Kreislauf, verursacht durch angereichertes Kohlendioxid. Nach Ablauf der Dauer rechnet der Plan mit dem AMV unter Stress.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Zeit zur Problemlösung';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Mindeststoppzeit in Sekunden bei jedem Gaswechsel. Bei 0 entfällt der zusätzliche Stopp.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13614,6 +13673,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ortssuche fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Vorschlag: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Aus Position und Art des Tauchplatzes. Zum Übernehmen antippen.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Für diese Koordinaten gefunden';
 
@@ -14030,9 +14098,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count Tauchplätze mit Koordinaten haben kein Land, keine Region, keinen Ort oder kein Gewässer.',
+          '$count Tauchplätze mit Koordinaten haben kein Land, keine Region, keinen Ort, kein Gewässer oder keine Wasserart.',
       one:
-          '1 Tauchplatz mit Koordinaten hat kein Land, keine Region, keinen Ort oder kein Gewässer.',
+          '1 Tauchplatz mit Koordinaten hat kein Land, keine Region, keinen Ort, kein Gewässer oder keine Wasserart.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -46321,6 +46389,57 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keiner der ausgewählten Tauchgänge hat gespeicherte Rohdaten zum Neu-Auswerten.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Primäre Quelle festlegen';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Wähle den Computer, dessen Daten diese Tauchgänge zuerst zeigen. Notizen, Bewertung und andere von dir eingegebene Werte bleiben, wie sie sind.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'Der angezeigte Tauchcomputer jedes Tauchgangs wird zum gewählten, auch wenn du einen anderen eingetragen hast.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Konservatismus und Grundzeit, die du in einer älteren Version der App geändert hast, können ersetzt werden.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Werden umgestellt: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Übersprungen, bereits primär: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Übersprungen, keine Daten davon: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Keiner der ausgewählten Tauchgänge hat einen anderen Computer zum Umstellen.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Primäre Quelle festgelegt. Umgestellte Tauchgänge: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Nicht umgestellte Tauchgänge wegen Fehler: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Primäre Quelle zurückgesetzt';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Primäre Quelle festgelegt';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'Bedingungen abrufen';
 
   @override
@@ -77181,6 +77300,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Ersetzen';
 
   @override
+  String get diveSites_moveWeather_title => 'Wetter aktualisieren?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Tauchgänge bei $site haben Wetterdaten, die für die alte Position abgerufen wurden.',
+      one:
+          '1 Tauchgang bei $site hat Wetterdaten, die für die alte Position abgerufen wurden.',
+    );
+    return '$_temp0 Durch das Wetter an der neuen Position ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Verknüpft';
 
   @override
@@ -78453,6 +78588,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance (am Grund $bed)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Kurs: $heading (geografisch Nord)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => 'Kurse ab geografisch Nord';
 
   @override
   String get lakeMap_sources_title => 'Datenquellen';

@@ -8570,6 +8570,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Profundidad media';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Temp. del agua\n(máx/mín/media)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Compañero';
 
   @override
@@ -10404,6 +10408,29 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: '$count inmersiones sin nada que rellenar',
       one: '1 inmersión sin nada que rellenar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sin respuesta del servicio meteorológico para $count inmersiones',
+      one: 'Sin respuesta del servicio meteorológico para 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count inmersiones cambiaron entretanto y se dejaron como estaban',
+      one: '1 inmersión cambió entretanto y se dejó como estaba',
     );
     return '$_temp0';
   }
@@ -12802,15 +12829,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Factor de RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Multiplicador de compañero/equipo para calcular el gas compartido.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV en estrés';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Ritmo respiratorio de emergencia para este plan. Elige «Factor de RMV en estrés» para seguir los valores predeterminados del planificador.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Factor de RMV en estrés';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Se usa cuando no se introduce un RMV en estrés: RMV base × este factor = RMV en estrés.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Cambiar en «Valores predeterminados del planificador»';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minutos en profundidad para resolver un problema antes de iniciar el ascenso. El gas respirado en ese tiempo se suma al gas de emergencia.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Límites de ppO2 de descompresión distintos para gases con contenido de oxígeno bajo, medio y alto. Cuando están activos, sustituyen al límite único de ppO2 de descompresión.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Un ritmo respiratorio más alto al inicio de un bailout en circuito abierto, causado por la acumulación de dióxido de carbono. Cuando termina su duración, el plan usa el RMV en estrés.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Tiempo de resolución del problema';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Duración mínima de la parada en segundos en cada cambio de gas. El valor 0 desactiva la parada adicional.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13625,6 +13684,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'La consulta de ubicación falló. Comprueba tu conexión e inténtalo de nuevo.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Sugerencia: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Según la posición y el tipo del punto de buceo. Toca para usarla.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Encontrado para estas coordenadas';
 
@@ -14041,9 +14109,9 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count puntos de buceo con coordenadas no tienen país, región, localidad o masa de agua.',
+          '$count puntos de buceo con coordenadas no tienen país, región, localidad, masa de agua o tipo de agua.',
       one:
-          '1 punto de buceo con coordenadas no tiene país, región, localidad o masa de agua.',
+          '1 punto de buceo con coordenadas no tiene país, región, localidad, masa de agua o tipo de agua.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -46445,6 +46513,57 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ninguna de las inmersiones seleccionadas tiene datos sin procesar almacenados para reanalizar.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Establecer fuente principal';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Elige el ordenador cuyos datos muestran primero estas inmersiones. Las notas, la valoración y otros valores que introdujiste no cambian.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'El ordenador de buceo que muestra cada inmersión pasa a ser el elegido, aunque hayas introducido otro.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'El conservadurismo y el tiempo de fondo que cambiaste en una versión anterior de la app pueden reemplazarse.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Se cambiarán: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Omitidas, ya es la principal: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Omitidas, sin datos de él: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Ninguna de las inmersiones seleccionadas tiene otro ordenador al que cambiar.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Fuente principal establecida. Inmersiones cambiadas: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Inmersiones que no se pudieron cambiar: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Fuente principal restaurada';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Fuente principal establecida';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'Obtener condiciones';
 
   @override
@@ -77361,6 +77480,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Sustituir';
 
   @override
+  String get diveSites_moveWeather_title => '¿Actualizar el tiempo?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count inmersiones en $site tienen el tiempo obtenido para la posición anterior.',
+      one:
+          '1 inmersión en $site tiene el tiempo obtenido para la posición anterior.',
+    );
+    return '$_temp0 ¿Sustituirlo por el tiempo en la nueva posición? También se sustituyen los valores del tiempo que hayas introducido junto a esos datos. Se conservan tu descripción del tiempo, la temperatura del aire y la presión en superficie.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Vinculado';
 
   @override
@@ -78632,6 +78767,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed por el fondo)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Rumbo: $heading (norte geográfico)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Rumbos desde el norte geográfico';
 
   @override
   String get lakeMap_sources_title => 'Fuentes de datos';

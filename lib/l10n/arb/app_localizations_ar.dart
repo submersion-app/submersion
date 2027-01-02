@@ -8737,6 +8737,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'متوسط العمق';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'حرارة الماء\n(أعلى/أدنى/متوسط)';
+
+  @override
   String get diveLog_detail_label_buddy => 'زميل الغوص';
 
   @override
@@ -10579,6 +10583,34 @@ class AppLocalizationsAr extends AppLocalizations {
       few: 'لا يوجد ما يُملأ في $count غطسات',
       two: 'لا يوجد ما يُملأ في غطستين',
       one: 'لا يوجد ما يُملأ في غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      many: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      few: 'لم ترد خدمة الطقس بشأن $count غطسات',
+      two: 'لم ترد خدمة الطقس بشأن غطستين',
+      one: 'لم ترد خدمة الطقس بشأن غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيرت $count غطسة في هذه الأثناء وتُركت كما هي',
+      many: 'تغيرت $count غطسة في هذه الأثناء وتُركت كما هي',
+      few: 'تغيرت $count غطسات في هذه الأثناء وتُركت كما هي',
+      two: 'تغيرت غطستان في هذه الأثناء وتُركتا كما هما',
+      one: 'تغيرت غطسة واحدة في هذه الأثناء وتُركت كما هي',
     );
     return '$_temp0';
   }
@@ -13010,13 +13042,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'معامل RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'مضاعف الشريك/الفريق المستخدم لمتطلبات الغاز المشترك.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV تحت الضغط';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'معدل التنفس في حالات الطوارئ لهذه الخطة. اختر «معامل RMV تحت الضغط» لاتباع الإعدادات الافتراضية للمخطط بدلًا من ذلك.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'معامل RMV تحت الضغط';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'المعامل المستخدم عند عدم إدخال RMV تحت الضغط: RMV الأساسي × هذا المعامل = RMV تحت الضغط.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'التغيير في «الإعدادات الافتراضية للمخطط»';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'الدقائق التي تُقضى في العمق لمعالجة مشكلة قبل بدء الصعود. يُضاف الغاز المستهلك خلال هذه المدة إلى غاز الطوارئ.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'حدود ppO2 منفصلة لإزالة الضغط للغازات ذات نسبة الأكسجين المنخفضة والمتوسطة والعالية. عند تفعيلها تحل محل الحد الواحد لـ ppO2 أثناء إزالة الضغط.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'معدل تنفس أعلى في بداية الخروج الطارئ OC، بسبب تراكم ثاني أكسيد الكربون. بعد انتهاء مدته تستخدم الخطة RMV تحت الضغط.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => 'زمن حل المشكلة';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'الحد الأدنى لمدة التوقف بالثواني عند كل تبديل للغاز. تعيين القيمة إلى 0 يلغي التوقف الإضافي.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'توقف تبديل الغاز';
@@ -13850,6 +13914,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'فشل البحث عن الموقع. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'اقتراح: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'بناءً على إحداثيات موقع الغوص ونوعه. اضغط لاستخدامه.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => 'وُجد لهذه الإحداثيات';
 
   @override
@@ -14275,15 +14348,15 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       many:
-          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       few:
-          '$count مواقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count مواقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       two:
-          'موقعا غوص لهما إحداثيات ينقصهما البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          'موقعا غوص لهما إحداثيات ينقصهما البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       one:
-          'موقع غوص واحد له إحداثيات ينقصه البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          'موقع غوص واحد له إحداثيات ينقصه البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -47230,6 +47303,57 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد بيانات أولية مخزنة لإعادة التحليل في أي من الغطسات المحددة.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'تعيين المصدر الأساسي';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'اختر الكمبيوتر الذي تعرض هذه الغطسات بياناته أولاً. تبقى الملاحظات والتقييم والقيم الأخرى التي أدخلتها كما هي.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'يصبح حاسوب الغوص المعروض في كل غوصة هو الحاسوب المختار، حتى لو أدخلت حاسوبًا آخر.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'قد يتم استبدال درجة التحفظ ووقت القاع اللذين غيّرتهما في إصدار أقدم من التطبيق.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'سيتم تبديلها: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'تم تخطيها لأنه أساسي بالفعل: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'تم تخطيها لعدم وجود بيانات منه: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'لا تحتوي أي من الغطسات المحددة على كمبيوتر آخر للتبديل إليه.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'تم تعيين المصدر الأساسي. الغطسات المبدّلة: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'غطسات تعذّر تبديلها: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'تمت استعادة المصدر الأساسي';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'تعيين المصدر الأساسي';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'جلب الظروف';
 
   @override
@@ -78749,6 +78873,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'استبدال';
 
   @override
+  String get diveSites_moveWeather_title => 'تحديث الطقس؟';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      many: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      few: '$count غطسات في $site لديها طقس تم جلبه للموقع القديم.',
+      two: 'غطستان في $site لديهما طقس تم جلبه للموقع القديم.',
+      one: 'غطسة واحدة في $site لديها طقس تم جلبه للموقع القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'مرتبط';
 
   @override
@@ -80003,6 +80144,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed على امتداد القاع)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'الاتجاه: $heading (الشمال الجغرافي)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'الاتجاهات نسبةً إلى الشمال الجغرافي';
 
   @override
   String get lakeMap_sources_title => 'مصادر البيانات';

@@ -8523,6 +8523,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'Gem. diepte';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Watertemp.\n(max/min/gem.)';
+
+  @override
   String get diveLog_detail_label_buddy => 'Buddy';
 
   @override
@@ -10343,6 +10347,28 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: 'Bij $count duiken viel niets in te vullen',
       one: 'Bij 1 duik viel niets in te vullen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Geen antwoord van de weerdienst voor $count duiken',
+      one: 'Geen antwoord van de weerdienst voor 1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken zijn intussen gewijzigd en bleven zoals ze waren',
+      one: '1 duik is intussen gewijzigd en bleef zoals die was',
     );
     return '$_temp0';
   }
@@ -12732,14 +12758,46 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV-factor';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Buddy-/teamfactor voor de berekening van gedeeld gas.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV onder stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Ademfrequentie in noodgevallen voor dit plan. Kies ‘Gestreste RMV-factor’ om in plaats daarvan de standaardwaarden van de planner te volgen.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'Gestreste RMV-factor';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Gebruikt als geen stress-RMV is ingevoerd: bodem-RMV × deze factor = stress-RMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Wijzigen in ‘Standaardwaarden planner’';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minuten op diepte om een probleem op te lossen voordat de opstijging begint. Het gas dat je in die tijd ademt, komt bij het noodgas.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Aparte deco-ppO2-limieten voor gassen met een laag, gemiddeld en hoog zuurstofgehalte. Als ze aan staan, vervangen ze de enkele deco-ppO2-limiet.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Een hogere ademfrequentie aan het begin van een bailout op open circuit, door ophoping van koolstofdioxide. Na de ingestelde duur gebruikt het plan de RMV onder stress.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Tijd voor probleemoplossing';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Minimale stoptijd in seconden bij elke gaswissel. Met 0 schakel je de extra stop uit.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13550,6 +13608,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'Locatie opzoeken mislukt. Controleer je verbinding en probeer het opnieuw.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Suggestie: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'Op basis van de positie en het type van de duikstek. Tik om te gebruiken.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Gevonden voor deze coördinaten';
 
@@ -13961,9 +14028,9 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count duikstekken met coördinaten hebben geen land, regio, plaats of water.',
+          '$count duikstekken met coördinaten hebben geen land, regio, plaats, water of watertype.',
       one:
-          '1 duikstek met coördinaten heeft geen land, regio, plaats of water.',
+          '1 duikstek met coördinaten heeft geen land, regio, plaats, water of watertype.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -46122,6 +46189,57 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen van de geselecteerde duiken heeft opgeslagen ruwe data om opnieuw te verwerken.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Primaire bron instellen';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Kies de computer waarvan deze duiken de gegevens als eerste tonen. Notities, beoordeling en andere waarden die je hebt ingevoerd blijven zoals ze zijn.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'De duikcomputer die bij elke duik wordt getoond, wordt de gekozen computer, ook als je een andere had ingevuld.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Conservatisme en bodemtijd die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Wordt omgezet: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Overgeslagen, al primair: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Overgeslagen, geen gegevens ervan: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Geen van de geselecteerde duiken heeft een andere computer om naar over te schakelen.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Primaire bron ingesteld. Omgezette duiken: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Duiken die niet konden worden omgezet: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Primaire bron teruggezet';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Primaire bron ingesteld';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions =>
       'Omstandigheden ophalen';
 
@@ -76888,6 +77006,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'Vervangen';
 
   @override
+  String get diveSites_moveWeather_title => 'Weer bijwerken?';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count duiken bij $site hebben weer dat voor de oude positie is opgehaald.',
+      one: '1 duik bij $site heeft weer dat voor de oude positie is opgehaald.',
+    );
+    return '$_temp0 Vervangen door het weer op de nieuwe positie? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'Gekoppeld';
 
   @override
@@ -78153,6 +78286,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed langs de bodem)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Koers: $heading (geografisch noorden)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Koersen vanaf het geografische noorden';
 
   @override
   String get lakeMap_sources_title => 'Gegevensbronnen';

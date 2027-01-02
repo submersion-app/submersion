@@ -259,7 +259,7 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
         for (final id in typeCounts.keys)
           BulkMembershipItem(
             id: id,
-            label: typeName[id] ?? id,
+            label: typeName[id] ?? Dive.diveTypeDisplayName(id),
             icon: Icons.scuba_diving,
           ),
       ]..sort(byTypeRank);
@@ -533,7 +533,7 @@ extension _BulkDiveEditCollections on _BulkDiveEditPageState {
           if (!existing.contains(id))
             BulkMembershipItem(
               id: id,
-              label: _diveTypeNames[id] ?? id,
+              label: _diveTypeNames[id] ?? Dive.diveTypeDisplayName(id),
               icon: Icons.scuba_diving,
             ),
       ]..sort((a, b) => _compareByDiveTypeRank(_diveTypeRanks, a, b));
