@@ -149,5 +149,20 @@ void main() {
     expect(result.dives.first['diveTypeIds'], containsAll([key, 'night']));
     expect(result.customDiveTypes.single['id'], key);
     expect(result.customDiveTypes.single['name'], name);
+    expect(result.customDiveTypes.single['nameFromId'], isTrue);
+  });
+
+  test('a <divetype> in another script keeps its name (#6232)', () async {
+    for (final name in ['ナイト', 'ボート釣り']) {
+      final result = await UddfFullImportService().importAllDataFromUddf(
+        _uddfCustomType.replaceFirst('Cenote', name),
+      );
+
+      final key = diveTypeNameKey(name);
+      expect(result.dives.first['diveTypeIds'], [key, 'night']);
+      expect(result.customDiveTypes.single['id'], key);
+      expect(result.customDiveTypes.single['name'], name);
+      expect(result.customDiveTypes.single, isNot(contains('nameFromId')));
+    }
   });
 }

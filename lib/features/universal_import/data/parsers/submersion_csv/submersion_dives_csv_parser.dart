@@ -300,6 +300,7 @@ class SubmersionDivesCsvParser implements ImportParser {
           () => {
             'id': id,
             'name': paired ? names[i] : Dive.diveTypeDisplayName(id),
+            if (!paired) 'nameFromId': true,
             'uddfId': id,
           },
         );

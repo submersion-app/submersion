@@ -40,6 +40,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_event.dart'
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_types/data/repositories/dive_type_repository.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_set_repository_impl.dart';
@@ -1400,7 +1401,10 @@ void main() {
       });
 
       group('a translated name on a built-in id (#6232)', () {
-        Future<void> importNight({required bool storedIsBuiltIn}) {
+        Future<void> importNight({
+          required bool storedIsBuiltIn,
+          bool? declaredBuiltIn,
+        }) {
           when(mockDiveTypeRepo.getDiveTypeById('night')).thenAnswer(
             (_) async => DiveTypeEntity(
               id: 'night',
@@ -1418,8 +1422,13 @@ void main() {
           );
           return importer.import(
             data: UddfImportResult(
-              customDiveTypes: const [
-                {'id': 'night', 'uddfId': 'night', 'name': 'Nachttauchen'},
+              customDiveTypes: [
+                {
+                  'id': 'night',
+                  'uddfId': 'night',
+                  'name': 'Nachttauchen',
+                  'isBuiltIn': ?declaredBuiltIn,
+                },
               ],
               dives: [
                 {
@@ -1447,6 +1456,78 @@ void main() {
 
           verify(mockDiveTypeRepo.createDiveType(any)).called(1);
           expect(importedDiveTypeIds(), ['night_1a2b3c4d']);
+        });
+
+        // A backup states which of its types are the diver's own, and an
+        // upgraded library can hold one on a built-in id.
+        test('stays a type the file declares as custom', () async {
+          await importNight(storedIsBuiltIn: true, declaredBuiltIn: false);
+
+          final created =
+              verify(
+                    mockDiveTypeRepo.createDiveType(captureAny),
+                  ).captured.single
+                  as DiveTypeEntity;
+          expect(created.name, 'Nachttauchen');
+          expect(importedDiveTypeIds(), ['night_1a2b3c4d']);
+        });
+      });
+
+      group('a renamed type whose id spells its first name (#6232)', () {
+        const firstName = 'ボート釣り';
+        final key = diveTypeNameKey(firstName);
+
+        Future<void> importKeyed({bool? nameFromId}) {
+          when(mockDiveTypeRepo.getDiveTypeById(key)).thenAnswer(
+            (_) async => DiveTypeEntity(
+              id: key,
+              name: 'Boat fishing',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+          when(mockDiveTypeRepo.createDiveType(any)).thenAnswer(
+            (invocation) async =>
+                (invocation.positionalArguments[0] as DiveTypeEntity).copyWith(
+                  id: '${key}_1a2b3c4d',
+                ),
+          );
+          return importer.import(
+            data: UddfImportResult(
+              customDiveTypes: [
+                {
+                  'id': key,
+                  'uddfId': key,
+                  'name': firstName,
+                  'nameFromId': ?nameFromId,
+                },
+              ],
+              dives: [
+                {
+                  'dateTime': now,
+                  'maxDepth': 25.0,
+                  'diveTypeIds': [key],
+                },
+              ],
+            ),
+            selections: const UddfImportSelections(diveTypes: {0}, dives: {0}),
+            repositories: repos,
+            diverId: diverId,
+          );
+        }
+
+        test('is not the type the file gives that name', () async {
+          await importKeyed();
+
+          verify(mockDiveTypeRepo.createDiveType(any)).called(1);
+          expect(importedDiveTypeIds(), ['${key}_1a2b3c4d']);
+        });
+
+        test('is the type of a file that holds only the id', () async {
+          await importKeyed(nameFromId: true);
+
+          verifyNever(mockDiveTypeRepo.createDiveType(any));
+          expect(importedDiveTypeIds(), [key]);
         });
       });
 

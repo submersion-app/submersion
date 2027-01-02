@@ -543,9 +543,14 @@ class Dive extends Equatable {
   /// that spells a name in another script gives that name (issue #6232).
   static String diveTypeDisplayName(String id) {
     if (id.isEmpty) return 'Recreational';
-    if (diveTypeNameOfKey(id) case final name?) return name;
-    return id[0].toUpperCase() + id.substring(1).replaceAll('_', ' ');
+    return diveTypeNameOfKey(id) ?? capitalizedDiveTypeSlug(id);
   }
+
+  /// The [id] itself, capitalized and with spaces: the form in which exports
+  /// before #1834 wrote every type's name.
+  static String capitalizedDiveTypeSlug(String id) => id.isEmpty
+      ? id
+      : id[0].toUpperCase() + id.substring(1).replaceAll('_', ' ');
 
   /// The runtime this dive measured, or null when it measured none.
   ///

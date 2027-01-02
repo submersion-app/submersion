@@ -1062,6 +1062,7 @@ class UddfFullImportService {
         customDiveTypes.add({
           'id': id,
           'name': named ? name : Dive.diveTypeDisplayName(id),
+          if (!named) 'nameFromId': true,
           'isBuiltIn': false,
         });
       }

@@ -477,9 +477,8 @@ void main() {
         '1,2025-03-15,09:05,A; B; C,rec_1; night\n',
       ),
     );
-    expect(
-      payload.entitiesOf(ImportEntityType.diveTypes).map((t) => t['name']),
-      ['Rec 1', 'Night'],
-    );
+    final types = payload.entitiesOf(ImportEntityType.diveTypes);
+    expect(types.map((t) => t['name']), ['Rec 1', 'Night']);
+    expect(types.map((t) => t['nameFromId']), [true, true]);
   });
 }

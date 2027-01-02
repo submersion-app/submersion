@@ -1967,16 +1967,28 @@ class UddfEntityImporter {
     return resolved;
   }
 
-  /// Whether an incoming type named [name] under [id] is the [existing] row
-  /// on that id: the same name, ignoring case, or a name that is only the
-  /// display form of the id, which is how exports before #1834 wrote every
-  /// type and so says nothing about the type beyond its id. A built-in type
-  /// also goes by every name the app shows for it (issue #6232).
-  static bool _isSameDiveType(DiveTypeEntity existing, String id, String name) {
+  /// Whether the incoming type [typeData], named [name] under [id], is the
+  /// [existing] row on that id: the same name, ignoring case, or a name that
+  /// says nothing about the type beyond its id. That is one the parser built
+  /// from the id (`nameFromId`), or the capitalized id, which is how exports
+  /// before #1834 wrote every type.
+  ///
+  /// A built-in type also goes by every name the app shows for it (issue
+  /// #6232), unless the file declares the type as the diver's own
+  /// (`isBuiltIn` false): an upgraded library can hold one on a built-in id.
+  static bool _isSameDiveType(
+    DiveTypeEntity existing,
+    String id,
+    String name,
+    Map<String, dynamic> typeData,
+  ) {
     final incoming = composeMarks(name.trim().toLowerCase());
     return composeMarks(existing.name.trim().toLowerCase()) == incoming ||
-        Dive.diveTypeDisplayName(id).toLowerCase() == incoming ||
-        (existing.isBuiltIn && builtInDiveTypeIdNamed(name) == existing.id);
+        typeData['nameFromId'] == true ||
+        Dive.capitalizedDiveTypeSlug(id).toLowerCase() == incoming ||
+        (existing.isBuiltIn &&
+            typeData['isBuiltIn'] != false &&
+            builtInDiveTypeIdNamed(name) == existing.id);
   }
 
   /// Imports the selected custom types, recording in [idMapping] the id each
@@ -2011,7 +2023,8 @@ class UddfEntityImporter {
       // under the same id is not reused: the incoming type is created under
       // the suffixed id, and its dives follow the mapping (#1834).
       final existing = await repository.getDiveTypeById(typeId);
-      if (existing != null && _isSameDiveType(existing, typeId, name)) {
+      if (existing != null &&
+          _isSameDiveType(existing, typeId, name, typeData)) {
         continue;
       }
 
