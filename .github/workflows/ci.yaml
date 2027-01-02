@@ -144,6 +144,9 @@ jobs:
           echo "Changed files:"
           printf '%s\n' "$files"
           # code=true unless EVERY changed file matches an inert pattern below.
+          # beta.yml's "Skip if nothing shippable changed" step holds a copy
+          # of this first `case` and of --no-renames, to decide whether a
+          # merge needs a beta. Change the two together.
           # NB: these are `case` globs, not filesystem globs - in `case`, `*`
           # matches `/` too, so `docs/*` and `.github/*` DO match nested paths
           # (docs/img/x.png, .github/workflows/ci.yaml). No globstar/`**` needed.
@@ -849,6 +852,16 @@ jobs:
         # (#4722).
         run: python3 scripts/checks/check_apt_mirror.py
 
+      - name: Check every workflow_run workflow says which runs it accepts
+        # Fails if a workflow started by another workflow's run has a job that
+        # can start without testing github.event.workflow_run.event, and the
+        # head repository when it accepts more than pull request runs. Such a
+        # workflow runs with this repository's secrets whatever started the
+        # run it follows (#6360). A workflow or a job the check cannot read
+        # (a YAML alias, a merge key, a job that is not a plain `id:`) fails
+        # too, so that nothing passes unread.
+        run: python3 scripts/checks/check_workflow_run_guard.py
+
       - name: Check every script is indexed and every workflow path exists
         # Fails on a script missing from scripts/README.md, a loose file at the
         # top of scripts/, a retired folder, or a scripts/ or tool/ path in a
@@ -860,7 +873,7 @@ jobs:
       - name: Run Python guard tests with coverage
         run: |
           mkdir -p coverage
-          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/ci/merge_only_push.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/web/web_image_tags.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/datasets/site_catalogue/site_catalogue_source_watch.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
+          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/checks/check_workflow_run_guard.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/ci/merge_only_push.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/web/web_image_tags.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/datasets/site_catalogue/site_catalogue_source_watch.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/catalogue_contracts/catalogue_contract_drift.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
           python3 -m coverage run --include="$guards" \
             scripts/checks/check_proguard_serial_keep_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -915,6 +928,10 @@ jobs:
           python3 -m coverage run --append --include="$guards" \
             scripts/checks/check_apt_mirror_test.py
           python3 -m coverage run --append --include="$guards" \
+            scripts/checks/check_workflow_run_guard_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/checks/check_workflow_run_guard_conditions_test.py
+          python3 -m coverage run --append --include="$guards" \
             scripts/checks/check_scripts_index_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/ci/apt_mirror_test.py
@@ -954,6 +971,10 @@ jobs:
             scripts/datasets/site_catalogue/site_catalogue_source_watch_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/datasets/equipment_catalogue/equipment_catalogue_intake_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/datasets/catalogue_contracts/catalogue_contract_drift_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/datasets/catalogue_contracts/catalogue_contract_drift_run_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/datasets/species_names/check_catalogue_names_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -1184,6 +1205,7 @@ jobs:
   # `services:` entry cannot pass the `server /data` command the minio
   # image needs, so a step starts the two containers and waits on their
   # health endpoints.
+  # Git sync goes against Gitea and Forgejo the same way (issue #4163).
   web-tests:
     name: Web Tests (Chrome)
     needs: [changes, codegen]
@@ -1202,6 +1224,8 @@ jobs:
       # A key that can only read, for the view-only tests (issue #4165).
       MINIO_READ_ACCESS_KEY: submersion-reader
       MINIO_READ_SECRET_KEY: submersion-reader
+      GITEA_IMAGE: gitea/gitea:28.5.0@sha256:619803f3608fee9d3689e7747343f09ca341230a0c32122740802609b097fa3d
+      FORGEJO_IMAGE: codeberg.org/forgejo/forgejo:17.0.5@sha256:cc87192575a363d76959d00d45a59d6412e965b48f06d43dca326fbbfaa0a8c5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1247,6 +1271,26 @@ jobs:
         run: |
           scripts/web/create_read_only_key.sh minio "$MINIO_BUCKET" \
             "$MINIO_READ_ACCESS_KEY" "$MINIO_READ_SECRET_KEY"
+
+      - name: Start Gitea and Forgejo, and a Gitea refusing this site
+        run: |
+          gitea="$(python3 scripts/ci/pull_image.py "$GITEA_IMAGE")"
+          start=scripts/testing/start_git_host.sh
+          gitea_token="$("$start" gitea 3000 "$gitea" '*')"
+          echo "::add-mask::$gitea_token"
+          echo "GIT_API_GITEA_TOKEN=$gitea_token" >> "$GITHUB_ENV"
+          forgejo_token="$("$start" forgejo 3001 "$FORGEJO_IMAGE" '*')"
+          echo "::add-mask::$forgejo_token"
+          echo "GIT_API_FORGEJO_TOKEN=$forgejo_token" >> "$GITHUB_ENV"
+          "$start" gitea-nocors 3002 "$gitea" > /dev/null
+          # Tokens that only read, which the connection test has to refuse.
+          for name in gitea forgejo; do
+            token="$(docker exec -u git "$name" gitea admin user \
+              generate-access-token --username check --token-name reader \
+              --scopes read:repository --raw | tail -n 1)"
+            echo "::add-mask::$token"
+            echo "GIT_API_${name^^}_READ_TOKEN=$token" >> "$GITHUB_ENV"
+          done
 
       - name: Read Flutter version
         id: flutter-ver
@@ -1312,7 +1356,14 @@ jobs:
             --dart-define=MINIO_ACCESS_KEY="$MINIO_ROOT_USER" \
             --dart-define=MINIO_SECRET_KEY="$MINIO_ROOT_PASSWORD" \
             --dart-define=MINIO_READ_ACCESS_KEY="$MINIO_READ_ACCESS_KEY" \
-            --dart-define=MINIO_READ_SECRET_KEY="$MINIO_READ_SECRET_KEY"
+            --dart-define=MINIO_READ_SECRET_KEY="$MINIO_READ_SECRET_KEY" \
+            --dart-define=GIT_API_GITEA_URL=http://localhost:3000/check/logs \
+            --dart-define=GIT_API_GITEA_TOKEN="$GIT_API_GITEA_TOKEN" \
+            --dart-define=GIT_API_GITEA_READ_TOKEN="$GIT_API_GITEA_READ_TOKEN" \
+            --dart-define=GIT_API_FORGEJO_URL=http://localhost:3001/check/logs \
+            --dart-define=GIT_API_FORGEJO_TOKEN="$GIT_API_FORGEJO_TOKEN" \
+            --dart-define=GIT_API_FORGEJO_READ_TOKEN="$GIT_API_FORGEJO_READ_TOKEN" \
+            --dart-define=GIT_API_NOCORS_URL=http://localhost:3002/check/logs
 
   # The bundle in two browsers (issue #4121): Playwright drives Firefox and
   # WebKit through connecting to a MinIO store, the first sync,
@@ -1645,8 +1696,10 @@ jobs:
   # bundle that will not install on CI's Ruby, or a Fastfile the locked
   # fastlane cannot load, used to surface as a failed upload (#3495). This
   # installs each platform's bundle frozen and loads its Fastfile, on the
-  # runner the upload lanes use (macos-15 in beta, release and promote; the
-  # macos-26 build-all and screenshots jobs are not covered). Gated on the `fastlane` output: Gemfile, Gemfile.lock
+  # runner the upload lanes use (macos-15 in beta, release and promote, which
+  # is also where build-all builds macOS; build-all's iOS build on xcode-27
+  # and the macos-26 screenshots job are not covered). Gated on the
+  # `fastlane` output: Gemfile, Gemfile.lock
   # and fastlane/ changes only, on pull requests only (the merged commit was
   # checked on its PR, and two legs take macOS runners). The Ruby must match
   # the lanes'; the check_ruby_versions.py step in script-tests enforces that.

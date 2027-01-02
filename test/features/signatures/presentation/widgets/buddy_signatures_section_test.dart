@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
 import 'package:submersion/features/signatures/presentation/providers/signature_providers.dart';
 import 'package:submersion/features/signatures/presentation/widgets/buddy_signatures_section.dart';
@@ -48,6 +49,10 @@ void main() {
           buddySignaturesForDiveProvider.overrideWith(
             (ref, id) async => signatures,
           ),
+          currentDiverProvider.overrideWith((ref) async => null),
+          selfSignaturesForDiveProvider.overrideWith(
+            (ref, id) async => const <Signature>[],
+          ),
         ],
         child: BuddySignaturesSection(diveId: diveId, onCaptured: onCaptured),
       ),
@@ -71,6 +76,10 @@ void main() {
             ],
           ),
           buddySignaturesForDiveProvider.overrideWith(
+            (ref, id) async => const <Signature>[],
+          ),
+          currentDiverProvider.overrideWith((ref) async => null),
+          selfSignaturesForDiveProvider.overrideWith(
             (ref, id) async => const <Signature>[],
           ),
         ],
@@ -179,6 +188,6 @@ void main() {
     );
     // The header counter proves the signature was matched to this buddy by
     // signerId rather than merely rendered somewhere on the card.
-    expect(find.text('1/1'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
   });
 }

@@ -38,6 +38,7 @@ String corsVerdictTitle(AppLocalizations l10n, CorsVerdict verdict) =>
       CorsVerdict.forbidden => l10n.web_cors_title_forbidden,
       CorsVerdict.notFound => l10n.web_cors_title_notFound,
       CorsVerdict.tlsOrUnreachable => l10n.web_cors_title_tlsOrUnreachable,
+      CorsVerdict.blockedOrUntrusted => l10n.web_cors_title_blockedOrUntrusted,
       CorsVerdict.ok => l10n.web_cors_title_ok,
       CorsVerdict.unknown => l10n.web_cors_title_unknown,
     };
@@ -53,6 +54,7 @@ String corsVerdictExplanation(
   CorsVerdict.forbidden => l10n.web_cors_explain_forbidden,
   CorsVerdict.notFound => l10n.web_cors_explain_notFound,
   CorsVerdict.tlsOrUnreachable => l10n.web_cors_explain_tlsOrUnreachable,
+  CorsVerdict.blockedOrUntrusted => l10n.web_cors_explain_blockedOrUntrusted,
   CorsVerdict.ok => l10n.web_cors_explain_ok,
   CorsVerdict.unknown => l10n.web_cors_explain_unknown,
 };

@@ -21,6 +21,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_computer_rep
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_share_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_tag_repository.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_rules.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_color_queries.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_visibility_queries.dart';
@@ -35,6 +36,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/equipment_sale.dart';
 import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/services/attribute_service_baselines.dart';
 import 'package:submersion/features/equipment/domain/services/dive_sensor_summary_service.dart';
@@ -361,9 +363,11 @@ class EquipmentRepository {
   /// Create new equipment. With [notify] false the caller notifies sync once
   /// its own transaction commits, as [createEquipmentWithTags] does.
   Future<EquipmentItem> createEquipment(
-    EquipmentItem equipment, {
+    EquipmentItem item, {
     bool notify = true,
   }) async {
+    // Only Sold gear has a sale (issue #6254).
+    final equipment = withSaleRules(item);
     try {
       // One seller at most (issue #5140).
       await applySellerRules(_db, stored: null, next: equipment);
@@ -405,6 +409,10 @@ class EquipmentRepository {
               catalogueAnswers: Value(equipment.catalogueAnswers.encode()),
               sellerBuddyId: Value(equipment.sellerBuddyId),
               sellerDiveCenterId: Value(equipment.sellerDiveCenterId),
+              buyerBuddyId: Value(equipment.buyerBuddyId),
+              buyerDiveCenterId: Value(equipment.buyerDiveCenterId),
+              salePrice: Value(equipment.salePrice),
+              saleCurrency: Value(equipment.saleCurrency),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -566,11 +574,11 @@ class EquipmentRepository {
       await _db.transaction(() async {
         // A retailer changed by anything but the Seller field drops the
         // seller links (issue #5140), judged against the row as this
-        // transaction reads it.
+        // transaction reads it. And only Sold gear has a sale (#6254).
         final equipment = await applySellerRules(
           _db,
           stored: await getEquipmentById(item.id),
-          next: item,
+          next: withSaleRules(item),
         );
         await (_db.update(
           _db.equipment,
@@ -600,6 +608,10 @@ class EquipmentRepository {
             parentEquipmentId: Value(equipment.parentEquipmentId),
             sellerBuddyId: Value(equipment.sellerBuddyId),
             sellerDiveCenterId: Value(equipment.sellerDiveCenterId),
+            buyerBuddyId: Value(equipment.buyerBuddyId),
+            buyerDiveCenterId: Value(equipment.buyerDiveCenterId),
+            salePrice: Value(equipment.salePrice),
+            saleCurrency: Value(equipment.saleCurrency),
             updatedAt: Value(now),
           ),
         );
@@ -1000,6 +1012,7 @@ class EquipmentRepository {
               ),
             );
         if (rows == 0) return false;
+        await clearEquipmentSale(_db, _syncRepository, [id]);
         if (!notOwned) {
           // A date on gear that was already gone (Lost, then retired) is the
           // real one; on gear still owned it is stale (issue #5588).
@@ -1118,6 +1131,7 @@ class EquipmentRepository {
             updatedAt: Value(now),
           ),
         );
+        await clearEquipmentSale(_db, _syncRepository, list);
         for (final id in list) {
           // Lost gear found again is back in hand (issue #5588).
           if (!EquipmentItem.endsOwnershipStatuses.contains(status)) {
@@ -1246,6 +1260,7 @@ class EquipmentRepository {
             updatedAt: Value(now),
           ),
         );
+        await clearEquipmentSale(_db, _syncRepository, [id]);
         // Back in hand, so no longer gone (issue #5588); lost gear stays
         // lost.
         final after = clearsTerminalStatus
@@ -1382,6 +1397,10 @@ class EquipmentRepository {
           parentEquipmentId: row.data['parent_equipment_id'] as String?,
           sellerBuddyId: row.data['seller_buddy_id'] as String?,
           sellerDiveCenterId: row.data['seller_dive_center_id'] as String?,
+          buyerBuddyId: row.data['buyer_buddy_id'] as String?,
+          buyerDiveCenterId: row.data['buyer_dive_center_id'] as String?,
+          salePrice: (row.data['sale_price'] as num?)?.toDouble(),
+          saleCurrency: row.data['sale_currency'] as String?,
           createdAt: DateTime.fromMillisecondsSinceEpoch(
             row.data['created_at'] as int,
           ),
@@ -2163,6 +2182,10 @@ class EquipmentRepository {
       catalogueAnswers: EquipmentCatalogueAnswers.decode(row.catalogueAnswers),
       sellerBuddyId: row.sellerBuddyId,
       sellerDiveCenterId: row.sellerDiveCenterId,
+      buyerBuddyId: row.buyerBuddyId,
+      buyerDiveCenterId: row.buyerDiveCenterId,
+      salePrice: row.salePrice,
+      saleCurrency: row.saleCurrency,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
     );
   }

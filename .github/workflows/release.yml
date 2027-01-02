@@ -1,11 +1,21 @@
-# Multi-Platform Release Workflow
+# Legacy Tag Release Workflow (hotfix escape hatch)
 #
-# Triggers on version tag push (v*). Builds all 5 platforms in parallel,
-# then creates a GitHub Release with all artifacts attached.
+# Releases normally go out through beta.yml (a beta for each green merge to
+# main) and promote.yml (a tested beta promoted to stable without a rebuild).
+# This is the older path, kept for a hotfix that cannot go that way:
+# docs/developer/release-process.md says when to use it and what it leaves
+# to a human.
+#
+# Triggers on version tag push (v*). Builds every platform through
+# build-all.yml, then creates a GitHub Release with all artifacts attached.
 # App Store and Google Play uploads run independently from the GitHub Release
 # so that store-side issues (e.g. version in review) never block the release.
 #
-# Beta tags (v1.0.0-beta.1) create pre-releases.
+# A tag that promote.yml created already has its release, so the precheck job
+# below stops the run before anything is built.
+#
+# Pre-release tags (v1.0.0-beta.1, -rc, -alpha) create pre-releases. They are
+# not the beta channel, which is published in submersion-app/beta-builds.
 # Clean tags (v1.0.0) create full releases.
 #
 # Required Secrets - see docs/design/specs/2026-02-12-github-releases-design.md

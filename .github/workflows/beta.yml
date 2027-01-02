@@ -40,7 +40,18 @@ jobs:
     environment:
       name: release
       deployment: false
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Which runs start a beta. A manual dispatch does. A completed CI/CD run
+    # does only when it succeeded and was a push to this repository's main.
+    # The trigger's `branches: [main]` filter matches the triggering run's head
+    # branch by name alone, so the event and the repository are tested here
+    # (#6360). scripts/checks/check_workflow_run_guard.py fails CI if this
+    # condition stops naming them.
+    if: >-
+      github.event_name != 'workflow_run' || (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main')
     outputs:
       proceed: ${{ steps.gate.outputs.proceed }}
       tag: ${{ steps.version.outputs.tag }}
@@ -58,6 +69,21 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
+
+      # The job condition accepts only a push to main, going by what the event
+      # says about the run. This asks git about the commit itself, before the
+      # version is computed and long before anything is built or signed, as
+      # promote.yml does for the commit a promotion names. A manual dispatch is
+      # left alone: it builds the ref it was started on, on purpose.
+      - name: Verify the commit is on main
+        if: github.event_name == 'workflow_run'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$(git rev-parse HEAD) is not on main. Beta builds only commits main contains."
+            exit 1
+          fi
 
       - name: Compute beta version
         id: version
@@ -109,24 +135,39 @@ jobs:
             exit 0
           fi
           echo "prev-sha=${PREV_SHA}" >> "$GITHUB_OUTPUT"
+          # A CI/CD run for an older commit can finish last: one that failed
+          # and was re-run after a later merge had already shipped. Its commit
+          # is on main and differs from the newest beta's, so without this it
+          # would be built with a lower build number and published over the
+          # newer beta.
+          if [ "$PREV_SHA" != "$(git rev-parse HEAD)" ] &&
+             git merge-base --is-ancestor HEAD "$PREV_SHA"; then
+            echo "HEAD is behind the newest beta, built from ${PREV_SHA}; skipping."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$PREV_SHA" = "$(git rev-parse HEAD)" ]; then
             echo "HEAD already published as a beta; skipping."
             echo "proceed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Same inert-path filter as ci.yaml's changes job: skip when every
-          # file changed since the last beta is docs/CI/image-only.
+          # Skip when every file changed since the last beta is
+          # docs/CI/image-only. This is a copy of the first `case` in the
+          # changes job of ci.yaml, and of its --no-renames, which lists both
+          # sides of a move so that a file moved out of lib/ into docs/ still
+          # counts. Change the two together.
           code=false
           while IFS= read -r f; do
             [ -n "$f" ] || continue
             case "$f" in
               .github/flutter-version.txt) code=true ;;
+              .github/actions/setup-flutter/*) code=true ;;
               .github/*) ;;
               *.md|docs/*|LICENSE*|.gitignore|.gitattributes|.editorconfig|hooks/*) ;;
               *.png|*.jpg|*.jpeg|*.gif|*.svg|*.webp|*.ico) ;;
               *) code=true ;;
             esac
-          done <<< "$(git diff --name-only "${PREV_SHA}..HEAD")"
+          done <<< "$(git diff --no-renames --name-only "${PREV_SHA}..HEAD")"
           echo "proceed=$code" >> "$GITHUB_OUTPUT"
 
       # Generated once, here, because this is the only job with full history
@@ -636,6 +677,12 @@ jobs:
   # Beta runs whose macOS build timed out raised nothing while it was left out.
   # The ref check keeps a workflow_dispatch trial from a branch from paging
   # anyone.
+  #
+  # This job calls always(), so it is the one job here that can run after a
+  # run precheck refused. It does not, because every job it needs is then
+  # skipped and the condition is false. check_workflow_run_guard.py exempts it
+  # for exactly this condition and fails CI when the condition changes: judge
+  # the new one the same way, then update EXEMPT_JOBS there.
   alert:
     name: Alert on failure
     needs: [precheck, build, publish-beta, upload-testflight-ios, upload-testflight-macos, upload-play, deploy-web]

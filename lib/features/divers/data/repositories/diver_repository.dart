@@ -21,6 +21,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_computer_lin
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_buddy_links.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart'
     show AppSettings;
@@ -1033,19 +1034,24 @@ class DiverRepository {
           await _idsOf('SELECT id FROM buddies WHERE diver_id = ?', [id]),
           now: DateTime.now().millisecondsSinceEpoch,
         );
-        // Surviving gear keeps who sold it, by name (issue #5140).
-        await clearEquipmentSellerCenterLinks(
-          _db,
-          _syncRepository,
-          centerIds,
-          now: DateTime.now().millisecondsSinceEpoch,
-        );
-        await clearEquipmentSellerBuddyLinks(
-          _db,
-          _syncRepository,
-          await _idsOf('SELECT id FROM buddies WHERE diver_id = ?', [id]),
-          now: DateTime.now().millisecondsSinceEpoch,
-        );
+        // Surviving gear keeps who sold and bought it, by name (issues
+        // #5140, #6254).
+        for (final role in GearContactRole.values) {
+          await clearEquipmentSellerCenterLinks(
+            _db,
+            _syncRepository,
+            centerIds,
+            now: DateTime.now().millisecondsSinceEpoch,
+            role: role,
+          );
+          await clearEquipmentSellerBuddyLinks(
+            _db,
+            _syncRepository,
+            await _idsOf('SELECT id FROM buddies WHERE diver_id = ?', [id]),
+            now: DateTime.now().millisecondsSinceEpoch,
+            role: role,
+          );
+        }
         await deleteDiverRows(_db, _syncRepository, id, diverLibrarySteps);
         // Custom site types go with their links, tombstoned: a link on
         // another diver's surviving site has no foreign key to cascade it.
