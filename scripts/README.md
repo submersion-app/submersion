@@ -64,6 +64,8 @@ came from in its docstring.
   index and every workflow path exists.
 - `scripts/checks/check_web_bundle.py`: a built web bundle is complete
   before it is zipped, served or shipped.
+- `scripts/checks/check_workflow_run_guard.py`: every workflow started by
+  another workflow's run says which runs it accepts.
 
 ## testing/
 
