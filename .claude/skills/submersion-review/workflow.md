@@ -281,7 +281,8 @@ For every finding, check whether its line is on the right-hand side of the
 diff (`in_diff`); `post_review.py` checks it again before posting. Write `<config>/submersion-review/<slug>-<head7>-<RUN>.json`
 (so two reviews of the same head keep their own files),
 where `<config>` is `$CLAUDE_CONFIG_DIR`, else `~/.claude` (create the folder
-when needed):
+when needed). Give its path in the answer as an absolute one, with `~` and
+variables resolved: in quotes the shell leaves them as they are. The file holds:
 
 - `status` (`ok`, `partial` or `failed`, the same as in the answer; a problem
   found later changes it here too), `pr`, `head` (full SHA), `depth`, `depth_user_selected`, `model` (the model ID the main

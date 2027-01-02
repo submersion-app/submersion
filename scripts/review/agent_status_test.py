@@ -544,6 +544,9 @@ class TreeTest(unittest.TestCase):
         status.fetched_diff("Bash git" + " -C a''b" * 2000 + " status")
         status.fetched_diff("Bash git -C " + "a''" * 2000)
         status.fetched_diff("Bash git" + " --git-dir a" * 2000 + " status")
+        status.fetched_diff("Bash git --git-dir /home/someone/projects/" + "a" * 5000 + "/.git status")
+        status.fetched_diff("Bash git -C /home/someone/projects/" + "a" * 5000 + " status")
+        status.fetched_diff("Bash git --" + "a" * 5000 + " status")
         self.assertLess(time.perf_counter() - start, 2)
 
     def test_newest_child_without_a_diff(self):
