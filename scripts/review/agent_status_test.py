@@ -284,6 +284,23 @@ class ParseLogTest(unittest.TestCase):
         self.assertTrue(status.diff_was_read(agents, parent))
         self.assertFalse(status.diff_was_read(agents[1:], parent))
 
+    def test_a_colored_patch_counts(self):
+        colored = "\x1b[1mdiff --git a/a b/a\x1b[m\n\x1b[36m@@ -1 +1 @@\x1b[m\n"
+        self.assertEqual(status.parse_log(self._bash("git diff a...b", colored))[0], ["Bash git diff a...b"])
+
+    def test_many_blank_lines_take_no_time(self):
+        start = time.perf_counter()
+        self.assertFalse(status.has_patch("\n" * 100000))
+        self.assertLess(time.perf_counter() - start, 2)
+
+    def test_a_log_that_vanishes_is_skipped(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, "projects", "p", "s", "subagents")
+            os.makedirs(folder)
+            open(os.path.join(folder, "agent-abc.jsonl"), "w").close()
+            with mock.patch.object(status, "parse_log", side_effect=FileNotFoundError):
+                self.assertEqual(status.load(root, 2, "*"), [])
+
     def test_a_mentioned_file_is_not_read(self):
         calls = [
             "ONLY IN A FILE (full.diff): Bash gh pr diff 12 > full.diff",
@@ -463,6 +480,9 @@ class TreeTest(unittest.TestCase):
             "Bash git show --format=format:%H abc123",
             "Bash git -P diff a...b",
             'Bash git -C "$ROOT"/sub diff a...b',
+            "Bash git.exe diff a...b",
+            'Bash "C:/Program Files/Git/bin/git.exe" diff a...b',
+            "Bash git --no-optional-locks diff a...b",
             "Bash git format-patch --stdout a..b",
             "Bash git diff-index -p HEAD",
             "Bash gh pr -R o/n diff 5",

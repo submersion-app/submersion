@@ -148,12 +148,12 @@ class BuildTest(unittest.TestCase):
             built["header"],
             "Automated review · 1 changed file · 1 comment (0 Critical, 1 Medium, 0 Low)"
             " · model: opus-x-y (user-selected) · depth: high (user-selected),"
-            " plus xhigh on 2 risk-flagged files",
+            " plus an xhigh run on the whole change (2 risk-flagged files)",
         )
 
     def test_header_one_risk_flagged_file(self):
         built = post.build(result([finding()], xhigh_files=["lib/a.dart"], xhigh_run=True))
-        self.assertTrue(built["header"].endswith("plus xhigh on 1 risk-flagged file"))
+        self.assertTrue(built["header"].endswith("plus an xhigh run on the whole change (1 risk-flagged file)"))
 
     def test_header_names_no_extra_run_that_did_not_happen(self):
         for extra in ({"xhigh_run": False}, {"xhigh_run": None}):
@@ -442,6 +442,20 @@ class MainTest(unittest.TestCase):
         for comment in (None, "", " ", ["x"]):
             with self.subTest(comment=comment):
                 self.assertEqual(post.missing_keys(result([finding(comment=comment)])), ["finding 1: no comment"])
+
+    def test_a_line_must_be_a_whole_number(self):
+        for value in ("10", 10.0, True):
+            with self.subTest(value=value):
+                self.assertEqual(len(post.missing_keys(result([finding(line=value)]))), 1)
+        self.assertEqual(post.missing_keys(result([finding(line=None)])), [])
+
+    def test_a_path_problem_names_the_number_in_the_file(self):
+        self.assertIn("finding 3:", post.relative_path_problems([finding(path="/a.dart", number=3)])[0])
+
+    def test_tilde_blocks_and_links_stay(self):
+        for text in ("~~~dart\n@override\n~~~", "see https://medium.com/@someone/x now"):
+            with self.subTest(text=text):
+                self.assertEqual(post.defuse_mentions(text), text)
 
     def test_already_reported_must_be_true_or_false(self):
         for value in ("false", "true", "no", []):

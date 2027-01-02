@@ -45,7 +45,7 @@ MAX_PAGES = 30  # GitHub lists at most 3,000 files of a PR
 
 GENERATED = re.compile(
     r"(\.(g|freezed|mocks|generated|pb|pbenum|pbjson|pbgrpc|gr)\.\w+$|"
-    r"generated_plugin|GeneratedPluginRegistrant|\.lock$|drift_schemas/|"
+    r"generated_plugin|GeneratedPluginRegistrant|(?<!sqlite3_wasm)\.lock$|drift_schemas/|"
     r"^lib/l10n/arb/app_localizations.*\.dart$)"
 )
 # Native tests too: RunnerTests/, androidTest/ and a plugin's Tests/ folder.
@@ -63,7 +63,11 @@ CODE = re.compile(
     r"^web_hosting/(Caddyfile|_headers|[^/]+\.conf)$|"
     r"^web/([^/]+\.html|manifest\.json)$|"
     # Data the app shows as facts (emergency numbers, chambers), and the SDK.
-    r"^assets/data/[^/]+\.json$|^\.github/flutter-version\.txt$)"
+    r"^(assets/data|config)/.+\.json$|^\.github/flutter-version\.txt$|"
+    # URL and checksum of the web database, kept by hand.
+    r"^scripts/web/sqlite3_wasm\.lock$|"
+    # Instructions an agent carries out are code, not documentation.
+    r"^\.claude/skills/)"
 )
 NATIVE = re.compile(
     r"(\.(kt|java|aidl|swift|m|mm|c|cc|cpp|h|hpp|patch)$|"
@@ -98,7 +102,12 @@ DATABASE = re.compile(r"^lib/core/database/")
 MIGRATIONS = re.compile(r"^lib/core/database/migrations/")
 # Files that hold only table definitions: a column can span several lines, so
 # there every changed line counts, except comments and blank lines.
-TABLES = re.compile(r"^lib/core/database/(tables/|local_cache_\w+_tables?\.dart$)")
+TABLES = re.compile(r"^lib/core/database/(tables/|local_cache_(\w+_tables?|database)\.dart$)")
+# Migrations import the steps that rewrite stored rows from these files.
+DATA_STEPS = re.compile(
+    r"^lib/core/database/\w*(repairs?|backfill|heal|upgrade|scrub|shift|move|fill|relink|seed|stamp|"
+    r"uniqueness|adoption|identity|staging|schema)\.dart$"
+)
 COMMENT = re.compile(r"^\s*(//|$)")
 
 
@@ -133,7 +142,7 @@ def classify(path):
         return "l10n"
     if TEST.search(path):
         return "test"
-    if path.endswith(".md") or path.startswith("docs/"):
+    if (path.endswith(".md") and not path.startswith(".claude/skills/")) or path.startswith("docs/"):
         return "docs"
     if CODE.search(path):
         return "code"
@@ -199,7 +208,7 @@ def summarize(files, truncated=False):
         ):
             native.append(path)
         code_lines += changes
-        if any(MIGRATIONS.search(p) for p in paths) or (
+        if any(MIGRATIONS.search(p) or DATA_STEPS.search(p) for p in paths) or (
             dart and any(is_schema_line(p, x) for p in paths for x in lines)
         ):
             schema.append(path)

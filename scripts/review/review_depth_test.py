@@ -96,6 +96,10 @@ class ClassifyTest(unittest.TestCase):
             "web/manifest.json",
             "web_hosting/Caddyfile",
             "assets/data/emergency_numbers.json",
+            "assets/data/tide/noaa_stations.json",
+            "config/place-lookup.json",
+            "scripts/web/sqlite3_wasm.lock",
+            ".claude/skills/submersion-review/workflow.md",
             ".github/flutter-version.txt",
             "web_hosting/_headers",
             "web_hosting/nginx.conf",
@@ -255,6 +259,12 @@ class SummarizeTest(unittest.TestCase):
         result = depth.summarize([entry("lib/new_name.dart", 0, 0, patch=None)])
         self.assertEqual(result["risk_unknown"], [])
         self.assertEqual(result["no_patch"], [])
+
+    def test_data_steps_of_migrations_are_schema(self):
+        for name, schema in (("dive_rating_repair", True), ("imported_computer_backfill", True), ("statement_trace_interceptor", False)):
+            path = "lib/core/database/%s.dart" % name
+            out = depth.summarize([entry(path, patch="@@ -1 +1 @@\n+  return a + b;")])
+            self.assertEqual(out["risk_fixed"]["schema"], [path] if schema else [])
 
     def test_more_signs_of_schema_and_native_changes(self):
         for path, line, risk in (

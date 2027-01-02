@@ -76,12 +76,16 @@ starts.
      session's model, so every review is run the same way; the alias without
      a version always means the newest opus), in the background
    - `<RUN>`: an ID for this run, made with
-     `<PY> -c "import time, uuid; print(time.strftime('%H%M%S') + '-' + uuid.uuid4().hex[:6])"`.
+     `<PY> -I -c "import time, uuid; print(time.strftime('%H%M%S') + '-' + uuid.uuid4().hex[:6])"`.
      It is part of every name this review uses, so two reviews of the same
      target, even started at the same moment, never share a log or a file.
+   - `<target>`: the PR number, or the branch name with every character
+     other than letters, digits, `.`, `_` and `-` replaced by `-`. Git allows
+     names such as `fix$(id)`, which a shell would run: never put the raw name
+     of a branch into a shell command.
    - `description: "PR review <target> <RUN>"`
    - prompt: "Read `<SKILL>/workflow.md` and follow it exactly. Target:
-     <PR number or branch>. Arguments: <--depth/--model or none>. Your
+     <target> (PR or branch). Arguments: <--depth/--model or none>. Your
      description: PR review <target> <RUN>. RUN=<...> SKILL=<...> SCRIPTS=<...> PY=<...>
      MAIN=<...> REPO=<...> REMOTE=<...> WORK=<...> LANG=<...>"
 3. Tell the user briefly: which branch in which folder (or which PR) is
@@ -158,6 +162,9 @@ ends as incomplete.
    The answer carries the new review's `html_url`: give that link. Only if it
    is missing, look the review up page by page
    (`gh api "repos/<REPO>/pulls/<n>/reviews?per_page=100&page=<p>"`).
+   After an error without a clear refusal (a 5xx answer, a timeout), the review
+   may have been created all the same: look it up that way first, and neither
+   send again nor offer the text when it is there.
 5. **No GitHub access** (`gh` missing or not signed in, or sending fails, for
    example without the rights in a cloud session): show the error, do not try
    another way, and print the whole comment to copy:

@@ -63,7 +63,8 @@ the assistant's version.
 - Counted: added plus deleted lines in hand-written code (`.dart`, native
   code, scripts, workflows, build and platform files such as manifests,
   `Info.plist`, `Podfile`, `CMakeLists.txt`, the Git hooks in `hooks/`, the server files in `web_hosting/`,
-  the data in `assets/data/*.json`, the pinned Flutter version,
+  the JSON data in `assets/data/` and `config/`, the checksums in
+  `sqlite3_wasm.lock`, the instructions in `.claude/skills/`, the pinned Flutter version,
   the libdivecomputer patches and the submodule pointer). A moved file counts
   only the lines that changed, for a branch as on GitHub.
 - Not counted: tests (`test/`, `integration_test/`, `*_test.*`, native ones
@@ -91,7 +92,7 @@ the assistant's version.
   a missed bug costs most.
 - Size alone never sends a PR to `xhigh`: large PRs are common (10 % have
   more than about 2,000 lines of code); only a risk does.
-- `max` and `ultra` only when asked for with `--depth`.
+- `max` only when asked for with `--depth`.
 - The rules are fixed once from the data below and do not adjust themselves.
 
 ### Data
@@ -206,7 +207,7 @@ raise shows a short reason, locally and on GitHub
 Modelled on the Copilot review:
 
 ```text
-Automated review · 8 changed files · 5 comments (1 Critical, 3 Medium, 1 Low) · depth: high, plus xhigh on 2 risk-flagged files
+Automated review · 8 changed files · 5 comments (1 Critical, 3 Medium, 1 Low) · depth: high, plus an xhigh run on the whole change (2 risk-flagged files)
 ```
 
 A depth chosen by the user is marked `(user-selected)`. The model is left out,

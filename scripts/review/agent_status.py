@@ -46,7 +46,7 @@ ACTIVE_SECONDS = 120
 # Commands that print a patch. Global git options may come first (`git -C
 # <dir> diff`, `git --no-pager diff`); `git show-ref` is another command.
 GIT_COMMAND = re.compile(
-    r"\bgit(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"'])+|-c\s+[^\s-]\S*|--no-pager|-P|--git-dir=\S+|--work-tree=\S+))*"
+    r"\bgit(?:\.exe)?[\"']?(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|[^\s\"'])+|-c\s+[^\s-]\S*|-P|--[\w-]+(?:=\S+)?))*"
     r"\s+(diff-tree|diff-index|diff|show|log|format-patch)(?![\w-])([^|\n]*)"
 )
 GH_DIFF = re.compile(r"\bgh\s+pr\s+(?:(?:-R|--repo)[\s=]\s*\S+\s+)*diff\b(?![^|\n]*--name-only)")
@@ -72,7 +72,8 @@ COMMAND_END = re.compile(r";|\n|&&|\|\|")
 # A patch in what a tool printed, also behind line numbers (`| cat -n`). Only
 # this proves that a diff was read: exit codes get lost behind a pipe, and
 # error texts take too many forms to list.
-PATCH = re.compile(r"^\s*(\d+[\t: ]\s*)?(diff --(git|cc|combined) |@@+ -\d)|\"patch\":\s*\"", re.MULTILINE)
+PATCH = re.compile(r"^[ \t]*(\d+[\t: ][ \t]*)?(diff --(git|cc|combined) |@@+ -\d)|\"patch\":\s*\"", re.MULTILINE)
+COLOR = re.compile(r"\x1b\[[\d;]*[mK]")  # `color.ui=always`
 # The patch may be in a file: sent there by the command, or kept there because
 # the output was large. It counts once a later call that names the file shows
 # it. Errors alone (`2>x`) are no such file.
@@ -227,10 +228,14 @@ def mark_opened(calls, opener):
                 mark_opened(calls, calls[index])
 
 
+def has_patch(text):
+    return bool(PATCH.search(COLOR.sub("", text)))
+
+
 def mark_of(text, is_error, call):
     """The mark an answered call gets, or "" when nothing speaks against it."""
     wanted = diff_commands(call)
-    shows_patch = bool(PATCH.search(text))
+    shows_patch = has_patch(text)
     # Of a large output the log shows only the start; the rest is in a file.
     shortened = bool(SHORTENED.search(text))
     names = saved_files(text, call) if wanted or shortened else []
@@ -293,7 +298,7 @@ def parse_log(path):
                     index = call_by_id.pop(block.get("tool_use_id"), None)
                     if index is not None:
                         text = result_text(block.get("content"))
-                        if PATCH.search(text) and not SHORTENED.search(text):
+                        if has_patch(text) and not SHORTENED.search(text):
                             mark_opened(calls, calls[index])  # a diff saved before is read now
                         calls[index] = mark_of(text, block.get("is_error"), calls[index]) + calls[index]
             if entry.get("type") != "assistant" or not isinstance(content, list):
@@ -365,17 +370,20 @@ def load(root, hours, session, now=None):
     now = now or time.time()
     agents = []
     for path in Path(root, "projects").glob("*/%s/subagents/agent-*.jsonl" % session):
-        stat = path.stat()
-        age = now - stat.st_mtime
-        if age >= max(hours, UNFINISHED_HOURS) * 3600:
-            continue
+        try:
+            stat = path.stat()
+            age = now - stat.st_mtime
+            if age >= max(hours, UNFINISHED_HOURS) * 3600:
+                continue
+            calls, ended, first = parse_log(path)
+        except OSError:
+            continue  # removed or locked by another session
         try:
             meta = json.loads(path.with_suffix("").with_suffix(".meta.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             meta = {}
         if not isinstance(meta, dict):
             meta = {}
-        calls, ended, first = parse_log(path)
         state = state_of(meta.get("finished"), ended, age)
         start = _started(stat, first)
         # A waiting agent writes nothing, so a running one counts until now.

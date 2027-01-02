@@ -94,8 +94,9 @@ MENTION = re.compile(r"(?<!\w)@(?!\d(?:\.\d)?x\b)([A-Za-z0-9][\w-]*)")
 # An inline span ends with its block, so a stray backtick protects nothing
 # beyond the next blank line, list item, heading or quote.
 CODE_SPAN = re.compile(
-    r"^ {0,3}(?P<fence>`{3,})[^`\n]*\n.*?^ {0,3}(?P=fence)`*[ \t]*$|"
-    r"(?<!`)(?P<ticks>`+)(?!`)(?:(?!\n[ \t]*(?:\n|[-*+>]|\d+[.)]|#)).)+?(?<!`)(?P=ticks)(?!`)",
+    r"^ {0,3}(?P<fence>`{3,}(?=[^`\n]*\n)|~{3,})[^\n]*\n.*?^ {0,3}(?P=fence)[`~]*[ \t]*$|"
+    r"(?<!`)(?P<ticks>`+)(?!`)(?:(?!\n[ \t]*(?:\n|[-*+>]|\d+[.)]|#)).)+?(?<!`)(?P=ticks)(?!`)|"
+    r"https?://[^\s<>)]+",  # a link such as medium.com/@name stays whole
     re.DOTALL | re.MULTILINE,
 )
 REQUIRED = ("head", "model", "depth", "files_changed", "status", "findings")
@@ -180,7 +181,7 @@ def header(result, selected, with_model=False):
     )
     # The files are listed also when no extra run took place.
     if result.get("xhigh_run") is True and result.get("xhigh_files"):
-        text += ", plus xhigh on %s" % _plural(len(result["xhigh_files"]), "risk-flagged file")
+        text += ", plus an xhigh run on the whole change (%s)" % _plural(len(result["xhigh_files"]), "risk-flagged file")
     # Posted only after the user agreed; readers must see it too.
     if result.get("status", "ok") != "ok":
         text += " · incomplete review"
@@ -311,6 +312,9 @@ def missing_keys(result):
             missing.append("finding %d: unknown weight %r" % (number, finding["weight"]))
         if "comment" in finding and not (isinstance(finding["comment"], str) and finding["comment"].strip()):
             missing.append("finding %d: no comment" % number)
+        line = finding.get("line")
+        if line is not None and (isinstance(line, bool) or not isinstance(line, int)):
+            missing.append("finding %d: line is not a whole number: %r" % (number, line))
         if finding.get("already_reported") not in (None, True, False):
             missing.append("finding %d: already_reported is not true or false" % number)
     return missing
@@ -338,6 +342,8 @@ def relative_path_problems(findings):
             or re.match(r"^[A-Za-z]:", path)
             or any(part in ("", ".", "..") for part in path.split("/"))
         ):
+            # Its number in the result file, where others may have been left out.
+            number = finding.get("number", number)
             found.append("finding %d: path is not repository-relative: %r" % (number, finding.get("path")))
     return found
 
@@ -369,7 +375,9 @@ def main(argv=None):
     if not isinstance(result, dict) or missing_keys(result):
         print("PROBLEM: result file incomplete: %s" % (missing_keys(result) if isinstance(result, dict) else "not an object"))
         return 1
-    result["findings"] = [dict(f, path=normal_path(f["path"])) for f in result["findings"]]
+    result["findings"] = [
+        dict(f, path=normal_path(f["path"]), number=n) for n, f in enumerate(result["findings"], 1)
+    ]
     only = None
     if args.only is not None:
         try:
