@@ -1,8 +1,11 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/providers/retain_for.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_time_range.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 
 /// The Insights map's own filter (issue #6431): the Insights filter
 /// narrowed by the map's time slider. Every map read takes it in place of
@@ -30,10 +33,46 @@ final insightsMapTimeRangeProvider = StateProvider<MapTimeRange?>((ref) {
   return null;
 });
 
-/// The stretch of time the map shows; null is all time.
-final mapShownTimeRangeProvider = Provider<MapTimeRange?>(
-  (ref) => ref.watch(insightsMapTimeRangeProvider),
-);
+/// The days with a dive under the Insights filter, for one diver. Show
+/// [mapTimeTrackProvider], never this.
+///
+/// Keyed by the diver, as the map's site totals are (`MapReadKey`).
+final mapDiveDaysReadProvider =
+    FutureProvider.family<List<MapDiveDay>, String?>((ref, diverId) async {
+      final repository = ref.watch(insightsRepositoryProvider);
+      final filter = ref.watch(insightsFilterProvider);
+      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+      retainFor(ref, const Duration(minutes: 5));
+      await awaitInsightsFilterCaches(ref);
+      return repository.getMapDiveDayCounts(diverId: diverId, filter: filter);
+    });
+
+/// The time slider's track, for the active diver. A failed read has no
+/// track; while one reloads, the last stays.
+final mapTimeTrackProvider = Provider<AsyncValue<MapTimeTrack>>((ref) {
+  final days = ref.watch(
+    mapDiveDaysReadProvider(ref.watch(currentDiverIdProvider)),
+  );
+  if (days.hasValue) return AsyncData(MapTimeTrack.of(days.requireValue));
+  return days.hasError
+      ? AsyncError(days.error!, days.stackTrace ?? StackTrace.empty)
+      : const AsyncLoading();
+});
+
+/// The stretch of time the map shows; null is all time. The range asked
+/// for, cut to the track and out to whole steps, so what the map draws is
+/// what the slider's handles say. Until the track is read, and if it cannot
+/// be, the range as it was asked for.
+///
+/// With no range asked for the track is not read at all.
+final mapShownTimeRangeProvider = Provider<MapTimeRange?>((ref) {
+  final asked = ref.watch(insightsMapTimeRangeProvider);
+  if (asked == null) return null;
+  final track = ref.watch(mapTimeTrackProvider).value;
+  if (track == null) return asked;
+  final steps = track.stepsOf(asked);
+  return steps == null ? null : track.rangeOf(steps.first, steps.last);
+});
 
 /// The one filter the map reads.
 final insightsMapFilterProvider = Provider<DiveFilterState>(
