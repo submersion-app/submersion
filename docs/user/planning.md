@@ -173,7 +173,9 @@ and stops. In **Bailout** view the default reading is at the failure point,
 and the samples follow the displayed open-circuit ascent. Check the time and
 depth above the bars, especially before bailout where samples can be farther
 apart. On any screen, drag the slider below the bars or focus it and use
-the arrow keys. The reset arrow returns to bottom time or the bailout point.
+the arrow keys, one sample at a time. The reset arrow returns to bottom time or
+the bailout point. With a contingency such as **+5m** selected, the readings are
+that dive's, and its name leads the line above the bars.
 
 ### Cave and overhead dives
 

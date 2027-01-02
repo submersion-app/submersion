@@ -64,7 +64,7 @@ void main() {
         .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
   }
 
-  testWidgets('small keyboard steps accumulate between tissue samples', (
+  testWidgets('each arrow press reads the next sample on a short dive', (
     tester,
   ) async {
     await setSize(tester, const Size(1400, 900));
@@ -89,12 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
-    expect(control().value, lessThan(start));
-    expect(spoken(control().value), spoken(start));
-    for (var i = 0; i < 4; i++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.pumpAndSettle();
-    }
+    expect(control().value, start - 1);
     expect(spoken(control().value), isNot(spoken(start)));
   });
 
@@ -190,7 +185,7 @@ void main() {
           await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
           await tester.pumpAndSettle();
           final afterKey = tester.widget<Slider>(slider).value;
-          expect(afterKey, greaterThan(1200));
+          expect(bottom, findsNothing);
           final control = tester.widget<Slider>(slider);
           final spoken = control.semanticFormatterCallback!;
           tester.semantics.increase(find.semantics.byValue(spoken(afterKey)));

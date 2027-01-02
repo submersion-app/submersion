@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/entities/deco_status.dart';
@@ -16,11 +18,15 @@ class PlanTissueReadout extends ConsumerStatefulWidget {
     super.key,
     required this.profile,
     required this.bailout,
+    this.contingency,
   });
 
   final PlanTissueProfile profile;
 
   final bool bailout;
+
+  /// Names the previewed contingency [profile] is for; null for the plan.
+  final String? contingency;
 
   @override
   ConsumerState<PlanTissueReadout> createState() => _PlanTissueReadoutState();
@@ -28,15 +34,25 @@ class PlanTissueReadout extends ConsumerStatefulWidget {
 
 class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
   // On phones the chart scrolls away before the tissue bars are visible.
-  // Keep this selection local so it cannot pin the main chart cursor.
-  double? _selectedTime;
+  // Keep this selection local so it cannot pin the main chart cursor. It is
+  // an index into the profile's samples: one step is one real reading.
+  int? _selected;
+
+  @override
+  void didUpdateWidget(PlanTissueReadout oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Saving or renaming the plan recomputes the same dive.
+    if (!widget.profile.sameTimelineAs(oldWidget.profile)) _selected = null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final profile = widget.profile;
-    final cursor = ref.watch(scrubTimeProvider) ?? _selectedTime;
-    final sample = profile.at(cursor);
-    final end = profile.samples.last.seconds.toDouble();
+    final scrub = ref.watch(scrubTimeProvider);
+    final chosen = scrub == null ? _selected : profile.indexAt(scrub);
+    final index = chosen ?? profile.indexAt(profile.bottom.seconds.toDouble());
+    final sample = chosen == null ? profile.bottom : profile.sampleAt(index);
+    final steps = math.max(1, profile.samples.length - 1);
     final units = ref.watch(unitFormatterProvider);
     final l10n = context.l10n;
     String describe(PlanTissueSample point) {
@@ -71,9 +87,12 @@ class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PlanSectionHeader(l10n.diveDetailSection_tissueLoading_name),
         Text(
-          cursor == null ? '$reference · $position' : position,
+          [
+            ?widget.contingency,
+            if (chosen == null) reference,
+            position,
+          ].join(' · '),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: Spacing.s8),
@@ -105,20 +124,34 @@ class _PlanTissueReadoutState extends ConsumerState<PlanTissueReadout> {
         Row(
           children: [
             Expanded(
-              child: Slider(
-                // Keep sub-sample keyboard steps so repeated arrows advance
-                // even when a short dive has widely spaced samples.
-                value: (cursor ?? sample.seconds.toDouble()).clamp(0.0, end),
-                max: end,
-                semanticFormatterCallback: (time) => describe(profile.at(time)),
-                onChanged: (time) => setState(() => _selectedTime = time),
+              child: SliderTheme(
+                // A mark per sample would be noise, not a scale.
+                data: SliderTheme.of(
+                  context,
+                ).copyWith(tickMarkShape: SliderTickMarkShape.noTickMark),
+                child: Slider(
+                  // Steps by sample, not by time: a share of a long dive
+                  // steps over whole stops (10% a press on macOS and iOS).
+                  value: index.toDouble(),
+                  max: steps.toDouble(),
+                  divisions: steps,
+                  // Clamped: when the dive changes, the slider takes its new
+                  // value while it still holds the old dive's callback.
+                  semanticFormatterCallback: (value) => describe(
+                    profile.sampleAt(
+                      math.min(value.round(), profile.samples.length - 1),
+                    ),
+                  ),
+                  onChanged: (value) =>
+                      setState(() => _selected = value.round()),
+                ),
               ),
             ),
             IconButton(
               tooltip: reference,
-              onPressed: _selectedTime == null
+              onPressed: _selected == null
                   ? null
-                  : () => setState(() => _selectedTime = null),
+                  : () => setState(() => _selected = null),
               icon: const Icon(Icons.restore),
             ),
           ],
