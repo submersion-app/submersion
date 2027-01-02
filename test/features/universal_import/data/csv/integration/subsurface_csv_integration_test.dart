@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/universal_import/data/csv/models/import_configuration.dart';
 import 'package:submersion/features/universal_import/data/csv/pipeline/csv_pipeline.dart';
 import 'package:submersion/features/universal_import/data/csv/presets/csv_preset.dart';
@@ -288,6 +290,37 @@ void main() {
         expect(first.containsKey('timestamp'), isTrue);
         expect(first.containsKey('depth'), isTrue);
       }
+    });
+
+    test('every dive with a temperature has a water temperature', () {
+      // Most dives in the file store one only on the surface sample, as the
+      // temperature never changed after it (issue #5273).
+      final parsedList = pipeline.parse(diveListFile.readAsBytesSync());
+      final payload = pipeline.execute(
+        primaryCsv: parsedList,
+        profileCsv: pipeline.parse(profileFile.readAsBytesSync()),
+        config: _configFromPreset(pipeline.detect(parsedList).matchedPreset!),
+      );
+
+      final withTemperature = [
+        for (final dive in payload.entitiesOf(ImportEntityType.dives))
+          if (dive['profile'] case final List<dynamic> samples)
+            if (samples.any((s) => (s as Map)['temperature'] != null))
+              [
+                for (final s in samples.cast<Map<String, dynamic>>())
+                  DiveProfilePoint(
+                    timestamp: s['timestamp'] as int,
+                    depth: s['depth'] as double,
+                    temperature: s['temperature'] as double?,
+                  ),
+              ],
+      ];
+
+      expect(withTemperature, hasLength(greaterThanOrEqualTo(20)));
+      expect(
+        withTemperature.map(ProfileWaterTemperature.underwaterRangeOf),
+        everyElement(isNotNull),
+      );
     });
   });
 }
