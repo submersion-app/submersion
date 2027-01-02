@@ -21717,6 +21717,8 @@
   "settings_storageUsage_category_offlineLakes": "Lagos sin conexión",
   "diveLog_fetchConditions_newTimesTitle": "¿Datos meteorológicos de las nuevas horas?",
   "diveLog_fetchConditions_newTimesBody": "{count, plural, =1{Los datos meteorológicos de 1 inmersión se obtuvieron para su hora anterior.} other{Los datos meteorológicos de {count} inmersiones se obtuvieron para sus horas anteriores.}} ¿Sustituirlos por los de la hora corregida? Se conservan la temperatura del aire y la presión en superficie.",
+  "diveLog_edit_timeWeatherReplace_title": "¿Datos meteorológicos de la nueva hora?",
+  "diveLog_edit_timeWeatherReplace_body": "Los datos meteorológicos de esta inmersión se obtuvieron para su hora anterior. ¿Sustituirlos por los de la hora corregida? Se conservan la temperatura del aire y la presión en superficie.",
   "diveLog_edit_siteWeatherReplace_title": "¿Tiempo del nuevo punto de buceo?",
   "diveLog_edit_siteWeatherReplace_body": "Esta inmersión ya tiene datos meteorológicos. ¿Sustituirlos por el tiempo en {site}? Se conservan la temperatura del aire y la presión en superficie.",
   "diveLog_edit_siteWeatherReplace_keep": "Conservar",

@@ -21717,6 +21717,8 @@
   "settings_storageUsage_category_offlineLakes": "Lagos offline",
   "diveLog_fetchConditions_newTimesTitle": "Dados meteorológicos das novas horas?",
   "diveLog_fetchConditions_newTimesBody": "{count, plural, =1{Os dados meteorológicos de {count} mergulho foram obtidos para a hora antiga.} other{Os dados meteorológicos de {count} mergulhos foram obtidos para as horas antigas.}} Substituí-los pelos da hora corrigida? A temperatura do ar e a pressão à superfície são mantidas.",
+  "diveLog_edit_timeWeatherReplace_title": "Dados meteorológicos da nova hora?",
+  "diveLog_edit_timeWeatherReplace_body": "Os dados meteorológicos deste mergulho foram obtidos para a hora antiga. Substituí-los pelos da hora corrigida? A temperatura do ar e a pressão à superfície são mantidas.",
   "diveLog_edit_siteWeatherReplace_title": "Tempo do novo local?",
   "diveLog_edit_siteWeatherReplace_body": "Este mergulho já tem dados meteorológicos. Substituí-los pelo tempo em {site}? A temperatura do ar e a pressão à superfície são mantidas.",
   "diveLog_edit_siteWeatherReplace_keep": "Manter",

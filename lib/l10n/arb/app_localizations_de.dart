@@ -75952,6 +75952,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Wetter für die neue Zeit?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Das Wetter dieses Tauchgangs wurde für die alte Zeit abgerufen. Durch das Wetter zur korrigierten Zeit ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Wetter für den neuen Tauchplatz?';
 

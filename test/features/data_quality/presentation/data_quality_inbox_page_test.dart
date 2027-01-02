@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
@@ -6,7 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart'
     show
         DiveComputersCompanion,
@@ -43,6 +47,11 @@ import 'package:submersion/features/data_quality/presentation/pages/data_quality
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/transmitters/presentation/pages/transmitter_setup_redirect.dart';
 import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
+    show GeoPoint;
+import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
+import 'package:submersion/features/weather/data/services/weather_service.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
 import '../../../helpers/global_test_defaults.dart';
 import '../../../helpers/l10n_test_helpers.dart';
@@ -263,7 +272,10 @@ List<dynamic> _overrides(
   Map<String, String>? computerNames,
   VoidCallback? onComputerNamesRead,
   DiveRepository? diveRepository,
+  BulkConditionsService? conditions,
 }) => [
+  if (conditions != null)
+    bulkConditionsServiceProvider.overrideWithValue(conditions),
   qualityFindingsRepositoryProvider.overrideWithValue(
     _FakeFindingsRepository(List.of(findings)),
   ),
@@ -293,6 +305,7 @@ Widget _scope(
   Map<String, String>? computerNames,
   VoidCallback? onComputerNamesRead,
   DiveRepository? diveRepository,
+  BulkConditionsService? conditions,
 }) => ProviderScope(
   overrides: _overrides(
     prefs,
@@ -302,6 +315,7 @@ Widget _scope(
     computerNames: computerNames,
     onComputerNamesRead: onComputerNamesRead,
     diveRepository: diveRepository,
+    conditions: conditions,
   ).cast(),
   child: localizedMaterialApp(
     // See the note in _wrap: pinned so the English finders below survive a
@@ -2169,6 +2183,116 @@ void main() {
       entry.add(const Duration(hours: 2)),
     );
     await tester.pumpAndSettle(const Duration(seconds: 6));
+  });
+
+  group('the weather of a dive the inbox moves (issue #6272)', () {
+    final entry = DateTime.utc(2026, 7, 1, 10);
+
+    /// Shifts a dive whose wind of 1 m/s came from [source] by two hours, with
+    /// an archive that answers 18 km/h. Returns the hours it was asked for.
+    Future<List<String?>> shift(
+      WidgetTester tester, {
+      WeatherSource source = WeatherSource.openMeteo,
+    }) async {
+      await DiveRepository().createDive(
+        domain.Dive(
+          id: 'd1',
+          dateTime: entry,
+          entryTime: entry,
+          entryLocation: const GeoPoint(21.1, -86.7),
+          windSpeed: 1,
+          weatherSource: source,
+        ),
+      );
+      final asked = <String?>[];
+      final client = MockClient((request) async {
+        asked.add(request.url.queryParameters['start_date']);
+        return http.Response(
+          jsonEncode({
+            'hourly': {
+              'time': ['2026-07-01T10:00', '2026-07-01T12:00'],
+              'wind_speed_10m': [3.6, 18.0],
+            },
+          }),
+          200,
+        );
+      });
+      await tester.pumpWidget(
+        _scope(
+          await _prefs(),
+          findings: [
+            _f(
+              id: 'r-weather',
+              detectorId: 'clock_offset',
+              category: QualityCategory.time,
+              params: const {'offsetHours': 2},
+            ),
+          ],
+          conditions: BulkConditionsService(
+            diveRepository: DiveRepository(),
+            weatherService: WeatherService(client: client),
+            requestDelay: Duration.zero,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FilledButton).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      return asked;
+    }
+
+    Future<(DateTime?, double?)> stored() async {
+      final dive = (await DiveRepository().getDiveById('d1'))!;
+      return (dive.entryTime, dive.windSpeed);
+    }
+
+    testWidgets('is replaced on a yes, and Undo takes both back', (
+      tester,
+    ) async {
+      final asked = await shift(tester);
+      expect(find.text('Weather for the new times?'), findsOneWidget);
+      // The message with Undo waits for the answer.
+      expect(find.text('Repair applied'), findsNothing);
+      expect(asked, isEmpty);
+
+      await tester.tap(find.text('Replace'));
+      await tester.pumpAndSettle();
+      expect(asked, ['2026-07-01']);
+      expect(await stored(), (entry.add(const Duration(hours: 2)), 5.0));
+      // The summary of the fetch.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Repair applied'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+      expect(await stored(), (entry, 1.0));
+    });
+
+    testWidgets('stays on a no, and Undo takes the time back', (tester) async {
+      final asked = await shift(tester);
+      await tester.tap(find.text('Keep'));
+      await tester.pumpAndSettle();
+      expect(asked, isEmpty);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+      expect(await stored(), (entry, 1.0));
+    });
+
+    testWidgets('is not asked about when the diver entered it', (tester) async {
+      await shift(tester, source: WeatherSource.manual);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Repair applied'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+    });
   });
 
   testWidgets('a failed source read before the clock fix is reported, '

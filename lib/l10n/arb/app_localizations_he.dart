@@ -74564,6 +74564,13 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title => 'מזג האוויר לזמן החדש?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'מזג האוויר של צלילה זו אוחזר עבור הזמן הישן. להחליף אותו במזג האוויר בזמן המתוקן? טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'מזג האוויר באתר הצלילה החדש?';
 

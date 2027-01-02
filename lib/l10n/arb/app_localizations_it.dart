@@ -76119,6 +76119,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title => 'Meteo del nuovo orario?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Il meteo di questa immersione è stato recuperato per il vecchio orario. Sostituirlo con il meteo all\'orario corretto? Temperatura dell\'aria e pressione in superficie vengono mantenute.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';
 
   @override

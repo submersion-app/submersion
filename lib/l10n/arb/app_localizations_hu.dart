@@ -75621,6 +75621,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Időjárás az új időponthoz?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Ennek a merülésnek az időjárása a régi időpontra lett lekérve. Lecseréled a javított időpont időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Időjárás az új merülőhelyhez?';
 

@@ -239,6 +239,17 @@ class BulkConditionsService {
   Future<int> countFetched(Set<String> diveIds) async =>
       (await _diveRepository.getFetchedConditions(diveIds)).length;
 
+  /// The weather of [diveIds] as stored now, for [restoreConditions].
+  Future<Map<String, StoredConditions>> storedConditions(Set<String> diveIds) =>
+      _diveRepository.getStoredConditions(diveIds);
+
+  /// Takes a [refetch] back: [before] and [after] are [storedConditions] on
+  /// either side of it.
+  Future<void> restoreConditions({
+    required Map<String, StoredConditions> before,
+    required Map<String, StoredConditions> after,
+  }) => _diveRepository.restoreConditions(before: before, after: after);
+
   /// Fetches the weather again for the dives of [diveIds] whose weather came
   /// from a fetch, and replaces it: for dives whose time was corrected, which
   /// hold the weather of the time they had before (issue #6272). Ask the
@@ -312,8 +323,7 @@ class BulkConditionsService {
     String operationId,
     Future<bool> Function() write,
   ) {
-    final db = DatabaseService.instance.databaseOrNull;
-    if (db == null) return write();
+    final db = DatabaseService.instance.database;
     return SyncEventBus.holdNotices(
       () => db.transaction(
         () => ChangeLogScope.run(

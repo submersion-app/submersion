@@ -76142,6 +76142,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      '¿Datos meteorológicos de la nueva hora?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Los datos meteorológicos de esta inmersión se obtuvieron para su hora anterior. ¿Sustituirlos por los de la hora corregida? Se conservan la temperatura del aire y la presión en superficie.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       '¿Tiempo del nuevo punto de buceo?';
 

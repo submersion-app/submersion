@@ -157,6 +157,10 @@ way.
 > dialog (consolidating duplicates, combining a split pair) use that dialog's own
 > confirmation instead.
 
+After **Shift time by** or **Shift all dives from this import**, Submersion asks
+whether to replace weather that was fetched for the old times. **Undo** then
+restores the old weather together with the old times.
+
 Profile repairs (despiking, gap filling, temperature smoothing) never destroy
 what your computer recorded. They work like editing a profile by hand: each one
 is saved as a new profile revision labelled **Data quality repair**, and the

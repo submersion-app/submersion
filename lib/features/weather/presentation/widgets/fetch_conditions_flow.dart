@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -136,7 +138,11 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
 /// their times were corrected, and fetches it for the new times on a yes
 /// (issue #6272). Asks nothing when none of them holds fetched weather:
 /// weather the diver entered does not follow the clock.
-Future<void> offerWeatherForNewTimes({
+///
+/// Returns what takes the replaced weather back, for a caller whose own undo
+/// restores the old times; null when nothing was replaced. Never throws: the
+/// times are already moved, and a failure here must not read as theirs.
+Future<Future<void> Function()?> offerWeatherForNewTimes({
   required BuildContext context,
   required BulkConditionsService service,
   required Set<String> diveIds,
@@ -144,13 +150,16 @@ Future<void> offerWeatherForNewTimes({
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final int count;
+  final Map<String, StoredConditions> before;
   try {
     count = await service.countFetched(diveIds);
+    if (count == 0) return null;
+    before = await service.storedConditions(diveIds);
   } catch (e) {
     if (context.mounted) messenger.showSnackBar(SnackBar(content: Text('$e')));
-    return;
+    return null;
   }
-  if (count == 0 || !context.mounted) return;
+  if (!context.mounted) return null;
   final replace = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -168,7 +177,7 @@ Future<void> offerWeatherForNewTimes({
       ],
     ),
   );
-  if (replace != true || !context.mounted) return;
+  if (replace != true || !context.mounted) return null;
   await _runWithProgress(
     context,
     total: count,
@@ -178,6 +187,14 @@ Future<void> offerWeatherForNewTimes({
       isCancelled: () => controller.cancelled,
     ),
   );
+  try {
+    final after = await service.storedConditions(diveIds);
+    if (mapEquals(before, after)) return null;
+    return () => service.restoreConditions(before: before, after: after);
+  } catch (e) {
+    if (context.mounted) messenger.showSnackBar(SnackBar(content: Text('$e')));
+    return null;
+  }
 }
 
 /// Runs [run] under the progress dialog, then shows its summary.

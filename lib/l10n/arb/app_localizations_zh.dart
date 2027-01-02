@@ -71296,6 +71296,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title => '使用新时间的天气？';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      '此潜水的天气是按旧时间获取的。要替换为更正后时间的天气吗？气温和地面气压将保留。';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';
 
   @override

@@ -126,21 +126,30 @@ mixin _DiveDetailPageEditing
   void followStoredDive() => followStored(diveProvider(diveId));
 
   /// A dive with weather moving to another located site asks whether the
-  /// weather is replaced (#5427): before the sitting is frozen for the
-  /// write, and the save goes ahead whatever the answer. The answer goes to
-  /// [saveSitting] through the session.
+  /// weather is replaced (#5427), and so does one with fetched weather whose
+  /// time was corrected (#6272): before the sitting is frozen for the write,
+  /// and the save goes ahead whatever the answer. One question at most: the
+  /// new site's weather is fetched for the new time anyway. The answer goes
+  /// to [saveSitting] through the session.
   @override
   Future<bool> beforeSave() async {
     final session = maybeEditController?.session;
     if (session == null || session.isNew) return true;
     final newSite = session.working.site;
-    final replace =
-        newSite != null &&
-        shouldAskToReplaceWeather(
-          stored: session.stored,
-          working: session.working,
-        ) &&
-        await askToReplaceWeather(context, newSite);
+    final stored = session.stored;
+    final working = session.working;
+    final bool replace;
+    if (newSite != null &&
+        shouldAskToReplaceWeather(stored: stored, working: working)) {
+      replace = await askToReplaceWeather(context, newSite);
+    } else if (shouldAskToReplaceWeatherForTime(
+      stored: stored,
+      working: working,
+    )) {
+      replace = await askToReplaceWeatherForTime(context);
+    } else {
+      replace = false;
+    }
     session.remember(replaceSiteWeatherKey, replace);
     return true;
   }

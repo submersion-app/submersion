@@ -77421,6 +77421,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title => 'الطقس للوقت الجديد؟';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'تم جلب طقس هذه الغطسة لوقتها القديم. هل تريد استبداله بالطقس في الوقت المصحح؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'الطقس في موقع الغوص الجديد؟';
 

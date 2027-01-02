@@ -1114,6 +1114,52 @@ void main() {
       }
     });
 
+    test('keeps the weather of a dive whose site moves while it is '
+        'fetched', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertWithWeather('fetched');
+      final service = BulkConditionsService(
+        diveRepository: repository,
+        requestDelay: Duration.zero,
+        weatherService: WeatherService(
+          client: MockClient((_) async {
+            await (db.update(db.diveSites)..where((t) => t.id.equals('s1')))
+                .write(const DiveSitesCompanion(latitude: Value(40)));
+            return http.Response(_payload(), 200);
+          }),
+        ),
+      );
+
+      final result = await service.refetch(diveIds: {'fetched'});
+
+      expect((result.filled, result.unchanged), (0, 1));
+      expect((await readRow('fetched')).windSpeed, 1);
+    });
+
+    test('can be taken back, except where the weather was edited '
+        'since', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertWithWeather('a');
+      await insertWithWeather('edited');
+      await insertWithWeather('untouched', source: WeatherSource.manual);
+      final (:service, requests: _) = buildService();
+      const ids = {'a', 'edited', 'untouched'};
+
+      final before = await service.storedConditions(ids);
+      await service.refetch(diveIds: ids);
+      final after = await service.storedConditions(ids);
+      await (db.update(db.dives)..where((t) => t.id.equals('edited'))).write(
+        const DivesCompanion(windSpeed: Value(9)),
+      );
+      // A pressure the refetch filled goes again too.
+      expect((await readRow('a')).surfacePressure, isNotNull);
+      await service.restoreConditions(before: before, after: after);
+
+      expect((await service.storedConditions({'a'}))['a'], before['a']);
+      expect((await readRow('edited')).windSpeed, 9);
+      expect((await readRow('untouched')).windSpeed, 1);
+    });
+
     test('keeps weather the diver edits while it is fetched', () async {
       await insertSite('s1', 12.5, -68.25);
       await insertWithWeather('fetched');

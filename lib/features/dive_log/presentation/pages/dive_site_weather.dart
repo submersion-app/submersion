@@ -7,17 +7,19 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/weather/data/services/weather_mapper.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The session note holding the diver's answer to [askToReplaceWeather],
-/// asked before the save and read by it.
+/// The session note holding the diver's answer to [askToReplaceWeather] or
+/// [askToReplaceWeatherForTime], asked before the save and read by it.
 const replaceSiteWeatherKey = 'dive.replaceSiteWeather';
 
 /// What a saved sitting does with the weather of a dive it moved to a
 /// located site (#5427).
 enum SiteWeatherAction {
-  /// The site did not move, has no location, or the dive is planned.
+  /// The site did not move and no replace was asked for, the dive has no
+  /// location, or it is planned.
   none,
 
   /// Fetch and fill the weather columns that are empty.
@@ -36,11 +38,19 @@ GeoPoint? siteWeatherLocation(Dive dive, Map<String, GeoPoint> sitesLocated) {
   return site.location ?? sitesLocated[site.id];
 }
 
+/// Where the weather of [dive] is fetched for when it is replaced: its site's
+/// location, else the dive's own entry or exit position, in the order the
+/// bulk fetch takes them.
+GeoPoint? diveWeatherLocation(Dive dive, Map<String, GeoPoint> sitesLocated) =>
+    siteWeatherLocation(dive, sitesLocated) ??
+    dive.entryLocation ??
+    dive.exitLocation;
+
 /// What to do with the weather of a dive saved as [after] from [before].
 /// Only a save that moved the dive to another site, or gave its site a
 /// location, fetches: the weather of a dive whose place did not change is
-/// left to the diver. [replace] is the diver's answer to
-/// [askToReplaceWeather].
+/// left to the diver, who is asked when its time moved. [replace] is the
+/// diver's answer to [askToReplaceWeather] or [askToReplaceWeatherForTime].
 SiteWeatherAction siteWeatherAction({
   required Dive before,
   required Dive after,
@@ -48,14 +58,16 @@ SiteWeatherAction siteWeatherAction({
   required bool replace,
 }) {
   if (after.isPlanned) return SiteWeatherAction.none;
+  if (replace && diveWeatherLocation(after, sitesLocated) != null) {
+    return SiteWeatherAction.replace;
+  }
   if (siteWeatherLocation(after, sitesLocated) == null) {
     return SiteWeatherAction.none;
   }
   final moved =
       before.site?.id != after.site?.id ||
       sitesLocated.containsKey(after.site?.id);
-  if (!moved) return SiteWeatherAction.none;
-  return replace ? SiteWeatherAction.replace : SiteWeatherAction.fill;
+  return moved ? SiteWeatherAction.fill : SiteWeatherAction.none;
 }
 
 /// Whether saving [working] over [stored] asks the diver if the weather is
@@ -69,6 +81,28 @@ bool shouldAskToReplaceWeather({required Dive stored, required Dive working}) {
   if (was == null || now == null || was.id == now.id) return false;
   if (was.location == null || now.location == null) return false;
   if (!hasReplaceableWeather(stored)) return false;
+  return !_weatherEdited(stored, working);
+}
+
+/// Whether saving [working] over [stored] asks the diver if the weather is to
+/// be fetched again for a corrected time (issue #6272): the dive holds weather
+/// a fetch gave it, and its entry moved to another hour of the archive.
+/// Weather the diver entered does not follow the clock, and a sitting that
+/// changed the weather itself is not asked, as for a new site.
+bool shouldAskToReplaceWeatherForTime({
+  required Dive stored,
+  required Dive working,
+}) {
+  if (working.isPlanned) return false;
+  if (stored.weatherSource != WeatherSource.openMeteo) return false;
+  if (!hasReplaceableWeather(stored)) return false;
+  if (diveWeatherLocation(working, const {}) == null) return false;
+  if (WeatherMapper.sameSample(
+    stored.effectiveEntryTime,
+    working.effectiveEntryTime,
+  )) {
+    return false;
+  }
   return !_weatherEdited(stored, working);
 }
 
@@ -102,13 +136,31 @@ bool _weatherEdited(Dive stored, Dive working) =>
 /// Asks whether the weather of a dive moving to [site] is to be replaced
 /// with the weather there. Dismissing the question keeps the weather: the
 /// save itself is never held back by it.
-Future<bool> askToReplaceWeather(BuildContext context, DiveSite site) async {
+Future<bool> askToReplaceWeather(BuildContext context, DiveSite site) => _ask(
+  context,
+  title: context.l10n.diveLog_edit_siteWeatherReplace_title,
+  body: context.l10n.diveLog_edit_siteWeatherReplace_body(site.name),
+);
+
+/// Asks whether the weather of a dive is to be replaced with the weather at
+/// its corrected time. Dismissing it keeps the weather, as above.
+Future<bool> askToReplaceWeatherForTime(BuildContext context) => _ask(
+  context,
+  title: context.l10n.diveLog_edit_timeWeatherReplace_title,
+  body: context.l10n.diveLog_edit_timeWeatherReplace_body,
+);
+
+Future<bool> _ask(
+  BuildContext context, {
+  required String title,
+  required String body,
+}) async {
   final l10n = context.l10n;
   final replace = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.diveLog_edit_siteWeatherReplace_title),
-      content: Text(l10n.diveLog_edit_siteWeatherReplace_body(site.name)),
+      title: Text(title),
+      content: Text(body),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),

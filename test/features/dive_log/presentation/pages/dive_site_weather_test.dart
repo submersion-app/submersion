@@ -102,6 +102,76 @@ void main() {
     });
   });
 
+  group('a corrected time (issue #6272)', () {
+    final fetched = withWeather.copyWith(
+      site: located,
+      weatherSource: WeatherSource.openMeteo,
+    );
+    Dive at(Dive d, Duration shift) => d.copyWith(
+      dateTime: d.dateTime.add(shift),
+      entryTime: d.effectiveEntryTime.add(shift),
+    );
+    bool asks(Dive stored, Dive working) =>
+        shouldAskToReplaceWeatherForTime(stored: stored, working: working);
+
+    test('asks when the entry moved to another hour', () {
+      expect(asks(fetched, at(fetched, const Duration(hours: 1))), isTrue);
+      expect(asks(fetched, at(fetched, const Duration(days: -1))), isTrue);
+    });
+
+    test('does not ask within the same hour of the archive', () {
+      expect(asks(fetched, fetched), isFalse);
+      expect(asks(fetched, at(fetched, const Duration(minutes: 20))), isFalse);
+    });
+
+    test('does not ask about weather the diver entered or has just '
+        'changed', () {
+      final own = fetched.copyWith(weatherSource: WeatherSource.manual);
+      expect(asks(own, at(own, const Duration(hours: 2))), isFalse);
+      expect(
+        asks(
+          fetched,
+          at(fetched, const Duration(hours: 2)).copyWith(windSpeed: 9),
+        ),
+        isFalse,
+      );
+    });
+
+    test('does not ask without weather, without a place or for a plan', () {
+      final bare = dive.copyWith(
+        site: located,
+        weatherSource: WeatherSource.openMeteo,
+      );
+      expect(asks(bare, at(bare, const Duration(hours: 2))), isFalse);
+      final nowhere = withWeather.copyWith(
+        weatherSource: WeatherSource.openMeteo,
+      );
+      expect(asks(nowhere, at(nowhere, const Duration(hours: 2))), isFalse);
+      // The dive's own position is a place as well.
+      final gps = nowhere.copyWith(entryLocation: here);
+      expect(asks(gps, at(gps, const Duration(hours: 2))), isTrue);
+      expect(
+        asks(
+          fetched,
+          at(fetched, const Duration(hours: 2)).copyWith(isPlanned: true),
+        ),
+        isFalse,
+      );
+    });
+
+    test('a yes replaces though the site did not move, a no does nothing', () {
+      final after = at(fetched, const Duration(hours: 2));
+      SiteWeatherAction action({required bool replace}) => siteWeatherAction(
+        before: fetched,
+        after: after,
+        sitesLocated: const {},
+        replace: replace,
+      );
+      expect(action(replace: true), SiteWeatherAction.replace);
+      expect(action(replace: false), SiteWeatherAction.none);
+    });
+  });
+
   group('shouldAskToReplaceWeather', () {
     test('asks for a dive with weather moved between located sites', () {
       expect(

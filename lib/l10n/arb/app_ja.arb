@@ -21716,6 +21716,8 @@
   "settings_storageUsage_category_offlineLakes": "オフラインの湖",
   "diveLog_fetchConditions_newTimesTitle": "新しい時刻の天気にしますか？",
   "diveLog_fetchConditions_newTimesBody": "{count, plural, =1{1本のダイブの天気は以前の時刻で取得されています。} other{{count}本のダイブの天気は以前の時刻で取得されています。}}修正後の時刻の天気に置き換えますか？気温と地表気圧はそのまま残ります。",
+  "diveLog_edit_timeWeatherReplace_title": "新しい時刻の天気にしますか？",
+  "diveLog_edit_timeWeatherReplace_body": "このダイブの天気は以前の時刻で取得されています。修正後の時刻の天気に置き換えますか？気温と地表気圧はそのまま残ります。",
   "diveLog_edit_siteWeatherReplace_title": "新しいダイブサイトの天気にしますか？",
   "diveLog_edit_siteWeatherReplace_body": "このダイブにはすでに天気データがあります。{site}の天気に置き換えますか？気温と地表気圧はそのまま残ります。",
   "diveLog_edit_siteWeatherReplace_keep": "保持",

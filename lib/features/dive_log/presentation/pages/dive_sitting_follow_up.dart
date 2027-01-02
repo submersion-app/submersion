@@ -173,7 +173,7 @@ bool _tideInputsMoved(Dive before, Dive after) =>
 /// time, a fresh read of what the sites it moved the dive between have
 /// seen, the dive's tide when its site, time or water type moved, the
 /// altitude of a site it gave a location, and the weather at a located site
-/// it moved the dive to (#5427).
+/// it moved the dive to (#5427) or at its corrected time (#6272).
 ///
 /// Made before the write, because everything it needs comes from the page
 /// and the write can finish after the page has gone.
@@ -247,7 +247,8 @@ class DiveSittingFollowUp {
   /// [buddyIds] the buddies it had before and after, [skippedRouteIds] the
   /// routes it could not link, [planLinksAdopted] the plan links it moved,
   /// [sitesLocated] the locations it gave sites. [replaceWeather] is the
-  /// diver's answer to [askToReplaceWeather], asked before the write;
+  /// diver's answer to [askToReplaceWeather] or
+  /// [askToReplaceWeatherForTime], asked before the write;
   /// [fetchSiteWeather] false leaves the weather alone (a new dive, whose
   /// weather the create path fetches).
   Future<void> run({
@@ -342,7 +343,8 @@ class DiveSittingFollowUp {
 
   /// A dive moved to a located site, or whose site the save located, has
   /// the weather there fetched (#5427): its empty columns filled, or its
-  /// weather replaced when the diver asked for it. Not waited for: the
+  /// weather replaced when the diver asked for it, there or for a corrected
+  /// time (#6272). Not waited for: the
   /// archive can take a while, and the save has already gone through. Only
   /// a replace the diver asked for says when the archive had nothing.
   void _fetchSiteWeather(
@@ -357,7 +359,7 @@ class DiveSittingFollowUp {
       sitesLocated: sitesLocated,
       replace: replace,
     );
-    final location = siteWeatherLocation(after, sitesLocated);
+    final location = diveWeatherLocation(after, sitesLocated);
     if (action == SiteWeatherAction.none || location == null) return;
     final replacing = action == SiteWeatherAction.replace;
     unawaited(

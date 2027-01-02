@@ -288,6 +288,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_parent_links.dart:clearDiveCenterLinks',
     'lib/features/dive_log/data/repositories/dive_parent_links.dart:clearDiveSiteLinks',
     'lib/features/dive_log/data/repositories/dive_parent_links.dart:clearDiveTripLinks',
+    'lib/features/dive_log/data/repositories/dive_repository_conditions.dart:restoreConditions',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:deleteGasSwitchesForDive',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:replaceGearRows',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:replaceSetEquipment',

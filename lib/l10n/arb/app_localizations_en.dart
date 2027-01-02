@@ -74970,6 +74970,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Weather for the new time?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Air temperature and surface pressure are kept.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weather for the new site?';
 

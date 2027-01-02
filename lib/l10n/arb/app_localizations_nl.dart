@@ -75661,6 +75661,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Weer voor de nieuwe tijd?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Het weer van deze duik is opgehaald voor de oude tijd. Vervangen door het weer op de gecorrigeerde tijd? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weer voor de nieuwe duikstek?';
 
