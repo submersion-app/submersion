@@ -273,6 +273,16 @@ void main() {
       expect((await sites.getSiteById('w2'))!.waterType, WaterType.fresh);
     });
 
+    test('a refresh of the place names does not fill an empty one', () async {
+      await sites.createSite(const DiveSite(id: 'w5', name: 'n'));
+
+      expect(
+        await sites.applyLocationDetails('w5', water(), overwrite: true),
+        isFalse,
+      );
+      expect((await sites.getSiteById('w5'))!.waterType, isNull);
+    });
+
     test('an unsure one is left empty', () async {
       await sites.createSite(const DiveSite(id: 'w3', name: 'n'));
 

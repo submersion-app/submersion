@@ -6,6 +6,7 @@ import 'package:submersion/core/services/geocoding/water_evidence.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_location_backfill_service.dart';
@@ -32,6 +33,7 @@ class _MapLocationService implements LocationService {
     required String languageCode,
   }) async {
     confirmed.add('$latitude,$longitude');
+    if (confirmFails) return lookup.copyWith(bodyOfWaterUnknown: true);
     return lookup.copyWith(
       water: const WaterEvidence(
         type: WaterType.salt,
@@ -44,6 +46,9 @@ class _MapLocationService implements LocationService {
 
   /// The points whose sea was confirmed.
   final List<String> confirmed = [];
+
+  /// Whether the request that confirms a sea goes unanswered.
+  bool confirmFails = false;
 
   /// The points asked about for their water alone.
   final List<String> waterAsked = [];
@@ -716,13 +721,42 @@ void main() {
       );
 
       test('covers a site only at the same place with no new blank', () {
-        final note = SiteLookupNote.of(site, const PlaceLookup(country: 'a'))!;
-        expect(note.covers(site), isTrue);
-        expect(note.covers(site.copyWith(city: 'c')), isTrue);
-        expect(note.covers(site.copyWith(region: ' ')), isFalse);
+        final note = SiteLookupNote.of(
+          site,
+          const PlaceLookup(country: 'a'),
+          typeIds: {},
+        )!;
+        bool covers(DiveSite site) => note.covers(site, typeIds: {});
+        expect(covers(site), isTrue);
+        expect(covers(site.copyWith(city: 'c')), isTrue);
+        expect(covers(site.copyWith(region: ' ')), isFalse);
         expect(
-          note.covers(site.copyWith(location: const GeoPoint(1, 2.1))),
+          covers(site.copyWith(location: const GeoPoint(1, 2.1))),
           isFalse,
+        );
+      });
+
+      test('covers an empty water type only for the same site types '
+          '(#6387)', () {
+        final note = SiteLookupNote.of(
+          site,
+          const PlaceLookup(country: 'a'),
+          typeIds: {'pool', 'training'},
+        )!;
+        expect(note.covers(site, typeIds: {'training', 'pool'}), isTrue);
+        expect(note.covers(site, typeIds: {'reef'}), isFalse);
+        expect(note.covers(site, typeIds: {}), isFalse);
+
+        // The types have no say in the other fields.
+        final set = site.copyWith(waterType: WaterType.salt);
+        expect(note.covers(set, typeIds: {'reef'}), isTrue);
+        expect(
+          SiteLookupNote.of(
+            set,
+            const PlaceLookup(country: 'a'),
+            typeIds: {'pool'},
+          )!.typeIds,
+          isNull,
         );
       });
 
@@ -733,24 +767,30 @@ void main() {
         final note = SiteLookupNote.of(
           site,
           const PlaceLookup(country: 'a', locality: 'Weggis'),
+          typeIds: {},
         )!;
         expect(note.blank, {
           SiteLocationField.bodyOfWater,
           SiteLocationField.waterType,
         });
-        expect(note.covers(site), isFalse);
+        expect(note.covers(site, typeIds: {}), isFalse);
       });
 
       test('is null without coordinates or without an unanswered blank', () {
         const found = PlaceLookup(country: 'a');
         expect(
-          SiteLookupNote.of(const DiveSite(id: 'x', name: 'x'), found),
+          SiteLookupNote.of(
+            const DiveSite(id: 'x', name: 'x'),
+            found,
+            typeIds: {},
+          ),
           isNull,
         );
         expect(
           SiteLookupNote.of(
             site.copyWith(waterType: WaterType.salt),
             const PlaceLookup(locality: 'c', bodyOfWater: 'd'),
+            typeIds: {},
           ),
           isNull,
         );
@@ -874,15 +914,98 @@ void main() {
       expect(memory.notes, isEmpty);
     });
 
-    test('the sea table answering first does not hide being offline', () async {
+    test('a site whose type stops its water type is offered again once the '
+        'type changes', () async {
+      await named('w', const GeoPoint(27, 34));
+      final types = SiteClassificationRepository();
+      await types.replaceTypes('w', ['pool']);
+      final memory = _FakeMemory();
+      final run = service(
+        _MapLocationService({'27.0,34.0': salt}),
+        memory: memory,
+      );
+      Future<BackfillSummary> go() =>
+          run.run(onProgress: (_, _) {}, isCancelled: () => false);
+
+      expect((await go()).unchanged, 1);
+      expect((await run.candidates()).sites, isEmpty);
+
+      await types.replaceTypes('w', ['reef']);
+      expect((await run.candidates()).sites, hasLength(1));
+      expect((await go()).updated, 1);
+      expect((await sites.getSiteById('w'))!.waterType, WaterType.salt);
+    });
+
+    test('a refresh of the place names leaves it alone', () async {
+      await sites.createSite(
+        const DiveSite(id: 'new', name: 'new', location: GeoPoint(27, 34)),
+      );
+      final location = _MapLocationService({'27.0,34.0': salt});
+      final memory = _FakeMemory();
+
+      final summary = await service(
+        location,
+        mode: SiteLocationLookupMode.refreshAll,
+        memory: memory,
+      ).run(onProgress: (_, _) {}, isCancelled: () => false);
+
+      expect(summary.updated, 1);
+      expect(
+        memory.notes['new']!.blank,
+        isNot(contains(SiteLocationField.waterType)),
+        reason: 'it was not asked about',
+      );
+      expect(
+        (await service(location, memory: memory).candidates()).sites,
+        hasLength(1),
+      );
+      expect(location.confirmed, isEmpty, reason: 'no request for it either');
+      final stored = await sites.getSiteById('new');
+      expect(stored!.bodyOfWater, 'Red Sea');
+      expect(stored.waterType, isNull);
+    });
+
+    test('a sea that could not be confirmed is a failure', () async {
+      await sites.createSite(
+        const DiveSite(
+          id: 'w',
+          name: 'w',
+          country: 'a',
+          region: 'b',
+          bodyOfWater: 'd',
+          location: GeoPoint(27, 34),
+        ),
+      );
+      final memory = _FakeMemory();
+      final run = service(
+        _MapLocationService({'27.0,34.0': nearSalt})..confirmFails = true,
+        memory: memory,
+      );
+
+      final summary = await run.run(
+        onProgress: (_, _) {},
+        isCancelled: () => false,
+      );
+
+      expect(summary.failed, 1);
+      expect(summary.unchanged, 0);
+      expect((await run.candidates()).sites, hasLength(1));
+    });
+
+    test('an answer that leaves the water open is no sign of being '
+        'offline', () async {
       await named('w1', const GeoPoint(27, 34));
       await named('w2', const GeoPoint(28, 34));
       await named('w3', const GeoPoint(29, 34));
       const offline = PlaceLookup.unavailable();
       final location = _MapLocationService({
-        '27.0,34.0': nearSalt,
+        // A river in the sea: OpenStreetMap answered, and cannot say.
+        '27.0,34.0': const PlaceLookup(
+          bodyOfWater: 'Red Sea',
+          water: WaterEvidence(type: null, isSea: true, contained: true),
+        ),
         '28.0,34.0': offline,
-        '29.0,34.0': offline,
+        '29.0,34.0': salt,
       });
 
       final summary = await service(location).run(
@@ -893,8 +1016,10 @@ void main() {
         isCancelled: () => false,
       );
 
-      expect(summary.offline, isTrue);
-      expect(location.waterAsked, hasLength(2));
+      expect(summary.offline, isFalse);
+      expect(summary.failed, 1);
+      expect(summary.updated, 1);
+      expect(location.waterAsked, hasLength(3));
     });
 
     test('water that could not be asked is offered again', () async {

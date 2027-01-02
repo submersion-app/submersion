@@ -586,8 +586,10 @@ class SiteRepository {
   /// geocoded in another place name language are brought back into line.
   /// The rule itself lives in [mergeLocationDetails]. An empty water type is
   /// filled when the position is sure of it ([suggestWaterType], issue
-  /// #6387); a recorded one is never replaced. Returns true when a
-  /// column was written; the row is marked pending for sync only then.
+  /// #6387), but not with [overwrite], which is asked for place names only:
+  /// dives without a water type of their own take the site's. A recorded
+  /// one is never replaced. Returns true when a column was written; the row
+  /// is marked pending for sync only then.
   ///
   /// With [onlyAt], nothing is written unless the row is still at those
   /// coordinates, checked inside the write's transaction: [found] answers
@@ -626,7 +628,7 @@ class SiteRepository {
           found: found,
           overwrite: overwrite,
         );
-        final water = row.waterType == null && found.water != null
+        final water = !overwrite && row.waterType == null && found.water != null
             ? suggestWaterType(found.water, await _typeIdsOf(siteId))
             : null;
         filledWater = water != null && water.certain;

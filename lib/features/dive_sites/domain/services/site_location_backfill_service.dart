@@ -4,6 +4,7 @@ import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_lookup_memory.dart';
@@ -55,13 +56,13 @@ class BackfillCandidates {
 /// What a run writes to the sites it looks up (issue #1187).
 enum SiteLocationLookupMode {
   /// Only blank country, region, town, body of water and water type are
-  /// filled, so a
-  /// hand-typed or deliberately cleared value survives.
+  /// filled, so a hand-typed or deliberately cleared value survives.
   fillMissing,
 
-  /// Every site with coordinates is looked up again and a differing value is
-  /// replaced, which brings a database geocoded in more than one place name
-  /// language back to a single language.
+  /// Every site with coordinates is looked up again and a differing place
+  /// name is replaced, which brings a database geocoded in more than one
+  /// place name language back to a single language. The water type is no
+  /// place name, so an empty one stays empty.
   refreshAll,
 }
 
@@ -124,9 +125,14 @@ class SiteLocationBackfillService {
                 await stamper.mayEdit(site.id, actingDiverId: diverId)))
           site,
     ];
+    final types = await _typeIdsOf([
+      for (final site in wanted)
+        if (notes.containsKey(site.id)) site.id,
+    ]);
     bool answered(DiveSite site) =>
         mode == SiteLocationLookupMode.fillMissing &&
-        (notes[site.id]?.covers(site) ?? false);
+        (notes[site.id]?.covers(site, typeIds: types[site.id] ?? const {}) ??
+            false);
     await _dropNotesForMissingSites(notes, all);
     return BackfillCandidates(
       sites: [
@@ -137,6 +143,14 @@ class SiteLocationBackfillService {
       diverId: diverId,
     );
   }
+
+  Future<Map<String, Set<String>>> _typeIdsOf(List<String> siteIds) async => {
+    for (final MapEntry(:key, :value)
+        in (await SiteClassificationRepository().getTypeIdsBySite(
+          siteIds,
+        )).entries)
+      key: value.toSet(),
+  };
 
   Future<Map<String, SiteLookupNote>> _readNotes() async {
     final memory = _memory;
@@ -204,9 +218,10 @@ class SiteLocationBackfillService {
 
   /// [notes] with what the lookup that just answered [found] for [siteId]
   /// left empty on [after], the site as it stands now: OpenStreetMap has
-  /// nothing for those fields at this place. The same map comes back,
-  /// unchanged, when there is nothing new to note. The caller has already
-  /// made sure [after] is still where the lookup asked about.
+  /// nothing for those fields at this place. [typeIds] are the site types it
+  /// had when the water type was judged, null when it was not. The same map
+  /// comes back, unchanged, when there is nothing new to note. The caller has
+  /// already made sure [after] is still where the lookup asked about.
   ///
   /// Fields whose own request failed ([PlaceLookup.addressUnknown],
   /// [PlaceLookup.bodyOfWaterUnknown]) are left out of the note, so noting
@@ -217,9 +232,12 @@ class SiteLocationBackfillService {
     String siteId,
     DiveSite? after,
     PlaceLookup found,
+    Set<String>? typeIds,
     Map<String, SiteLookupNote> notes,
   ) {
-    final note = after == null ? null : SiteLookupNote.of(after, found);
+    final note = after == null
+        ? null
+        : SiteLookupNote.of(after, found, typeIds: typeIds);
     if (note == null) {
       if (!notes.containsKey(siteId)) return notes;
       return {
@@ -240,17 +258,19 @@ class SiteLocationBackfillService {
         now.longitude == asked.longitude;
   }
 
-  /// Whether a fill asks about [site]'s water alone, as it misses nothing
-  /// but the water type (issue #6387).
-  bool _waterOnly(DiveSite site) {
-    final blank = blankLocationFields(site);
-    return mode == SiteLocationLookupMode.fillMissing &&
-        blank.length == 1 &&
-        blank.contains(SiteLocationField.waterType);
-  }
+  /// Whether this run fills [site]'s water type (issue #6387). Not a refresh:
+  /// the diver agreed to new place names, and dives without a water type of
+  /// their own take the site's.
+  bool _fillsWater(DiveSite site) =>
+      mode == SiteLocationLookupMode.fillMissing && site.waterType == null;
 
-  /// Asks about [site]'s position. A sea found for a site with no water type
-  /// is confirmed, since no one sees what this run writes.
+  /// Whether a fill asks about [site]'s water alone, as it misses nothing
+  /// but the water type.
+  bool _waterOnly(DiveSite site) =>
+      _fillsWater(site) && blankLocationFields(site).length == 1;
+
+  /// Asks about [site]'s position. The water found for a site this run gives
+  /// a water type is confirmed, since no one sees what it writes.
   Future<PlaceLookup> _lookUp(DiveSite site, GeoPoint point) async {
     if (_waterOnly(site)) {
       return _location.lookUpWater(
@@ -264,7 +284,7 @@ class SiteLocationBackfillService {
       point.longitude,
       languageCode: _languageCode,
     );
-    if (site.waterType != null || !(lookup.water?.canBeConfirmed ?? false)) {
+    if (!_fillsWater(site) || !(lookup.water?.canBeConfirmed ?? false)) {
       return lookup;
     }
     return _location.confirmWater(
@@ -273,17 +293,6 @@ class SiteLocationBackfillService {
       point.longitude,
       languageCode: _languageCode,
     );
-  }
-
-  /// Whether the bundled sea table alone answered [lookup], so it says
-  /// nothing about the network being there.
-  bool _answeredOffline(DiveSite site, PlaceLookup lookup) {
-    final water = lookup.water;
-    return _waterOnly(site) &&
-        water != null &&
-        water.isSea &&
-        !water.confirmed &&
-        !lookup.bodyOfWaterUnknown;
   }
 
   Future<BackfillSummary> _runInner({
@@ -330,7 +339,12 @@ class SiteLocationBackfillService {
           }
           failed++;
         } else {
-          if (!_answeredOffline(site, lookup)) reached = true;
+          reached = true;
+          // Read before the write, so types changed in between leave a note
+          // that no longer covers the site.
+          final typeIds = _fillsWater(site)
+              ? (await _typeIdsOf([site.id]))[site.id] ?? const <String>{}
+              : null;
           // The write itself checks the coordinates inside its transaction,
           // so an answer for where a site used to be is never written to
           // where it is now.
@@ -346,15 +360,17 @@ class SiteLocationBackfillService {
             updated++;
           } else if (moved ||
               lookup.addressUnknown ||
-              (lookup.bodyOfWaterUnknown && _waterOnly(site))) {
-            // Neither is a site OpenStreetMap had nothing for, which is
-            // what "unchanged" tells the diver: the lookup answered for a
-            // place the site has left, or its address request failed.
+              (lookup.bodyOfWaterUnknown && _fillsWater(site))) {
+            // None is a site OpenStreetMap had nothing for, which is what
+            // "unchanged" tells the diver: the lookup answered for a place
+            // the site has left, or its address or water request failed.
             failed++;
           } else {
             unchanged++;
           }
-          if (!moved) notes = _noted(site.id, after, lookup, notes);
+          if (!moved) {
+            notes = _noted(site.id, after, lookup, typeIds, notes);
+          }
         }
       } catch (e, stackTrace) {
         _log.warning(

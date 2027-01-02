@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show setEquals;
+
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
@@ -28,6 +30,7 @@ class SiteLookupNote {
     required this.latitude,
     required this.longitude,
     required this.blank,
+    this.typeIds,
   });
 
   /// The note for [site] as it stands after the lookup that answered
@@ -38,18 +41,27 @@ class SiteLookupNote {
   /// field the lookup did answer but that was not written (a library site this
   /// profile may not edit, say) is not OpenStreetMap's gap, and a body of
   /// water or an address whose lookup failed was never really asked.
-  static SiteLookupNote? of(DiveSite site, PlaceLookup found) {
+  ///
+  /// [typeIds] are the site types the water type was judged with, or null
+  /// when the run did not ask for it, which leaves it out.
+  static SiteLookupNote? of(
+    DiveSite site,
+    PlaceLookup found, {
+    required Set<String>? typeIds,
+  }) {
     final point = site.location;
     if (point == null) return null;
     final blank = {
       for (final field in blankLocationFields(site))
-        if (_unanswered(field, found)) field,
+        if (field != SiteLocationField.waterType || typeIds != null)
+          if (_unanswered(field, found)) field,
     };
     if (blank.isEmpty) return null;
     return SiteLookupNote(
       latitude: point.latitude,
       longitude: point.longitude,
       blank: blank,
+      typeIds: blank.contains(SiteLocationField.waterType) ? typeIds : null,
     );
   }
 
@@ -63,8 +75,9 @@ class SiteLookupNote {
     SiteLocationField.city => _isBlank(found.locality) && !found.addressUnknown,
     SiteLocationField.bodyOfWater =>
       _isBlank(found.bodyOfWater) && !found.bodyOfWaterUnknown,
-    // Still empty although the water was asked: unknown there, or not sure
-    // enough to write unseen. Asking again would end the same way.
+    // Still empty although the water was asked: unknown there, not sure
+    // enough to write unseen, or stopped by the site's types. Asking again
+    // would end the same way until the types change.
     SiteLocationField.waterType => !found.bodyOfWaterUnknown,
   };
 
@@ -74,15 +87,25 @@ class SiteLookupNote {
   /// The fields the lookup could not fill.
   final Set<SiteLocationField> blank;
 
-  /// Whether asking again about [site] would ask nothing new: it has not
-  /// moved, and every field empty now was already empty after this lookup.
-  /// A site moved, or a field cleared since, is asked about again.
-  bool covers(DiveSite site) {
+  /// The site types an empty water type was judged with, as a pool or a
+  /// cenote takes none from the sea around it (issue #6387). Null when the
+  /// water type is not in [blank]: no other field depends on them.
+  final Set<String>? typeIds;
+
+  /// Whether asking again about [site], with [typeIds] as its site types
+  /// now, would ask nothing new: it has not moved, and every field empty now
+  /// was already empty after this lookup. A site moved, or a field cleared
+  /// since, is asked about again, and so is one without a water type whose
+  /// types have changed.
+  bool covers(DiveSite site, {required Set<String> typeIds}) {
     final point = site.location;
     if (point == null) return false;
+    final blankNow = blankLocationFields(site);
     return point.latitude == latitude &&
         point.longitude == longitude &&
-        blank.containsAll(blankLocationFields(site));
+        blank.containsAll(blankNow) &&
+        (!blankNow.contains(SiteLocationField.waterType) ||
+            setEquals(this.typeIds, typeIds));
   }
 
   @override
@@ -90,14 +113,15 @@ class SiteLookupNote {
       other is SiteLookupNote &&
       other.latitude == latitude &&
       other.longitude == longitude &&
-      other.blank.length == blank.length &&
-      other.blank.containsAll(blank);
+      setEquals(other.blank, blank) &&
+      setEquals(other.typeIds, typeIds);
 
   @override
   int get hashCode => Object.hash(
     latitude,
     longitude,
     Object.hashAllUnordered(blank.map((f) => f.index)),
+    Object.hashAllUnordered(typeIds ?? const {}),
   );
 }
 
