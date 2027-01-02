@@ -4,8 +4,8 @@ import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 
 /// The planned lines an estimate adds to a trip (issue #5286): one per
 /// price in the dive [mix], then one per extra price with its quantity.
-/// Each line copies its price's amount and currency and names the price it
-/// came from, so a later change to the price list leaves it as it was.
+/// Each line copies its price's amount, currency and notes and names the price
+/// it came from, so a later change to the price list leaves it as it was.
 /// [nameOf] gives a line its description, [newId] its id.
 List<TripCost> plannedLinesFor({
   required String tripId,
@@ -28,6 +28,7 @@ List<TripCost> plannedLinesFor({
     quantity: quantity,
     unitAmount: price.amount,
     currency: price.currency,
+    notes: price.notes,
     status: TripCostStatus.planned,
     // Only a package needs it: a single dive line covers its quantity.
     divesEach: price.kind == PriceKind.divePackage ? price.diveCount : null,

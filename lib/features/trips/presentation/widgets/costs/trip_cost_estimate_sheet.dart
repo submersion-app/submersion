@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
@@ -288,8 +289,10 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      '${priceDisplayName(l10n, item.price)} x${item.count}',
+                    title: _priceTitle(
+                      context,
+                      item.price,
+                      suffix: ' x${item.count}',
                     ),
                     trailing: Text(
                       money(item.total, shownCurrency),
@@ -381,10 +384,12 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
             }),
           ),
           Expanded(
-            child: Text(
-              '${priceDisplayName(l10n, price)} · $amount '
-                      '${price.unit == PriceUnit.each ? '' : priceUnitSuffix(l10n, price.unit)}'
-                  .trim(),
+            child: _priceTitle(
+              context,
+              price,
+              suffix:
+                  ' · $amount ${price.unit == PriceUnit.each ? '' : priceUnitSuffix(l10n, price.unit)}'
+                      .trim(),
             ),
           ),
           SizedBox(
@@ -460,6 +465,31 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
     );
     Navigator.of(context).pop(lines);
   }
+}
+
+Widget _priceTitle(
+  BuildContext context,
+  DiveCenterPrice price, {
+  String suffix = '',
+}) {
+  final l10n = context.l10n;
+  final theme = Theme.of(context);
+  final notes = markdownToPlainText(price.notes).trim();
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('${priceDisplayName(l10n, price)}$suffix'),
+      if (notes.isNotEmpty)
+        Text(
+          notes,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+    ],
+  );
 }
 
 /// Wide enough for a quantity such as "12.5".

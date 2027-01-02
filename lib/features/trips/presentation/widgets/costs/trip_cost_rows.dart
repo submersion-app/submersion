@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
@@ -77,6 +78,8 @@ class TripCostLineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(details),
+          if (cost.notes.trim().isNotEmpty)
+            Text(markdownToPlainText(cost.notes)),
           if (dives.isNotEmpty) Text(dives.join(' · ')),
           if (onMarkPaid != null)
             TileSubtitleAction(

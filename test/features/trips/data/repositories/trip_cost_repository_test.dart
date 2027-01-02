@@ -40,12 +40,14 @@ void main() {
     TripCostStatus status = TripCostStatus.paid,
     double unitAmount = 400,
     DateTime? paidOn,
+    String notes = '',
   }) => TripCost(
     id: id,
     tripId: tripId,
     diverId: diverId,
     kind: PriceKind.divePackage,
     description: '10-dive package',
+    notes: notes,
     unitAmount: unitAmount,
     currency: 'EUR',
     status: status,
@@ -77,6 +79,16 @@ void main() {
       ),
       1,
     );
+  });
+
+  test('create and reload preserves a price description in notes', () async {
+    final created = await repository.create(
+      cost(id: 'price-line', notes: 'Includes BCD and regulator'),
+    );
+
+    final reloaded = (await repository.getForTrip('t1', diverId: 'd1')).single;
+    expect(reloaded.id, created.id);
+    expect(reloaded.notes, 'Includes BCD and regulator');
   });
 
   test('other diver lines are hidden', () async {
