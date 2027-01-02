@@ -84,12 +84,13 @@ Finder ringMarkOf(String id) => find.byWidgetPredicate(
 );
 
 /// Pumps [layer]'s card for [selection] in a router that has the pages its
-/// buttons open.
+/// buttons open; or [body], for a layer whose buttons are not on a card.
 Future<void> pumpRoutedCard(
   WidgetTester tester,
   InsightsMapLayer layer,
   InsightsMapSelection selection, {
   List<Object> overrides = const [],
+  WidgetBuilder? body,
 }) async {
   tester.view.physicalSize = const Size(900, 1200);
   tester.view.devicePixelRatio = 1;
@@ -98,8 +99,9 @@ Future<void> pumpRoutedCard(
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, _) =>
-            Scaffold(body: layer.buildCardFor(context, selection)),
+        builder: (context, _) => Scaffold(
+          body: body?.call(context) ?? layer.buildCardFor(context, selection),
+        ),
       ),
       GoRoute(path: '/dives', builder: (_, _) => const Text('dive list')),
       GoRoute(
@@ -129,8 +131,15 @@ Future<List<String>?> openedFromCard(
   InsightsMapLayer layer,
   InsightsMapSelection selection, {
   List<Object> overrides = const [],
+  WidgetBuilder? body,
 }) async {
-  await pumpRoutedCard(tester, layer, selection, overrides: overrides);
+  await pumpRoutedCard(
+    tester,
+    layer,
+    selection,
+    overrides: overrides,
+    body: body,
+  );
   final container = ProviderScope.containerOf(
     tester.element(find.text('View dives')),
   );

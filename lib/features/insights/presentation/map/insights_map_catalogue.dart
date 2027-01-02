@@ -1,5 +1,6 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/area_totals_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/buddies_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/chambers_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/coverage_layer.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/insights/presentation/map/layers/dive_centre
 import 'package:submersion/features/insights/presentation/map/layers/entry_exit_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/findings_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/gps_tracks_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/grid_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/incidents_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/journey_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/landmarks_layer.dart';
@@ -31,6 +33,8 @@ const List<InsightsMapLayer> kInsightsMapLayers = [
   // Your dives
   SitesLayer(),
   DensityLayer(),
+  GridLayer(),
+  AreaTotalsLayer(),
   JourneyLayer(),
   SeasonsLayer(),
   BuddiesLayer(),

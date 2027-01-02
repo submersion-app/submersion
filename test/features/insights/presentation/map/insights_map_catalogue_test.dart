@@ -25,6 +25,8 @@ void main() {
       expect(titles(InsightsMapLayerGroup.yourDives), [
         'Sites',
         'Dive density',
+        'Grid',
+        'Area totals',
         'Journey lines',
         'Seasons',
         'Buddies',
@@ -58,7 +60,7 @@ void main() {
       expect(
         [for (final l in kInsightsMapLayers) l.group.index],
         [
-          ...List.filled(12, 0),
+          ...List.filled(14, 0),
           ...List.filled(4, 1),
           ...List.filled(3, 2),
           ...List.filled(5, 3),
@@ -79,6 +81,7 @@ void main() {
           'density',
           'photoDensity',
           'coverage',
+          'grid',
           'journey',
           'trips',
           'gpsTracks',
@@ -107,6 +110,8 @@ void main() {
           'records',
           'findings',
           'incidents',
+          // A box over the map, not a mark on it.
+          'areaTotals',
         ],
       );
     });

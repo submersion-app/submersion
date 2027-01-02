@@ -218,6 +218,34 @@ void main() {
     }
   });
 
+  testWidgets('the grid and the area totals count the same dives as the '
+      'readout too', (tester) async {
+    final c = await pumpPage(tester, enabled: {'grid', 'areaTotals'});
+    await tester.tap(button);
+    await settle(tester);
+    await narrow(tester, c, span(2017, 2021));
+    // 8 dives in the range, 4 of them on no map.
+    expect(find.text('4 dives \u2022 2 sites'), findsOneWidget);
+    expect(find.bySemanticsLabel('Grid, 2 dives, 1 site'), findsNWidgets(2));
+    expect(find.text("4 dives aren't on the map"), findsNWidgets(2));
+  });
+
+  testWidgets('the area totals leave out a site under the phone\'s layers '
+      'panel, and count it again when that closes', (tester) async {
+    await pumpPage(tester, size: phone, enabled: {'areaTotals'});
+    final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    // Home low on the map, where the panel opens over it; away off it.
+    map.mapController!.move(const LatLng(12.7, -68.6), 8);
+    await settle(tester);
+    expect(find.textContaining('9 dives \u2022 2 sites'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.layers_outlined));
+    await settle(tester);
+    expect(find.textContaining('5 dives \u2022 1 site'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close));
+    await settle(tester);
+    expect(find.textContaining('9 dives \u2022 2 sites'), findsOneWidget);
+  });
+
   testWidgets('a step with no dives draws an empty map: no empty-state card, '
       'and the camera stays', (tester) async {
     final c = await pumpPage(tester);

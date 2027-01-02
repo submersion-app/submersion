@@ -389,6 +389,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
           children: [
             InsightsMapFrame(
               zoomToBounds: _zoomToCluster,
+              coveredBottom: bottomInset,
               child: TrackpadZoomMap(
                 controller: _mapController,
                 child: FlutterMap(
