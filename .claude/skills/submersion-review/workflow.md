@@ -180,7 +180,7 @@ otherwise its evidence is the main run's and does not count. What counts:
   and its text shows up in the log, printed at once or read from a file later, also by one of its sub-agents
   (`READ A PATCH:`).
   A call marked `FAILED:` brought an error, `NO PATCH:` printed no diff,
-  `NO ANSWER:` never finished and `ONLY IN A FILE:` saved a diff nobody opened;
+  `NO ANSWER:` never finished and `ONLY IN A FILE (<name>):` saved a diff nobody opened;
   none of them counts.
   Only then does "(none)" mean "no findings"; put the evidence in `evidence`
   (for example "code-review agent: gh pr diff 1234").

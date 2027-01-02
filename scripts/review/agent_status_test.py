@@ -122,6 +122,9 @@ class ParseLogTest(unittest.TestCase):
             ("git diff a...b; echo done > log.txt", ""),
             ("git diff a...b || echo done > log.txt", ""),
             ("gh pr diff 12 2>err.txt", ""),
+            ("gh pr diff 12 | awk 'NR>2000'", ""),
+            ("git diff a...b > /dev/null", ""),
+            ("git diff a...b > $null", ""),
             ("gh api repos/o/n/pulls/5/files --jq '.[] | .patch'", ""),
         ):
             with self.subTest(command=command, output=output):
@@ -198,13 +201,15 @@ class ParseLogTest(unittest.TestCase):
         return status.parse_log(self._log(entries))[0]
 
     def test_a_diff_in_a_file_counts_once_it_was_read(self):
-        large = "<persisted-output>\nOutput too large (60KB).\n\nPreview:\n a.dart | 9 +"
+        large = "<persisted-output>\nOutput too large (60KB). Full output saved to: C:\\t\\x.diff\n\nPreview:\n a | 9 +"
         for command, output, error in (
             ("gh pr diff 12 > x.diff", "", False),
             ("gh pr diff 12 > x.diff 2>&1; wc -l x.diff", "1510 x.diff", False),
             ("gh pr diff 12 > x.diff; grep -n TODO x.diff", "Exit code 1", True),
             ("gh pr diff 12 > x.diff; echo $?", "0", False),
-            ('gh pr diff 12 > "my file.diff"', "", False),
+            ('gh pr diff 12 > "my folder/x.diff"', "", False),
+            ("F=/t/x.diff; gh pr diff 12 > $F", "", False),
+            ('F="$T/x.diff"; gh pr diff 12 > "$F"; wc -l "$F"', "12 /t/x.diff", False),
             ("git diff a...b | Out-File -FilePath x.diff", "", False),
             ("git diff a...b | Set-Content x.diff", "", False),
             ("git diff a...b | tee x.diff | wc -l", "40", False),
@@ -217,8 +222,13 @@ class ParseLogTest(unittest.TestCase):
                 self.assertTrue(status.fetched_diff(calls[0]))
                 for unread in ("", "could not find pull request diff: HTTP 406"):
                     calls = self._then(command, output, error, unread)
-                    self.assertEqual(calls[0], "ONLY IN A FILE: Bash " + command)
+                    self.assertEqual(calls[0], "ONLY IN A FILE (x.diff): Bash " + command)
                     self.assertFalse(status.fetched_diff(calls[0]))
+
+    def test_another_patch_does_not_stand_for_the_saved_one(self):
+        for target in ("other.diff", "$UNKNOWN"):
+            calls = self._then("gh pr diff 12 > " + target, "", False, PATCH)
+            self.assertEqual(calls[0], "ONLY IN A FILE (%s): Bash gh pr diff 12 > %s" % (target, target))
 
     def test_a_diff_saved_and_shown_in_one_call(self):
         calls = status.parse_log(self._bash("gh pr diff 12 > x.diff; head x.diff", PATCH))[0]
@@ -394,8 +404,9 @@ class TreeTest(unittest.TestCase):
     def test_a_diff_saved_by_one_agent_and_read_by_another(self):
         self.agents.append(agent("sub4xx", parent="cr2x"))
         for saved, seen, read in (
-            ("ONLY IN A FILE: Bash git diff a...b > x.diff", "READ A PATCH: Read x.diff", True),
-            ("ONLY IN A FILE: Bash git diff a...b > x.diff", "Read x.diff", False),
+            ("ONLY IN A FILE (x.diff): Bash git diff a...b > /t/x.diff", "READ A PATCH: Read /t/x.diff", True),
+            ("ONLY IN A FILE (x.diff): Bash git diff a...b > /t/x.diff", "READ A PATCH: Read /t/y.patch", False),
+            ("ONLY IN A FILE (x.diff): Bash git diff a...b > /t/x.diff", "Read /t/x.diff", False),
             ("FAILED: Bash git diff a...b", "READ A PATCH: Read y.patch", False),
         ):
             with self.subTest(saved=saved, seen=seen):

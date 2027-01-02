@@ -73,11 +73,14 @@ FORBIDDEN_NAMES = re.compile(
 # home folder counts even there.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
-    r"(?<![\w.:/~>})\]*-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
-    r"(?<![\w.~-])[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
+    r"(?<![\w.~-])(?:/mnt)?(?:/[A-Za-z])?[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
     r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
     r"\b(?!git@)[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
 )
+FORBIDDEN_FOLDER = re.compile(
+    r"(?<![\w.:/~}*-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)"
+)
+PLACEHOLDER = re.compile(r"(?<=/)<[\w -]+>(?=/)|^<[\w -]+>(?=/)|(?<=[\s`])<[\w -]+>(?=/)")
 # A bare @name would notify a GitHub user; Dart annotations look the same.
 # Wrapping it in a code span keeps the text and notifies nobody. The
 # lookbehind leaves e-mail addresses alone, the lookahead a pixel density (@2x).
@@ -270,8 +273,9 @@ def build(result, only=None, with_model=False, diff_lines=None):
 def problems(texts):
     found = []
     for text in texts:
-        for pattern in (FORBIDDEN_NAMES, FORBIDDEN_PERSONAL):
-            for match in pattern.finditer(text):
+        relative = PLACEHOLDER.sub("{}", text)
+        for pattern, checked in ((FORBIDDEN_NAMES, text), (FORBIDDEN_PERSONAL, text), (FORBIDDEN_FOLDER, relative)):
+            for match in pattern.finditer(checked):
                 found.append("forbidden text %r in: %s" % (match.group(0), text[:60]))
     return found
 
