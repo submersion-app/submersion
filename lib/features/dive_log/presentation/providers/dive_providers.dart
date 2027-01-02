@@ -129,12 +129,19 @@ final sortedFilteredDivesProvider = Provider<AsyncValue<List<domain.Dive>>>((
   return divesAsync.whenData((dives) => _applySorting(dives, sort));
 });
 
-/// A dive's adjacent ids in the current filter+sort order.
+/// The ids to the left ([previousId]) and right ([nextId]) of a dive in
+/// [orderedDiveIdsProvider]'s order.
 typedef DiveNeighbors = ({String? previousId, String? nextId});
 
-/// All dive ids in the active filter+sort order -- the source for previous/next
-/// navigation from the detail page. IDs only (not full dives), so it stays
-/// cheap even on large libraries. Recomputes when filter/sort/diver change.
+/// All dive ids of the active filter, in the order the detail page steps
+/// through them. IDs only (not full dives), so it stays cheap even on large
+/// libraries. Recomputes when filter/sort/diver change.
+///
+/// Sorted by date or dive number they always run from the oldest dive to the
+/// newest, so left is older and right is newer whichever way the list is
+/// sorted (issue #6321). By date in both cases: numbers can be missing or out
+/// of step with the dates. Any other sort has no older or newer end, and the
+/// ids follow the list.
 ///
 /// Also self-invalidates on the dives tick. Nothing in the app invalidated this
 /// chain, so after merging from the detail page the id list still contained the
@@ -159,14 +166,22 @@ final orderedDiveIdsProvider = FutureProvider.autoDispose<List<String>>((
         ? repository.watchDivesChanges()
         : repository.watchTables({'dives', ...extra}),
   );
+  final byAge =
+      sort.field == DiveSortField.date ||
+      sort.field == DiveSortField.diveNumber;
   return repository.getOrderedDiveIds(
     diverId: diverId,
     filter: filter,
-    sort: sort,
+    sort: byAge
+        ? const SortState(
+            field: DiveSortField.date,
+            direction: SortDirection.ascending,
+          )
+        : sort,
   );
 });
 
-/// The previous/next dive ids adjacent to [diveId] in the current list order.
+/// The dive ids to either side of [diveId] in [orderedDiveIdsProvider]'s order.
 /// Both are null when the dive is not in the current filtered list.
 final diveNeighborsProvider = Provider.family<DiveNeighbors, String>((
   ref,

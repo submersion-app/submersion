@@ -673,6 +673,25 @@ if(WIN32)
     target_link_libraries(test_bridge_zero_length_io PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
+# Issue #5294: the one line per download that says where its time went. Also
+# #includes libdc_download.c, for the static bridge functions it measures.
+add_executable(test_transfer_stats
+    test_transfer_stats.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_transfer_stats PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_transfer_stats PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_transfer_stats PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_transfer_stats PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
 # PR #342: the Cressi Leonardo logs a deco obligation in bit 11 of each sample
 # word and grades its ascent rate 0-3, of which only level 3 sounds the alarm.
 # Goes through the wrapper, because what the parser may leave unreported
@@ -786,3 +805,4 @@ add_test(NAME test_mares_iconhd_ack_wait COMMAND test_mares_iconhd_ack_wait)
 add_test(NAME test_mares_iconhd_clock_sync COMMAND test_mares_iconhd_clock_sync)
 add_test(NAME test_mares_genius_gf COMMAND test_mares_genius_gf)
 add_test(NAME test_bridge_zero_length_io COMMAND test_bridge_zero_length_io)
+add_test(NAME test_transfer_stats COMMAND test_transfer_stats)

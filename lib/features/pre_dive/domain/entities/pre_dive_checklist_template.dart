@@ -107,6 +107,11 @@ class PreDiveChecklistTemplateItem extends Equatable {
   final double? valueMin;
   final double? valueMax;
   final bool isRequired;
+
+  /// Whether this step may be done without its reading although it is
+  /// required (issue #6271). Means something only on a required item that
+  /// records a number.
+  final bool valueOptional;
   final String? equipmentId;
 
   /// For a [PreDiveItemType.cellLinearity] item, the id of the template item
@@ -132,6 +137,7 @@ class PreDiveChecklistTemplateItem extends Equatable {
     this.valueMin,
     this.valueMax,
     this.isRequired = false,
+    this.valueOptional = false,
     this.equipmentId,
     this.sourceItemId,
     required this.createdAt,
@@ -151,6 +157,7 @@ class PreDiveChecklistTemplateItem extends Equatable {
     Object? valueMin = _undefined,
     Object? valueMax = _undefined,
     bool? isRequired,
+    bool? valueOptional,
     Object? equipmentId = _undefined,
     Object? sourceItemId = _undefined,
     DateTime? createdAt,
@@ -175,6 +182,7 @@ class PreDiveChecklistTemplateItem extends Equatable {
       valueMin: valueMin == _undefined ? this.valueMin : valueMin as double?,
       valueMax: valueMax == _undefined ? this.valueMax : valueMax as double?,
       isRequired: isRequired ?? this.isRequired,
+      valueOptional: valueOptional ?? this.valueOptional,
       equipmentId: equipmentId == _undefined
           ? this.equipmentId
           : equipmentId as String?,
@@ -200,6 +208,7 @@ class PreDiveChecklistTemplateItem extends Equatable {
     valueMin,
     valueMax,
     isRequired,
+    valueOptional,
     equipmentId,
     sourceItemId,
     createdAt,

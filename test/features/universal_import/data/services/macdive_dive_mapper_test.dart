@@ -62,6 +62,50 @@ void main() {
       expect(dive3.containsKey('diveTypeIds'), isFalse);
     });
 
+    test('keeps dive types named in another script apart (#6232)', () async {
+      const names = ['ボート 釣り', '講習 ダイブ', 'ナイト'];
+      final payload = await MacDiveDiveMapper.toPayload(
+        MacDiveRawLogbook(
+          dives: [
+            MacDiveRawDive(
+              pk: 1,
+              uuid: 'd1',
+              rawDate: DateTime.utc(2025, 3, 15, 9),
+            ),
+          ],
+          sitesByPk: const {},
+          buddiesByPk: const {},
+          tagsByPk: const {},
+          gearByPk: const {},
+          tanksByPk: const {},
+          gasesByPk: const {},
+          tankAndGases: const [],
+          crittersByPk: const {},
+          certifications: const [],
+          serviceRecords: const [],
+          events: const [],
+          diveToBuddyPks: const {},
+          diveToTagPks: const {},
+          diveToGearPks: const {},
+          diveToCritterPks: const {},
+          unitsPreference: 'Metric',
+          diveTypesByPk: {
+            for (final (i, name) in names.indexed)
+              i: MacDiveRawDiveType(pk: i, uuid: 't$i', name: name),
+          },
+          diveToDiveTypePks: const {
+            1: [0, 1, 2],
+          },
+        ),
+      );
+
+      final types = payload.entitiesOf(ImportEntityType.diveTypes);
+      expect(types.map((t) => t['name']), names);
+      final dive = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(dive['diveTypeIds'], [for (final t in types) t['id']]);
+      expect((dive['diveTypeIds'] as List).toSet(), hasLength(3));
+    });
+
     test('operator becomes a dive center and a per-dive ref', () async {
       final logbook = await MacDiveDbReader.readAll(bytes);
       final payload = await MacDiveDiveMapper.toPayload(logbook);

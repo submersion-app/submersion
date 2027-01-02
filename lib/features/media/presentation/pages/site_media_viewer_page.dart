@@ -19,8 +19,8 @@ import 'package:submersion/features/media/presentation/widgets/attachment_detail
 import 'package:submersion/features/media/presentation/widgets/color_adjust/color_adjust_viewer_mixin.dart';
 import 'package:submersion/features/media/presentation/widgets/color_adjust/color_correction_label.dart';
 import 'package:submersion/features/media/presentation/widgets/color_adjust/pick_white_hint.dart';
+import 'package:submersion/features/media/presentation/widgets/library_thumbnail_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_fullscreen_controls.dart';
-import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_photo.dart';
 import 'package:submersion/features/media/presentation/widgets/media_nav_arrows.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
@@ -523,13 +523,7 @@ class _MediaGalleryPager extends StatelessWidget {
               ? PhotoViewComputedScale.contained
               : PhotoViewComputedScale.covered * 3.0,
           child: video
-              ? MediaItemView(
-                  item: item,
-                  fit: BoxFit.contain,
-                  showAccessActions: true,
-                  thumbnail: true,
-                  targetSize: displaySizeInPointsOf(context),
-                )
+              ? LibraryThumbnailView(item: item, showAccessActions: true)
               : MediaViewerPhoto(item: item),
         );
       },

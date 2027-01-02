@@ -81,7 +81,10 @@ class MediaItemVerifier {
       // check did not learn whether the bytes exist, so there is nothing to
       // record: the resolver verdict in the media health report is where a
       // support thread reads what this device could see.
-      if (result != VerifyResult.available && result != VerifyResult.notFound) {
+      // keptAsThumbnail is a finding too: gone, as it may be (issue #5815).
+      if (result != VerifyResult.available &&
+          result != VerifyResult.notFound &&
+          result != VerifyResult.keptAsThumbnail) {
         return result;
       }
       await _repository.stampVerification(

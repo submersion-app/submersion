@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
@@ -7,16 +8,13 @@ import 'package:submersion/core/database/database.dart';
 // Use raw inserts so SQLite, rather than a repository or companion, supplies
 // the defaults and enforces the constraints on both installation paths.
 Future<void> verifyPressureStorage(AppDatabase db) async {
-  Future<void> insert(
-    String id, {
-    String? diveId,
-    double? pressure = 187.5,
-  }) => db.customStatement(
-    'INSERT INTO manual_pressure_observations '
-    '(id, diver_id, dive_id, pressure_bar, observed_at, created_at, updated_at) '
-    "VALUES (?, 'a', ?, ?, 123, 124, 125)",
-    [id, diveId, pressure],
-  );
+  Future<void> insert(String id, {String? diveId, double? pressure = 187.5}) =>
+      db.customStatement(
+        'INSERT INTO manual_pressure_observations '
+        '(id, diver_id, dive_id, pressure_bar, observed_at, created_at, updated_at) '
+        "VALUES (?, 'a', ?, ?, 123, 124, 125)",
+        [id, diveId, pressure],
+      );
 
   final observations = db.select(db.manualPressureObservations);
   await insert('quick');
@@ -70,9 +68,9 @@ void main() {
   );
 
   test(
-    'upgrade from v790 installs pressure storage and indexed diver timeline',
+    'upgrade from v830 installs pressure storage and indexed diver timeline',
     () async {
-      final dir = Directory.systemTemp.createTempSync('pressure793');
+      final dir = Directory.systemTemp.createTempSync('pressure832');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/db.sqlite');
       AppDatabase open() =>
@@ -83,7 +81,7 @@ void main() {
       );
       await dropChangeLogTriggers(old);
       await old.customStatement('DROP TABLE manual_pressure_observations');
-      await old.customStatement('PRAGMA user_version=790');
+      await old.customStatement('PRAGMA user_version=830');
       await old.close();
       final db = open();
       addTearDown(db.close);

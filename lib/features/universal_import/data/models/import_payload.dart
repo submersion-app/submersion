@@ -31,6 +31,11 @@ class ImportPayload extends Equatable {
   /// of the dive links that reference them.
   static const customDiveRolesKey = 'customDiveRoles';
 
+  /// Metadata key for the `source` of each file of a batch, by the id its
+  /// dives carry as `_sourceFileId`. A single file names its own under
+  /// `source` instead.
+  static const fileSourcesKey = 'fileSources';
+
   /// Metadata key for custom site type definitions (issue #1765): maps with
   /// `id`, `name` and `sortOrder`. Like dive roles they have no review step;
   /// site maps reference them by id in `siteTypeRefs`.

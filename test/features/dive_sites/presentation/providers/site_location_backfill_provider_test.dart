@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -232,6 +233,7 @@ void main() {
         region: 'Luzern',
         city: 'Weggis',
         bodyOfWater: 'Vierwaldstattersee',
+        waterType: WaterType.fresh,
         location: GeoPoint(47.2, 8.6),
       ),
     );

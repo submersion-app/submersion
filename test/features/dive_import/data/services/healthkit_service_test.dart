@@ -324,6 +324,8 @@ void main() {
             HealthDataType.HEART_RATE,
             HealthDataType.UNDERWATER_DEPTH,
             HealthDataType.WATER_TEMPERATURE,
+            // A workout's energy total may be held back without it.
+            HealthDataType.ACTIVE_ENERGY_BURNED,
           ]),
         );
       });
@@ -783,6 +785,65 @@ void main() {
         expect(dive.avgDepth, closeTo(11.5, 0.001));
       });
 
+      test(
+        'preserves workout active energy as imported kilocalories',
+        () async {
+          stubStatus(true);
+          stubReads(
+            workouts: [
+              _workoutPoint(
+                uuid: 'dive-energy-uuid',
+                startTime: DateTime(2024, 1, 15, 9, 0),
+                endTime: DateTime(2024, 1, 15, 10, 0),
+                activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+                totalEnergyBurned: 275,
+              ),
+            ],
+          );
+
+          final result = await service.fetchDives(
+            startDate: DateTime(2024, 1, 1),
+            endDate: DateTime(2024, 1, 31),
+          );
+
+          expect(result.single.activeEnergyKcal, 275);
+        },
+      );
+
+      test('converts joules and accepts large calories', () async {
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'dive-energy-joules',
+              startTime: DateTime(2024, 1, 15, 9),
+              endTime: DateTime(2024, 1, 15, 10),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              totalEnergyBurned: 4184,
+              totalEnergyBurnedUnit: HealthDataUnit.JOULE,
+            ),
+            _workoutPoint(
+              uuid: 'dive-energy-large-calorie',
+              startTime: DateTime(2024, 1, 16, 9),
+              endTime: DateTime(2024, 1, 16, 10),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              totalEnergyBurned: 275,
+              totalEnergyBurnedUnit: HealthDataUnit.LARGE_CALORIE,
+            ),
+          ],
+        );
+
+        final result = await service.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+
+        expect(
+          result.map((dive) => dive.activeEnergyKcal),
+          containsAll(<double?>[1, 275]),
+        );
+      });
+
       test('merges temperature and heart rate onto depth samples', () async {
         final start = DateTime(2024, 1, 15, 9, 0);
         stubStatus(true);
@@ -999,14 +1060,16 @@ HealthDataPoint _workoutPoint({
   required DateTime startTime,
   required DateTime endTime,
   required HealthWorkoutActivityType activityType,
+  int totalEnergyBurned = 0,
+  HealthDataUnit totalEnergyBurnedUnit = HealthDataUnit.KILOCALORIE,
   String sourceId = 'com.apple.health',
 }) {
   return HealthDataPoint(
     uuid: uuid,
     value: WorkoutHealthValue(
       workoutActivityType: activityType,
-      totalEnergyBurned: 0,
-      totalEnergyBurnedUnit: HealthDataUnit.KILOCALORIE,
+      totalEnergyBurned: totalEnergyBurned,
+      totalEnergyBurnedUnit: totalEnergyBurnedUnit,
       totalDistance: 0,
       totalDistanceUnit: HealthDataUnit.METER,
     ),

@@ -61,9 +61,9 @@ class PlanResultSection<T extends Object> extends StatelessWidget {
             child: PlanResultStatusText(view.status),
           ),
         if (value != null)
-          view.isMarked
-              ? Opacity(opacity: 0.5, child: builder(value))
-              : builder(value),
+          // Always here: adding it only while marked would rebuild the
+          // content from scratch and drop its state and keyboard focus.
+          Opacity(opacity: view.isMarked ? 0.5 : 1, child: builder(value)),
       ],
     );
   }

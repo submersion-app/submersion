@@ -26,10 +26,14 @@ Options:
   -h, --help           Show this help and exit
 
 What promotion does (no rebuilds; the tested beta artifacts ship as-is):
-  - Tags main and publishes the stable GitHub release + Sparkle appcast
-  - Promotes the identical AAB from the Play beta track to production
+  - Tags the commit the beta was built from and publishes the stable GitHub
+    release + Sparkle appcast
+  - Promotes the identical AAB to Play production, from open testing or,
+    when the build was never copied there, from internal testing
   - Submits the existing TestFlight builds for App Review
   - Opens the auto-merging version-bump PR for the next beta train
+  - Deploys the release's web bundle to web.submersion.app
+  - Publishes the same web bundle as a container image
 USAGE
 }
 

@@ -329,11 +329,53 @@ void main() {
     // half-finished edit, not "no ascent rate".
     await tester.enterText(find.byType(TextField).first, '');
     await tester.pumpAndSettle();
-    expect(reported, isNull);
+    expect(reported, 9);
 
     await tester.tap(find.byKey(const Key('elsewhere')));
     await tester.pumpAndSettle();
     expect(_field(tester).controller!.text, '9');
+  });
+
+  testWidgets('erasing one digit at a time brings back the value from before '
+      'the edit, not the leftover digit', (tester) async {
+    double? held = 25;
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => _harness(
+          value: held,
+          min: 1,
+          max: 30,
+          allowEmpty: false,
+          onChanged: (v) {
+            if (v != null) setState(() => held = v);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final box = find.byType(TextField).first;
+
+    await tester.enterText(box, '2');
+    await tester.pumpAndSettle();
+    expect(held, 2);
+    await tester.enterText(box, '');
+    await tester.pumpAndSettle();
+    expect(held, 25);
+    // Still blank, so the diver can go on and type another value.
+    expect(_field(tester).controller!.text, isEmpty);
+
+    await tester.tap(find.byKey(const Key('elsewhere')));
+    await tester.pumpAndSettle();
+    expect(_field(tester).controller!.text, '25');
+    expect(held, 25);
+
+    await tester.enterText(box, '');
+    await tester.pumpAndSettle();
+    await tester.enterText(box, '18');
+    await tester.tap(find.byKey(const Key('elsewhere')));
+    await tester.pumpAndSettle();
+    expect(held, 18);
+    expect(_field(tester).controller!.text, '18');
   });
 
   testWidgets('reports null for an empty field', (tester) async {

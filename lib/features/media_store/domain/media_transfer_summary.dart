@@ -22,10 +22,19 @@ class MediaTransferSummary {
   /// nextAttemptAt passes.
   final int waiting;
 
-  /// Why work is not moving: the [hold]'s message when the drain is
+  /// Full copies being removed or about to be (issue #5815). Kept apart
+  /// from [transferring] and [queued] so they never read as uploads; one
+  /// parked for a sync or after a failure is [waiting] like any other row.
+  final int removing;
+
+  /// How many of [waiting] are such removals.
+  final int waitingRemovals;
+
+  /// Why uploads are not moving: the [hold]'s message when the drain is
   /// holding, else the most recently recorded failure among the [waiting]
-  /// rows. Null when neither applies (a cellular deferral consumes no
-  /// attempt and records no error).
+  /// uploads. Null when neither applies (a cellular deferral consumes no
+  /// attempt and records no error). A removal that waits is not in it: its
+  /// row says why.
   final String? waitingReason;
 
   /// Why the drain is holding, when it is. Due rows stay [queued] under a
@@ -37,14 +46,20 @@ class MediaTransferSummary {
     this.transferring = 0,
     this.queued = 0,
     this.waiting = 0,
+    this.removing = 0,
+    this.waitingRemovals = 0,
     this.waitingReason,
     this.hold,
   });
 
-  int get total => transferring + queued + waiting;
+  int get total => transferring + queued + waiting + removing;
 
-  /// Whether the queue is working or about to. Deliberately excludes
-  /// [waiting]: parked work is not progress, and must never drive a
+  /// Uploads not finished yet, for a reader that calls them that: [total]
+  /// without the copies being removed, or waiting to be.
+  int get uploads => transferring + queued + waiting - waitingRemovals;
+
+  /// Whether the queue is uploading or about to. Deliberately excludes
+  /// [removing], and [waiting]: parked work is not progress, and must never drive a
   /// progress indicator.
   bool get isBusy => transferring > 0 || queued > 0;
 
@@ -59,15 +74,26 @@ class MediaTransferSummary {
       other.transferring == transferring &&
       other.queued == queued &&
       other.waiting == waiting &&
+      other.removing == removing &&
+      other.waitingRemovals == waitingRemovals &&
       other.waitingReason == waitingReason &&
       other.hold == hold;
 
   @override
-  int get hashCode =>
-      Object.hash(transferring, queued, waiting, waitingReason, hold);
+  int get hashCode => Object.hash(
+    transferring,
+    queued,
+    waiting,
+    removing,
+    waitingRemovals,
+    waitingReason,
+    hold,
+  );
 
   @override
   String toString() =>
       'MediaTransferSummary(transferring: $transferring, queued: $queued, '
-      'waiting: $waiting, waitingReason: $waitingReason, hold: $hold)';
+      'waiting: $waiting, removing: $removing, '
+      'waitingRemovals: $waitingRemovals, '
+      'waitingReason: $waitingReason, hold: $hold)';
 }

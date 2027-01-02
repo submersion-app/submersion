@@ -78,6 +78,7 @@ class DiveTableView extends ConsumerWidget {
           diveTypeLabel: diveTypeLabelResolver,
           surfaceIntervals: menuIntervals,
           knownComputerIds: computerIds,
+          l10n: context.l10n,
         );
     return EntityTableView<Dive, DiveField>(
       entities: dives,
