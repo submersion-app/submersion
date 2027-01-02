@@ -16,18 +16,39 @@ Future<RetypeReceipt> applyOtherGearRetype({
   required AppLocalizations l10n,
   required List<RetypeCandidate> candidates,
 }) async {
-  final service = container.read(otherGearRetypeServiceProvider);
-  final receipt = await service.apply(candidates);
+  final receipt = await container
+      .read(otherGearRetypeServiceProvider)
+      .apply(candidates);
   refreshAfterOtherGearRetype(container);
+  // Nothing written and nothing failed: every item changed since the page
+  // listed it, and the page has already reloaded without them.
+  showRetypeReceipt(
+    container: container,
+    messenger: messenger,
+    l10n: l10n,
+    receipt: receipt,
+  );
+  return receipt;
+}
+
+/// Reports [receipt], followed by [notes], with an Undo for what it changed.
+/// Shows nothing when there is nothing to say.
+void showRetypeReceipt({
+  required ProviderContainer container,
+  required ScaffoldMessengerState messenger,
+  required AppLocalizations l10n,
+  required RetypeReceipt receipt,
+  List<String> notes = const [],
+}) {
+  final service = container.read(otherGearRetypeServiceProvider);
   final retyped = receipt.retyped.length;
   final parts = [
     if (retyped > 0) l10n.equipment_retypeOther_retypedSnackbar(retyped),
     if (receipt.failed > 0)
       l10n.equipment_retypeOther_failedSnackbar(receipt.failed),
+    ...notes,
   ];
-  // Nothing written and nothing failed: every item changed since the page
-  // listed it, and the page has already reloaded without them.
-  if (parts.isEmpty) return receipt;
+  if (parts.isEmpty) return;
   messenger
     ..clearSnackBars()
     ..showSnackBar(
@@ -57,7 +78,6 @@ Future<RetypeReceipt> applyOtherGearRetype({
               ),
       ),
     );
-  return receipt;
 }
 
 /// "Retype undone", or what Undo left alone and why.

@@ -730,11 +730,20 @@ class ChangeLogRevertService {
     await _db.transaction(() async {
       // Filed under since it was planned, or being filed under now (a run
       // over many dives reopens its entry dive by dive, issue #5127): that
-      // is still there to undo.
+      // is still there to undo. Not so on a record this revert removed: the
+      // weather an import's background fetch gave a dive went with the dive.
       final planned = plan.newestEventId;
-      if (planned != null &&
-          (await _repository.newestEventId(plan.operationId) ?? 0) > planned) {
-        return;
+      if (planned != null) {
+        final removed = {
+          for (final item in applied)
+            if (item.event.action == ChangeLogAction.insert)
+              (table: item.event.table, id: item.event.recordId),
+        };
+        final grown = await _repository.rootsChangedAfter(
+          plan.operationId,
+          planned,
+        );
+        if (grown.difference(removed).isNotEmpty) return;
       }
       if (await _isLiveScope(plan.operationId)) return;
       await _db.customUpdate(

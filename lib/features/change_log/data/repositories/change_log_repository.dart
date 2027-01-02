@@ -290,6 +290,26 @@ class ChangeLogRepository {
     return row.read<int?>('id');
   }
 
+  /// The records [operationId] changed after its event [eventId], each as its
+  /// root, or as itself while none is filled in yet.
+  Future<Set<ChangeLogRoot>> rootsChangedAfter(
+    String operationId,
+    int eventId,
+  ) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT DISTINCT COALESCE(root_table, table_name) AS rtable, '
+          'COALESCE(root_id, record_id) AS rid FROM change_log_events '
+          'WHERE operation_id = ? AND id > ?',
+          variables: [Variable<String>(operationId), Variable<int>(eventId)],
+        )
+        .get();
+    return {
+      for (final row in rows)
+        (table: row.read<String>('rtable'), id: row.read<String>('rid')),
+    };
+  }
+
   /// The id of the log's newest event, settled or not, or 0 with none. An id
   /// is never used twice, so a later event has a higher one.
   Future<int> logNewestEventId() async {

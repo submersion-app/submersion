@@ -5826,6 +5826,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get preDive_item_required => 'Erforderlich';
 
   @override
+  String get preDive_item_valueOptional => 'Kein Wert erforderlich';
+
+  @override
   String get preDive_item_type_check => 'Kontrollkästchen';
 
   @override
@@ -6009,6 +6012,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Messwert eingeben';
+
+  @override
+  String get preDive_runner_valueOptional => 'Freiwillig';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Kein Wert erfasst';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -12781,6 +12790,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF Hoch';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout GF Hoch';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout GF Niedrig';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Niedrig';
 
   @override
@@ -16577,6 +16592,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'Tags bearbeiten';
+
+  @override
+  String get equipment_bulkType_action => 'Typ ändern';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verbundene Tauchcomputer oder Sender behalten ihren Typ',
+      one: '1 verbundener Tauchcomputer oder Sender behält seinen Typ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Bereits vom Typ $type';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -24886,6 +24920,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bailout-Gas reicht für den schlimmsten Fall nicht aus';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Berechnet mit GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Plan ab dem schlimmsten Fall';
 
   @override
@@ -24938,6 +24977,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (offener Kreislauf)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Erster Stopp $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Kein Dekostopp';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Bis $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'Bis zur Oberfläche: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'Stopptabelle nur zum Vergleich. Gasprüfung und Warnungen bleiben bei GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33751,6 +33813,34 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => 'GF für Bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'Gleich wie normaler GF';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Eigener GF für Bailout';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Nie unter deinem normalen GF Niedrig ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'GF für Bailout von $fromLow/$fromHigh auf $low/$high angehoben: Er darf nicht unter dem normalen GF Niedrig liegen.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'Für den Bailout im offenen Kreislauf bei CCR-, SCR- und pSCR-Plänen. Ein höherer GF verkürzt den Notaufstieg, lässt aber weniger Spielraum gegen die Dekompressionskrankheit. Der Tauchgang am Kreislauf behält seinen eigenen GF.';
+
+  @override
   String get settings_decompression_header_gradientFactors =>
       'Gradientenfaktoren';
 
@@ -38270,6 +38360,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'Besuchte Länder';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'Keine Tauchgänge an einem Platz mit Land';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Ländergrenzen konnten nicht geladen werden';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Das erste Land jedes Jahres, dann eine Flagge für jeden Länderwechsel';
+
+  @override
+  String get insights_geographic_crossings_title => 'Ländergrenzen überquert';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'Keine erkundeten Regionen';
@@ -45528,7 +45638,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen';
+      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen und das Wetter für Tauchgänge mit bekannter Position abrufen';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -52525,6 +52635,37 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dataQuality_redundantSources_button =>
       'Überflüssige Dateiquellen entfernen';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving-Log-Notizen aufräumen ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notizen von $count Tauchgängen aufräumen?',
+      one: 'Notizen von 1 Tauchgang aufräumen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Entfernt Zeilen aus dem Diving-Log-Import, die nichts aussagen: einen blossen Gasnamen, den tiefsten Höhenbereich und den Anzug, wenn ein Nass- oder Trockenanzug beim Tauchgang erfasst ist. Aller übrige Text bleibt. Rückgängig stellt die Zeilen wieder her.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notizen von $count Tauchgängen aufgeräumt',
+      one: 'Notizen von 1 Tauchgang aufgeräumt',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -72488,6 +72629,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sichtweite auf der Skala der Reise neu bewertet';
 
   @override
+  String get changeLog_label_cleanImportNotes =>
+      'Importierte Notizen aufgeräumt';
+
+  @override
   String get changeLog_label_autoSiteLink =>
       'Heruntergeladene Tauchgänge dem nächsten Tauchplatz zugeordnet';
 
@@ -77250,6 +77395,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline-Seen';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Wetter für die neuen Zeiten?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Das Wetter von $count Tauchgängen wurde für die alten Zeiten abgerufen.',
+      one: 'Das Wetter von 1 Tauchgang wurde für die alte Zeit abgerufen.',
+    );
+    return '$_temp0 Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Wetter für die neue Zeit?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Das Wetter dieses Tauchgangs wurde für die alte Zeit abgerufen. Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Wetter für den neuen Tauchplatz?';
 
@@ -79724,4 +79893,95 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemReport_logNoMatch => 'Keine Zeile enthält diesen Text';
+
+  @override
+  String get diveComputer_backup_title => 'Backup-Computer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Werden seine Tauchgänge mit denen eines anderen Computers zusammengeführt, bleiben Flaschen weg, die nur dieser Computer aufführt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Zusätzliche Flaschen aus früheren Tauchgängen entfernen';
+
+  @override
+  String get diveComputer_backup_removeTitle =>
+      'Zusätzliche Flaschen entfernen?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Diese Flaschen führt nur dieser Computer auf, bei Tauchgängen mit einem anderen primären Computer.';
+
+  @override
+  String get diveComputer_backup_unused => 'Ohne Druckwerte oder Gaswechsel';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Auch Flaschen mit Druckwerten oder Gaswechsel entfernen';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Deren Messwerte werden ebenfalls entfernt.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Entfernen';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'Keine zusätzlichen Flaschen gefunden';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Entfernt: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Es konnte nicht alles wiederhergestellt werden';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Flaschen nur auf dem anderen Computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Angekreuzte Flaschen werden zum Tauchgang hinzugefügt.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Hat Druckwerte oder einen Gaswechsel';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Von dir bearbeitet';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Zusätzliche Flaschen weglassen';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Für einen Backup-Computer: Beim Zusammenführen werden Flaschen, die nur dieser Computer aufführt, nicht hinzugefügt. Flaschen mit Druckwerten oder Gaswechsel bleiben erhalten.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Zusätzliche Flaschen eines Backup-Computers entfernt';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders Flaschen',
+      one: '$cylinders Flasche',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives Tauchgängen',
+      one: '$dives Tauchgang',
+    );
+    return '$_temp0 bei $_temp1';
+  }
 }

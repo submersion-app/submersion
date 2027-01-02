@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/export/uddf/uddf_full_import_service.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 
 const _uddfMultiType = '''<uddf version="3.2.1">
   <profiledata>
@@ -134,5 +135,34 @@ void main() {
     expect(result.customDiveTypes, hasLength(1));
     expect(result.customDiveTypes.single['id'], 'search_recovery_1a2b3c4d');
     expect(result.customDiveTypes.single['name'], 'Search & Recovery');
+  });
+
+  // A dives-only file, shared with another diver, holds the type's id and
+  // no name (#6232).
+  test('an id that spells a name gives the type that name', () async {
+    const name = 'ボート釣り';
+    final key = diveTypeNameKey(name);
+    final result = await UddfFullImportService().importAllDataFromUddf(
+      _uddfCustomType.replaceFirst('Cenote', key),
+    );
+
+    expect(result.dives.first['diveTypeIds'], containsAll([key, 'night']));
+    expect(result.customDiveTypes.single['id'], key);
+    expect(result.customDiveTypes.single['name'], name);
+    expect(result.customDiveTypes.single['nameFromId'], isTrue);
+  });
+
+  test('a <divetype> in another script keeps its name (#6232)', () async {
+    for (final name in ['ナイト', 'ボート釣り']) {
+      final result = await UddfFullImportService().importAllDataFromUddf(
+        _uddfCustomType.replaceFirst('Cenote', name),
+      );
+
+      final key = diveTypeNameKey(name);
+      expect(result.dives.first['diveTypeIds'], [key, 'night']);
+      expect(result.customDiveTypes.single['id'], key);
+      expect(result.customDiveTypes.single['name'], name);
+      expect(result.customDiveTypes.single, isNot(contains('nameFromId')));
+    }
   });
 }

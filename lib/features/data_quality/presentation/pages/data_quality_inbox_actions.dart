@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/join_sentences.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/data_quality/data/services/duplicate_cylinder_service.dart';
@@ -25,6 +26,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Inbox actions that write through a change log operation of their own
 /// rather than the repair executor (issue #4393). Kept out of the inbox page,
 /// which is past the file-size budget.
+
+const _log = LoggerService('DataQualityInboxActions');
 
 /// How long a destructive action's Undo stays offered, as the page's own.
 const Duration inboxDestructiveUndoWindow = Duration(seconds: 10);
@@ -355,25 +358,47 @@ Widget? bulkRemoveDuplicatesButton(
   );
 }
 
-/// The toolbar's overflow menu with Dismiss all shown, or null when nothing
-/// is shown.
+/// The toolbar's overflow menu with Dismiss all shown and [extra] entries, or
+/// null when there is neither.
 Widget? inboxOverflowMenu(
   BuildContext context,
   WidgetRef ref, {
   required List<QualityFinding> shown,
+  List<PopupMenuEntry<void>> extra = const [],
 }) {
-  if (shown.isEmpty) return null;
+  if (shown.isEmpty && extra.isEmpty) return null;
   return PopupMenuButton<void>(
     key: inboxOverflowMenuKey,
     itemBuilder: (menuContext) => [
-      PopupMenuItem<void>(
-        onTap: () => runDismissAllShown(context, ref, shown: shown),
-        child: Text(
-          context.l10n.dataQuality_action_dismissAllShown(shown.length),
+      if (shown.isNotEmpty)
+        PopupMenuItem<void>(
+          onTap: () => runDismissAllShown(context, ref, shown: shown),
+          child: Text(
+            context.l10n.dataQuality_action_dismissAllShown(shown.length),
+          ),
         ),
-      ),
+      ...extra,
     ],
   );
+}
+
+/// Runs the [undo] of a repair, and says so when it failed: its steps come
+/// one after another, so an error can leave the change half undone.
+Future<void> runRepairUndo(
+  Future<void> Function() undo, {
+  required ScaffoldMessengerState messenger,
+  required AppLocalizations l10n,
+}) async {
+  try {
+    await undo();
+  } catch (error, stackTrace) {
+    _log.warning(
+      'The Undo of a repair failed',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    _undoIncomplete(messenger, l10n);
+  }
 }
 
 /// Tells the diver an Undo left part of the change in place.

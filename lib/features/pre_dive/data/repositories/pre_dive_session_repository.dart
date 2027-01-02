@@ -133,6 +133,7 @@ class PreDiveSessionRepository {
                   valueMin: Value(item.valueMin),
                   valueMax: Value(item.valueMax),
                   isRequired: Value(item.isRequired),
+                  valueOptional: Value(item.valueOptional),
                   state: Value(item.state.name),
                   note: Value(item.note),
                   completedAt: Value(item.completedAt?.millisecondsSinceEpoch),
@@ -451,7 +452,8 @@ class PreDiveSessionRepository {
   /// live-computed overdue list again.
   ///
   /// A null [valueNumber] leaves the stored reading alone; [clearsReading]
-  /// removes it, for a diver who erased the number and saved.
+  /// removes it, for a diver who erased the number and saved. A reading
+  /// written as text goes with it, unless [valueText] replaces it.
   Future<void> updateItemState({
     required String sessionId,
     required String itemId,
@@ -486,9 +488,9 @@ class PreDiveSessionRepository {
                   : (valueNumber == null
                         ? const Value.absent()
                         : Value(valueNumber)),
-              valueText: valueText == null
-                  ? const Value.absent()
-                  : Value(valueText),
+              valueText: clearsReading || valueText != null
+                  ? Value(valueText)
+                  : const Value.absent(),
               note: note == null ? const Value.absent() : Value(note),
               overdueServices: isNoteEdit
                   ? const Value.absent()

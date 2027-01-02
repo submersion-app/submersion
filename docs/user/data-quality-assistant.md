@@ -157,6 +157,16 @@ way.
 > dialog (consolidating duplicates, combining a split pair) use that dialog's own
 > confirmation instead.
 
+After **Shift time by** or **Shift all dives from this import**, Submersion asks
+whether to replace weather that was fetched for the old times, also on dives
+where you wrote a weather description of your own, which is kept. **Undo** then
+restores the old weather together with the old times, and so does reverting the
+shift later from the [change log](change-log.md).
+
+**Make this source primary** and **Remove** can move a dive too, as it takes the
+time of its new primary source. Submersion asks the same question then, but only
+when that time falls in another hour of the weather data.
+
 ### Merging dives recorded by two computers
 
 A second computer with a wrong clock can fill your log with dives you already
@@ -205,6 +215,30 @@ when the same dive keeps a downloaded recording of the same computer model and
 the file source has no profile, cylinder, pressure series, event or gas switch
 of its own. A serial number only the file source knows moves to the downloaded
 source. A dialog states the count first, and one **Undo** puts everything back.
+
+### Cleaning up Diving Log notes
+
+Earlier versions wrote a line into a dive's notes for every Diving Log value
+without a field of its own, even where it said nothing: a plain gas name
+(`Gas / computer settings: Air`), the lowest altitude range
+(`Altitude / surface pressure: 0m ... 850m`), or a `Suit:` line on a dive that
+already lists the wetsuit or drysuit as gear. `Nitrox` counts as needless only
+when a cylinder of the dive holds nitrox, and `Trimix` or `Heliox` only when one
+holds helium. Gear that only goes with a suit, such as `Drysuit gloves` or
+`Drysuit wrist seals`, does not count as the suit. New imports leave these lines
+out. For dives already in your log, open the page's menu (three dots) and choose
+**Clean up Diving Log notes**. The entry shows the number of dives and appears
+only when there are any.
+
+Only whole lines in exactly that form are removed, only on dives imported from
+Diving Log, and only from the block of imported lines at the very end of the
+notes. The same line anywhere else may be your own, so it stays, and so does the
+block when you have added text after it. Higher altitude ranges and gas names
+with a mix, such as `Nitrox 32`, stay too. A `Suit:` line goes only when it
+stands right before that block and a line of the block goes as well. If your own
+comment ended with a paragraph of exactly this form in exactly this place, it
+cannot be told apart and goes too. **Undo**, or reverting the entry in the
+[change log](change-log.md), puts the lines back.
 
 ## Choosing Which Checks Run
 

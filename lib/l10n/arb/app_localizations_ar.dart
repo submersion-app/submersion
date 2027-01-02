@@ -5952,6 +5952,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preDive_item_required => 'مطلوب';
 
   @override
+  String get preDive_item_valueOptional => 'لا يلزم إدخال قيمة';
+
+  @override
   String get preDive_item_type_check => 'خانة اختيار';
 
   @override
@@ -6133,6 +6136,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'أدخل قراءة';
+
+  @override
+  String get preDive_runner_valueOptional => 'اختياري';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'لم تُسجَّل قيمة';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -13006,6 +13015,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF عالي';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF المرتفع للطوارئ';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF المنخفض للطوارئ';
+
+  @override
   String get divePlanner_label_gfLow => 'GF منخفض';
 
   @override
@@ -16885,6 +16900,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'تعديل الوسوم';
+
+  @override
+  String get equipment_bulkType_action => 'تغيير النوع';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يحتفظ $count حاسوب غوص أو جهاز إرسال متصل بنوعه',
+      many: 'يحتفظ $count حاسوب غوص أو جهاز إرسال متصل بنوعه',
+      few: 'تحتفظ $count حواسيب غوص أو أجهزة إرسال متصلة بنوعها',
+      two: 'يحتفظ حاسوبا غوص أو جهازا إرسال متصلان بنوعهما',
+      one: 'يحتفظ حاسوب غوص أو جهاز إرسال متصل واحد بنوعه',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'من النوع $type بالفعل';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -25380,6 +25417,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'غاز الإنقاذ غير كافٍ لأسوأ حالة';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'محسوب عند GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'الجدول من أسوأ حالة';
 
   @override
@@ -25432,6 +25474,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'إنقاذ (دائرة مفتوحة)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'أول توقف $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'لا توقف لتخفيف الضغط';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'حتى $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'حتى السطح: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'جدول التوقفات للمقارنة فقط. يبقى فحص الغاز والتحذيرات عند GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -34240,6 +34305,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => 'GF لصعود الطوارئ';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'مثل GF العادي';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'GF خاص بصعود الطوارئ';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'لا يقل أبدًا عن GF المنخفض العادي لديك ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'رُفع GF للإنقاذ من $fromLow/$fromHigh إلى $low/$high: لا يمكن أن يقل عن GF المنخفض العادي.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'لصعود الطوارئ بالدائرة المفتوحة في خطط CCR وSCR وpSCR. القيمة الأعلى تقصّر صعود الطوارئ لكنها تترك هامشًا أقل ضد مرض تخفيف الضغط. تحتفظ الغطسة على الدائرة بقيم GF الخاصة بها.';
+
+  @override
   String get settings_decompression_header_gradientFactors => 'عوامل التدرج';
 
   @override
@@ -38942,6 +39035,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'الدول التي تمت زيارتها';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'لا توجد غطسات في موقع له دولة';
+
+  @override
+  String get insights_geographic_crossings_error => 'فشل تحميل حدود الدول';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'أول دولة في كل سنة، ثم علم عند كل انتقال إلى دولة أخرى';
+
+  @override
+  String get insights_geographic_crossings_title => 'حدود الدول التي تم عبورها';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'لم يتم استكشاف أي مناطق';
@@ -46428,7 +46540,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة';
+      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة، ويُجلب الطقس للغوصات المعروفة الموقع';
 
   @override
   String get settings_siteMatch_usePhone_title => 'استخدام موقع الهاتف';
@@ -53575,6 +53687,45 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dataQuality_redundantSources_button =>
       'إزالة مصادر الملفات الزائدة';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'تنظيف ملاحظات Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنظيف ملاحظات $count غطسة؟',
+      many: 'تنظيف ملاحظات $count غطسة؟',
+      few: 'تنظيف ملاحظات $count غطسات؟',
+      two: 'تنظيف ملاحظات غطستين؟',
+      one: 'تنظيف ملاحظات غطسة واحدة؟',
+      zero: 'تنظيف ملاحظات $count غطسة؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'يزيل الأسطر التي كتبها استيراد Diving Log ولا تضيف شيئًا: اسم غاز مجرد، وأدنى نطاق ارتفاع، والبدلة عندما تكون بدلة رطبة أو جافة مرتبطة بالغطسة. يبقى كل نص آخر. يعيد التراجع الأسطر.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تنظيف ملاحظات $count غطسة',
+      many: 'تم تنظيف ملاحظات $count غطسة',
+      few: 'تم تنظيف ملاحظات $count غطسات',
+      two: 'تم تنظيف ملاحظات غطستين',
+      one: 'تم تنظيف ملاحظات غطسة واحدة',
+      zero: 'تم تنظيف ملاحظات $count غطسة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -73964,6 +74115,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'أُعيد تقييم الرؤية وفق مقياس الرحلة';
 
   @override
+  String get changeLog_label_cleanImportNotes => 'تنظيف الملاحظات المستوردة';
+
+  @override
   String get changeLog_label_autoSiteLink =>
       'تم ربط الغطسات المنزّلة بأقرب موقع';
 
@@ -78816,6 +78970,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'بحيرات بلا اتصال';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => 'الطقس للأوقات الجديدة؟';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      many: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      few: 'تم جلب طقس $count غطسات لأوقاتها القديمة.',
+      two: 'تم جلب طقس غطستين لوقتيهما القديمين.',
+      one: 'تم جلب طقس غطسة واحدة لوقتها القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الوقت المصحح؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => 'الطقس للوقت الجديد؟';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'تم جلب طقس هذه الغطسة لوقتها القديم. هل تريد استبداله بالطقس في الوقت المصحح؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'الطقس في موقع الغوص الجديد؟';
 
@@ -81289,4 +81467,80 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get problemReport_logNoMatch => 'لا يوجد سطر يحتوي على هذا النص';
+
+  @override
+  String get diveComputer_backup_title => 'كمبيوتر احتياطي';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'عند دمج غطساته مع غطسات كمبيوتر آخر، تُترك الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'إزالة الأسطوانات الزائدة من الغطسات السابقة';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'إزالة الأسطوانات الزائدة؟';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'هذا الكمبيوتر وحده يدرج هذه الأسطوانات، في غطسات كمبيوترها الأساسي مختلف.';
+
+  @override
+  String get diveComputer_backup_unused => 'بلا ضغوط أو تبديل غاز';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'إزالة الأسطوانات التي لها ضغوط أو تبديل غاز أيضًا';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. تُزال قراءاتها أيضًا.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'إزالة';
+
+  @override
+  String get diveComputer_backup_noneFound =>
+      'لم يتم العثور على أسطوانات زائدة';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'تمت إزالة: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'تعذرت استعادة كل شيء';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'أسطوانات على الكمبيوتر الآخر فقط';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'تُضاف الأسطوانات المحددة إلى الغطسة.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => 'لها ضغوط أو تبديل غاز';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'عدّلتها أنت';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'ترك الأسطوانات الزائدة';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'لكمبيوتر احتياطي: عند دمج غطسة، لا تُضاف الأسطوانات التي يدرجها هذا الكمبيوتر وحده. تبقى الأسطوانات التي لها ضغوط أو تبديل غاز.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'أُزيلت الأسطوانات الزائدة لكمبيوتر احتياطي';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    return 'الأسطوانات: $cylinders، الغطسات: $dives';
+  }
 }

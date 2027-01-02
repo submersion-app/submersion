@@ -63,6 +63,11 @@ class DiveComputer extends Equatable {
   /// on: 0 for Transmitter 1, 1 for Transmitter 2.
   final int standInLeftSlot;
 
+  /// Only carried as a backup (issue #6410): merging its recording into
+  /// another computer's dive leaves out the cylinders only it lists, unless
+  /// they hold pressures or a gas switch.
+  final bool isBackup;
+
   /// Additional notes
   final String notes;
 
@@ -96,6 +101,7 @@ class DiveComputer extends Equatable {
     this.sidemountStandIn = false,
     this.standInRealSlot = 0,
     this.standInLeftSlot = 0,
+    this.isBackup = false,
     this.notes = '',
     this.equipmentId,
     required this.createdAt,
@@ -191,6 +197,7 @@ class DiveComputer extends Equatable {
     bool? sidemountStandIn,
     int? standInRealSlot,
     int? standInLeftSlot,
+    bool? isBackup,
     String? notes,
     String? equipmentId,
     DateTime? createdAt,
@@ -214,6 +221,7 @@ class DiveComputer extends Equatable {
       sidemountStandIn: sidemountStandIn ?? this.sidemountStandIn,
       standInRealSlot: standInRealSlot ?? this.standInRealSlot,
       standInLeftSlot: standInLeftSlot ?? this.standInLeftSlot,
+      isBackup: isBackup ?? this.isBackup,
       notes: notes ?? this.notes,
       equipmentId: equipmentId ?? this.equipmentId,
       createdAt: createdAt ?? this.createdAt,
@@ -240,6 +248,7 @@ class DiveComputer extends Equatable {
     sidemountStandIn,
     standInRealSlot,
     standInLeftSlot,
+    isBackup,
     notes,
     equipmentId,
     createdAt,

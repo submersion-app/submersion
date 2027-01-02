@@ -176,7 +176,7 @@ class DownloadSiteLinker {
       await capture?.stop();
       await _settingsLoaded();
       final shares = [
-        for (final profile in _profilesOf(result, activeDiverId))
+        for (final profile in newDivesByProfile(result, activeDiverId))
           if (await _settingsFor(profile.diverId) case final settings?
               when settings.enabled)
             (
@@ -271,7 +271,7 @@ class DownloadSiteLinker {
   /// [UnifiedImportResult.importedDiveIds], and each profile's own when a
   /// download went to another one. Dives merged into existing ones are
   /// left out: their site is the diver's already.
-  static List<DownloadedDivesOfProfile> _profilesOf(
+  static List<DownloadedDivesOfProfile> newDivesByProfile(
     UnifiedImportResult result,
     String? activeDiverId,
   ) {

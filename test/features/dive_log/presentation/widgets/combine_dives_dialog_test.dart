@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/presentation/widgets/dive_sparkline.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -8,9 +11,13 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/unmatched_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_consolidation_builder.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/combine_dives_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -122,6 +129,22 @@ const _notOverlapping =
     "These dives don't overlap in time, so they can't be merged as the same "
     'dive.';
 
+/// Answers each load of the unmatched cylinders only when the test does.
+class _SlowConsolidationService extends FakeDiveConsolidationService {
+  _SlowConsolidationService() : super(mergedDiveId: 'a');
+
+  final loads = <Completer<List<UnmatchedCylinder>>>[];
+
+  @override
+  Future<List<UnmatchedCylinder>> unmatchedCylinders(
+    DiveConsolidationPlan plan,
+  ) {
+    final load = Completer<List<UnmatchedCylinder>>();
+    loads.add(load);
+    return load.future;
+  }
+}
+
 /// Fake [DiveRepository] whose `getDivesByIds` returns canned dives.
 class _FakeDiveRepository implements DiveRepository {
   _FakeDiveRepository(this.dives);
@@ -209,6 +232,7 @@ Future<void> pumpCombineDialog(
   List<String>? requestIds,
   DiveRepository? repository,
   bool consolidateOnly = false,
+  Future<List<DiveComputer>> Function()? computers,
   Size size = const Size(1024, 768),
 }) async {
   tester.view.physicalSize = size;
@@ -227,6 +251,9 @@ Future<void> pumpCombineDialog(
           repository ?? _FakeDiveRepository(dives),
         ),
         settingsProvider.overrideWith((ref) => _FakeSettingsNotifier()),
+        allDiveComputersProvider.overrideWith(
+          (ref) => computers == null ? Future.value(const []) : computers(),
+        ),
         if (mergeService != null)
           diveMergeServiceProvider.overrideWithValue(mergeService),
         if (consolidationService != null)
@@ -805,6 +832,224 @@ void main() {
       expect(service.capturedTargetDiveId, 'a');
       expect(service.capturedSecondaryDiveIds, ['b']);
       expect(service.capturedAlignment, ConsolidationAlignment.starts);
+    });
+
+    // Issue #6410: the cylinders only the other computer lists.
+    group('unmatched cylinders', () {
+      UnmatchedCylinder cylinder(
+        String id, {
+        CylinderHold? hold,
+        bool leftOut = false,
+      }) => UnmatchedCylinder(
+        tankId: id,
+        diveId: 'b',
+        hold: hold,
+        fromBackup: leftOut,
+      );
+
+      Future<void> openWith(
+        WidgetTester tester,
+        FakeDiveConsolidationService service,
+      ) async {
+        final pair = _skewedPair();
+        await pumpCombineDialog(
+          tester,
+          dives: [
+            pair.first,
+            pair.last.copyWith(
+              tanks: const [
+                domain.DiveTank(
+                  id: 'b1',
+                  gasMix: domain.GasMix(o2: 99),
+                  role: TankRole.bailout,
+                ),
+                domain.DiveTank(
+                  id: 'b2',
+                  gasMix: domain.GasMix(o2: 50),
+                  role: TankRole.bailout,
+                ),
+              ],
+            ),
+          ],
+          consolidationService: service,
+        );
+      }
+
+      Future<FakeDiveConsolidationService> open(
+        WidgetTester tester,
+        List<UnmatchedCylinder> unmatched,
+      ) async {
+        final service = FakeDiveConsolidationService(mergedDiveId: 'a')
+          ..unmatched = unmatched;
+        await openWith(tester, service);
+        return service;
+      }
+
+      Future<void> tap(WidgetTester tester, Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> confirm(WidgetTester tester) async {
+        await tester.tap(find.text('Keep as one dive with both computers'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('a backup\'s start unticked and the choice reaches apply', (
+        tester,
+      ) async {
+        final service = await open(tester, [
+          cylinder('b1', leftOut: true),
+          cylinder('b2', hold: CylinderHold.readings),
+        ]);
+        expect(
+          find.text('Cylinders only on the other computer'),
+          findsOneWidget,
+        );
+        expect(find.text('Has pressures or a gas switch'), findsOneWidget);
+        bool? ticked(String id) => tester
+            .widget<CheckboxListTile>(find.byKey(ValueKey('unmatched_$id')))
+            .value;
+        expect(ticked('b1'), isFalse);
+        expect(ticked('b2'), isTrue);
+
+        for (final id in const ['b1', 'b2']) {
+          final tile = find.byKey(ValueKey('unmatched_$id'));
+          await tester.ensureVisible(tile);
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+        }
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, {'b2'});
+      });
+
+      testWidgets('the choice survives another alignment', (tester) async {
+        final service = await open(tester, [
+          cylinder('b1', leftOut: true),
+          cylinder('b2'),
+        ]);
+        for (final id in const ['b1', 'b2']) {
+          final tile = find.byKey(ValueKey('unmatched_$id'));
+          await tester.ensureVisible(tile);
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+        }
+
+        final starts = find.text('Align starts');
+        await tester.ensureVisible(starts);
+        await tester.tap(starts);
+        await tester.pumpAndSettle();
+        await confirm(tester);
+
+        expect(service.capturedAlignment, ConsolidationAlignment.starts);
+        expect(service.capturedLeaveOutTankIds, {'b2'});
+      });
+
+      testWidgets('the choice survives a look at Join', (tester) async {
+        final service = await open(tester, [
+          cylinder('b1', leftOut: true),
+          cylinder('b2'),
+        ]);
+        await tap(tester, find.byKey(const ValueKey('unmatched_b1')));
+        await tap(tester, find.byKey(const ValueKey('unmatched_b2')));
+        await tap(tester, find.text('Join into one dive'));
+        await tap(tester, find.text('Merge as another computer'));
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, {'b2'});
+      });
+
+      testWidgets('a load that ends late leaves the choice alone', (
+        tester,
+      ) async {
+        final service = _SlowConsolidationService();
+        await openWith(tester, service);
+        // To the other dive as primary and back, before anything has loaded.
+        await tap(tester, find.byType(RadioListTile<String>).at(1));
+        await tap(tester, find.byType(RadioListTile<String>).at(0));
+        expect(service.loads, hasLength(3));
+
+        final cylinders = [cylinder('b1', leftOut: true), cylinder('b2')];
+        service.loads.last.complete(cylinders);
+        await tester.pumpAndSettle();
+        await tap(tester, find.byKey(const ValueKey('unmatched_b2')));
+        service.loads.first.complete(cylinders);
+        await tester.pumpAndSettle();
+
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, {'b1', 'b2'});
+      });
+
+      testWidgets('untouched, the preset choice is passed on', (tester) async {
+        final service = await open(tester, [cylinder('b1', leftOut: true)]);
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, {'b1'});
+      });
+
+      group('the preselected primary', () {
+        DiveComputer computer(String id, {bool isBackup = false}) =>
+            DiveComputer(
+              id: id,
+              name: id,
+              isBackup: isBackup,
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            );
+
+        Future<FakeDiveConsolidationService> merge(
+          WidgetTester tester, {
+          required Future<List<DiveComputer>> Function() computers,
+        }) async {
+          final service = FakeDiveConsolidationService(mergedDiveId: 'a');
+          final pair = _skewedPair();
+          await pumpCombineDialog(
+            tester,
+            dives: [
+              pair.first.copyWith(computerId: 'backup'),
+              pair.last.copyWith(computerId: 'main'),
+            ],
+            computers: computers,
+            consolidationService: service,
+          );
+          return service;
+        }
+
+        testWidgets('is not the backup that started first', (tester) async {
+          final service = await merge(
+            tester,
+            computers: () async => [
+              computer('backup', isBackup: true),
+              computer('main'),
+            ],
+          );
+          await confirm(tester);
+          expect(service.capturedTargetDiveId, 'b');
+        });
+
+        testWidgets('stays the earliest dive without a backup, among backups '
+            'only, or when the computers cannot be read', (tester) async {
+          for (final computers in <Future<List<DiveComputer>> Function()>[
+            () async => [computer('backup'), computer('main')],
+            () async => [
+              computer('backup', isBackup: true),
+              computer('main', isBackup: true),
+            ],
+            () async => throw StateError('no database'),
+          ]) {
+            final service = await merge(tester, computers: computers);
+            await confirm(tester);
+            expect(service.capturedTargetDiveId, 'a');
+            await tester.pumpWidget(const SizedBox.shrink());
+          }
+        });
+      });
+
+      testWidgets('with none, the list stays away', (tester) async {
+        final service = await open(tester, const []);
+        expect(find.text('Cylinders only on the other computer'), findsNothing);
+        await confirm(tester);
+        expect(service.capturedLeaveOutTankIds, isEmpty);
+      });
     });
 
     testWidgets('a mixed selection shows the alignment toggle instead of the '

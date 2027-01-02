@@ -214,6 +214,37 @@ Future<Set<String>> unclaimedStarterIdsOfFold(
   )).toSet();
 }
 
+/// The untouched starter cylinders among the stored ones of [diveIds], for a
+/// reader that must not take one for a cylinder the dive was made on. One
+/// another computer's cylinder merged into is no placeholder: the merge
+/// records that computer on it. Read as [unclaimedStarterIdsOfFold] reads
+/// them.
+Future<Set<String>> untouchedStarterIdsOf(
+  Iterable<String> diveIds, {
+  DiveRepository? dives,
+}) async {
+  final starters = <String, StarterCylinder?>{};
+  final ids = <String>[];
+  for (final dive
+      in await (dives ?? DiveRepository()).getDivesByIdsWithoutSamples(
+        diveIds.toList(),
+        offUiIsolate: true,
+      )) {
+    final key = dive.diverId ?? '';
+    final starter = starters.containsKey(key)
+        ? starters[key]
+        : starters[key] = await readStarterCylinder(dive.diverId);
+    if (starter == null) continue;
+    for (final tank in dive.tanks) {
+      if (isUntouchedStarterCylinder(tank, starter)) ids.add(tank.id);
+    }
+  }
+  return (await _withoutGasSwitches(
+    DatabaseService.instance.database,
+    ids,
+  )).toSet();
+}
+
 /// [tankIds] less every cylinder a gas switch names: a diver who recorded a
 /// switch onto the starter cylinder breathed it, so it is theirs, and
 /// deleting it would take the switch with it.

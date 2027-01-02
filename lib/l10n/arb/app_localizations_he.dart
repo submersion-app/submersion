@@ -5695,6 +5695,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get preDive_item_required => 'חובה';
 
   @override
+  String get preDive_item_valueOptional => 'לא נדרש ערך';
+
+  @override
   String get preDive_item_type_check => 'תיבת סימון';
 
   @override
@@ -5875,6 +5878,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'הזן קריאה';
+
+  @override
+  String get preDive_runner_valueOptional => 'אופציונלי';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'לא תועד ערך';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -12519,6 +12528,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF גבוה';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF גבוה לחילוץ';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF נמוך לחילוץ';
+
+  @override
   String get divePlanner_label_gfLow => 'GF נמוך';
 
   @override
@@ -16243,6 +16258,25 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'עריכת תגיות';
+
+  @override
+  String get equipment_bulkType_action => 'שינוי סוג';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מחשבי צלילה או משדרים מחוברים שומרים על הסוג שלהם',
+      one: 'מחשב צלילה או משדר מחובר אחד שומר על הסוג שלו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'כבר מסוג $type';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -24379,6 +24413,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'גז חילוץ אינו מספיק למקרה הגרוע ביותר';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'מחושב לפי GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'לוח זמנים מהמקרה הגרוע ביותר';
 
   @override
@@ -24431,6 +24470,29 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'חילוץ (מעגל פתוח)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'עצירה ראשונה $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'ללא עצירת דקומפרסיה';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'עד $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'עד פני המים: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'טבלת העצירות להשוואה בלבד. בדיקת הגז והאזהרות נשארות לפי GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33006,6 +33068,34 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => 'GF לחילוץ';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'זהה ל-GF הרגיל';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'GF נפרד לחילוץ';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'לעולם לא מתחת ל-GF הנמוך הרגיל שלך ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'ה-GF לחילוץ הועלה מ-$fromLow/$fromHigh ל-$low/$high: הוא לא יכול להיות נמוך מה-GF הנמוך הרגיל.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'לעליית חילוץ במעגל פתוח בתוכניות CCR, SCR ו-pSCR. GF גבוה יותר מקצר את עליית החירום אך משאיר פחות מרווח מפני מחלת הדקומפרסיה. הצלילה על הלולאה שומרת על ה-GF שלה.';
+
+  @override
   String get settings_decompression_header_gradientFactors => 'גורמי שיפוע';
 
   @override
@@ -37431,6 +37521,26 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'מדינות שביקרת בהן';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'אין צלילות באתר שמוגדרת לו מדינה';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'שגיאה בטעינת גבולות המדינות';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'המדינה הראשונה בכל שנה, ואז דגל לכל מעבר למדינה אחרת';
+
+  @override
+  String get insights_geographic_crossings_title => 'גבולות מדינה שנחצו';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'לא נחקרו אזורים';
@@ -44552,7 +44662,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה';
+      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה, ומזג האוויר יאוחזר לצלילות שמיקומן ידוע';
 
   @override
   String get settings_siteMatch_usePhone_title => 'שימוש במיקום הטלפון';
@@ -51401,6 +51511,37 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dataQuality_redundantSources_button => 'הסרת מקורות קובץ מיותרים';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'ניקוי הערות Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לנקות את ההערות של $count צלילות?',
+      one: 'לנקות את ההערות של צלילה אחת?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'מסיר שורות שייבוא Diving Log כתב ואינן מוסיפות דבר: שם גז בלבד, טווח הגובה הנמוך ביותר, והחליפה כאשר חליפה רטובה או יבשה משויכת לצלילה. כל טקסט אחר נשאר. ביטול מחזיר את השורות.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ההערות של $count צלילות נוקו',
+      one: 'ההערות של צלילה אחת נוקו',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -71147,6 +71288,9 @@ class AppLocalizationsHe extends AppLocalizations {
       'הראות דורגה מחדש לפי סולם הטיול';
 
   @override
+  String get changeLog_label_cleanImportNotes => 'הערות מיובאות נוקו';
+
+  @override
   String get changeLog_label_autoSiteLink =>
       'צלילות שהורדו שויכו לאתר הקרוב ביותר';
 
@@ -75840,6 +75984,28 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'אגמים לא מקוונים';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'מזג האוויר לזמנים החדשים?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מזג האוויר של $count צלילות אוחזר עבור הזמנים הישנים.',
+      one: 'מזג האוויר של צלילה אחת אוחזר עבור הזמן הישן.',
+    );
+    return '$_temp0 להחליף אותו במזג האוויר בזמן המתוקן? גם ערכי מזג אוויר שהזנת בעצמך לצידו יוחלפו. תיאור מזג האוויר שלך, טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => 'מזג האוויר לזמן החדש?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'מזג האוויר של צלילה זו אוחזר עבור הזמן הישן. להחליף אותו במזג האוויר בזמן המתוקן? גם ערכי מזג אוויר שהזנת בעצמך לצידו יוחלפו. תיאור מזג האוויר שלך, טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'מזג האוויר באתר הצלילה החדש?';
 
@@ -78265,4 +78431,79 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get problemReport_logNoMatch => 'אין שורה שמכילה את הטקסט הזה';
+
+  @override
+  String get diveComputer_backup_title => 'מחשב גיבוי';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'כשהצלילות שלו ממוזגות לצלילות של מחשב אחר, בלונים שרק המחשב הזה מפרט אינם נוספים. בלונים עם לחצים או החלפת גז נשמרים.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'הסרת בלונים מיותרים מצלילות קודמות';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'להסיר בלונים מיותרים?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'רק המחשב הזה מפרט את הבלונים האלה, בצלילות שבהן מחשב אחר הוא הראשי.';
+
+  @override
+  String get diveComputer_backup_unused => 'ללא לחצים או החלפות גז';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'להסיר גם בלונים עם לחצים או החלפת גז';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. גם הקריאות שלהם יוסרו.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'הסרה';
+
+  @override
+  String get diveComputer_backup_noneFound => 'לא נמצאו בלונים מיותרים';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'הוסרו: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => 'לא ניתן היה לשחזר הכול';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'בלונים שנמצאים רק במחשב השני';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'בלונים מסומנים יתווספו לצלילה.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => 'יש לחצים או החלפת גז';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'נערך על ידך';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'לא להוסיף בלונים מיותרים';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'למחשב גיבוי: בעת מיזוג צלילה, בלונים שרק המחשב הזה מפרט אינם נוספים. בלונים עם לחצים או החלפת גז נשמרים.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'הוסרו בלונים מיותרים של מחשב גיבוי';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    return 'בלונים: $cylinders, צלילות: $dives';
+  }
 }

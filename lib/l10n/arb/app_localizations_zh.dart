@@ -5487,6 +5487,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preDive_item_required => '必需';
 
   @override
+  String get preDive_item_valueOptional => '无需填写数值';
+
+  @override
   String get preDive_item_type_check => '复选框';
 
   @override
@@ -5665,6 +5668,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => '请输入读数';
+
+  @override
+  String get preDive_runner_valueOptional => '可选';
+
+  @override
+  String get preDive_runner_noValueRecorded => '未记录数值';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -12155,6 +12164,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF 高值';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => '逃生 GF 高值';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => '逃生 GF 低值';
+
+  @override
   String get divePlanner_label_gfLow => 'GF 低值';
 
   @override
@@ -15781,6 +15796,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => '编辑标签';
+
+  @override
+  String get equipment_bulkType_action => '更改类型';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 件已连接的潜水电脑或发射器保留其类型',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return '已是$type类型';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -23609,6 +23642,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_bailout_insufficient => '逃生气体不足以应对最坏情况';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return '按 GF $low/$high 计算';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => '基于最坏情况的计划';
 
   @override
@@ -23659,6 +23697,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => '逃生（开式呼吸）';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return '首个停留 $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => '无减压停留';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return '到 $depth：$minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return '到水面：$minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return '停留表仅供比较。气体检查和警告仍按 GF $low/$high 计算。';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -31822,6 +31883,34 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => '逃生用 GF';
+
+  @override
+  String get settings_decompression_bailoutGf_same => '与普通 GF 相同';
+
+  @override
+  String get settings_decompression_bailoutGf_own => '逃生专用 GF';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return '绝不低于您的正常梯度因子低值（$low）。';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return '逃生 GF 已从 $fromLow/$fromHigh 提高到 $low/$high：不能低于正常梯度因子低值。';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      '用于 CCR、SCR 和 pSCR 计划的开放式逃生。较高的 GF 会缩短紧急上升时间，但对减压病的余量更小。回路上的潜水仍使用自己的 GF。';
+
+  @override
   String get settings_decompression_header_gradientFactors => '梯度因子';
 
   @override
@@ -36040,6 +36129,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => '已访问的国家';
+
+  @override
+  String get insights_geographic_crossings_empty => '没有在已设置国家的潜点的潜水';
+
+  @override
+  String get insights_geographic_crossings_error => '加载国界数据失败';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      '每年的第一个国家，此后每次更换国家添加一面国旗';
+
+  @override
+  String get insights_geographic_crossings_title => '跨越的国界';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year：$countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => '暂无探索的区域';
@@ -42848,7 +42955,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点';
+      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点，并获取位置已知的潜水的天气';
 
   @override
   String get settings_siteMatch_usePhone_title => '使用手机位置';
@@ -49484,6 +49591,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_redundantSources_button => '移除冗余的文件来源';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return '清理 Diving Log 备注 ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '清理 $count 次潜水的备注？',
+      one: '清理 1 次潜水的备注？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      '移除 Diving Log 导入时写入的无用行：仅有气体名称的行、最低海拔范围，以及潜水已关联湿衣或干衣时的潜水服行。其他文字均保留。撤销可恢复这些行。';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已清理 $count 次潜水的备注',
+      one: '已清理 1 次潜水的备注',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -68131,6 +68269,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
 
   @override
+  String get changeLog_label_cleanImportNotes => '已清理导入的备注';
+
+  @override
   String get changeLog_label_autoSiteLink => '已将下载的潜水关联到最近的潜点';
 
   @override
@@ -72484,6 +72625,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => '离线湖泊';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle => '使用新时间的天气？';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 次潜水的天气是按旧时间获取的。',
+    );
+    return '$_temp0要替换为更正后时间的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => '使用新时间的天气？';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      '此潜水的天气是按旧时间获取的。要替换为更正后时间的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';
 
   @override
@@ -74799,4 +74960,82 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get problemReport_logNoMatch => '没有包含此文字的行';
+
+  @override
+  String get diveComputer_backup_title => '备用电脑';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      '将其潜水与另一台电脑的潜水合并时，仅此电脑列出的气瓶不会添加。有压力数据或换气记录的气瓶会保留。';
+
+  @override
+  String get diveComputer_backup_removePast => '从以往潜水中移除多余气瓶';
+
+  @override
+  String get diveComputer_backup_removeTitle => '移除多余气瓶？';
+
+  @override
+  String get diveComputer_backup_removeBody => '这些气瓶仅由此电脑列出，所在潜水的主电脑是另一台。';
+
+  @override
+  String get diveComputer_backup_unused => '无压力数据或换气记录';
+
+  @override
+  String get diveComputer_backup_withReadings => '同时移除有压力数据或换气记录的气瓶';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count。其读数也会被移除。';
+  }
+
+  @override
+  String get diveComputer_backup_remove => '移除';
+
+  @override
+  String get diveComputer_backup_noneFound => '未找到多余气瓶';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return '已移除$count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial => '未能全部恢复';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle => '仅在另一台电脑上的气瓶';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint => '勾选的气瓶会添加到此潜水。';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings => '有压力数据或换气记录';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => '由你编辑过';
+
+  @override
+  String get universalImport_label_leaveOutCylinders => '不添加多余气瓶';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      '适用于备用电脑：合并潜水时，不添加仅此电脑列出的气瓶。有压力数据或换气记录的气瓶会保留。';
+
+  @override
+  String get changeLog_label_removeBackupCylinders => '已移除备用电脑的多余气瓶';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives 次潜水',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders 个气瓶',
+    );
+    return '$_temp0中的$_temp1';
+  }
 }

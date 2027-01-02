@@ -5799,6 +5799,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get preDive_item_required => 'Verplicht';
 
   @override
+  String get preDive_item_valueOptional => 'Geen waarde vereist';
+
+  @override
   String get preDive_item_type_check => 'Selectievakje';
 
   @override
@@ -5981,6 +5984,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Voer een meting in';
+
+  @override
+  String get preDive_runner_valueOptional => 'Optioneel';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Geen waarde geregistreerd';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -12722,6 +12731,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF hoog';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout GF hoog';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout GF laag';
+
+  @override
   String get divePlanner_label_gfLow => 'GF laag';
 
   @override
@@ -16494,6 +16509,25 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'Tags bewerken';
+
+  @override
+  String get equipment_bulkType_action => 'Type wijzigen';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count verbonden duikcomputers of zenders behouden hun type',
+      one: '1 verbonden duikcomputer of zender behoudt zijn type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Al van het type $type';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -24769,6 +24803,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bailoutgas onvoldoende voor het slechtste geval';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Berekend met GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Plan vanaf het ergste geval';
 
   @override
@@ -24821,6 +24860,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (open circuit)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Eerste stop $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Geen decompressiestop';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Tot $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'Tot de oppervlakte: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'Stoptabel alleen ter vergelijking. De gascontrole en waarschuwingen blijven op GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33615,6 +33677,35 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => 'GF voor bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same =>
+      'Gelijk aan de normale GF';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Eigen GF voor bailout';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Nooit lager dan je normale GF laag ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'GF voor bailout verhoogd van $fromLow/$fromHigh naar $low/$high: die mag niet lager zijn dan de normale GF laag.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'Voor de open-circuit bailout van CCR-, SCR- en pSCR-plannen. Een hogere GF verkort de noodopstijging, maar laat minder marge tegen decompressieziekte. De duik op de loop houdt zijn eigen GF.';
+
+  @override
   String get settings_decompression_header_gradientFactors =>
       'Gradiëntfactoren';
 
@@ -38106,6 +38197,26 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'Bezochte landen';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'Geen duiken op een stek met een land';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Kan landsgrenzen niet laden';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Het eerste land van elk jaar, daarna een vlag voor elke wisseling van land';
+
+  @override
+  String get insights_geographic_crossings_title => 'Landsgrenzen overgestoken';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'Geen regio\'s verkend';
@@ -45329,7 +45440,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand';
+      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand en haal het weer op voor duiken met een bekende positie';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -52301,6 +52412,37 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dataQuality_redundantSources_button =>
       'Overbodige bestandsbronnen verwijderen';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving Log-notities opschonen ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notities van $count duiken opschonen?',
+      one: 'Notities van 1 duik opschonen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Verwijdert regels van de Diving Log-import die niets toevoegen: een kale gasnaam, het laagste hoogtebereik en het pak wanneer er een nat- of droogpak bij de duik staat. Alle andere tekst blijft. Ongedaan maken zet de regels terug.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notities van $count duiken opgeschoond',
+      one: 'Notities van 1 duik opgeschoond',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -72205,6 +72347,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zicht opnieuw beoordeeld op de schaal van de reis';
 
   @override
+  String get changeLog_label_cleanImportNotes =>
+      'Geïmporteerde notities opgeschoond';
+
+  @override
   String get changeLog_label_autoSiteLink =>
       'Gedownloade duiken aan de dichtstbijzijnde locatie gekoppeld';
 
@@ -76956,6 +77102,29 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline meren';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Weer voor de nieuwe tijden?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Het weer van $count duiken is opgehaald voor de oude tijden.',
+      one: 'Het weer van 1 duik is opgehaald voor de oude tijd.',
+    );
+    return '$_temp0 Vervangen door het weer op de gecorrigeerde tijd? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Weer voor de nieuwe tijd?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Het weer van deze duik is opgehaald voor de oude tijd. Vervangen door het weer op de gecorrigeerde tijd? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weer voor de nieuwe duikstek?';
 
@@ -79414,4 +79583,93 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get problemReport_logNoMatch => 'Geen regel bevat deze tekst';
+
+  @override
+  String get diveComputer_backup_title => 'Reservecomputer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Als de duiken worden samengevoegd met die van een andere computer, worden flessen die alleen deze computer vermeldt weggelaten. Flessen met drukwaarden of een gaswissel blijven behouden.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Extra flessen uit eerdere duiken verwijderen';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Extra flessen verwijderen?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Alleen deze computer vermeldt deze flessen, bij duiken met een andere primaire computer.';
+
+  @override
+  String get diveComputer_backup_unused => 'Zonder drukwaarden of gaswissels';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Ook flessen met drukwaarden of een gaswissel verwijderen';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Hun meetwaarden worden ook verwijderd.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Verwijderen';
+
+  @override
+  String get diveComputer_backup_noneFound => 'Geen extra flessen gevonden';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Verwijderd: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Niet alles kon worden hersteld';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Flessen alleen op de andere computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Aangevinkte flessen worden aan de duik toegevoegd.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Heeft drukwaarden of een gaswissel';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Door jou bewerkt';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Extra flessen weglaten';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Voor een reservecomputer: bij het samenvoegen worden flessen die alleen deze computer vermeldt niet toegevoegd. Flessen met drukwaarden of een gaswissel blijven behouden.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Extra flessen van een reservecomputer verwijderd';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders flessen',
+      one: '$cylinders fles',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives duiken',
+      one: '$dives duik',
+    );
+    return '$_temp0 bij $_temp1';
+  }
 }

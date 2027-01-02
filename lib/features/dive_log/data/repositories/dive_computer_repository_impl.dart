@@ -432,6 +432,7 @@ class DiveComputerRepository {
                 sidemountStandIn: Value(computer.sidemountStandIn),
                 standInRealSlot: Value(computer.standInRealSlot),
                 standInLeftSlot: Value(computer.standInLeftSlot),
+                isBackup: Value(computer.isBackup),
                 notes: Value(computer.notes),
                 createdAt: Value(now),
                 updatedAt: Value(now),
@@ -931,6 +932,35 @@ class DiveComputerRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to set the auto-download opt-out of dive computer: $id',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Set or clear one computer's backup mark (issue #6410), leaving every
+  /// other column as it is.
+  Future<void> setBackup(String id, bool isBackup) async {
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await (_db.update(
+        _db.diveComputers,
+      )..where((t) => t.id.equals(id))).write(
+        DiveComputersCompanion(
+          isBackup: Value(isBackup),
+          updatedAt: Value(now),
+        ),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'diveComputers',
+        recordId: id,
+        localUpdatedAt: now,
+      );
+      SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to set the backup mark of dive computer: $id',
         error: e,
         stackTrace: stackTrace,
       );
@@ -3278,6 +3308,7 @@ class DiveComputerRepository {
       sidemountStandIn: row.sidemountStandIn,
       standInRealSlot: row.standInRealSlot,
       standInLeftSlot: row.standInLeftSlot,
+      isBackup: row.isBackup,
       notes: row.notes,
       equipmentId: row.equipmentId,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),

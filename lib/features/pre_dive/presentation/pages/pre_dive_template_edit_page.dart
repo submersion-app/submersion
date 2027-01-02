@@ -154,6 +154,7 @@ class _PreDiveTemplateEditPageState
             valueMin: item.valueMin,
             valueMax: item.valueMax,
             isRequired: item.isRequired,
+            valueOptional: item.valueOptional,
             equipmentId: item.equipmentId,
             sourceItemId: item.sourceItemId,
             createdAt: item.createdAt,
@@ -434,6 +435,8 @@ class _PreDiveTemplateEditPageState
                 [
                   _typeLabel(context, item.itemType),
                   if (item.isRequired) l10n.preDive_item_required,
+                  if (item.offersValueOptional && item.valueOptional)
+                    l10n.preDive_item_valueOptional,
                 ].join(' - '),
               ),
               // A linearity row that sorts above its source is worth

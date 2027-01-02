@@ -1,4 +1,5 @@
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/core/text/compose_marks.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_row_values.dart';
@@ -242,12 +243,12 @@ class DivingLogReferenceMapper {
     return out;
   }
 
-  /// Dive types, keyed by the slug the importer matches on.
+  /// Dive types, keyed by the id the importer matches on.
   ///
-  /// MacDive already establishes the convention: the entity's `id` and
-  /// `uddfId` are both `DiveTypeEntity.generateSlug(name)`, and a dive
-  /// references them through `diveTypeIds` holding the same slugs. A name
-  /// used as the key would reach nothing.
+  /// As for MacDive, the entity's `id` and `uddfId` are both
+  /// `importedDiveTypeId(name)`, and a dive references them through
+  /// `diveTypeIds` holding the same ids. A name used as the key would reach
+  /// nothing.
   static Map<String, Map<String, dynamic>> diveTypes(DivingLogLogbook book) {
     final out = <String, Map<String, dynamic>>{};
     for (final entry in book.diveTypesById.entries) {
@@ -258,7 +259,8 @@ class DivingLogReferenceMapper {
       if (slug == null || out.containsKey(slug)) continue;
       out[slug] = <String, dynamic>{
         'id': slug,
-        'name': entry.value.name!.trim(),
+        // Composed, so a name is one type whichever way a file spells it.
+        'name': composeMarks(entry.value.name!.trim()),
         'uddfId': slug,
         'isBuiltIn': false,
         if (entry.value.sortOrder != null) 'sortOrder': entry.value.sortOrder,
@@ -267,20 +269,15 @@ class DivingLogReferenceMapper {
     return out;
   }
 
-  /// The slug dive type [id] resolves to, or null when it reaches nothing
+  /// The id dive type [id] resolves to, or null when it reaches nothing
   /// importable.
   ///
   /// One predicate for the entity, the ref and the count. Two of those
   /// agreeing and a third testing something close but different is how a
   /// reference goes missing without anything reporting it: a name can be
-  /// non-blank and still slugify to nothing, since `generateSlug` strips
-  /// every character outside `[a-z0-9 -]`.
-  static String? _diveTypeSlug(DivingLogLogbook book, int id) {
-    final name = book.diveTypesById[id]?.name?.trim();
-    if (name == null || name.isEmpty) return null;
-    final slug = DiveTypeEntity.generateSlug(name);
-    return slug.isEmpty ? null : slug;
-  }
+  /// non-blank and still say nothing readable.
+  static String? _diveTypeSlug(DivingLogLogbook book, int id) =>
+      importedDiveTypeId(book.diveTypesById[id]?.name?.trim() ?? '');
 
   /// The `diveTypeIds` for [dive]: slugs, matching [diveTypes].
   static List<String> diveTypeIdsFor(

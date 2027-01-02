@@ -5743,6 +5743,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preDive_item_required => 'Required';
 
   @override
+  String get preDive_item_valueOptional => 'No value required';
+
+  @override
   String get preDive_item_type_check => 'Checkbox';
 
   @override
@@ -5924,6 +5927,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Enter a reading';
+
+  @override
+  String get preDive_runner_valueOptional => 'Optional';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'No value recorded';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -12605,6 +12614,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF High';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout GF High';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout GF Low';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Low';
 
   @override
@@ -16353,6 +16368,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'Edit tags';
+
+  @override
+  String get equipment_bulkType_action => 'Change type';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count connected dive computers or transmitters kept their type',
+      one: '1 connected dive computer or transmitter kept its type',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Already of type $type';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -24552,6 +24586,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bailout gas insufficient for the worst case';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Calculated at GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Schedule from the worst case';
 
   @override
@@ -24604,6 +24643,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (open circuit)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'First stop $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'No decompression stop';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'To $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'To the surface: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'Stop table for comparison only. The gas check and warnings stay at GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33280,6 +33342,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => 'GF for bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'Same as the normal GF';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Own GF for bailout';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Never below your normal GF Low ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'GF for bailout raised from $fromLow/$fromHigh to $low/$high: it cannot be below the normal GF Low.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'For the open-circuit bailout of CCR, SCR and pSCR plans. A higher GF shortens the emergency ascent but leaves less margin against decompression sickness. The dive on the loop keeps its own GF.';
+
+  @override
   String get settings_decompression_header_gradientFactors =>
       'Gradient Factors';
 
@@ -37740,6 +37830,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'Countries Visited';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'No dives at a site with a country';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Failed to load country borders';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'The first country of each year, then a flag for every change of country';
+
+  @override
+  String get insights_geographic_crossings_title => 'Country Borders Crossed';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty => 'No regions explored';
@@ -44895,7 +45005,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'After a dive computer download, link each new dive to your nearest own site within the matching distance';
+      'After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position';
 
   @override
   String get settings_siteMatch_usePhone_title => 'Use phone location';
@@ -51797,6 +51907,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataQuality_redundantSources_button =>
       'Remove redundant file sources';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Clean up Diving Log notes ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Clean up the notes of $count dives?',
+      one: 'Clean up the notes of 1 dive?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Removes lines the Diving Log import wrote that add nothing: a plain gas name, the lowest altitude range, and the suit when a wetsuit or drysuit is on the dive. All other text stays. Undo puts the lines back.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cleaned up the notes of $count dives',
+      one: 'Cleaned up the notes of 1 dive',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -71537,6 +71678,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Re-rated visibility on a trip\'s scale';
 
   @override
+  String get changeLog_label_cleanImportNotes => 'Cleaned up imported notes';
+
+  @override
   String get changeLog_label_autoSiteLink =>
       'Linked downloaded dives to the nearest site';
 
@@ -76254,6 +76398,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline lakes';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Weather for the new times?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The weather of $count dives was fetched for their old times.',
+      one: 'The weather of 1 dive was fetched for its old time.',
+    );
+    return '$_temp0 Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Weather for the new time?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weather for the new site?';
 
@@ -78693,4 +78860,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemReport_logNoMatch => 'No line contains this text';
+
+  @override
+  String get diveComputer_backup_title => 'Backup computer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'When its dives are merged into another computer\'s, cylinders only this computer lists are left out. Cylinders with pressures or a gas switch are kept.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Remove extra cylinders from past dives';
+
+  @override
+  String get diveComputer_backup_removeTitle => 'Remove extra cylinders?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Only this computer lists these cylinders, on dives another computer is primary for.';
+
+  @override
+  String get diveComputer_backup_unused => 'No pressures or gas switches';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'Also remove cylinders with pressures or a gas switch';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. Their readings are removed too.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Remove';
+
+  @override
+  String get diveComputer_backup_noneFound => 'No extra cylinders found';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Removed $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Not everything could be restored';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Cylinders only on the other computer';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'Ticked cylinders are added to the dive.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Has pressures or a gas switch';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Edited by you';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Leave out extra cylinders';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'For a backup computer: when a dive is merged, cylinders only this computer lists are not added. Cylinders with pressures or a gas switch are kept.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Removed a backup computer\'s extra cylinders';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders cylinders',
+      one: '$cylinders cylinder',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives dives',
+      one: '$dives dive',
+    );
+    return '$_temp0 on $_temp1';
+  }
 }

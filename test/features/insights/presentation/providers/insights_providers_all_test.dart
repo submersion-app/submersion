@@ -86,6 +86,7 @@ void main() {
     expect(soloVsBuddy.notRecorded, 0);
     expect(await container.read(topDiveCentersProvider.future), isEmpty);
     expect(await container.read(countriesVisitedProvider.future), isEmpty);
+    expect(await container.read(countryCrossingsProvider.future), isEmpty);
     expect(await container.read(regionsExploredProvider.future), isEmpty);
     expect(await container.read(bodiesOfWaterProvider.future), isEmpty);
     expect(await container.read(divesPerTripProvider.future), isEmpty);

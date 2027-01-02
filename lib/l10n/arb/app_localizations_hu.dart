@@ -5809,6 +5809,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get preDive_item_required => 'Kötelező';
 
   @override
+  String get preDive_item_valueOptional => 'Nem szükséges érték';
+
+  @override
   String get preDive_item_type_check => 'Jelölőnégyzet';
 
   @override
@@ -5991,6 +5994,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Adj meg egy mért értéket';
+
+  @override
+  String get preDive_runner_valueOptional => 'Nem kötelező';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Nincs rögzített érték';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -12767,6 +12776,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF magas';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout felső GF';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout alsó GF';
+
+  @override
   String get divePlanner_label_gfLow => 'GF alacsony';
 
   @override
@@ -16547,6 +16562,26 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_bulkTags_action => 'Címkék szerkesztése';
+
+  @override
+  String get equipment_bulkType_action => 'Típus módosítása';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count csatlakoztatott búvárcomputer vagy jeladó megtartja a típusát',
+      one: '1 csatlakoztatott búvárcomputer vagy jeladó megtartja a típusát',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Már $type típusú';
+  }
 
   @override
   String equipment_bulkTags_adding(int total) {
@@ -24806,6 +24841,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bailout gáz nem elegendő a legrosszabb esethez';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high értékkel számítva';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Terv a legrosszabb esetből';
 
   @override
@@ -24858,6 +24898,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (nyitott rendszer)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Első megálló $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Nincs dekompressziós megálló';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Eddig: $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'A felszínig: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'A megállótáblázat csak összehasonlításra szolgál. A gázellenőrzés és a figyelmeztetések GF $low/$high értéken maradnak.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33644,6 +33707,35 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => 'GF a bailouthoz';
+
+  @override
+  String get settings_decompression_bailoutGf_same =>
+      'Megegyezik a normál GF-fel';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Saját GF a bailouthoz';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Soha nem alacsonyabb a normál GF alacsony értéknél ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'A bailout GF értéke $fromLow/$fromHigh helyett $low/$high: nem lehet alacsonyabb a normál GF alacsony értéknél.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'A CCR-, SCR- és pSCR-tervek nyílt körös bailoutjához. A magasabb GF lerövidíti a vészemelkedést, de kisebb tartalékot hagy a dekompressziós betegséggel szemben. A zárt körös merülés megtartja a saját GF-jét.';
+
+  @override
   String get settings_decompression_header_gradientFactors =>
       'Gradiens Faktorok';
 
@@ -38146,6 +38238,26 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_geographic_countries_title => 'Látogatott országok';
+
+  @override
+  String get insights_geographic_crossings_empty =>
+      'Nincs merülés országgal megadott helyszínen';
+
+  @override
+  String get insights_geographic_crossings_error =>
+      'Nem sikerült az országhatárok betöltése';
+
+  @override
+  String get insights_geographic_crossings_subtitle =>
+      'Minden év első országa, majd egy zászló minden országváltáshoz';
+
+  @override
+  String get insights_geographic_crossings_title => 'Átlépett országhatárok';
+
+  @override
+  String insights_geographic_crossings_year(String year, String countries) {
+    return '$year: $countries';
+  }
 
   @override
   String get insights_geographic_regions_empty =>
@@ -45373,7 +45485,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül';
+      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül, és lekéri az időjárást az ismert helyű merülésekhez';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -52332,6 +52444,37 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dataQuality_redundantSources_button =>
       'Felesleges fájlforrások eltávolítása';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving Log-jegyzetek tisztítása ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés jegyzeteinek tisztítása?',
+      one: '1 merülés jegyzeteinek tisztítása?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Eltávolítja a Diving Log-importálás semmitmondó sorait: a puszta gáznevet, a legalacsonyabb magassági tartományt és a ruhát, ha nedves- vagy szárazruha van a merüléshez rendelve. Minden más szöveg megmarad. A visszavonás visszaállítja a sorokat.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés jegyzetei megtisztítva',
+      one: '1 merülés jegyzetei megtisztítva',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -72221,6 +72364,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Látótávolság újraértékelve az út skáláján';
 
   @override
+  String get changeLog_label_cleanImportNotes =>
+      'Importált jegyzetek megtisztítva';
+
+  @override
   String get changeLog_label_autoSiteLink =>
       'Letöltött merülések a legközelebbi helyhez rendelve';
 
@@ -76911,6 +77058,29 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_storageUsage_category_offlineLakes => 'Offline tavak';
 
   @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Időjárás az új időpontokhoz?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés időjárása a régi időpontra lett lekérve.',
+      one: '1 merülés időjárása a régi időpontra lett lekérve.',
+    );
+    return '$_temp0 Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Időjárás az új időponthoz?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Ennek a merülésnek az időjárása a régi időpontra lett lekérve. Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Időjárás az új merülőhelyhez?';
 
@@ -79370,4 +79540,94 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get problemReport_logNoMatch =>
       'Egyik sor sem tartalmazza ezt a szöveget';
+
+  @override
+  String get diveComputer_backup_title => 'Tartalék komputer';
+
+  @override
+  String get diveComputer_backup_subtitle =>
+      'Amikor a merüléseit egy másik komputerével egyesíted, a csak ezen szereplő palackok kimaradnak. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.';
+
+  @override
+  String get diveComputer_backup_removePast =>
+      'Felesleges palackok eltávolítása a korábbi merülésekből';
+
+  @override
+  String get diveComputer_backup_removeTitle =>
+      'Eltávolítod a felesleges palackokat?';
+
+  @override
+  String get diveComputer_backup_removeBody =>
+      'Ezek a palackok csak ezen a komputeren szerepelnek, olyan merüléseknél, ahol másik komputer az elsődleges.';
+
+  @override
+  String get diveComputer_backup_unused => 'Nyomásadat és gázváltás nélkül';
+
+  @override
+  String get diveComputer_backup_withReadings =>
+      'A nyomásadattal vagy gázváltással rendelkező palackok eltávolítása is';
+
+  @override
+  String diveComputer_backup_withReadingsNote(String count) {
+    return '$count. A mért adataik is törlődnek.';
+  }
+
+  @override
+  String get diveComputer_backup_remove => 'Eltávolítás';
+
+  @override
+  String get diveComputer_backup_noneFound => 'Nincs felesleges palack';
+
+  @override
+  String diveComputer_backup_removed(String count) {
+    return 'Eltávolítva: $count';
+  }
+
+  @override
+  String get diveComputer_backup_undoPartial =>
+      'Nem sikerült mindent visszaállítani';
+
+  @override
+  String get diveLog_consolidate_unmatchedTitle =>
+      'Csak a másik komputeren szereplő palackok';
+
+  @override
+  String get diveLog_consolidate_unmatchedHint =>
+      'A bejelölt palackok bekerülnek a merülésbe.';
+
+  @override
+  String get diveLog_consolidate_unmatchedReadings =>
+      'Van nyomásadata vagy gázváltása';
+
+  @override
+  String get diveLog_consolidate_unmatchedEdited => 'Te szerkesztetted';
+
+  @override
+  String get universalImport_label_leaveOutCylinders =>
+      'Felesleges palackok kihagyása';
+
+  @override
+  String get universalImport_label_leaveOutCylindersSubtitle =>
+      'Tartalék komputerhez: egyesítéskor a csak ezen a komputeren szereplő palackok nem kerülnek be. A nyomásadattal vagy gázváltással rendelkező palackok megmaradnak.';
+
+  @override
+  String get changeLog_label_removeBackupCylinders =>
+      'Tartalék komputer felesleges palackjai eltávolítva';
+
+  @override
+  String diveComputer_backup_count(int cylinders, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cylinders,
+      locale: localeName,
+      other: '$cylinders palack',
+      one: '$cylinders palack',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives merülésnél',
+      one: '$dives merülésnél',
+    );
+    return '$_temp0, $_temp1';
+  }
 }
