@@ -649,8 +649,10 @@ class DiveComputerRepository {
         // An Apple Watch recording carries only the link to its computer.
         // Give it the name while the link is there, or the active energy it
         // brought could not be told from energy left behind by another (see
-        // DepartingWatchEnergy). The detach below stages these rows too.
+        // DepartingWatchEnergy).
         if (_mapRowToComputer(row, diveCount: row.diveCount).isAppleWatch) {
+          // child-clock: the detach below stamps and stages every source
+          // linked to this computer, these among them.
           await (_db.update(_db.diveDataSources)..where(
                 (t) => t.computerId.equals(id) & t.computerModel.isNull(),
               ))
