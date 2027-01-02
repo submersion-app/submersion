@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/bailout_gradient_factors.dart';
@@ -16,11 +18,65 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Deco settings for the Setup accordion: gradient factors and the last stop
 /// depth; the deco-model radio (Buhlmann / VPM-B / Recreational) lands here
 /// in later phases (spec G1/G2).
-class PlanDecoSection extends ConsumerWidget {
+class PlanDecoSection extends ConsumerStatefulWidget {
   const PlanDecoSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlanDecoSection> createState() => _PlanDecoSectionState();
+}
+
+class _PlanDecoSectionState extends ConsumerState<PlanDecoSection> {
+  // The bailout low that a high of 10 took down. The box reports each number
+  // as it is typed, so on a plan with a GF low of 10 that high may only be the
+  // start of 100, which takes nothing down.
+  int? _lowBeforeTen;
+
+  void _setBailoutLow(int? low, {required int shownHigh}) {
+    _lowBeforeTen = null;
+    // A low above the high takes it along, as in BailoutGfDialog. Stopping at
+    // the high would cap it at the plan's own GF high while the bailout's is
+    // still empty.
+    ref
+        .read(divePlanNotifierProvider.notifier)
+        .updateBailoutGradientFactors(
+          low,
+          low != null && low > shownHigh
+              ? low
+              : ref.read(divePlanNotifierProvider).bailoutGfHigh,
+        );
+  }
+
+  /// Sets the plan's bailout high, and takes a low above it down for good, as
+  /// BailoutGfDialog does: kept as it was, it would rise again with the next
+  /// high.
+  void _setBailoutHigh(int? high, {required int shownLow}) {
+    final plan = ref.read(divePlanNotifierProvider);
+    final low = plan.bailoutGfLow;
+    final typingOn = high == 100 && plan.bailoutGfHigh == 10;
+    final before = typingOn ? _lowBeforeTen : null;
+    _lowBeforeTen = high == 10 ? low : null;
+    ref
+        .read(divePlanNotifierProvider.notifier)
+        .updateBailoutGradientFactors(
+          before ??
+              switch (low) {
+                // An empty low follows Settings, and an emptied high may be on
+                // its way to another number.
+                null => null,
+                _ when high == null => low,
+                // A pair saved with its low above its high is used, and shown,
+                // with the low at the high.
+                _ => math.min(
+                  high,
+                  plan.bailoutGfHigh == null ? low : math.min(low, shownLow),
+                ),
+              },
+          high,
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final planState = ref.watch(divePlanNotifierProvider);
     final notifier = ref.read(divePlanNotifierProvider.notifier);
     final units = ref.watch(unitFormatterProvider);
@@ -67,15 +123,8 @@ class PlanDecoSection extends ConsumerWidget {
             value: planState.bailoutGfLow == null ? null : heldBailout.low,
             hintValue: heldBailout.low,
             min: planLow,
-            // A low above the high takes it along, as in BailoutGfDialog.
-            // Stopping at the high would cap it at the plan's own GF high
-            // while the bailout's is still empty.
-            onChanged: (value) => notifier.updateBailoutGradientFactors(
-              value,
-              value != null && value > heldBailout.high
-                  ? value
-                  : planState.bailoutGfHigh,
-            ),
+            onChanged: (value) =>
+                _setBailoutLow(value, shownHigh: heldBailout.high),
           ),
           _GfField(
             key: const Key('planBailoutGfHigh'),
@@ -83,10 +132,8 @@ class PlanDecoSection extends ConsumerWidget {
             value: planState.bailoutGfHigh == null ? null : heldBailout.high,
             hintValue: heldBailout.high,
             min: planLow,
-            onChanged: (value) => notifier.updateBailoutGradientFactors(
-              planState.bailoutGfLow,
-              value,
-            ),
+            onChanged: (value) =>
+                _setBailoutHigh(value, shownLow: heldBailout.low),
           ),
           Text(
             context.l10n.settings_decompression_bailoutGf_lowest(planLow),

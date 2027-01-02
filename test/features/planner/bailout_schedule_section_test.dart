@@ -210,6 +210,50 @@ void main() {
       expect(BailoutKeyFigures.of(outcome).minutesToShallow, 3);
     });
 
+    /// From 18 m to one hold at [stop], reached 90 seconds after the loop
+    /// fails and left four minutes later.
+    BailoutOutcome heldAt(double stop) => _outcome(
+      18,
+      rows: [
+        _row(PlanScheduleRowKind.level, 18, seconds: 1800, endsAt: 1800),
+        _row(PlanScheduleRowKind.ascent, stop, seconds: 90, endsAt: 1890),
+        _row(PlanScheduleRowKind.stop, stop, seconds: 240, endsAt: 2130),
+        _row(PlanScheduleRowKind.ascent, 0, seconds: 60, endsAt: 2190),
+      ],
+      stops: [_stop(stop, seconds: 240, arrival: 1890)],
+    );
+
+    test('a hold just below 6 m counts towards the time to 6 m', () {
+      final held = heldAt(6.1);
+      expect(scheduleLines(held.worstCaseRows)[2].runtimeMinutes, 36);
+      expect(
+        BailoutKeyFigures.of(held).minutesToShallow,
+        greaterThanOrEqualTo(6),
+      );
+      expect(BailoutKeyFigures.of(heldAt(6)).minutesToShallow, 2);
+    });
+
+    test('in feet the figure runs to 20 ft, where that stop is held', () {
+      const feet = DepthUnit.feet;
+      expect(
+        DepthUnit.meters.convert(BailoutKeyFigures.shallowMetersIn(feet), feet),
+        closeTo(20, 1e-9),
+      );
+      // 20 ft as an import, a plan write and the metric stop grid give it.
+      for (final stop in [6.096, 6.1, 6.0]) {
+        expect(
+          BailoutKeyFigures.of(heldAt(stop), unit: feet).minutesToShallow,
+          2,
+          reason: '$stop m',
+        );
+      }
+      // 21 ft is a stop of its own.
+      expect(
+        BailoutKeyFigures.of(heldAt(6.4), unit: feet).minutesToShallow,
+        greaterThanOrEqualTo(6),
+      );
+    });
+
     test('at 100/100 every figure is shallower or shorter', () {
       final planned = BailoutKeyFigures.of(_solve(ccrWithBailoutPlan()));
       final fast = BailoutKeyFigures.of(_solve(_at100(ccrWithBailoutPlan())));
@@ -236,6 +280,25 @@ void main() {
         inInclusiveRange(1, figures.minutesToSurface),
       );
     });
+  });
+
+  testWidgets('the time to 20 ft is the one in feet', (tester) async {
+    await _mount(
+      tester,
+      ccrWithBailoutPlan(),
+      settings: const AppSettings(depthUnit: DepthUnit.feet),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(BailoutScheduleTable)),
+    );
+    final figures = BailoutKeyFigures.of(
+      container.read(planShownBailoutProvider).value!,
+      unit: DepthUnit.feet,
+    );
+    expect(
+      find.text('To 20ft: ${figures.minutesToShallow}\u2032'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the stop table switches to 100/100 and back, and the gas check '

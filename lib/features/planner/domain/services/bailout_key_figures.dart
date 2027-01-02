@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
@@ -16,25 +17,37 @@ class BailoutKeyFigures {
     required this.minutesToSurface,
   });
 
-  /// The depth [minutesToShallow] runs to, where the last long stops are held.
-  static const double shallowMeters = 6;
+  /// The depth [minutesToShallow] runs to for a diver reading [unit], where
+  /// the last long stops are held: 6 m, or 20 ft, which is a little deeper.
+  static double shallowMetersIn(DepthUnit unit) => switch (unit) {
+    DepthUnit.meters => 6,
+    DepthUnit.feet => DepthUnit.feet.convert(20, DepthUnit.meters),
+  };
 
-  // A 20 ft stop is a little deeper than 6 m and is that same stop.
-  static const double _shallowTolerance = 0.15;
+  // 20 ft is kept as 6.096 m or rounded to 6.1 m. Any stop deeper than that is
+  // still to be held, so its time counts.
+  static const double _sameDepth = 0.01;
+
+  // A stop this little above the depth is where the diver stops for it, as at
+  // 6 m for 20 ft. Its arrival is then the time the stop table prints.
+  static const double _justAbove = 0.15;
 
   /// The first stop the table lists, one held only to switch gas included, or
   /// null when the ascent goes straight to the surface.
   final double? firstStopMeters;
 
-  /// Until the diver reaches [shallowMeters], or null when the loop fails no
-  /// deeper than that.
+  /// Until the diver reaches [shallowMetersIn] the unit asked for, or null when
+  /// the loop fails no deeper than that.
   final int? minutesToShallow;
 
   final int minutesToSurface;
 
-  factory BailoutKeyFigures.of(BailoutOutcome outcome) {
+  factory BailoutKeyFigures.of(
+    BailoutOutcome outcome, {
+    DepthUnit unit = DepthUnit.meters,
+  }) {
     final minutes = bailoutScheduleMinutes(outcome);
-    final reached = _secondsAtShallow(outcome);
+    final reached = _secondsAt(shallowMetersIn(unit), outcome);
     return BailoutKeyFigures(
       firstStopMeters: outcome.ocStops.firstOrNull?.depthMeters,
       minutesToShallow: reached == null
@@ -67,10 +80,10 @@ class BailoutKeyFigures {
     return before?.runtimeMinutes ?? ScheduleLine.minutesOf(seconds);
   }
 
-  /// The runtime at which the ascent reaches [shallowMeters].
-  static int? _secondsAtShallow(BailoutOutcome outcome) {
+  /// The runtime at which the ascent reaches [meters].
+  static int? _secondsAt(double meters, BailoutOutcome outcome) {
     final worst = outcome.worstCase;
-    const reachedAt = shallowMeters + _shallowTolerance;
+    final reachedAt = meters + _sameDepth;
     if (worst.depthMeters <= reachedAt) return null;
     final path = <(int, double)>[
       (worst.ascentStartRuntimeSeconds, worst.depthMeters),
@@ -83,9 +96,9 @@ class BailoutKeyFigures {
     for (var i = 1; i < path.length; i++) {
       final (time, depth) = path[i];
       if (depth > reachedAt) continue;
-      if (depth >= shallowMeters) return time;
+      if (depth >= meters - _justAbove) return time;
       final (fromTime, fromDepth) = path[i - 1];
-      final share = (fromDepth - shallowMeters) / (fromDepth - depth);
+      final share = (fromDepth - meters) / (fromDepth - depth);
       return fromTime + ((time - fromTime) * share).round();
     }
     return null;

@@ -116,7 +116,8 @@ class _BailoutAscent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final style = Theme.of(context).textTheme.bodyMedium;
-    final figures = BailoutKeyFigures.of(outcome);
+    final unit = units.settings.depthUnit;
+    final figures = BailoutKeyFigures.of(outcome, unit: unit);
     String depth(double meters) => units.formatDepth(meters, decimals: 0);
 
     return Column(
@@ -141,7 +142,7 @@ class _BailoutAscent extends StatelessWidget {
             if (figures.minutesToShallow case final minutes?)
               Text(
                 l10n.plannerCanvas_bailout_timeToDepth(
-                  depth(BailoutKeyFigures.shallowMeters),
+                  depth(BailoutKeyFigures.shallowMetersIn(unit)),
                   minutes,
                 ),
                 style: style,

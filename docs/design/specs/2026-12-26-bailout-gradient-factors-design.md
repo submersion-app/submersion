@@ -17,8 +17,10 @@ whole plan, which changes the loop schedule too, and changing it back.
 - **Plan, Decompression section, loop modes only:** Bailout GF Low and High.
   Empty follows Settings, which itself may follow the plan's GF; the hint shows
   the value that applies.
-- **A low above the high takes it along**, in the settings dialog and in the
-  plan's fields, so 100/100 can be entered in either order.
+- **A low above the high takes it along, and a high below the low brings it
+  down**, in the settings dialog and in the plan's fields, so 100/100 can be
+  entered in either order and raising the high again leaves the low where it
+  was shown.
 - **Never below the normal GF low:** the settings sliders and the plan's fields
   stop at it. A pair that ends up below it, because the normal GF low was raised
   later, is raised with it, and a note says from what to what.
@@ -31,7 +33,8 @@ whole plan, which changes the loop schedule too, and changing it back.
   from the plan's.
 - **Comparison with 100/100:** a switch at the bailout's stop table shows the
   table of the same dive's bailout at GF 100/100. Three figures head either
-  table: first stop, time to 6 m, time to the surface.
+  table: first stop, time to 6 m (20 ft in feet), time to the surface. A stop
+  held any deeper, such as 6.1 m in metres, counts towards that time.
 
 ## Resolution
 

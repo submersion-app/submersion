@@ -217,6 +217,68 @@ void main() {
       expect(_planFieldText(tester, 'Bailout GF Low'), '70');
     });
 
+    /// The plan's own pair after [highs] are typed over its bailout GF high,
+    /// one after the other.
+    Future<(int?, int?)> pairAfterHighs(
+      WidgetTester tester,
+      (int?, int?) pair,
+      List<int> highs, {
+      int gfLow = 50,
+    }) async {
+      final notifier = await pumpLoop(tester, AppSettings(gfLow: gfLow));
+      notifier.updateBailoutGradientFactors(pair.$1, pair.$2);
+      await tester.pumpAndSettle();
+      for (final high in highs) {
+        await tester.enterText(_planField('Bailout GF High'), '$high');
+        await tester.pumpAndSettle();
+      }
+      // ignore: invalid_use_of_protected_member
+      final state = notifier.state;
+      return (state.bailoutGfLow, state.bailoutGfHigh);
+    }
+
+    testWidgets('a high below the low takes it down for good', (tester) async {
+      expect(await pairAfterHighs(tester, (95, 95), [70]), (70, 70));
+      expect(_planFieldText(tester, 'Bailout GF Low'), '70');
+      await tester.enterText(_planField('Bailout GF High'), '80');
+      await tester.pumpAndSettle();
+      expect(_planFieldText(tester, 'Bailout GF Low'), '70');
+      expect(_planFieldText(tester, 'Bailout GF High'), '80');
+    });
+
+    testWidgets('a high raised on a pair saved crossed keeps the low shown', (
+      tester,
+    ) async {
+      // A plan write or an import can hold 95/70, which is used as 70/70.
+      expect(await pairAfterHighs(tester, (95, 70), [80]), (70, 80));
+    });
+
+    testWidgets('a high leaves a low under it alone', (tester) async {
+      // 40 is used as 50 here, and stays the diver's own.
+      expect(await pairAfterHighs(tester, (40, 90), [80]), (40, 80));
+    });
+
+    testWidgets('a high leaves an empty low empty', (tester) async {
+      expect(await pairAfterHighs(tester, (null, 90), [40, 60]), (null, 60));
+    });
+
+    testWidgets('typing 100 through 10 does not take the low down', (
+      tester,
+    ) async {
+      // With a GF low of 10, the "10" on the way to "100" is a valid high.
+      expect(await pairAfterHighs(tester, (95, 95), [10, 100], gfLow: 10), (
+        95,
+        100,
+      ));
+    });
+
+    testWidgets('a high of 10 meant as such does', (tester) async {
+      expect(await pairAfterHighs(tester, (95, 95), [10, 80], gfLow: 10), (
+        10,
+        80,
+      ));
+    });
+
     testWidgets("take the GF low as their floor, not a lower GF high", (
       tester,
     ) async {
