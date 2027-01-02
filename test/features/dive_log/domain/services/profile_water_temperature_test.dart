@@ -82,27 +82,42 @@ void main() {
     });
 
     test('the average is weighted by time, not by sample count', () {
-      // 20 degrees for 10 minutes, then a sharp drop to 10 held for one
-      // minute: a plain mean of the four rows reads 15.
+      // 20 degrees for just over 10 minutes, then a sharp drop to 10 held for
+      // one minute: a plain mean of the four rows reads 15. The first five
+      // minutes are the sensor settling.
       final stats = of([_p(0, 20), _p(600, 20), _p(610, 10), _p(670, 10)])!;
-      expect(
-        stats.average,
-        closeTo((600 * 20 + 10 * 15 + 60 * 10) / 670, 1e-9),
-      );
+      expect(stats.average, closeTo((310 * 20 + 60 * 10) / 370, 1e-9));
       expect(stats.maximum, 20);
       expect(stats.minimum, 10);
     });
 
-    test('samples without a temperature are bridged', () {
+    test('a sample without a temperature holds the reading before it', () {
       expect(of([_p(0, 20), _p(30, null), _p(60, null), _p(90, 10)]), (
         maximum: 20.0,
         minimum: 10.0,
-        average: 15.0,
+        average: 20.0,
       ));
     });
 
+    test('a change stored only at the end of a dive hardly moves it', () {
+      // A profile that stores a temperature only when it changes: 20 degrees
+      // for 40 minutes, then 10 for the last one. Bridged, it read 14.9.
+      final stats = of([
+        _p(0, 20),
+        for (var t = 10; t < 2400; t += 10) _p(t, null),
+        _p(2400, 10),
+        _p(2460, null),
+      ])!;
+      expect(stats.average, closeTo((2100 * 20 + 60 * 10) / 2160, 1e-9));
+    });
+
+    test('underwater time before the first reading counts at it', () {
+      final stats = of([_p(0, null), _p(60, 20), _p(120, 10), _p(180, null)])!;
+      expect(stats.average, closeTo((120 * 20 + 60 * 10) / 180, 1e-9));
+    });
+
     test('readings out of timestamp order are weighed in time order', () {
-      expect(of([_p(60, 20), _p(0, 10), _p(120, 20)])!.average, 17.5);
+      expect(of([_p(60, 20), _p(0, 10), _p(120, 20)])!.average, 15);
     });
 
     test('implausible readings are left out', () {
@@ -114,7 +129,7 @@ void main() {
           _p(180, 22),
           _p(240, 85),
         ]),
-        (maximum: 22.0, minimum: 18.0, average: 20.0),
+        (maximum: 22.0, minimum: 18.0, average: 19.0),
       );
     });
 
@@ -142,7 +157,7 @@ void main() {
 
     test('the surface interval of a combined dive does not count', () {
       // Twenty minutes at 10, an hour at the surface, ten minutes at 20. The
-      // hour would pull the average towards the mean of its two ends.
+      // first five minutes are the sensor settling.
       expect(
         of([
           at(0, 10, 10),
@@ -152,8 +167,24 @@ void main() {
           at(4800, 10, 20),
           at(5400, 10, 20),
         ])!.average,
-        closeTo((1200 * 10 + 600 * 20) / 1800, 1e-9),
+        closeTo((900 * 10 + 600 * 20) / 1500, 1e-9),
       );
+    });
+
+    test('a gap in the recording does not count as time underwater', () {
+      // The second computer of a combined dive: the Combine writes the
+      // surface samples into the primary computer's series only, and this one
+      // stops and starts deeper than 1 m.
+      final stats = of([
+        for (var t = 0; t <= 1200; t += 10) at(t, 1.5, 10),
+        for (var t = 4800; t <= 5400; t += 10) at(t, 1.5, 20),
+      ])!;
+      expect(stats.average, closeTo((900 * 10 + 600 * 20) / 1500, 1e-9));
+    });
+
+    test('a sparse recording is not taken for gaps', () {
+      final stats = of([for (var t = 0; t <= 1800; t += 120) at(t, 10, 12)])!;
+      expect(stats.average, 12);
     });
 
     test('a reading is not paired with one from before surfacing', () {
@@ -169,8 +200,36 @@ void main() {
           at(4560, 10, 20),
           at(4860, 10, 20),
         ])!.average,
-        closeTo((600 * 10 + 600 * 20) / 1200, 1e-9),
+        closeTo((300 * 10 + 600 * 20) / 900, 1e-9),
       );
+    });
+
+    test('a sensor still settling sets neither end', () {
+      // Warm from the deck, in 26 degree water; then cold from winter air.
+      for (final (deck, water) in [(34.0, 26.0), (-1.0, 5.0)]) {
+        final stats = of([
+          at(0, 0, deck),
+          at(10, 3, deck),
+          at(120, 10, (deck + water) / 2),
+          for (var t = 300; t <= 1800; t += 60) at(t, 15, water),
+        ])!;
+        expect(stats, (maximum: water, minimum: water, average: water));
+      }
+    });
+
+    test('a warm layer counts from the ascent through it', () {
+      final stats = of([
+        at(0, 3, 24),
+        for (var t = 240; t <= 1800; t += 60) at(t, 25, 12),
+        at(1860, 5, 24),
+        at(2040, 5, 24),
+      ])!;
+      expect(stats.maximum, 24);
+      expect(stats.minimum, 12);
+    });
+
+    test('a dive too short to settle keeps every reading', () {
+      expect(of([at(0, 5, 24), at(200, 10, 18), at(500, 5, 18)])!.maximum, 24);
     });
 
     test('a descent without any reading does not count', () {
