@@ -44,6 +44,12 @@ remove it afterwards. This includes a build-only Beta trial (`skip-publish`):
 its first job uses the environment too, so it is refused before the build
 starts.
 
+A run uses the workflow files of its own commit. A tag on a commit from before
+the jobs named the environment, such as `v1.8.9.10361`, therefore gets empty
+secrets once a value is no longer on the repository. A hotfix branched from
+such a tag needs that change too:
+[Hotfix escape hatch](release-process.md#hotfix-escape-hatch).
+
 The web app's own site, <https://web.submersion.app>, needs the secret
 `WEB_DEPLOY_TOKEN` and the variable `GOOGLE_WEB_CLIENT_ID`; its setup is in
 [Submersion's Own Web Site](web-site-setup.md).
