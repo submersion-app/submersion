@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
@@ -146,7 +147,9 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
         closest: closest,
       );
     }
-    return WorldWrappedMarkerClusterLayer(options: _options!);
+    return _DrawnMarksOnly(
+      child: WorldWrappedMarkerClusterLayer(options: _options!),
+    );
   }
 
   Marker _marker(
@@ -193,6 +196,12 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
       on: on,
     );
 
+    // The plugin asks for every merged mark on every frame, and holds one
+    // marker list per merged mark for as long as it stands. Handing back the
+    // same widget for the same list spares a pan rebuilding them all; what
+    // can change meanwhile, a mark watches itself.
+    final marks = Map<List<Marker>, Widget>.identity();
+
     return MarkerClusterLayerOptions(
       markers: _markers!,
       maxClusterRadius: kSiteClusterRadius,
@@ -207,7 +216,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
       spiderfyCluster: false,
       onClusterTap: (node) =>
           InsightsMapFrame.maybeOf(context)?.zoomToBounds(node.bounds),
-      builder: (context, markers) {
+      builder: (context, markers) => marks.putIfAbsent(markers, () {
         final ids = idsOf(markers);
         return SiteAnchoredMark(
           siteIds: ids,
@@ -216,9 +225,9 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
           on: on,
           centreDot: centreDot,
           rotation: _rotation,
-          tap: closest ? SiteMarkTap.box : SiteMarkTap.none,
+          tap: closest ? SiteMarkTap.box : SiteMarkTap.plugin,
         );
-      },
+      }),
     );
   }
 }
@@ -233,8 +242,9 @@ enum SiteMarkTap {
   /// otherwise be the cluster plugin's own target.
   box,
 
-  /// Nothing: the cluster plugin's own target zooms to the sites.
-  none,
+  /// Its whole box, by the cluster plugin's own target, which zooms to the
+  /// sites.
+  plugin,
 }
 
 /// The bands around one site, or around the merged mark of several.
@@ -315,25 +325,62 @@ class SiteAnchoredMark extends ConsumerWidget {
       button: true,
       selected: selected != null,
       label: l10n.insights_map_semantics_mark(mapListJoin(l10n, titles), place),
-      onTap: tap == SiteMarkTap.none ? null : () => open(parts.first.layerId),
+      onTap: tap == SiteMarkTap.plugin ? null : () => open(parts.first.layerId),
       excludeSemantics: true,
-      child: tap == SiteMarkTap.none
-          ? CustomPaint(painter: painter, size: Size.infinite)
-          : _PressedTap(
-              behavior: tap == SiteMarkTap.box
-                  ? HitTestBehavior.opaque
-                  : HitTestBehavior.deferToChild,
-              onTap: (pressed) {
-                final hit = painter.partAt(pressed);
-                if (hit != null) {
-                  open(hit.layerId);
-                } else {
-                  ref.read(selectedMapItemProvider.notifier).state = null;
-                }
-              },
-              child: CustomPaint(painter: painter, size: Size.infinite),
-            ),
+      child: MetaData(
+        metaData: _drawnMark,
+        behavior: tap == SiteMarkTap.ink
+            ? HitTestBehavior.deferToChild
+            : HitTestBehavior.opaque,
+        child: tap == SiteMarkTap.plugin
+            ? CustomPaint(painter: painter, size: Size.infinite)
+            : _PressedTap(
+                behavior: tap == SiteMarkTap.box
+                    ? HitTestBehavior.opaque
+                    : HitTestBehavior.deferToChild,
+                onTap: (pressed) {
+                  final hit = painter.partAt(pressed);
+                  if (hit != null) {
+                    open(hit.layerId);
+                  } else {
+                    ref.read(selectedMapItemProvider.notifier).state = null;
+                  }
+                },
+                child: CustomPaint(painter: painter, size: Size.infinite),
+              ),
+      ),
     );
+  }
+}
+
+/// Marks the part of the hit path that is a mark with something drawn.
+const Object _drawnMark = #siteAnchoredMark;
+
+/// Takes a tap only where a mark drew something. The cluster plugin makes
+/// the whole box of every merged mark a tap target, one with nothing drawn
+/// included (sites a picked buddy never dived, or whose data is loading),
+/// so blank map would otherwise zoom in on sites nobody can see.
+class _DrawnMarksOnly extends SingleChildRenderObjectWidget {
+  const _DrawnMarksOnly({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderDrawnMarksOnly();
+}
+
+class _RenderDrawnMarksOnly extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    // A result cannot give back what was added to it, so look first.
+    final probe = BoxHitTestResult();
+    if (!super.hitTest(probe, position: position)) return false;
+    final drawn = probe.path.any(
+      (entry) => switch (entry.target) {
+        RenderMetaData(:final metaData) => metaData == _drawnMark,
+        _ => false,
+      },
+    );
+    return drawn && super.hitTest(result, position: position);
   }
 }
 

@@ -286,6 +286,49 @@ void main() {
     expect(framed, isNull);
   });
 
+  testWidgets('a merged mark with nothing drawn leaves its taps to the map', (
+    tester,
+  ) async {
+    LatLngBounds? framed;
+    final container = await pumpMapLayer(
+      tester,
+      layer,
+      overrides: ringOverrides(
+        sites: [
+          ringSite('a'),
+          ringSite('b', at: const LatLng(12.101, -68.28)),
+        ],
+        on: {'seasons'},
+        months: const {},
+      ),
+      onFrame: (bounds) => framed = bounds,
+    );
+    expect(ringMarks, findsOneWidget);
+    expect(partsOf(tester), isEmpty);
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('planned', 'x');
+    await tester.pump();
+    await tester.tapAt(tester.getCenter(ringMarks));
+    await settleMap(tester);
+    expect(framed, isNull);
+    expect(container.read(selectedMapItemProvider), isNull);
+  });
+
+  testWidgets('panning rebuilds no merged mark', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: ringOverrides(
+        sites: [ringSite('a'), ringSite('b')],
+        on: {'seasons'},
+        months: {'a': july, 'b': july},
+      ),
+    );
+    final before = tester.widget(ringMarks);
+    await moveMap(tester, zoom: 11, center: const LatLng(12.11, -68.27));
+    expect(identical(tester.widget(ringMarks), before), isTrue);
+  });
+
   testWidgets('a mark of a layer placed around the site keeps its tap', (
     tester,
   ) async {
