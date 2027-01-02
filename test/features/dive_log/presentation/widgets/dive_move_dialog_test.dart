@@ -149,7 +149,8 @@ void main() {
     await pumpHarness(tester);
     await tester.tap(find.text('Target diver'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Private tag'));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.tap(find.text('Transfer'));
     await tester.pumpAndSettle();
 
@@ -174,6 +175,8 @@ void main() {
     await pumpHarness(tester, moveService: _FailingMoveService(db));
     await tester.tap(find.text('Target diver'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.tap(find.text('Transfer'));
     await tester.pumpAndSettle();
 

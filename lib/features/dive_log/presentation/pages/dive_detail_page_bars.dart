@@ -105,6 +105,8 @@ mixin _DiveDetailPageBars
           );
           if (moved && mounted) {
             ref.invalidate(diveProvider(dive.id));
+            ref.invalidate(divesProvider);
+            ref.invalidate(diveListNotifierProvider);
             ref.invalidate(paginatedDiveListProvider);
             ref.invalidate(diveStatisticsProvider);
             ref.invalidate(diveNumberingInfoProvider);

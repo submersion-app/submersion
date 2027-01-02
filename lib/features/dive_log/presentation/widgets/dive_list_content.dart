@@ -1345,7 +1345,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     if (owners.length != 1 || dives.any((d) => d == null)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Select dives from one diver profile.')),
+          SnackBar(content: Text(context.l10n.diveLog_moveToDiver_mixedOwners)),
         );
       }
       return BulkActionOutcome.cancelled;

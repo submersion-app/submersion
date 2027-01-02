@@ -456,6 +456,17 @@ void main() {
           ),
         );
         batch.insert(
+          db.equipment,
+          EquipmentCompanion.insert(
+            id: 'reg-remove',
+            diverId: const Value('from'),
+            name: 'Regulator remove',
+            type: 'regulator',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
           db.diveBuddies,
           DiveBuddiesCompanion.insert(
             id: 'buddy-remove-link',
@@ -486,6 +497,8 @@ void main() {
             id: 'tank-remove',
             diveId: 'dive',
             equipmentId: const Value('gear-remove'),
+            regulatorEquipmentId: const Value('reg-remove'),
+            extraRegulatorIds: const Value('["gear-remove", "reg-remove"]'),
           ),
         );
       });
@@ -536,7 +549,76 @@ void main() {
         db.diveTanks,
       )..where((t) => t.id.equals('tank-remove'))).getSingle();
       expect(tank.equipmentId, isNull);
+      expect(tank.regulatorEquipmentId, isNull);
+      expect(tank.extraRegulatorIds, isNull);
       expect(tank.hlc, isNotNull);
+      expect(
+        await (db.select(
+          db.deletionLog,
+        )..where((l) => l.entityType.equals('diveEquipment'))).get(),
+        hasLength(1),
+      );
+      expect(
+        await (db.select(
+          db.syncRecords,
+        )..where((r) => r.entityType.equals('diveTanks'))).get(),
+        isNotEmpty,
+      );
+    },
+  );
+
+  test(
+    'keeping a link used by another dive clones only the moved link',
+    () async {
+      await db.batch((batch) {
+        batch.insert(
+          db.dives,
+          DivesCompanion.insert(
+            id: 'other-dive',
+            diverId: const Value('from'),
+            diveDateTime: now + 1000,
+            diveNumber: const Value(2),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        batch.insert(
+          db.diveTags,
+          DiveTagsCompanion.insert(
+            id: 'other-link',
+            diveId: 'other-dive',
+            tagId: 'tag',
+            createdAt: now,
+          ),
+        );
+      });
+      final assessment = await service.assess(
+        diveIds: const ['dive'],
+        toDiverId: 'to',
+      );
+      await service.move(
+        assessment: assessment,
+        resolutions: {
+          for (final conflict in assessment.conflicts)
+            conflict.key: DiveMoveResolution.keep,
+        },
+      );
+      final movedLink = await (db.select(
+        db.diveTags,
+      )..where((l) => l.diveId.equals('dive'))).getSingle();
+      expect(movedLink.tagId, isNot('tag'));
+      expect(
+        (await (db.select(
+          db.tags,
+        )..where((t) => t.id.equals('tag'))).getSingle()).diverId,
+        'from',
+      );
+      expect(
+        (await (db.select(
+          db.diveTags,
+        )..where((l) => l.diveId.equals('other-dive'))).getSingle()).tagId,
+        'tag',
+      );
     },
   );
 }

@@ -21,7 +21,7 @@ Future<bool> showMoveDivesToDiver(
   final target = await showDialog<Diver>(
     context: context,
     builder: (ctx) => SimpleDialog(
-      title: Text(context.l10n.equipment_transfer_dialogTitle),
+      title: Text(context.l10n.diveLog_moveToDiver_dialogTitle),
       children: [
         for (final diver in targets)
           SimpleDialogOption(
@@ -37,23 +37,25 @@ Future<bool> showMoveDivesToDiver(
       .assess(diveIds: diveIds, toDiverId: target.id);
   if (!context.mounted || !assessment.canMove) return false;
   final keep = <String>{};
+  final resolved = <String>{};
   if (assessment.conflicts.isNotEmpty) {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: Text(context.l10n.equipment_transfer_dialogTitle),
+          title: Text(context.l10n.diveLog_moveToDiver_dialogTitle),
           content: SizedBox(
             width: 520,
             child: ListView(
               shrinkWrap: true,
               children: [
-                Text(context.l10n.equipment_transfer_dialogBody),
+                Text(context.l10n.diveLog_moveToDiver_dialogBody),
                 const SizedBox(height: 12),
                 for (final conflict in assessment.conflicts)
                   CheckboxListTile(
                     value: keep.contains(conflict.key),
                     onChanged: (value) => setState(() {
+                      resolved.add(conflict.key);
                       if (value == true) {
                         keep.add(conflict.key);
                       } else {
@@ -61,7 +63,20 @@ Future<bool> showMoveDivesToDiver(
                       }
                     }),
                     title: Text(conflict.name),
-                    subtitle: Text(conflict.kind.name),
+                    subtitle: Text(switch (conflict.kind) {
+                      DiveMoveConflictKind.site =>
+                        context.l10n.diveLog_moveToDiver_conflictSite,
+                      DiveMoveConflictKind.trip =>
+                        context.l10n.diveLog_moveToDiver_conflictTrip,
+                      DiveMoveConflictKind.buddy =>
+                        context.l10n.diveLog_moveToDiver_conflictBuddy,
+                      DiveMoveConflictKind.tag =>
+                        context.l10n.diveLog_moveToDiver_conflictTag,
+                      DiveMoveConflictKind.diveType =>
+                        context.l10n.diveLog_moveToDiver_conflictDiveType,
+                      DiveMoveConflictKind.equipment =>
+                        context.l10n.diveLog_moveToDiver_conflictEquipment,
+                    }),
                     contentPadding: EdgeInsets.zero,
                   ),
               ],
@@ -73,7 +88,9 @@ Future<bool> showMoveDivesToDiver(
               child: Text(context.l10n.common_action_cancel),
             ),
             FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
+              onPressed: resolved.length == assessment.conflicts.length
+                  ? () => Navigator.pop(ctx, true)
+                  : null,
               child: Text(context.l10n.equipment_transfer_confirm),
             ),
           ],
