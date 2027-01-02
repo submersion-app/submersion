@@ -50,8 +50,32 @@ void main() {
     );
   });
 
+  test('a name with and without a code is one country, and keeps its flag', () {
+    final years = countryCrossingsByYear([
+      row(2025, 'Korea'),
+      row(2025, 'Korea', 'KR'),
+      row(2025, 'Korea'),
+      row(2025, 'Japan'),
+    ]);
+    expect(years.single.countries, const [
+      CrossedCountry(code: 'KR', name: 'Korea'),
+      CrossedCountry(code: 'JP', name: 'Japan'),
+    ]);
+  });
+
   test('a filler in the country field is no country', () {
-    for (final filler in ['NA', 'N/A', 'n.a.', 'Unknown', 'none', '-', '?']) {
+    for (final filler in [
+      'NA',
+      'N/A',
+      'N-A',
+      'n.a.',
+      'Unknown',
+      'Unbekannt',
+      '不明',
+      'none',
+      '-',
+      '?',
+    ]) {
       expect(
         names([row(2025, 'Germany'), row(2025, filler), row(2025, 'Germany')]),
         {

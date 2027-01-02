@@ -23,12 +23,16 @@ class CrossedCountry extends Equatable {
 
   /// Whether both stand for one country, however their sites spell it.
   ///
-  /// Text that names no known country is folded as the country lookup folds
-  /// it, so an accent, a hyphen or casing is no border.
-  bool isSameCountryAs(CrossedCountry other) => code != null
-      ? code == other.code
-      : other.code == null &&
-            countryLookupKey(name!) == countryLookupKey(other.name!);
+  /// Two codes decide. When a site has none, such as a country typed as
+  /// "Korea" beside one a geocoder coded, the names are compared as the
+  /// country lookup folds them, so an accent, a hyphen or casing is no border.
+  bool isSameCountryAs(CrossedCountry other) {
+    if (code != null && other.code != null) return code == other.code;
+    final (mine, theirs) = (name, other.name);
+    return mine != null &&
+        theirs != null &&
+        countryLookupKey(mine) == countryLookupKey(theirs);
+  }
 
   @override
   List<Object?> get props => [code, name];
@@ -68,6 +72,9 @@ List<CountryCrossingYear> countryCrossingsByYear(
     final countries = byYear.putIfAbsent(row.year, () => []);
     if (countries.isEmpty || !countries.last.isSameCountryAs(country)) {
       countries.add(country);
+    } else if (countries.last.code == null && country.code != null) {
+      // The same country, now with the code that gives it a flag.
+      countries.last = country;
     }
   }
   // By year rather than by first dive: a dive can start in one year and be
@@ -97,8 +104,31 @@ CrossedCountry? _crossedCountry(CountryCrossingRow row) {
 /// Whether [text] fills the country field without naming anything, as
 /// imports and spreadsheets do.
 bool _isPlaceholder(String text) =>
-    !_letter.hasMatch(text) ||
-    const {'na', 'n/a', 'none', 'unknown'}.contains(countryLookupKey(text));
+    !_letter.hasMatch(text) || _placeholders.contains(countryLookupKey(text));
+
+/// "Not available" and "unknown" in the app's languages, folded as the
+/// country lookup folds them.
+final Set<String> _placeholders = {
+  for (final text in const [
+    'NA',
+    'N/A',
+    'N-A',
+    'none',
+    'unknown',
+    'unbekannt',
+    'inconnu',
+    'desconocido',
+    'sconosciuto',
+    'onbekend',
+    'desconhecido',
+    'ismeretlen',
+    'غير معروف',
+    'לא ידוע',
+    '不明',
+    '未知',
+  ])
+    countryLookupKey(text),
+};
 
 final RegExp _letter = RegExp(r'\p{L}', unicode: true);
 
