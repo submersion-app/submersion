@@ -1402,6 +1402,7 @@ int libdc_download_run(
                                          &custom_cbs, &bridge_io);
     if (status != DC_STATUS_SUCCESS) {
         set_error(&state, "Failed to create custom iostream");
+        log_transfer(&bridge_io, 0, started_us);
         dc_descriptor_free(state.descriptor);
         return (int)status;
     }

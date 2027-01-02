@@ -8,6 +8,20 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <libdivecomputer/custom.h>
+
+// The run opens its stream through this, so a test can make that fail: the
+// real one does only when memory runs out.
+static int g_open_fails = 0;
+static dc_status_t open_or_fail(dc_iostream_t **out, dc_context_t *context,
+                                dc_transport_t transport,
+                                const dc_custom_cbs_t *callbacks,
+                                void *userdata) {
+    if (g_open_fails) return DC_STATUS_NOMEMORY;
+    return dc_custom_open(out, context, transport, callbacks, userdata);
+}
+#define dc_custom_open open_or_fail
+
 #include "libdc_download.c"
 
 typedef struct {
@@ -163,6 +177,41 @@ static void test_empty_transfers_are_not_counted(void) {
     printf("PASS: test_empty_transfers_are_not_counted\n");
 }
 
+static char g_summary[512];
+
+static void capture_summary(int level, const char *message, void *userdata) {
+    (void)userdata;
+    if (level == LIBDC_LOGLEVEL_SUMMARY) {
+        snprintf(g_summary, sizeof(g_summary), "%s", message);
+    }
+}
+
+// A download that fails before the computer is even asked ends with the line
+// too, like every other one.
+static void test_a_stream_that_does_not_open_logs_its_transfer(void) {
+    g_summary[0] = '\0';
+    libdc_set_log_callback(capture_summary, NULL);
+    libdc_io_callbacks_t cbs;
+    memset(&cbs, 0, sizeof(cbs));
+    libdc_download_callbacks_t dl;
+    memset(&dl, 0, sizeof(dl));
+    libdc_download_session_t *session = libdc_download_session_new();
+    assert(session != NULL);
+    char error[256] = {0};
+
+    g_open_fails = 1;
+    int rc = libdc_download_run(session, "Mares", "Genius", 0x1C,
+                                LIBDC_TRANSPORT_BLE, &cbs, NULL, 0, 0, &dl,
+                                NULL, NULL, NULL, error, sizeof(error));
+    g_open_fails = 0;
+    libdc_download_session_free(session);
+    libdc_set_log_callback(NULL, NULL);
+
+    assert(rc == DC_STATUS_NOMEMORY);
+    assert(strstr(g_summary, "Transfer: 0 dives in ") != NULL);
+    printf("PASS: test_a_stream_that_does_not_open_logs_its_transfer\n");
+}
+
 int main(void) {
     test_the_line_says_where_the_time_went();
     test_null_or_empty_buffer_is_ignored();
@@ -171,6 +220,7 @@ int main(void) {
     test_writes_and_pauses_are_counted();
     test_waiting_in_poll_counts_as_reading();
     test_empty_transfers_are_not_counted();
+    test_a_stream_that_does_not_open_logs_its_transfer();
     printf("All transfer stats tests passed.\n");
     return 0;
 }
