@@ -21262,6 +21262,7 @@
   "gasBlender_error_storageNotHigher": "貯蔵タンクの圧力は、充填するタンクの圧力より高くしてください。",
   "gasBlender_error_sameCylinder": "両方に同じタンクが選ばれています。別々のタンクを選んでください。",
   "gasBlender_notice_overPressure": "{pressure}は{name}の常用圧力（{workingPressure}）を超えています。",
+  "gasBlender_notice_overReceiverPressure": "{pressure}は充填するタンクの常用圧力（{workingPressure}）を超えています。",
   "gasBlender_notice_hypoxic": "この混合ガスは水面では呼吸できません。水面でのppO₂が{limit}を下回ります。",
   "gasBlender_notice_oxygenClean": "このタンクにはO₂ {o2}のガスが入ります。完成した混合ガスにかかわらず、タンクとバルブは酸素クリーンでなければなりません。",
   "gasBlender_notice_oxygenCleanMix": "完成した混合ガスのO₂は{o2}です。タンクとバルブは酸素クリーンでなければなりません。",

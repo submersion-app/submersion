@@ -73726,6 +73726,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure ligt boven de werkdruk van de te vullen fles ($workingPressure).';
+  }
+
+  @override
   String gasBlender_notice_hypoxic(String limit) {
     return 'Dit mengsel is aan de oppervlakte niet ademhaalbaar: de ppO₂ is daar lager dan $limit.';
   }

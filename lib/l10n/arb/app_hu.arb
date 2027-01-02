@@ -21172,6 +21172,7 @@
   "gasBlender_error_storageNotHigher": "A tárolópalack nyomásának magasabbnak kell lennie, mint a töltendő palacké.",
   "gasBlender_error_sameCylinder": "Mindkét oldalon ugyanaz a palack van kiválasztva. Válassz két különböző palackot.",
   "gasBlender_notice_overPressure": "{pressure} meghaladja a(z) {name} üzemi nyomását ({workingPressure}).",
+  "gasBlender_notice_overReceiverPressure": "{pressure} meghaladja a töltendő palack üzemi nyomását ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Ez a keverék a felszínen nem lélegezhető: ppO₂-je ott {limit} alatt van.",
   "gasBlender_notice_oxygenClean": "Ebbe a palackba {o2} O₂-tartalmú gáz kerül. A palacknak és a szelepnek oxigéntisztának kell lennie, bármi is a kész keverék.",
   "gasBlender_notice_oxygenCleanMix": "A kész keverék {o2} O₂-t tartalmaz. A palacknak és a szelepnek oxigéntisztának kell lennie.",

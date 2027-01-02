@@ -21172,6 +21172,7 @@
   "gasBlender_error_storageNotHigher": "De druk van de opslagfles moet hoger zijn dan die van de te vullen fles.",
   "gasBlender_error_sameCylinder": "Aan beide kanten is dezelfde fles gekozen. Kies twee verschillende flessen.",
   "gasBlender_notice_overPressure": "{pressure} ligt boven de werkdruk van {name} ({workingPressure}).",
+  "gasBlender_notice_overReceiverPressure": "{pressure} ligt boven de werkdruk van de te vullen fles ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Dit mengsel is aan de oppervlakte niet ademhaalbaar: de ppO₂ is daar lager dan {limit}.",
   "gasBlender_notice_oxygenClean": "Er gaat gas met {o2} O₂ in deze fles. De fles en de kraan moeten zuurstofschoon zijn, ongeacht het eindmengsel.",
   "gasBlender_notice_oxygenCleanMix": "Het eindmengsel bevat {o2} O₂. De fles en de kraan moeten zuurstofschoon zijn.",

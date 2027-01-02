@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/services/export/csv/codec/tank_capacity.dart'
-    show assumedWorkingPressureBar;
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/fill_calculators_providers.dart';
@@ -43,11 +41,7 @@ class _FillCylinderSizeFieldsState
     super.initState();
     final units = ref.read(unitFormatterProvider);
     final value = widget.value;
-    // A known water volume without a rating is sized with the one the
-    // logbook assumes, and shows it.
-    final rating =
-        value.workingPressureBar ??
-        (value.volumeLiters > 0 ? assumedWorkingPressureBar : null);
+    final rating = value.sizingPressureBar;
     _size = TextEditingController(
       text: _isMetric(units)
           ? formatRoundedForInput(value.volumeLiters, 2)

@@ -74136,6 +74136,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure está acima da pressão de trabalho do cilindro a encher ($workingPressure).';
+  }
+
+  @override
   String gasBlender_notice_hypoxic(String limit) {
     return 'Esta mistura não é respirável à superfície: a sua ppO₂ aí é inferior a $limit.';
   }

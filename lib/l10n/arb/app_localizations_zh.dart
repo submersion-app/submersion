@@ -69528,6 +69528,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure 超过了待充气瓶的工作压力（$workingPressure）。';
+  }
+
+  @override
   String gasBlender_notice_hypoxic(String limit) {
     return '此混合气在水面不可呼吸：其水面 ppO₂ 低于 $limit。';
   }

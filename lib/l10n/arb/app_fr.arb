@@ -21172,6 +21172,7 @@
   "gasBlender_error_storageNotHigher": "La pression du bloc tampon doit être supérieure à celle du bloc à remplir.",
   "gasBlender_error_sameCylinder": "Le même bloc est choisi des deux côtés. Choisissez deux blocs différents.",
   "gasBlender_notice_overPressure": "{pressure} dépasse la pression de service de {name} ({workingPressure}).",
+  "gasBlender_notice_overReceiverPressure": "{pressure} dépasse la pression de service du bloc à remplir ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Ce mélange n'est pas respirable en surface : sa ppO₂ y est inférieure à {limit}.",
   "gasBlender_notice_oxygenClean": "Un gaz à {o2} d'O₂ entre dans ce bloc. Le bloc et sa robinetterie doivent être propres pour l'oxygène, quel que soit le mélange final.",
   "gasBlender_notice_oxygenCleanMix": "Le mélange final contient {o2} d'O₂. Le bloc et sa robinetterie doivent être propres pour l'oxygène.",

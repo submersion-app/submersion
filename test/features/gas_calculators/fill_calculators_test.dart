@@ -556,6 +556,59 @@ void main() {
       expect(text(tester, 'Rated capacity (cuft)'), '77.4');
     });
 
+    testWidgets('warns above the rating on the form', (tester) async {
+      final container = await pumpImperial(tester);
+      final above = find.textContaining('is above the working pressure');
+      await tester.enterText(field('Pressure (psi)'), '4350');
+      await tester.enterText(field('Rated capacity (cuft)', 1), '80');
+      await tester.enterText(field('Working pressure (psi)', 1), '2400');
+      await tester.pump();
+      expect(
+        find.textContaining('of the receiving cylinder (2400 psi)'),
+        findsOneWidget,
+      );
+      await tester.enterText(field('Working pressure (psi)', 1), '5000');
+      await tester.pump();
+      expect(above, findsNothing);
+
+      // A corrected rating replaces the chosen cylinder's own.
+      await choose(tester, 'AL80', 1);
+      expect(
+        find.textContaining('above the working pressure of AL80 (3000 psi)'),
+        findsOneWidget,
+      );
+      await tester.enterText(field('Working pressure (psi)', 1), '2400');
+      await tester.pump();
+      expect(
+        find.textContaining('above the working pressure of AL80 (2400 psi)'),
+        findsOneWidget,
+      );
+
+      // In liters a removed cylinder leaves no rating to see or correct.
+      await container
+          .read(settingsProvider.notifier)
+          .setVolumeUnit(VolumeUnit.liters);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('above the working pressure of AL80 (2400 psi)'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Delete'));
+      await tester.pumpAndSettle();
+      expect(above, findsNothing);
+    });
+
+    testWidgets('warns above the rating the form filled in', (tester) async {
+      await pumpImperial(tester);
+      final shown = text(tester, 'Working pressure (psi)', 1);
+      await tester.enterText(field('Pressure (psi)'), '4350');
+      await tester.pump();
+      expect(
+        find.textContaining('of the receiving cylinder ($shown psi)'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('asks for the rating a size needs', (tester) async {
       const bare = EquipmentItem(
         id: 'bare',

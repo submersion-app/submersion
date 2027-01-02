@@ -71072,6 +71072,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressureは充填するタンクの常用圧力（$workingPressure）を超えています。';
+  }
+
+  @override
   String gasBlender_notice_hypoxic(String limit) {
     return 'この混合ガスは水面では呼吸できません。水面でのppO₂が$limitを下回ります。';
   }

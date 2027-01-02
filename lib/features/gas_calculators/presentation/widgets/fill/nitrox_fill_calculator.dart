@@ -203,7 +203,8 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
           for (final step in fills) step.pressureBar,
         ].fold(fill.targetPressureBar, math.max),
         addedGases: result.steps.map((s) => s.fillGas).nonNulls,
-        cylinder: fill.start.cylinder,
+        ratedBar: fill.start.cylinder?.workingPressureBar,
+        cylinderName: fill.start.cylinder?.name,
       ),
     ];
   }

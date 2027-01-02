@@ -75401,6 +75401,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure أعلى من ضغط التشغيل للأسطوانة المراد تعبئتها ($workingPressure).';
+  }
+
+  @override
   String gasBlender_notice_hypoxic(String limit) {
     return 'هذا الخليط غير صالح للتنفس على السطح: ppO₂ هناك أقل من $limit.';
   }

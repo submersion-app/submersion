@@ -115271,6 +115271,15 @@ abstract class AppLocalizations {
     String workingPressure,
   );
 
+  /// No description provided for @gasBlender_notice_overReceiverPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'{pressure} is above the working pressure of the receiving cylinder ({workingPressure}).'**
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  );
+
   /// No description provided for @gasBlender_notice_hypoxic.
   ///
   /// In en, this message translates to:

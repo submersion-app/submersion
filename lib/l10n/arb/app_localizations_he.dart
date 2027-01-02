@@ -72658,6 +72658,14 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure גבוה מלחץ העבודה של הבלון המתמלא ($workingPressure).';
+  }
+
+  @override
   String gasBlender_notice_hypoxic(String limit) {
     return 'אי אפשר לנשום את התערובת הזו על פני המים: ה-ppO₂ שלה שם נמוך מ-$limit.';
   }

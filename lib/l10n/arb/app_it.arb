@@ -21172,6 +21172,7 @@
   "gasBlender_error_storageNotHigher": "La pressione della bombola di stoccaggio deve essere maggiore di quella della bombola da riempire.",
   "gasBlender_error_sameCylinder": "La stessa bombola è scelta su entrambi i lati. Scegli due bombole diverse.",
   "gasBlender_notice_overPressure": "{pressure} supera la pressione di esercizio di {name} ({workingPressure}).",
+  "gasBlender_notice_overReceiverPressure": "{pressure} supera la pressione di esercizio della bombola da riempire ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Questa miscela non è respirabile in superficie: lì la sua ppO₂ è inferiore a {limit}.",
   "gasBlender_notice_oxygenClean": "In questa bombola entra gas con {o2} di O₂. La bombola e la rubinetteria devono essere pulite per ossigeno, qualunque sia la miscela finale.",
   "gasBlender_notice_oxygenCleanMix": "La miscela finale contiene {o2} di O₂. La bombola e la rubinetteria devono essere pulite per ossigeno.",

@@ -1,4 +1,6 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/export/csv/codec/tank_capacity.dart'
+    show assumedWorkingPressureBar;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/gas_calculators/domain/blending/top_up.dart';
@@ -68,6 +70,12 @@ class FillCylinderInput {
   /// and a corrected [workingPressureBar] can size the cylinder anew.
   final double? ratedCuft;
   final FillCylinder? cylinder;
+
+  /// The rating a size in cubic feet goes by, and the one its form shows. A
+  /// known water volume without a rating takes the one the logbook assumes.
+  double? get sizingPressureBar =>
+      workingPressureBar ??
+      (volumeLiters > 0 ? assumedWorkingPressureBar : null);
 
   FillCylinderInput copyWith({
     double? pressureBar,

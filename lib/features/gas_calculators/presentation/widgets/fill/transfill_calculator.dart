@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
@@ -93,11 +94,22 @@ class _TransfillFormState extends ConsumerState<_TransfillForm> {
             finishedMix: result.receiverMix,
             highestPressureBar: result.receiverEndBar,
             addedGases: [fill.storage.mix],
-            cylinder: fill.receiver.cylinder,
+            ratedBar: _receiverRating(units, fill.receiver),
+            cylinderName: fill.receiver.cylinder?.name,
           ),
         ],
       ],
     );
+  }
+
+  /// The receiver's rating as the diver sees it. In cubic feet that is the
+  /// field on its card. In liters only a chosen cylinder shows one, so what a
+  /// removed cylinder left behind does not count.
+  double? _receiverRating(UnitFormatter units, FillCylinderInput receiver) {
+    if (units.settings.volumeUnit != VolumeUnit.liters) {
+      return receiver.sizingPressureBar;
+    }
+    return receiver.cylinder == null ? null : receiver.workingPressureBar;
   }
 
   Widget _mode(

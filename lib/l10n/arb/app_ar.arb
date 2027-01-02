@@ -21172,6 +21172,7 @@
   "gasBlender_error_storageNotHigher": "يجب أن يكون ضغط أسطوانة التخزين أعلى من ضغط الأسطوانة المراد تعبئتها.",
   "gasBlender_error_sameCylinder": "تم اختيار الأسطوانة نفسها في الجانبين. اختر أسطوانتين مختلفتين.",
   "gasBlender_notice_overPressure": "{pressure} أعلى من ضغط التشغيل للأسطوانة {name} ({workingPressure}).",
+  "gasBlender_notice_overReceiverPressure": "{pressure} أعلى من ضغط التشغيل للأسطوانة المراد تعبئتها ({workingPressure}).",
   "gasBlender_notice_hypoxic": "هذا الخليط غير صالح للتنفس على السطح: ppO₂ هناك أقل من {limit}.",
   "gasBlender_notice_oxygenClean": "يدخل هذه الأسطوانة غاز يحتوي على {o2} من O₂. يجب أن تكون الأسطوانة وصمامها نظيفين للأكسجين مهما كان الخليط النهائي.",
   "gasBlender_notice_oxygenCleanMix": "يحتوي الخليط النهائي على {o2} من O₂. يجب أن تكون الأسطوانة وصمامها نظيفين للأكسجين.",

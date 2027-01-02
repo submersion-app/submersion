@@ -21172,6 +21172,7 @@
   "gasBlender_error_storageNotHigher": "לחץ בלון האחסון חייב להיות גבוה מלחץ הבלון המתמלא.",
   "gasBlender_error_sameCylinder": "אותו בלון נבחר בשני הצדדים. יש לבחור שני בלונים שונים.",
   "gasBlender_notice_overPressure": "{pressure} גבוה מלחץ העבודה של {name} ({workingPressure}).",
+  "gasBlender_notice_overReceiverPressure": "{pressure} גבוה מלחץ העבודה של הבלון המתמלא ({workingPressure}).",
   "gasBlender_notice_hypoxic": "אי אפשר לנשום את התערובת הזו על פני המים: ה-ppO₂ שלה שם נמוך מ-{limit}.",
   "gasBlender_notice_oxygenClean": "לבלון הזה נכנס גז עם {o2} O₂. הבלון והברז חייבים להיות נקיים לחמצן, בלי קשר לתערובת הסופית.",
   "gasBlender_notice_oxygenCleanMix": "התערובת הסופית מכילה {o2} O₂. הבלון והברז חייבים להיות נקיים לחמצן.",

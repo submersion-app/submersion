@@ -73733,6 +73733,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure meghaladja a töltendő palack üzemi nyomását ($workingPressure).';
+  }
+
+  @override
   String gasBlender_notice_hypoxic(String limit) {
     return 'Ez a keverék a felszínen nem lélegezhető: ppO₂-je ott $limit alatt van.';
   }

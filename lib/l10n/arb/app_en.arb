@@ -43248,6 +43248,17 @@
       }
     }
   },
+  "gasBlender_notice_overReceiverPressure": "{pressure} is above the working pressure of the receiving cylinder ({workingPressure}).",
+  "@gasBlender_notice_overReceiverPressure": {
+    "placeholders": {
+      "pressure": {
+        "type": "String"
+      },
+      "workingPressure": {
+        "type": "String"
+      }
+    }
+  },
   "gasBlender_notice_hypoxic": "This mix is not breathable at the surface: its ppO₂ there is below {limit}.",
   "@gasBlender_notice_hypoxic": {
     "placeholders": {

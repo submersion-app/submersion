@@ -21172,6 +21172,7 @@
   "gasBlender_error_storageNotHigher": "La presión de la botella de almacenamiento debe ser mayor que la de la botella receptora.",
   "gasBlender_error_sameCylinder": "Se ha elegido la misma botella en ambos lados. Elige dos botellas distintas.",
   "gasBlender_notice_overPressure": "{pressure} supera la presión de trabajo de {name} ({workingPressure}).",
+  "gasBlender_notice_overReceiverPressure": "{pressure} supera la presión de trabajo de la botella receptora ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Esta mezcla no es respirable en la superficie: allí su ppO₂ es inferior a {limit}.",
   "gasBlender_notice_oxygenClean": "En esta botella entra gas con {o2} de O₂. La botella y su grifería deben estar limpias para oxígeno, aunque la mezcla final sea más pobre.",
   "gasBlender_notice_oxygenCleanMix": "La mezcla final contiene {o2} de O₂. La botella y su grifería deben estar limpias para oxígeno.",
