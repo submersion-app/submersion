@@ -20,17 +20,27 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// needs it, so a diver coloring by depth reads none of them.
 
 /// The species sighted at each site.
-final siteMapSpeciesProvider = FutureProvider<Map<String, Set<String>>>((
-  ref,
+final siteMapSpeciesProvider = FutureProvider<Map<String, Set<String>>>(
+  (ref) => _readSpecies(ref, MapReadScope.shown),
+);
+
+/// As [siteMapSpeciesProvider], over the whole time track.
+final siteMapTrackSpeciesProvider = FutureProvider<Map<String, Set<String>>>(
+  (ref) => _readSpecies(ref, MapReadScope.ruler),
+);
+
+Future<Map<String, Set<String>>> _readSpecies(
+  Ref ref,
+  MapReadScope scope,
 ) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsMapFilterProvider);
+  final filter = ref.watch(mapScopeFilterProvider(scope));
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
   return repository.getSiteMapSpecies(diverId: diverId, filter: filter);
-});
+}
 
 /// Each site's dives in the last 12 months and in the 12 before, read at
 /// the clock's time whenever it refreshes.
@@ -176,10 +186,19 @@ final siteMapGearItemProvider = FutureProvider<String?>((ref) async {
 
 /// Each site's dives that used the gear item; null with no item to read,
 /// so Gear used shows every site without a value rather than as 0%.
-final siteMapGearDivesProvider = FutureProvider<Map<String, int>?>((ref) async {
+final siteMapGearDivesProvider = FutureProvider<Map<String, int>?>(
+  (ref) => _readGearDives(ref, MapReadScope.shown),
+);
+
+/// As [siteMapGearDivesProvider], over the whole time track.
+final siteMapTrackGearDivesProvider = FutureProvider<Map<String, int>?>(
+  (ref) => _readGearDives(ref, MapReadScope.ruler),
+);
+
+Future<Map<String, int>?> _readGearDives(Ref ref, MapReadScope scope) async {
   final repository = ref.watch(insightsRepositoryProvider);
   final diverId = ref.watch(currentDiverIdProvider);
-  final filter = ref.watch(insightsMapFilterProvider);
+  final filter = ref.watch(mapScopeFilterProvider(scope));
   final item = await ref.watch(siteMapGearItemProvider.future);
   if (item == null) return null;
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
@@ -190,7 +209,7 @@ final siteMapGearDivesProvider = FutureProvider<Map<String, int>?>((ref) async {
     diverId: diverId,
     filter: filter,
   );
-});
+}
 
 /// The custom field keys on the map, most dives first.
 final siteMapCustomFieldKeysProvider =
@@ -245,18 +264,43 @@ String? _pick(String? choice, List<String> present, {String? preferred}) {
 /// extra does not mention gets none (no species, no money, no gear dives,
 /// no dives in either period). Keeps the last value while anything reloads,
 /// so the map does not blank.
-final siteMapSitesProvider = Provider<AsyncValue<List<SiteMapAggregate>>>((
-  ref,
+final siteMapSitesProvider = Provider<AsyncValue<List<SiteMapAggregate>>>(
+  (ref) => _sitesWithExtras(ref, MapReadScope.shown),
+);
+
+/// As [siteMapSitesProvider], over the whole time track: what the Sites
+/// layer measures against while the map shows part of it.
+final siteMapTrackSitesProvider = Provider<AsyncValue<List<SiteMapAggregate>>>(
+  (ref) => _sitesWithExtras(ref, MapReadScope.ruler),
+);
+
+AsyncValue<List<SiteMapAggregate>> _sitesWithExtras(
+  Ref ref,
+  MapReadScope scope,
 ) {
-  final base = ref.watch(siteMapAggregatesProvider);
+  T pick<T>(T shown, T track) => scope == MapReadScope.shown ? shown : track;
+  final base = ref.watch(
+    pick(siteMapAggregatesProvider, siteMapTrackAggregatesProvider),
+  );
   final needs = _needs(
     ref.watch(siteMapSizeByProvider),
     ref.watch(siteMapColorByProvider),
   );
-  final species = needs.species ? ref.watch(siteMapSpeciesProvider) : null;
-  final money = needs.money ? ref.watch(siteMapMoneyByCurrencyProvider) : null;
+  final species = needs.species
+      ? ref.watch(pick(siteMapSpeciesProvider, siteMapTrackSpeciesProvider))
+      : null;
+  final money = needs.money
+      ? ref.watch(
+          pick(
+            siteMapMoneyByCurrencyProvider,
+            siteMapTrackMoneyByCurrencyProvider,
+          ),
+        )
+      : null;
   final currency = needs.money ? ref.watch(siteMapCurrencyProvider) : null;
-  final gear = needs.gear ? ref.watch(siteMapGearDivesProvider) : null;
+  final gear = needs.gear
+      ? ref.watch(pick(siteMapGearDivesProvider, siteMapTrackGearDivesProvider))
+      : null;
   final years = needs.yearChange ? ref.watch(siteMapYearChangeProvider) : null;
 
   final parts = <AsyncValue<Object?>>[
@@ -317,4 +361,4 @@ final siteMapSitesProvider = Provider<AsyncValue<List<SiteMapAggregate>>>((
         ),
       ),
   ]);
-});
+}

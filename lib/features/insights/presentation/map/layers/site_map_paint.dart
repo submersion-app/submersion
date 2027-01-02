@@ -8,6 +8,7 @@ import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/formatters/site_map_labels.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_time_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 
 /// The radius every bubble takes under "Same size": the middle of the
@@ -35,13 +36,23 @@ class SiteMapPaint {
 
   /// Paint for [sites] under the two choices. [counts] is the category's
   /// siteId to key to dives, and is only read when [colorBy] is a category.
+  ///
+  /// [rulerSites] and [rulerCounts] are what sizes, classes and ranks are
+  /// measured against when that is not the sites drawn (issue #6431): the
+  /// whole time track, while the map shows part of it. The legend is the
+  /// ruler's, so it does not change while time moves, but for the No data
+  /// row: a site drawn without a value is always explained.
   factory SiteMapPaint.of(
     List<SiteMapAggregate> sites,
     SiteMapSizeBy sizeBy,
     SiteMapColorBy colorBy,
-    Map<String, Map<String, int>> counts,
-  ) {
-    final sizes = [for (final s in sites) s.values.size(sizeBy)];
+    Map<String, Map<String, int>> counts, {
+    List<SiteMapAggregate>? rulerSites,
+    Map<String, Map<String, int>>? rulerCounts,
+  }) {
+    final ruler = rulerSites ?? sites;
+    final rulerKeys = rulerCounts ?? counts;
+    final sizes = [for (final s in ruler) s.values.size(sizeBy)];
     var breaks = const <double>[];
     double? lo;
     double? hi;
@@ -56,7 +67,7 @@ class SiteMapPaint {
         break;
       case SiteMapColorMeasure(:final measure):
         final values = <double>[];
-        for (final s in sites) {
+        for (final s in ruler) {
           final v = s.values.measure(measure);
           if (v == null) {
             hasNoData = true;
@@ -64,6 +75,8 @@ class SiteMapPaint {
             values.add(v);
           }
         }
+        hasNoData =
+            hasNoData || sites.any((s) => s.values.measure(measure) == null);
         if (measure == SiteMapMeasure.yearChange) {
           split = divergingSplit(values);
         } else {
@@ -74,7 +87,12 @@ class SiteMapPaint {
           hi = values.reduce((a, b) => a > b ? a : b);
         }
       case SiteMapColorCategory(:final category):
-        final perSite = [for (final s in sites) counts[s.siteId] ?? const {}];
+        final perSite = [
+          for (final s in ruler) rulerKeys[s.siteId] ?? const <String, int>{},
+        ];
+        hasNoData = sites.any(
+          (s) => dominantKey(counts[s.siteId] ?? const {}) == null,
+        );
         // Every value recorded anywhere, not only each site's most common:
         // sites merged into one bubble take the most common of their
         // combined counts, which can be a value no single site leads with.
@@ -187,22 +205,46 @@ class SiteMapPaint {
   }
 }
 
-/// The Sites layer's paint for the data in scope. Keeps the last paint while
-/// a filter change reloads, so the map does not blank.
+/// The Sites layer's paint for the data in scope, measured against the
+/// whole time track while the map shows part of it. Keeps the last paint
+/// while a filter change reloads, so the map does not blank; until the
+/// track's own read lands, the sites drawn are their own ruler.
 final siteMapPaintProvider = Provider<AsyncValue<SiteMapPaint>>((ref) {
   final sites = ref.watch(siteMapSitesProvider);
   final sizeBy = ref.watch(siteMapSizeByProvider);
   final colorBy = ref.watch(siteMapColorByProvider);
+  final narrowed = ref.watch(mapRulerScopeProvider) == MapReadScope.ruler;
+  const none = AsyncData(<String, Map<String, int>>{});
   final counts = switch (colorBy) {
     SiteMapColorCategory(:final category) => ref.watch(
       siteMapCategoryCountsProvider(category),
     ),
-    _ => const AsyncData(<String, Map<String, int>>{}),
+    _ => none,
   };
   final s = sites.value;
   final c = counts.value;
   if (s != null && c != null) {
-    return AsyncData(SiteMapPaint.of(s, sizeBy, colorBy, c));
+    final rulerSites = narrowed
+        ? ref.watch(siteMapTrackSitesProvider).value
+        : null;
+    final rulerCounts = !narrowed
+        ? null
+        : switch (colorBy) {
+            SiteMapColorCategory(:final category) =>
+              ref.watch(siteMapTrackCategoryCountsProvider(category)).value,
+            _ => none.value,
+          };
+    final ready = rulerSites != null && rulerCounts != null;
+    return AsyncData(
+      SiteMapPaint.of(
+        s,
+        sizeBy,
+        colorBy,
+        c,
+        rulerSites: ready ? rulerSites : null,
+        rulerCounts: ready ? rulerCounts : null,
+      ),
+    );
   }
   if (sites case AsyncError(:final error, :final stackTrace)) {
     return AsyncError(error, stackTrace);

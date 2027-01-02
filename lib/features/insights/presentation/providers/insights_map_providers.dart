@@ -62,33 +62,42 @@ final siteMapTrackAggregatesProvider =
 
 /// For one category: siteId to value key to dives.
 final siteMapCategoryCountsProvider =
-    FutureProvider.family<Map<String, Map<String, int>>, SiteMapCategory>((
-      ref,
-      category,
-    ) async {
-      final repository = ref.watch(insightsRepositoryProvider);
-      final diverId = ref.watch(currentDiverIdProvider);
-      final filter = ref.watch(insightsMapFilterProvider);
-      // Watched, not read: changing the calibration must re-band the sites.
-      final scales = ref.watch(
-        settingsProvider.select((s) => s.visibilityScales),
-      );
-      final fieldKey = category == SiteMapCategory.customField
-          ? await ref.watch(siteMapCustomFieldKeyProvider.future)
-          : null;
-      ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
-      // Tags, tides, custom fields and courses are not in that stream.
-      ref.invalidateSelfWhen(repository.watchSiteMapMeasureChanges());
-      retainFor(ref, const Duration(minutes: 5));
-      await awaitInsightsFilterCaches(ref);
-      return repository.getSiteMapCategoryCounts(
-        category: category,
-        scales: scales,
-        diverId: diverId,
-        filter: filter,
-        customFieldKey: fieldKey,
-      );
-    });
+    FutureProvider.family<Map<String, Map<String, int>>, SiteMapCategory>(
+      (ref, category) => _readCategoryCounts(ref, category, MapReadScope.shown),
+    );
+
+/// As [siteMapCategoryCountsProvider], over the whole time track.
+final siteMapTrackCategoryCountsProvider =
+    FutureProvider.family<Map<String, Map<String, int>>, SiteMapCategory>(
+      (ref, category) => _readCategoryCounts(ref, category, MapReadScope.ruler),
+    );
+
+Future<Map<String, Map<String, int>>> _readCategoryCounts(
+  Ref ref,
+  SiteMapCategory category,
+  MapReadScope scope,
+) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref.watch(mapScopeFilterProvider(scope));
+  // Watched, not read: changing the calibration must re-band the sites.
+  final scales = ref.watch(settingsProvider.select((s) => s.visibilityScales));
+  final fieldKey = category == SiteMapCategory.customField
+      ? await ref.watch(siteMapCustomFieldKeyProvider.future)
+      : null;
+  ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
+  // Tags, tides, custom fields and courses are not in that stream.
+  ref.invalidateSelfWhen(repository.watchSiteMapMeasureChanges());
+  retainFor(ref, const Duration(minutes: 5));
+  await awaitInsightsFilterCaches(ref);
+  return repository.getSiteMapCategoryCounts(
+    category: category,
+    scales: scales,
+    diverId: diverId,
+    filter: filter,
+    customFieldKey: fieldKey,
+  );
+}
 
 /// Pairs of sites dived one after the other, oldest first.
 final siteJourneyPairsProvider = FutureProvider<List<SiteJourneyPair>>((
