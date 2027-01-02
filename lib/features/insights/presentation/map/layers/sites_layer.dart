@@ -20,6 +20,7 @@ import 'package:submersion/features/insights/presentation/map/layers/sites_optio
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
+import 'package:submersion/features/maps/domain/map_utils.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -108,6 +109,10 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
   SiteMapPaint? _paint;
   AppLocalizations? _l10n;
   int? _clusterRadius;
+
+  /// Where the longitudes of [_markers] count from, so that sites merge
+  /// across the date line. The layers drawn around a site do the same.
+  double _worldCentre = 0;
   bool? _spiderfy;
   List<Marker>? _markers;
   MarkerClusterLayerOptions? _options;
@@ -120,16 +125,12 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
-    // The closest zoom never changes without the merge distance, which
-    // rebuilds the options below.
-    final (clusterRadius, closestZoom) = ref.watch(
+    final clusterRadius = ref.watch(
       enabledInsightsMapLayersProvider.select(
-        (on) => (
-          siteClusterRadius(on, largestBubble: paint.largestRadius),
-          siteClosestZoom(on),
-        ),
+        (on) => siteClusterRadius(on, largestBubble: paint.largestRadius),
       ),
     );
+    final closestZoom = siteClosestZoom(clusterRadius);
     // Below the zoom a tapped cluster frames to, a tap always zooms in, so
     // the plugin must not also fan the cluster's sites out (it would build
     // every one of them, then fold them back as the camera moves). From
@@ -148,6 +149,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       _paint = paint;
       _l10n = l10n;
       _clusterRadius = clusterRadius;
+      _worldCentre = worldCentreFor([for (final s in sites) s.longitude]);
       _markers = _buildMarkers(sites, paint, l10n);
       _options = null;
     }
@@ -163,7 +165,10 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
         spiderfy: spiderfy,
       );
     }
-    return WorldWrappedMarkerClusterLayer(options: _options!);
+    return WorldWrappedMarkerClusterLayer(
+      options: _options!,
+      worldCentre: _worldCentre,
+    );
   }
 
   /// One marker per site, each holding its own selectable bubble.
@@ -175,7 +180,10 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
     for (final site in sites)
       Marker(
         key: ValueKey(site.siteId),
-        point: LatLng(site.latitude, site.longitude),
+        point: aroundWorldCentre(
+          LatLng(site.latitude, site.longitude),
+          _worldCentre,
+        ),
         width: SiteBubble.extentFor(paint.radiusOf(site.values)),
         height: SiteBubble.extentFor(paint.radiusOf(site.values)),
         child: _SelectableSiteBubble(
@@ -231,9 +239,11 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       // like every other map in the app.
       zoomToBoundsOnClick: false,
       spiderfyCluster: spiderfy,
-      onClusterTap: (node) => InsightsMapFrame.maybeOf(
-        context,
-      )?.zoomToBounds(node.bounds, maxZoom: closestZoom),
+      onClusterTap: (node) => InsightsMapFrame.maybeOf(context)?.zoomToBounds(
+        node.bounds,
+        maxZoom: closestZoom,
+        worldCentre: _worldCentre,
+      ),
       builder: (context, markers) {
         final members = membersOf(markers);
         final m = merged(members);

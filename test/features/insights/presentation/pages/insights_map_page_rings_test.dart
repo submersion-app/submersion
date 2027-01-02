@@ -100,6 +100,7 @@ void main() {
     for (final on in [
       {'sites', kSeasonsLayerId},
       {'sites', kSeasonsLayerId, kCurrentLayerId},
+      {'sites', kCurrentLayerId},
     ]) {
       await tester.pumpWidget(const SizedBox.shrink());
       await pumpPage(
@@ -121,6 +122,31 @@ void main() {
       await settle(tester);
       expect(find.byType(SiteBubble), findsNWidgets(2), reason: '$on');
     }
+  });
+
+  testWidgets('tapping sites merged across the date line stays there and '
+      'parts them', (tester) async {
+    await pumpPage(
+      tester,
+      enabled: {'sites', kSeasonsLayerId, kCurrentLayerId},
+      sites: [
+        mapSite('a', const LatLng(-17, 179.98)),
+        mapSite('b', const LatLng(-17, -179.98)),
+      ],
+    );
+    final controller = tester
+        .widget<FlutterMap>(find.byType(FlutterMap))
+        .mapController!;
+    controller.move(const LatLng(-17, 179.9), 10);
+    await settle(tester);
+    expect(find.byType(SiteBubble), findsOneWidget);
+    await tester.tap(find.byType(SiteBubble));
+    await settle(tester);
+    await settle(tester);
+    expect(controller.camera.zoom, greaterThan(10.9));
+    expect(controller.camera.center.longitude.abs(), closeTo(180, 0.05));
+    expect(controller.camera.center.latitude, closeTo(-17, 0.05));
+    expect(find.byType(SiteBubble), findsNWidgets(2));
   });
 
   testWidgets('on a short map a tap on a tall merged mark still zooms in', (

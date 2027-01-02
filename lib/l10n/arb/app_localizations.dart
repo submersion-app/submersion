@@ -58337,23 +58337,23 @@ abstract class AppLocalizations {
   /// **'Speed only'**
   String get insights_map_wind_speedOnly;
 
-  /// No description provided for @insights_map_wind_stepUpTo.
+  /// No description provided for @insights_map_wind_stepBelow.
   ///
   /// In en, this message translates to:
-  /// **'Up to {speed}'**
-  String insights_map_wind_stepUpTo(String speed);
+  /// **'Below {speed}'**
+  String insights_map_wind_stepBelow(String speed);
 
   /// No description provided for @insights_map_wind_stepBetween.
   ///
   /// In en, this message translates to:
-  /// **'{from} to {to}'**
+  /// **'{from} to below {to}'**
   String insights_map_wind_stepBetween(String from, String to);
 
-  /// No description provided for @insights_map_wind_stepAbove.
+  /// No description provided for @insights_map_wind_stepFrom.
   ///
   /// In en, this message translates to:
-  /// **'Above {speed}'**
-  String insights_map_wind_stepAbove(String speed);
+  /// **'{speed} or more'**
+  String insights_map_wind_stepFrom(String speed);
 
   /// No description provided for @insights_category_marineLife_subtitle.
   ///

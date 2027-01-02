@@ -99,6 +99,25 @@ void main() {
     expect([for (final a in part.arrows) a.step], [2, 1]);
   });
 
+  test('a wind logged at a bound the legend names is as thick as the legend '
+      'says', () {
+    // Whole numbers in the diver's unit, and the bounds themselves in m/s.
+    for (final (speed, step) in [
+      (19 / 3.6, 0),
+      (20 / 3.6, 1),
+      (38 / 3.6, 1),
+      (39 / 3.6, 2),
+      (10 / 1.94384, 0),
+      (11 / 1.94384, 1),
+      (20 / 1.94384, 1),
+      (21 / 1.94384, 2),
+      (5.5, 1),
+      (10.8, 2),
+    ]) {
+      expect(windStep(speed), step, reason: '$speed m/s');
+    }
+  });
+
   testWidgets("the legend gives the bounds in the diver's unit", (
     tester,
   ) async {
@@ -106,20 +125,20 @@ void main() {
       headings: {CurrentDirection.north: blowing(3, 4)},
     );
     await pump(tester, tally);
-    expect(inLegend('Up to 20 km/h'), findsOneWidget);
-    expect(inLegend('20 km/h to 39 km/h'), findsOneWidget);
-    expect(inLegend('Above 39 km/h'), findsOneWidget);
+    expect(inLegend('Below 20 km/h'), findsOneWidget);
+    expect(inLegend('20 km/h to below 39 km/h'), findsOneWidget);
+    expect(inLegend('39 km/h or more'), findsOneWidget);
 
     await pump(
       tester,
       tally,
       settings: const AppSettings(depthUnit: DepthUnit.feet),
     );
-    expect(inLegend('Up to 20 km/h'), findsNothing);
+    expect(inLegend('Below 20 km/h'), findsNothing);
     expect(
       find.descendant(
         of: find.byType(MapLegendBlock),
-        matching: find.textContaining('Up to 11 '),
+        matching: find.textContaining('Below 11 '),
       ),
       findsOneWidget,
     );

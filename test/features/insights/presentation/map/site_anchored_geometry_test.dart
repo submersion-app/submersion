@@ -41,16 +41,27 @@ void main() {
     expect(bands.extent, 136);
   });
 
-  int distance(Set<String> on, {double largest = kSiteBubbleMaxRadius}) =>
+  int distance(Set<String> on, {double? largest = kSiteBubbleMaxRadius}) =>
       siteClusterRadius(on, largestBubble: largest);
 
   test('sites merge sooner once two or more of the four are on', () {
     expect(distance({'sites'}), 36);
     expect(distance({'sites', 'density', 'trips'}), 36);
-    for (final id in all) {
+    for (final id in [kSeasonsLayerId, kBuddiesLayerId]) {
       expect(distance({'sites', id}), 36, reason: id);
     }
     expect(distance({'sites', kSeasonsLayerId, kBuddiesLayerId}), 80);
+  });
+
+  test('one arrow layer beside bubbles is enough to merge sites sooner, so no '
+      'bubble covers the arrow of the next', () {
+    for (final id in [kCurrentLayerId, kWindLayerId]) {
+      expect(distance({'sites', id}), 100, reason: id);
+      expect(distance({'sites', id}, largest: 10), 64, reason: id);
+      // No bubbles to be covered by.
+      expect(distance({id}, largest: null), 36, reason: id);
+    }
+    expect(distance({...all}, largest: null), 92);
   });
 
   test('with arrows among them, sites merge once the marks of two of the '
@@ -78,6 +89,7 @@ void main() {
       all,
       {kCurrentLayerId, kWindLayerId},
       {kSeasonsLayerId, kCurrentLayerId},
+      {kCurrentLayerId},
     ]) {
       for (final radius in [6.0, 10.0, 28.0]) {
         final bands = siteBands(bubbleRadius: radius, on: on);
@@ -106,12 +118,19 @@ void main() {
 
   test('the closest zoom parts at least the sites it parts at the usual '
       'distance', () {
-    expect(siteClosestZoom({'sites', kSeasonsLayerId}), 14);
-    expect(siteClosestZoom({...all}), 16);
+    double closest(Set<String> on) => siteClosestZoom(distance(on));
+    expect(closest({'sites', kSeasonsLayerId}), 14);
+    expect(closest({'sites', kCurrentLayerId}), 16);
+    expect(closest({...all}), 16);
     // Pixels double with each zoom step.
     double metresToMerge(Set<String> on) =>
-        distance(on) / math.pow(2, siteClosestZoom(on));
-    expect(metresToMerge(all), lessThanOrEqualTo(metresToMerge({'sites'})));
+        distance(on) / math.pow(2, closest(on));
+    for (final on in [
+      all,
+      {kCurrentLayerId},
+    ]) {
+      expect(metresToMerge(on), lessThanOrEqualTo(metresToMerge({'sites'})));
+    }
   });
 
   test('layers of no band of their own change nothing', () {

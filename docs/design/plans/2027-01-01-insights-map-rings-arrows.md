@@ -130,9 +130,9 @@ English strings ("plural" means one and other forms on `count: int`):
 | `insights_map_wind_cardSpeedUnknown` (dives: String) | {dives}, speed not recorded |
 | `insights_map_wind_calm` | Calm |
 | `insights_map_wind_speedOnly` | Speed only |
-| `insights_map_wind_stepUpTo` (speed: String) | Up to {speed} |
-| `insights_map_wind_stepBetween` (from, to: String) | {from} to {to} |
-| `insights_map_wind_stepAbove` (speed: String) | Above {speed} |
+| `insights_map_wind_stepBelow` (speed: String) | Below {speed} |
+| `insights_map_wind_stepBetween` (from, to: String) | {from} to below {to} |
+| `insights_map_wind_stepFrom` (speed: String) | {speed} or more |
 | `diveLog_edit_hint_currentDirection` (beside `diveLog_edit_label_currentDirection`) | The way the water flows |
 
 Reused as they are: `insights_map_card_dives`, `insights_map_cluster_sites`, `insights_map_legend_none`, `insights_map_legend_labelCount`, `insights_map_semantics_mark`, `insights_chart_viewDives`, `speciesMap_card_openSite`, `enum_currentDirection_*`, the current strength names (`localizedName`).
@@ -578,7 +578,7 @@ Tests override `enabledInsightsMapLayersProvider` with the layers under test, si
 **Interfaces (produces):** `class CurrentLayer` (id `current`, drawOrder 27), `class WindLayer` (id `wind`, drawOrder 29), both `InsightsMapLayer`.
 
 - Sources: `MapArrowTally.combine` of the members. With headings: `ArrowsPart` of `arrowHeadings`, each at `compassBearing(point)` for Current and `downwindBearing(compassBearing(point))` for Wind, step `strengthStep(typicalStrength(h))` or `windStep(meanSpeed(h))`. With `hasRoundMark`: `RoundMarkPart`. Else null.
-- Legend (always while on). Current: an arrow swatch with `insights_map_current_legendPoints`; three arrow swatches of rising thickness with the light, moderate and strong names; the round mark with `insights_map_arrows_legendNoSingle`; the note `insights_map_arrows_legendUpToTwo`; notes `legendNotRecorded(data.notRecorded)` and `legendOffMap(data.offMap.recorded)` when above zero. Wind: the same with `insights_map_wind_legendPoints` and the steps `stepUpTo(formatWindSpeed(5.5))`, `stepBetween(formatWindSpeed(5.5), formatWindSpeed(10.8))`, `stepAbove(formatWindSpeed(10.8))`. With no dive in the view at all (`bySite` empty and both notes zero) the block says `insights_map_legend_none` under the direction sentence.
+- Legend (always while on). Current: an arrow swatch with `insights_map_current_legendPoints`; three arrow swatches of rising thickness with the light, moderate and strong names; the round mark with `insights_map_arrows_legendNoSingle`; the note `insights_map_arrows_legendUpToTwo`; notes `legendNotRecorded(data.notRecorded)` and `legendOffMap(data.offMap.recorded)` when above zero. Wind: the same with `insights_map_wind_legendPoints` and the steps `stepBelow(formatWindSpeed(5.5))`, `stepBetween(formatWindSpeed(5.5), formatWindSpeed(10.8))`, `stepFrom(formatWindSpeed(10.8))`. With no dive in the view at all (`bySite` empty and both notes zero) the block says `insights_map_legend_none` under the direction sentence.
 - Options: `mapOptionNotes` with the direction sentence always, and the legend's notes (or None in this view) when no site draws a mark.
 - Card. Fact `cardRecorded(tally.recorded, tally.dives)`. Body: a row per heading, most dives first (ties clockwise), `labelValue(direction name, ...)` where Current's value is `cardMostlyLight|Moderate|Strong(dives)` or `cardStrengthUnknown(dives)`, and Wind's is `cardAverage(dives, formatWindSpeed(mean))` or `cardSpeedUnknown(dives)`; then `labelValue` rows for none (Current: the direction enum's None; Wind: `insights_map_wind_calm`), variable, and `insights_map_current_strengthOnly` or `insights_map_wind_speedOnly`, each when above zero. Wind headings are named by the stored direction. Actions: View dives (`getMapCurrentDiveIds` or `getMapWindDiveIds`), Open site for one site.
 - `watchFramePoints`: the sites whose tally `drawsMark`.

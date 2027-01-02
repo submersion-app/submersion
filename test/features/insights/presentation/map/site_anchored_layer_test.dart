@@ -23,6 +23,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_anchor
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_ring_painters.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/wind_layer.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
@@ -159,7 +160,8 @@ void main() {
     for (final (on, marks) in [
       (const {'sites', 'seasons'}, 2),
       (const {'sites', 'seasons', 'current'}, 1),
-      (const {'sites', 'current'}, 2),
+      // One layer of arrows: the next site's bubble could cover them.
+      (const {'sites', 'current'}, 1),
       (const {'sites'}, 2),
     ]) {
       layers.state = on;
@@ -198,6 +200,57 @@ void main() {
     await settleMap(tester);
     expect(find.byType(SiteBubble), findsNWidgets(2));
     expect(ringMarks, findsNWidgets(2));
+  });
+
+  testWidgets('sites close together across the date line merge like any '
+      'others, bubbles and marks alike', (tester) async {
+    // About 58 px apart, either side of 180.
+    final sites = [
+      ringSite('a', at: const LatLng(12.1, 179.98)),
+      ringSite('b', at: const LatLng(12.1, -179.98)),
+    ];
+    const both = MapArrows(
+      diverId: null,
+      bySite: {'a': MapArrowTally(none: 1), 'b': MapArrowTally(none: 1)},
+    );
+    for (final (on, marks) in [
+      (const {'current', 'wind'}, 1),
+      (const {'sites', 'seasons', 'current'}, 1),
+      (const {'sites', 'seasons'}, 2),
+    ]) {
+      (LatLngBounds, double)? framed;
+      await pumpMapLayer(
+        tester,
+        sitesLayer,
+        overrides: ringOverrides(
+          sites: sites,
+          on: on,
+          months: {'a': july, 'b': july},
+          currents: both,
+          winds: both,
+        ),
+        alsoDrawn: const [layer, CurrentLayer(), WindLayer()],
+        center: const LatLng(12.1, 180),
+        onFrameAround: (bounds, centre) => framed = (bounds, centre),
+      );
+      expect(ringMarks, findsNWidgets(marks), reason: '$on');
+      final middle = tester.getCenter(find.byType(FlutterMap)).dx;
+      final xs = [
+        for (final mark in ringMarks.evaluate())
+          tester.getCenter(find.byWidget(mark.widget)).dx - middle,
+      ]..sort();
+      if (marks == 2) {
+        expect(xs, [closeTo(-29, 1), closeTo(29, 1)], reason: '$on');
+        continue;
+      }
+      expect(xs, [closeTo(0, 1)], reason: '$on');
+      await tester.tap(ringMarks, warnIfMissed: false);
+      await settleMap(tester);
+      // The narrow way round, not the whole world between them.
+      final (bounds, centre) = framed!;
+      expect(bounds.east - bounds.west, closeTo(0.04, 1e-6), reason: '$on');
+      expect(centre.abs(), closeTo(180, 1e-6), reason: '$on');
+    }
   });
 
   testWidgets('with Sites off the ring draws round a centre dot at the '

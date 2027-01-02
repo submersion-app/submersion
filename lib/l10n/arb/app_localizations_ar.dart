@@ -37915,18 +37915,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_map_wind_speedOnly => 'السرعة فقط';
 
   @override
-  String insights_map_wind_stepUpTo(String speed) {
-    return 'حتى $speed';
+  String insights_map_wind_stepBelow(String speed) {
+    return 'أقل من $speed';
   }
 
   @override
   String insights_map_wind_stepBetween(String from, String to) {
-    return '$from إلى $to';
+    return 'من $from إلى أقل من $to';
   }
 
   @override
-  String insights_map_wind_stepAbove(String speed) {
-    return 'أكثر من $speed';
+  String insights_map_wind_stepFrom(String speed) {
+    return '$speed أو أكثر';
   }
 
   @override

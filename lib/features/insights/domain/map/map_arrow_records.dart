@@ -294,8 +294,9 @@ int strengthStep(CurrentStrength? strength) => switch (strength) {
 double? meanSpeed(MapHeadingTally heading) =>
     heading.speedDives == 0 ? null : heading.speedSum / heading.speedDives;
 
-/// Where a wind arrow thickens, in m/s: above a gentle breeze (Beaufort 3)
-/// and above a fresh breeze (Beaufort 5).
+/// Where a wind arrow thickens, in m/s: from the start of a moderate breeze
+/// (Beaufort 4) and of a strong breeze (Beaufort 6). A speed of exactly a
+/// bound is past it, and the legend says so.
 const List<double> kWindStepBounds = [5.5, 10.8];
 
 /// An arrow's thickness step for a [mean] speed in m/s, 0 to 2.

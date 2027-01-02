@@ -37134,18 +37134,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_map_wind_speedOnly => 'Csak sebesség';
 
   @override
-  String insights_map_wind_stepUpTo(String speed) {
-    return 'Legfeljebb $speed';
+  String insights_map_wind_stepBelow(String speed) {
+    return '$speed alatt';
   }
 
   @override
   String insights_map_wind_stepBetween(String from, String to) {
-    return '$from és $to között';
+    return '$from vagy több, de $to alatt';
   }
 
   @override
-  String insights_map_wind_stepAbove(String speed) {
-    return '$speed felett';
+  String insights_map_wind_stepFrom(String speed) {
+    return 'Legalább $speed';
   }
 
   @override

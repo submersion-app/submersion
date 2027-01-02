@@ -130,6 +130,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
   void _zoomToCluster(
     LatLngBounds bounds, {
     double maxZoom = kInsightsClusterMaxZoom,
+    double worldCentre = 0,
   }) {
     final zoom = _mapController.camera.zoom;
     if (zoom >= maxZoom) return;
@@ -138,6 +139,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
       padding: _padded(_clusterPadding),
       minZoom: math.min(zoom + 1, maxZoom),
       maxZoom: maxZoom,
+      worldCentre: worldCentre,
     );
   }
 

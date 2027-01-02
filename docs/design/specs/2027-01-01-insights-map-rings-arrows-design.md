@@ -98,9 +98,11 @@ and changes nothing about the page, the panel or the legend structure.
 13. **Sites merge sooner while two or more of these layers are on**, at
     80 px instead of 36, and further apart still when arrows are among
     them (see "Settled while building"). Chosen from renders of the built
-    layers: with one layer on, neighbouring sites read well at 36 px;
-    with all four, their bands were drawn over each other. The site
-    bubbles merge at the same distance, so a ring stays on its bubble.
+    layers: with one ring on, neighbouring sites read well at 36 px;
+    with all four, their bands were drawn over each other. One layer of
+    arrows beside the site bubbles merges sooner too, so that no bubble
+    covers the next site's arrow. The site bubbles merge at the same
+    distance, so a ring stays on its bubble.
 
 Proposed by the designer and not objected to:
 
@@ -255,8 +257,9 @@ The four layers share one cluster layer, built by the helper and drawn
 once, by whichever of the four is lowest in draw order among those that
 are on; the other three's `buildMapLayer` draw nothing. It holds one
 marker for every site the Sites layer draws, in the same order and with
-the Sites layer's merge distance (36 px, or 80 px and more for both while
-two or more of the four are on), whatever there is to draw there. A site
+the Sites layer's merge distance (36 px, or more for both while two or
+more of the four are on, or one of arrows: see "Settled while building"),
+whatever there is to draw there. A site
 with nothing to draw gets an empty marker. So these layers and the Sites
 layer merge the same sites at every zoom, and a merged ring is centred on
 its merged bubble. One cluster layer instead of four also means one merge
@@ -638,6 +641,21 @@ Tests are written first.
 - **The merge distance depends on how many of the four are on.** See
   decision 13. `siteClusterRadius` holds the rule for the Sites layer and
   for these, so the two cannot drift apart.
+- **Sites merge across the date line as anywhere else.** The cluster
+  plugin works on one flat world and never merges over its edges, which
+  are at 180 degrees. The Sites layer and these count their longitudes
+  from a centre (`worldCentreFor`) that puts the edges in the widest gap
+  between the log's sites instead. That gap is over the date line in most
+  logs, and then nothing moves. Only a log with sites all round the world
+  has an edge near any of them.
+- **One layer of arrows beside the bubbles has the same rule**, without
+  the least of 80 px: 100 px with bubbles of 28 px. At 36 px a large
+  bubble could cover the whole arrow of a site 45 px away, and a tap on it
+  opened the wrong site. With the Sites layer off, one layer of arrows
+  stays at 36.
+- **The legend's wind steps are worded as the arrows are drawn**: below
+  the first bound, from it to below the second, and the second or more. A
+  speed of exactly a bound has the thicker arrow.
 - **With arrows in a stack, it is the width of the largest mark**, and 80 px
   at least: 136 px with all four on, 118 with one ring and one arrow layer,
   100 with Current and Wind. At 80 px an arrow of one site could lie

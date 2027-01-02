@@ -16,7 +16,8 @@ import '../../../../helpers/test_app.dart';
 /// selected mark. No tiles are drawn, so nothing animates forever.
 ///
 /// As on the page, a tap nothing on the map takes clears the selection, and
-/// a layer can ask for its bounds to be framed ([onFrame]).
+/// a layer can ask for its bounds to be framed ([onFrame], or
+/// [onFrameAround] for the longitude they are measured from too).
 ///
 /// Returns the container, for reading and setting providers.
 Future<ProviderContainer> pumpMapLayer(
@@ -31,6 +32,7 @@ Future<ProviderContainer> pumpMapLayer(
   Locale locale = const Locale('en'),
   double? textScale,
   void Function(LatLngBounds bounds)? onFrame,
+  void Function(LatLngBounds bounds, double worldCentre)? onFrameAround,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -55,8 +57,15 @@ Future<ProviderContainer> pumpMapLayer(
             children: [
               Expanded(
                 child: InsightsMapFrame(
-                  zoomToBounds: (bounds, {maxZoom = kInsightsClusterMaxZoom}) =>
-                      onFrame?.call(bounds),
+                  zoomToBounds:
+                      (
+                        bounds, {
+                        maxZoom = kInsightsClusterMaxZoom,
+                        worldCentre = 0,
+                      }) {
+                        onFrame?.call(bounds);
+                        onFrameAround?.call(bounds, worldCentre);
+                      },
                   child: FlutterMap(
                     options: MapOptions(
                       initialCenter: center,

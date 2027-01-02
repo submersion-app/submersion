@@ -124,9 +124,9 @@ class ArrowLayerLegend extends ConsumerWidget {
           for (final bound in kWindStepBounds) units.formatWindSpeed(bound),
         ];
         return [
-          l10n.insights_map_wind_stepUpTo(low),
+          l10n.insights_map_wind_stepBelow(low),
           l10n.insights_map_wind_stepBetween(low, high),
-          l10n.insights_map_wind_stepAbove(high),
+          l10n.insights_map_wind_stepFrom(high),
         ];
     }
   }

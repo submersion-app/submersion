@@ -13,7 +13,6 @@ import 'package:submersion/features/insights/presentation/map/layers/map_legend_
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_arrow_painters.dart';
-import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_arrow_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
@@ -153,7 +152,8 @@ void main() {
         'still opens its card (${first ? 'under' : 'over'} them)', (
       tester,
     ) async {
-      const east = LatLng(12.1, -68.2455);
+      // 40 px east, with the Sites layer off: with it on they would merge.
+      const east = LatLng(12.1, -68.2525);
       final near = ringSite('near', at: east, dives: 1);
       final quiet = [
         ringSite('a', dives: 90),
@@ -161,10 +161,10 @@ void main() {
       ];
       final container = await pumpMapLayer(
         tester,
-        const SitesLayer(),
+        layer,
         overrides: ringOverrides(
           sites: first ? [near, ...quiet] : [...quiet, near],
-          on: {'sites', kCurrentLayerId},
+          on: {kCurrentLayerId},
           currents: MapArrows(
             diverId: null,
             bySite: {
@@ -176,12 +176,11 @@ void main() {
             },
           ),
         ),
-        alsoDrawn: const [layer],
       );
       final mark = ringMarkOf('near');
       final start = tester.widget<SiteAnchoredMark>(mark).bands.arrowStart;
       await tester.tapAt(
-        tester.getCenter(mark) + Offset(-start - 2, kSiteArrowLane),
+        tester.getCenter(mark) + Offset(-start - 12, kSiteArrowLane),
       );
       await settleMap(tester);
       expect(

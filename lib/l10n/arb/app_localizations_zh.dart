@@ -35083,18 +35083,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_map_wind_speedOnly => '仅有风速';
 
   @override
-  String insights_map_wind_stepUpTo(String speed) {
-    return '不超过 $speed';
+  String insights_map_wind_stepBelow(String speed) {
+    return '低于 $speed';
   }
 
   @override
   String insights_map_wind_stepBetween(String from, String to) {
-    return '$from 至 $to';
+    return '$from 至低于 $to';
   }
 
   @override
-  String insights_map_wind_stepAbove(String speed) {
-    return '超过 $speed';
+  String insights_map_wind_stepFrom(String speed) {
+    return '$speed 及以上';
   }
 
   @override

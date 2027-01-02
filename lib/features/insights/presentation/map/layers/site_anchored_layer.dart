@@ -15,6 +15,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_map_pa
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
+import 'package:submersion/features/maps/domain/map_utils.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -68,6 +69,9 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
   AppLocalizations? _l10n;
   bool? _closest;
   List<Marker>? _markers;
+
+  /// Where the longitudes of [_markers] count from, as in the Sites layer.
+  double _worldCentre = 0;
   MarkerClusterLayerOptions? _options;
 
   @override
@@ -112,6 +116,10 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
     // Kept whether or not they differ: equal sets that are the same object
     // compare at once, on every frame of a pan.
     _drawn = drawn;
+    final clusterRadius = siteClusterRadius(
+      on,
+      largestBubble: paint?.largestRadius,
+    );
     if (!sameDrawn ||
         !identical(sites, _sites) ||
         !identical(paint, _paint) ||
@@ -122,6 +130,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
       _paint = paint;
       _on = on;
       _l10n = l10n;
+      _worldCentre = worldCentreFor([for (final s in sites) s.longitude]);
       _markers = [
         for (final site in sites)
           _marker(
@@ -139,7 +148,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
     }
     // From the zoom a tapped merged mark frames to, zooming can no longer
     // part its sites, so its tap opens a card for them together instead.
-    final closest = camera.zoom >= siteClosestZoom(on);
+    final closest = camera.zoom >= siteClosestZoom(clusterRadius);
     if (closest != _closest || _options == null) {
       _closest = closest;
       _options = _buildOptions(
@@ -149,9 +158,13 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
         l10n,
         centreDot: !withBubbles,
         closest: closest,
+        clusterRadius: clusterRadius,
       );
     }
-    return WorldWrappedMarkerClusterLayer(options: _options!);
+    return WorldWrappedMarkerClusterLayer(
+      options: _options!,
+      worldCentre: _worldCentre,
+    );
   }
 
   Marker _marker(
@@ -161,7 +174,10 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
     required bool centreDot,
   }) => Marker(
     key: ValueKey(site.siteId),
-    point: LatLng(site.latitude, site.longitude),
+    point: aroundWorldCentre(
+      LatLng(site.latitude, site.longitude),
+      _worldCentre,
+    ),
     width: bands.extent,
     height: bands.extent,
     child: SiteAnchoredMark(
@@ -182,6 +198,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
     AppLocalizations l10n, {
     required bool centreDot,
     required bool closest,
+    required int clusterRadius,
   }) {
     final byId = {for (final s in sites) s.siteId: s};
 
@@ -211,10 +228,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
 
     return MarkerClusterLayerOptions(
       markers: _markers!,
-      maxClusterRadius: siteClusterRadius(
-        on,
-        largestBubble: paint?.largestRadius ?? kSiteBubbleMinRadius,
-      ),
+      maxClusterRadius: clusterRadius,
       size: Size.square(
         siteBands(bubbleRadius: kSiteBubbleMaxRadius, on: on).extent,
       ),
@@ -231,9 +245,11 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
       zoomToBoundsOnClick: false,
       // Never spread in place: a ring away from its bubble says nothing.
       spiderfyCluster: false,
-      onClusterTap: (node) => InsightsMapFrame.maybeOf(
-        context,
-      )?.zoomToBounds(node.bounds, maxZoom: siteClosestZoom(on)),
+      onClusterTap: (node) => InsightsMapFrame.maybeOf(context)?.zoomToBounds(
+        node.bounds,
+        maxZoom: siteClosestZoom(clusterRadius),
+        worldCentre: _worldCentre,
+      ),
       builder: (context, markers) => marks[markers] ??= () {
         final ids = idsOf(markers);
         return SiteAnchoredMark(
