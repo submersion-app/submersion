@@ -669,8 +669,8 @@ class DivePlanState extends Equatable {
   final bool? o2Narcotic;
 
   /// The saved plan's ICD advisory settings, captured for reproducibility.
-  final bool icdWarningsEnabled;
-  final double icdNitrogenRiseLimitBar;
+  final bool? icdWarningsEnabled;
+  final double? icdNitrogenRiseLimitBar;
 
   /// Diver-authored minimum hold time in seconds, keyed by whole-metre stop
   /// depth. Mirrors [DivePlan.stopMinimums]; wired into the engine via
@@ -794,8 +794,8 @@ class DivePlanState extends Equatable {
     this.hypercapniaExplicitlyOff = false,
     this.bestMixEndMeters,
     this.o2Narcotic,
-    this.icdWarningsEnabled = true,
-    this.icdNitrogenRiseLimitBar = 0.5,
+    this.icdWarningsEnabled,
+    this.icdNitrogenRiseLimitBar,
     this.stopMinimums = const {},
     this.annotations = const [],
     this.equipmentIds = const [],

@@ -161,11 +161,18 @@ void main() {
     expect(restored.hypercapniaExplicitlyOff, isTrue);
 
     // A file from before these fields existed imports as "follow Settings".
-    final legacy = subplanFromJson(planToSubplanJson(_plan()));
+    final legacyFile =
+        jsonDecode(planToSubplanJson(_plan())) as Map<String, dynamic>;
+    final legacyPlan = legacyFile['plan'] as Map<String, dynamic>;
+    legacyPlan.remove('icdWarningsEnabled');
+    legacyPlan.remove('icdNitrogenRiseLimitBar');
+    final legacy = subplanFromJson(jsonEncode(legacyFile));
     expect(legacy.ppO2DecoBand1, isNull);
     expect(legacy.maxO2DepthMeters, isNull);
     expect(legacy.hypercapniaAmv, isNull);
     expect(legacy.ppO2DecoBandsExplicitlyOff, isFalse);
+    expect(legacy.icdWarningsEnabled, isNull);
+    expect(legacy.icdNitrogenRiseLimitBar, isNull);
   });
 
   test('the switch-off flag is written only when true and read as false '

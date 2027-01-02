@@ -23,31 +23,25 @@ void main() {
     );
   });
 
-  test(
-    'upgrading from v796 adds the plan ICD settings with defaults',
-    () async {
-      final db = AppDatabase(dbAt(796));
-      addTearDown(db.close);
-      await db.customStatement("INSERT INTO dive_plans (id) VALUES ('p1')");
-      final row = await db
-          .customSelect(
-            'SELECT icd_warnings_enabled, icd_nitrogen_rise_limit_bar '
-            'FROM dive_plans',
-          )
-          .getSingle();
-      expect(row.read<int>('icd_warnings_enabled'), 1);
-      expect(
-        row.read<double>('icd_nitrogen_rise_limit_bar'),
-        closeTo(0.5, 0.001),
-      );
-      final columns =
-          (await db.customSelect("PRAGMA table_info('dive_plans')").get())
-              .map((column) => column.read<String>('name'))
-              .toSet();
-      expect(columns, contains('icd_warnings_enabled'));
-      expect(columns, contains('icd_nitrogen_rise_limit_bar'));
-    },
-  );
+  test('upgrading from v796 adds nullable plan ICD settings', () async {
+    final db = AppDatabase(dbAt(796));
+    addTearDown(db.close);
+    await db.customStatement("INSERT INTO dive_plans (id) VALUES ('p1')");
+    final row = await db
+        .customSelect(
+          'SELECT icd_warnings_enabled, icd_nitrogen_rise_limit_bar '
+          'FROM dive_plans',
+        )
+        .getSingle();
+    expect(row.read<bool?>('icd_warnings_enabled'), isNull);
+    expect(row.read<double?>('icd_nitrogen_rise_limit_bar'), isNull);
+    final columns =
+        (await db.customSelect("PRAGMA table_info('dive_plans')").get())
+            .map((column) => column.read<String>('name'))
+            .toSet();
+    expect(columns, contains('icd_warnings_enabled'));
+    expect(columns, contains('icd_nitrogen_rise_limit_bar'));
+  });
 
   test('beforeOpen heals a current-version plan missing the columns', () async {
     final db = AppDatabase(dbAt(AppDatabase.currentSchemaVersion));

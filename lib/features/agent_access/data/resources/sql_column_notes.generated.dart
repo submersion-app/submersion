@@ -236,6 +236,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'gf_low': 'Null = use the diver\'s Settings default',
     'hypercapnia_amv': 'Hypercapnia-bailout overrides for this plan',
     'hypercapnia_explicitly_off': 'True = this plan\'s OC bailout never uses a hypercapnia phase, regardless of the diver\'s Settings toggle',
+    'icd_warnings_enabled': 'ICD advisories captured with the plan so results remain reproducible after the diver changes global decompression settings',
     'intermediate_ascent_rate': 'Ascent rate between intermediate (deeper than 9 m) stops, m per minute',
     'last_stop_depth': 'Null = use the diver\'s Settings default',
     'linked_dive_id': 'Executed dive this plan is linked to (plan-vs-actual, Phase 6)',

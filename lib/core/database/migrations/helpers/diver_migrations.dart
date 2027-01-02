@@ -573,13 +573,13 @@ extension DiverMigrations on AppDatabase {
     if (!names.contains('icd_warnings_enabled')) {
       await customStatement(
         'ALTER TABLE dive_plans ADD COLUMN icd_warnings_enabled '
-        'INTEGER NOT NULL DEFAULT 1 CHECK (icd_warnings_enabled IN (0, 1))',
+        'INTEGER CHECK (icd_warnings_enabled IN (0, 1))',
       );
     }
     if (!names.contains('icd_nitrogen_rise_limit_bar')) {
       await customStatement(
         'ALTER TABLE dive_plans ADD COLUMN icd_nitrogen_rise_limit_bar '
-        'REAL NOT NULL DEFAULT 0.5',
+        'REAL',
       );
     }
   }

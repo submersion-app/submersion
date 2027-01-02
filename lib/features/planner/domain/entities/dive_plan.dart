@@ -214,10 +214,10 @@ class DivePlan extends Equatable {
 
   /// Whether ICD advisories are enabled for this saved plan. Captured rather
   /// than resolved live so reloading a plan is reproducible.
-  final bool icdWarningsEnabled;
+  final bool? icdWarningsEnabled;
 
   /// The saved plan's inspired-nitrogen rise heuristic, in bar.
-  final double icdNitrogenRiseLimitBar;
+  final double? icdNitrogenRiseLimitBar;
 
   // Repetitive context
   final Duration? surfaceInterval;
@@ -365,8 +365,8 @@ class DivePlan extends Equatable {
     this.hypercapniaExplicitlyOff = false,
     this.bestMixEndMeters,
     this.o2Narcotic,
-    this.icdWarningsEnabled = true,
-    this.icdNitrogenRiseLimitBar = 0.5,
+    this.icdWarningsEnabled,
+    this.icdNitrogenRiseLimitBar,
     this.surfaceInterval,
     this.sourceDiveId,
     this.linkedDiveId,
