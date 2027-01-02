@@ -268,5 +268,13 @@ extension RungsFromV454 on AppDatabase {
     // holds 830, and open PRs claim up to 837 and 850.
     if (from < 840) await _assertDiveComputerBackupColumn();
     if (from < 840) await reportProgress();
+
+    // v850 (issue #5686): dive_sites.shore_bearing_deg, the compass
+    // bearing from the water back to shore. Nullable, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 470, 480, 760 and then 800 as main passed them: a database past a
+    // rung never runs it.
+    if (from < 850) await _assertSiteShoreBearingColumn();
+    if (from < 850) await reportProgress();
   }
 }

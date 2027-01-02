@@ -148,6 +148,8 @@ class PlacesSeeder implements DemoSeeder {
           entryMethods: dest.freshwater
               ? const [EntryMethod.shore]
               : const [EntryMethod.boat, EntryMethod.backRoll],
+          // A shore site has a way back to its bank (issue #5686).
+          shoreBearingDeg: dest.freshwater ? (30 + (i % 12) * 30) % 360 : null,
           // Some walls are always deep drift dives (issue #2026).
           diveTypeIds: type == 'wall' && i % 4 == 0
               ? const ['deep', 'drift']

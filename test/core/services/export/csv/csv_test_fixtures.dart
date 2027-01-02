@@ -30,6 +30,7 @@ final goldenSite = DiveSite(
   hazards: 'Strong down-current on the wall',
   accessNotes: 'Boat only, 90 minutes out',
   mooringNumber: 'M-14',
+  shoreBearingDeg: 275,
   parkingInfo: 'Marina lot, pay and display',
   address: 'Blue Hole Marina\nSan Pedro',
   phone: '+501 555 0100',

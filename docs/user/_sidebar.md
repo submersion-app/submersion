@@ -29,6 +29,7 @@
 - [Dive Profiles & Deco](dive-profiles.md)
 - [Compare](compare.md)
 - [Dive Computers](dive-computer.md)
+- [Apple Watch](apple-watch.md)
 - [Import & Export](import-export.md)
 - [Data Quality Assistant](data-quality-assistant.md)
 

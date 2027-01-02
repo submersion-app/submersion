@@ -15,6 +15,7 @@ DeviceCapabilities currentDeviceCapabilities() {
     nfc: mobile,
     nearby: true,
     healthImport: mobile,
+    watchCompanion: HostPlatform.isIOS,
     devicePhotoLibrary: mobile || HostPlatform.isMacOS,
     mediaAttach: true,
     biometricLock: hasBiometrics,

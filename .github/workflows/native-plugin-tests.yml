@@ -123,8 +123,19 @@ jobs:
       - name: Run code generation
         run: dart run build_runner build --delete-conflicting-outputs
 
+      # The app embeds a watch app (ios/SubmersionWatch), and Flutter refuses
+      # a simulator build of such an app without a device to build for. The
+      # simulator comes from the newest iOS runtime, as in ios-runner-tests.
       - name: Build iOS simulator debug
-        run: flutter build ios --simulator --debug --no-codesign
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries[]
+              | (.key | capture("SimRuntime\\.iOS-(?<major>[0-9]+)-(?<minor>[0-9]+)$")) as $os
+              | .value[] | select(.name | test("^iPhone [0-9]+"))
+              | {udid, os: [($os.major | tonumber), ($os.minor | tonumber)]}]
+            | sort_by(.os) | last // empty | .udid')
+          if [ -z "$UDID" ]; then echo "No iPhone simulator found"; exit 1; fi
+          flutter build ios --simulator --debug --no-codesign -d "$UDID"
 
   # ==========================================================================
   # Windows Build

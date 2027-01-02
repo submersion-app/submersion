@@ -49,6 +49,10 @@ mixin _SiteMergeCandidates on _SiteMergeFields {
   /// The first own dive type list among the merged sites (issue #2026),
   /// for a survivor that has none.
   List<String>? _otherDiveTypeIds;
+
+  /// The first bearing to shore among the merged sites (issue #5686),
+  /// for a survivor that has none.
+  double? _otherShoreBearingDeg;
   List<_MergeFieldCandidate<WaterType?>> _waterTypeCandidates = [];
   List<_MergeFieldCandidate<List<EntryMethod>>> _entryMethodCandidates = [];
   List<_MergeFieldCandidate<List<EntryMethod>>> _exitMethodCandidates = [];
@@ -168,6 +172,9 @@ mixin _SiteMergeCandidates on _SiteMergeFields {
     _otherDiveTypeIds = data.sites
         .map((site) => site.diveTypeIds)
         .firstWhere((ids) => ids != null, orElse: () => null);
+    _otherShoreBearingDeg = data.sites
+        .map((site) => site.shoreBearingDeg)
+        .firstWhere((bearing) => bearing != null, orElse: () => null);
 
     _openingHoursCandidates = _buildDistinctCandidates<OpeningHours?>(
       data.sites,

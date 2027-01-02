@@ -108,6 +108,7 @@ class SubmersionSitesCsvParser implements ImportParser {
             'Rating',
             'Min Depth',
             'Altitude',
+            'Shore Bearing',
           ],
         ),
       );
@@ -151,6 +152,7 @@ class SubmersionSitesCsvParser implements ImportParser {
           'email': table.text(row, 'Email'),
           'website': table.text(row, 'Website'),
           'openingHours': table.text(row, 'Opening Hours'),
+          'shoreBearingDeg': table.text(row, 'Shore Bearing'),
           'exitMethod': _methods(table.text(row, 'Exit Type')),
           // Site features (issue #2200) ride in one cell, decoded into the
           // same maps the UDDF parser produces.

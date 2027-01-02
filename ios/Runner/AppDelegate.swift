@@ -16,6 +16,7 @@ import workmanager_apple
   private var multipeerHandler: MultipeerHandler?
   private var healthExportHandler: HealthExportHandler?
   private var deviceStorageHandler: DeviceStorageHandler?
+  private var watchLinkHandler: WatchLinkHandler?
   private var surfaceStatusHandler: SurfaceStatusHandler?
 
   // The app uses the UIScene lifecycle (UIApplicationSceneManifest in
@@ -46,6 +47,11 @@ import workmanager_apple
     // After the lines above, which set the refresh interval: a name that
     // already has a handler is left alone.
     WorkmanagerPlugin.registerLaunchHandlers()
+
+    // The watch can deliver while the app runs in the background, before a
+    // scene or an engine exists, so the session starts with the process
+    // (issue #637). Its channel registers with the other handlers below.
+    WatchSessionOwner.shared.activate()
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -130,6 +136,9 @@ import workmanager_apple
     }
     if let deviceStorageRegistrar = registry.registrar(forPlugin: "DeviceStorageHandler") {
       deviceStorageHandler = DeviceStorageHandler(messenger: deviceStorageRegistrar.messenger())
+    }
+    if let watchLinkRegistrar = registry.registrar(forPlugin: "WatchLinkHandler") {
+      watchLinkHandler = WatchLinkHandler(messenger: watchLinkRegistrar.messenger())
     }
     if let surfaceStatusRegistrar = registry.registrar(forPlugin: "SurfaceStatusHandler") {
       surfaceStatusHandler = SurfaceStatusHandler(messenger: surfaceStatusRegistrar.messenger())

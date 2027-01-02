@@ -28,7 +28,11 @@ class DiveMarkService {
   /// none open and make two drafts.
   Future<void> _last = Future.value();
 
-  Future<T> _inTurn<T>(Future<T> Function() mark) {
+  /// Runs [mark] once every mark before it has finished.
+  ///
+  /// Public for the other source of marks, the watch (`WatchMarkApplier`),
+  /// whose marks take their place in the same line.
+  Future<T> inTurn<T>(Future<T> Function() mark) {
     final result = _last.then((_) => mark());
     _last = result.then<void>((_) {}, onError: (Object _) {});
     return result;
@@ -39,7 +43,7 @@ class DiveMarkService {
   /// tap keeps it rather than making another: the buttons then offer
   /// Surfaced, so this is a late or repeated tap.
   Future<Dive> enteredWater({required String diverId, DateTime? at}) =>
-      _inTurn(() async {
+      inTurn(() async {
         final open = await _drafts.openDraftFor(null);
         if (open != null) return open;
         final when = at ?? asWallClockUtc(_clock());
@@ -53,7 +57,7 @@ class DiveMarkService {
   /// Closes the dive open on this device at [at] (now by default), whoever's
   /// it is, so a diver switch or a restart between the taps cannot strand
   /// it. Null when no dive is open.
-  Future<Dive?> surfaced({DateTime? at}) => _inTurn(() async {
+  Future<Dive?> surfaced({DateTime? at}) => inTurn(() async {
     final open = await _drafts.openDraftFor(null);
     if (open == null) return null;
     final when = at ?? asWallClockUtc(_clock());

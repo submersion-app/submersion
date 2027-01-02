@@ -68,6 +68,9 @@ class FakeDayMarks implements DiveMarkService {
   Dive? lastSurfacedDive;
 
   @override
+  Future<T> inTurn<T>(Future<T> Function() mark) => mark();
+
+  @override
   Future<Dive> enteredWater({required String diverId, DateTime? at}) async {
     calls.add('entered:$diverId');
     await gate?.future;

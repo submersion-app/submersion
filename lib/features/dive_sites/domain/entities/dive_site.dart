@@ -84,6 +84,11 @@ class DiveSite extends Equatable {
   /// The ways out of the water at this site. Empty means "same as entry".
   final List<EntryMethod> exitMethods;
 
+  /// Compass bearing from the water back to shore, magnetic degrees 0-359
+  /// as read on a diver's compass (issue #5686). Null when not set; 0 is
+  /// north, a real bearing.
+  final double? shoreBearingDeg;
+
   /// The dive types this site adds to a dive it is assigned to (issue
   /// #2026). Null follows the site's types and the diver's mapping; a list,
   /// even empty, replaces them.
@@ -141,6 +146,7 @@ class DiveSite extends Equatable {
     this.altitude,
     this.entryMethods = const [],
     this.exitMethods = const [],
+    this.shoreBearingDeg,
     this.diveTypeIds,
     this.isShared = false,
     this.sharedLibraryId,
@@ -153,13 +159,15 @@ class DiveSite extends Equatable {
   bool get isLibrarySite => sharedLibraryId != null;
 
   /// Whether the site has anything about getting in and out: parking,
-  /// access notes, a mooring, or entry and exit methods.
+  /// access notes, a mooring, entry and exit methods, or a bearing to
+  /// shore.
   bool get hasAccessInfo =>
       (parkingInfo?.isNotEmpty ?? false) ||
       (accessNotes?.isNotEmpty ?? false) ||
       (mooringNumber?.isNotEmpty ?? false) ||
       entryMethods.isNotEmpty ||
-      exitMethods.isNotEmpty;
+      exitMethods.isNotEmpty ||
+      shoreBearingDeg != null;
 
   /// Whether the site has an address, phone, email or website.
   bool get hasContactInfo => [
@@ -268,6 +276,8 @@ class DiveSite extends Equatable {
     double? altitude,
     List<EntryMethod>? entryMethods,
     List<EntryMethod>? exitMethods,
+    double? shoreBearingDeg,
+    bool clearShoreBearingDeg = false,
     List<String>? diveTypeIds,
     bool clearDiveTypeIds = false,
     bool? isShared,
@@ -340,6 +350,9 @@ class DiveSite extends Equatable {
       entryMethods: entryMethods ?? this.entryMethods,
       diveTypeIds: clearDiveTypeIds ? null : diveTypeIds ?? this.diveTypeIds,
       exitMethods: exitMethods ?? this.exitMethods,
+      shoreBearingDeg: clearShoreBearingDeg
+          ? null
+          : shoreBearingDeg ?? this.shoreBearingDeg,
       isShared: isShared ?? this.isShared,
       sharedLibraryId: clearSharedLibraryId
           ? null
@@ -384,6 +397,7 @@ class DiveSite extends Equatable {
     altitude,
     entryMethods,
     exitMethods,
+    shoreBearingDeg,
     diveTypeIds,
     isShared,
     sharedLibraryId,

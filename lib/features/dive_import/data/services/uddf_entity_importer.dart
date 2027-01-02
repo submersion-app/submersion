@@ -52,6 +52,7 @@ import 'package:submersion/features/pre_dive/data/services/checklist_dive_linker
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/utils/bearing_degrees.dart';
 import 'package:submersion/core/utils/dive_rating_scale.dart';
 import 'package:submersion/core/utils/geo_math.dart';
 import 'package:submersion/core/utils/number_utils.dart';
@@ -2352,6 +2353,7 @@ class UddfEntityImporter {
         hazards: siteData['hazards'] as String?,
         accessNotes: siteData['accessNotes'] as String?,
         mooringNumber: siteData['mooringNumber'] as String?,
+        shoreBearingDeg: bearingFromImport(siteData['shoreBearingDeg']),
         parkingInfo: siteData['parkingInfo'] as String?,
         address: siteData['address'] as String?,
         phone: siteData['phone'] as String?,
@@ -2479,6 +2481,7 @@ class UddfEntityImporter {
         hazards: siteData['hazards'] as String?,
         accessNotes: siteData['accessNotes'] as String?,
         mooringNumber: siteData['mooringNumber'] as String?,
+        shoreBearingDeg: bearingFromImport(siteData['shoreBearingDeg']),
         parkingInfo: siteData['parkingInfo'] as String?,
         address: siteData['address'] as String?,
         phone: siteData['phone'] as String?,

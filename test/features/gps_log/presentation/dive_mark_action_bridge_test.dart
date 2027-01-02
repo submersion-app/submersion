@@ -15,6 +15,9 @@ import '../../../helpers/mock_providers.dart';
 
 /// Keeps each call and the time it was given.
 class _Marks implements DiveMarkService {
+  @override
+  Future<T> inTurn<T>(Future<T> Function() mark) => mark();
+
   final calls = <(String, DateTime?)>[];
 
   @override

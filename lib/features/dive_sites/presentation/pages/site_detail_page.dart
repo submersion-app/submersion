@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
+import 'package:submersion/core/utils/bearing_cardinal.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
@@ -2372,6 +2373,13 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                 site.mooringNumber!,
               ),
             ],
+            if (site.shoreBearingDeg != null)
+              _buildAccessRow(
+                context,
+                Icons.explore_outlined,
+                context.l10n.diveSites_detail_access_shoreBearing,
+                formatMagneticBearing(site.shoreBearingDeg!, context.l10n),
+              ),
           ],
         ),
       ),

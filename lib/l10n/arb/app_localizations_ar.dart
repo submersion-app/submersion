@@ -13287,6 +13287,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_detail_access_mooring => 'مرسى';
 
   @override
+  String get diveSites_detail_access_shoreBearing => 'الاتجاه نحو الشاطئ';
+
+  @override
   String get diveSites_detail_access_parking => 'موقف سيارات';
 
   @override
@@ -13681,6 +13684,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => 'رقم المرسى';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label => 'الاتجاه نحو الشاطئ';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper =>
+      'مغناطيسي، كما تقرؤه على بوصلتك';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      'أدخل اتجاهًا من 0 إلى 360';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
@@ -46720,6 +46734,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'الاستخدام مع Apple Watch';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'الفاصل السطحي ووقت حظر الطيران وعلامات الغوص وبوصلة على ساعتك.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'افتح تطبيق Watch على iPhone وثبّت Submersion.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'تم تحديث الساعة $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'أداة مساعدة للملاحة وليست حاسوب غوص.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'تُخزَّن بياناتك الصحية محليًا على هذا الجهاز ولا تتم مشاركتها أبدًا مع أطراف ثالثة. يقرأ Submersion البيانات من Apple HealthKit، ولا يكتب فيه إلا الغطسات التي تحفظها فيه.';
 
@@ -55070,6 +55104,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_siteField_website => 'الموقع الإلكتروني';
 
   @override
+  String get enum_siteField_shoreBearing => 'الاتجاه نحو الشاطئ';
+
+  @override
   String get enum_siteField_hazards => 'المخاطر';
 
   @override
@@ -55155,6 +55192,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'الموقع';
+
+  @override
+  String get enum_siteField_shoreBearing_short => 'نحو الشاطئ';
 
   @override
   String get enum_siteField_hazards_short => 'المخاطر';

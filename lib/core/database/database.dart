@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 840;
+  static const int currentSchemaVersion = 850;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2403,6 +2403,12 @@ class AppDatabase extends _$AppDatabase {
     // #6410). Defaulted off, no backfill; the floor does not move. Numbered
     // 840: main holds 830, and open PRs claim up to 837 and 850.
     840,
+    // v850: dive_sites.shore_bearing_deg, a site's bearing to shore
+    // (issue #5686). A nullable column an older peer omits, so the
+    // floor does not move. Renumbered from 470, 480, 760 and then 800 as
+    // main passed them: a database past a rung never runs it. Numbered
+    // 850: main holds 840.
+    850,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
