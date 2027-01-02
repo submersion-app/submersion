@@ -861,6 +861,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Import 2 downloaded dives'), findsOneWidget);
+      // So does the card that lists them.
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('3'), findsNothing);
     });
 
     testWidgets(

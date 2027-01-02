@@ -298,7 +298,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    if (downloadState.downloadedDives.isNotEmpty)
+                    if (downloadState.divesToImport.isNotEmpty)
                       _buildDivesList(context, downloadState),
                   ],
                 ),
@@ -578,6 +578,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
   }
 
   Widget _buildDivesList(BuildContext context, DownloadState state) {
+    final dives = state.divesToImport;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -598,7 +599,7 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
                 ),
                 const Spacer(),
                 Text(
-                  '${state.downloadedDives.length}',
+                  '${dives.length}',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary,
@@ -610,11 +611,10 @@ class _DownloadStepWidgetState extends ConsumerState<DownloadStepWidget> {
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: state.downloadedDives.length,
+              itemCount: dives.length,
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
-                final dive = state.downloadedDives[index];
-                return _buildDiveRow(context, dive, theme, colorScheme);
+                return _buildDiveRow(context, dives[index], theme, colorScheme);
               },
             ),
           ],

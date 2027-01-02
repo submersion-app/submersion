@@ -102,8 +102,8 @@ Two tiers, sharing one cutoff concept:
 > holds. A re-import with a date leaves the saved fingerprint as it is.
 
 - Active only when the selected computer has **no** `lastDiveFingerprint`,
-  the active diver's log has at least one dive, and the full-download path
-  (`forceFullDownload`) was not chosen.
+  the active diver's log has at least one dive, or the full-download path
+  (`forceFullDownload`) was chosen.
 - Default: start time of the newest dive in the active diver's log
   (diverId-scoped). Editable via a date picker; a user-picked date becomes
   start-of-day (00:00) so the picked day's dives are included.
@@ -156,7 +156,7 @@ next connect synthesizes again — cheap, since only the manifest transfers.
   date row) with actions "Download new dives" (primary) and "Download all
   dives". Choosing either starts the download; the chosen cutoff (or null) is
   set on the notifier after `reset()`, exactly like `forceFullDownload`.
-- When the condition does not hold (fingerprint present, empty log, or
+- When the condition does not hold (fingerprint present or empty log, and no
   forced full download), the step auto-starts as today.
 
 **Review step:** dives at-or-before the cutoff are auto-marked skip and

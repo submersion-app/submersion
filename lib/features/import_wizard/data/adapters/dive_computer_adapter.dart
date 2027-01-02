@@ -235,7 +235,8 @@ class DiveComputerAdapter
   final String _displayName;
 
   /// Whether this import session should bypass the fingerprint and download
-  /// every dive on the device.
+  /// every dive on the device, or every dive from the date the diver picks
+  /// (issue #6420).
   ///
   /// Set by the route builder when the user triggers "Re-import all dives"
   /// from the DC detail page (via `?forceFull=true` query parameter).
