@@ -98,6 +98,10 @@ class ClassifyTest(unittest.TestCase):
             "assets/data/emergency_numbers.json",
             "assets/data/tide/noaa_stations.json",
             "config/place-lookup.json",
+            "scripts/release/linux_soname_map.json",
+            "scripts/requirements.txt",
+            "CLAUDE.md",
+            ".github/copilot-instructions.md",
             "scripts/web/sqlite3_wasm.lock",
             ".claude/skills/submersion-review/workflow.md",
             ".github/flutter-version.txt",
@@ -261,32 +265,53 @@ class SummarizeTest(unittest.TestCase):
         self.assertEqual(result["no_patch"], [])
 
     def test_data_steps_of_migrations_are_schema(self):
-        for name, schema in (
-            ("dive_rating_repair", True),
-            ("profile_series_pack", True),
-            ("legacy_owner_columns", True),
-            ("profile_series_pack_rows", True),  # only through another step
-            ("not_here_yet_repair", True),
-            ("dive_source_stamp", False),  # here, and no migration uses it
-            ("statement_trace_interceptor", False),
-            ("database", False),
-        ):
-            path = "lib/core/database/%s.dart" % name
-            out = depth.summarize([entry(path, patch="@@ -1 +1 @@\n+  return a + b;")])
-            self.assertEqual(out["risk_fixed"]["schema"], [path] if schema else [])
+        # A tree of its own: the real imports change with every migration.
+        folder = "lib/core/database"
+        sources = {
+            "migrations/ladder.dart": "import 'package:submersion/core/database/a_step.dart';\n"
+            "import '../database.dart';\nimport 'dart:io';\n",
+            "a_step.dart": "import 'inner_rows.dart';\n",
+            "inner_rows.dart": "",
+            "database.dart": "import 'cache_stamp.dart';\n",
+            "cache_stamp.dart": "",
+        }
+        with tempfile.TemporaryDirectory() as root:
+            for name, text in sources.items():
+                path = os.path.join(root, *folder.split("/"), *name.split("/"))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            steps = depth.migration_steps(root)
+            self.assertEqual(steps, {folder + "/a_step.dart", folder + "/inner_rows.dart"})
+            with mock.patch.object(depth, "ROOT", root), mock.patch.object(depth, "MIGRATION_STEPS", steps):
+                for name, schema in (
+                    ("a_step", True),
+                    ("inner_rows", True),  # only through another step
+                    ("not_here_yet_repair", True),  # merged after this checkout
+                    ("cache_stamp", False),  # here, and no migration uses it
+                    ("database", False),
+                ):
+                    with self.subTest(name=name):
+                        path = "%s/%s.dart" % (folder, name)
+                        out = depth.summarize([entry(path, patch="@@ -1 +1 @@\n+  return a + b;")])
+                        self.assertEqual(out["risk_fixed"]["schema"], [path] if schema else [])
+        self.assertTrue(depth.MIGRATION_STEPS)
 
     def test_more_signs_of_schema_and_native_changes(self):
         for path, line, risk in (
             ("lib/core/database/local_cache_database.dart", "      .withDefault(const Constant(0))();", "schema"),
             ("lib/core/database/local_cache_database.dart", "@TableIndex(name: 'a', columns: {#b})", "schema"),
             ("lib/core/database/database.dart", "await m.createAll();", "schema"),
+            ("lib/core/database/database.dart", "  static const int currentSchemaVersion = 831;", "schema"),
+            ("lib/core/x.dart", "await _channel.invokeMapMethod<String, dynamic>('a');", "native"),
+            ("lib/core/x.dart", "_events.receiveBroadcastStream()", "native"),
             ("lib/core/network/x_io.dart", "final f = lib.lookupFunction<A, B>('f');", "native"),
             ("lib/core/network/x_io.dart", "final class A extends Struct {", "native"),
         ):
             with self.subTest(line=line):
                 out = depth.summarize([entry(path, patch="@@ -1 +1 @@\n+" + line)])
                 self.assertEqual(out["risk_fixed"][risk], [path])
-        out = depth.summarize([entry("lib/features/a.dart", patch="@@ -1 +1 @@\n+  builder()();")])
+        out = depth.summarize([entry("lib/features/a.dart", patch="@@ -1 +1 @@\n+  builder()();\n+  // bump schemaVersion")])
         self.assertEqual(out["risk_fixed"], {"schema": [], "native": []})
 
     def test_code_moved_out_of_or_into_the_code_counts(self):

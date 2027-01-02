@@ -255,6 +255,7 @@ class ProblemsTest(unittest.TestCase):
             "see /cygdrive/c/Users/someone/repo",
             "file:///c%3A/Users/someone/x",
             "see %2Fhome%2Fsomeone",
+            "see /export/home/someone/repo and /usr/home/someone",
             "see %2Ftmp%2Fwork%2Fx",
             "see C:\\w\\someone and no more",
             "see D:\\b/someone",
@@ -544,6 +545,16 @@ class MainTest(unittest.TestCase):
         code, payload, _ = self._main_with_repo([error, (files, False)], reads=2)
         self.assertEqual(code, 0)
         self.assertEqual(len(payload["comments"]), 1)
+
+    def test_a_text_too_long_for_github_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "r.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(result([finding(comment="x" * 40000), finding(comment="y" * 40000)]), fh)
+            for extra, code in ((["--as-text"], 1), (["--as-text", "--only", "1"], 0)):
+                with self.subTest(extra=extra), contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(post.main([path] + extra), code)
+                self.assertEqual("split the findings" in out.getvalue(), code == 1)
 
     def test_an_incomplete_file_list_builds_no_payload(self):
         code, payload, out = self._main_with_repo([([{"filename": "lib/a.dart"}], True)])

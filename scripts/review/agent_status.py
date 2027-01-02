@@ -102,6 +102,7 @@ READ_FILE = "READ FROM A FILE (%s): "
 HELD = re.compile(r"^(?:ONLY IN|READ FROM) A FILE \((.*?)\): ")
 # Another call whose output shows a patch, such as a Read of a saved diff.
 READ_PATCH = "READ A PATCH: "
+SHELL = re.compile(r"^(?:[A-Z ]+(?: \(.*?\))?: )?(?:Bash|PowerShell) ")
 # The tool an agent calls to hand its result back; after it, the agent is done.
 HAND_BACK = "SubagentHandback"
 RUNNING = ("working", "waiting on sub-agent")
@@ -181,7 +182,10 @@ def _prints_patch(part):
 
 
 def diff_commands(call):
-    """The parts of a call that ask for a patch."""
+    """The parts of a shell call that ask for a patch. A search pattern or the
+    description of an agent may name `git diff` too."""
+    if not SHELL.match(call):
+        return []
     return [part for part in split_commands(call) if _prints_patch(part)]
 
 
@@ -319,6 +323,10 @@ def parse_log(path):
                         or tool_input.get("skill")
                         or " ".join(str(tool_input[k]) for k in ("pattern", "path") if tool_input.get(k))
                     )
+                    # A Read of one page of a saved diff is not all of it.
+                    part = ["%s %s" % (k, tool_input[k]) for k in ("offset", "limit") if tool_input.get(k)]
+                    if part:
+                        detail = "%s (%s)" % (detail, ", ".join(part))
                     call_by_id[block.get("id") or "call %d" % len(calls)] = len(calls)
                     calls.append("%s %s" % (block.get("name"), " ".join(str(detail).split())))
     for index in call_by_id.values():  # still running, or the agent stopped here
@@ -551,5 +559,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    # Half an emoji in some log must not end the whole table.
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     main()

@@ -67,8 +67,9 @@ Before anything else, for the final check:
 - Own PR when `login` equals `gh api user --jq .login`. If that call fails
   (for example in a cloud session): "own PR: unknown", treat it like someone
   else's PR; not a problem for the status.
-- Branch or no target: first `git -C <WORK> fetch <REMOTE> main`, so the base
-  is current, then in `<WORK>` against `git merge-base <REMOTE>/main HEAD`.
+- Branch or no target: first
+  `git -C <WORK> fetch <REMOTE> +refs/heads/main:refs/remotes/<REMOTE>/main`, so
+  the base is current, also in a clone of a single branch, then in `<WORK>` against `git merge-base <REMOTE>/main HEAD`.
   `git -C <WORK> status --porcelain` not empty: only committed work is
   reviewed; say so in the report under Details.
 - Record the head commit as the full 40-character SHA (`head`); `<head7>` is
@@ -110,9 +111,9 @@ Save the diff to a temporary file with a name unique to this run,
 `<temp>/submersion-review-<slug>-<head7>-<RUN>.diff` (remember it for the final check):
 
 - PR: `gh api -H "Accept: application/vnd.github.diff" repos/<REPO>/pulls/<n> > <file>`
-  (GitHub refuses very large diffs; then report the problem and evaluate the
-  checklist with the fixed detections only)
-- Branch: `git -C <WORK> diff <base>...<head> > <file>`
+  (GitHub refuses very large diffs; then report the problem, start no checklist
+  agent and count its five questions as yes, with all code files of the PR)
+- Branch: `git -C <WORK> diff --no-ext-diff --no-color <base>...<head> > <file>`
 
 Fixed detections from `review_depth.py`: schema/migration, native code. Files
 in `risk_unknown` (Dart files without a patch, so they could not be scanned)
@@ -151,7 +152,8 @@ nothing twice.
 `/code-review` inherits the model of whoever calls it. You run with opus.
 
 - **The run's model is opus:** call `/code-review` yourself with the Skill
-  tool, without a wrapper. Model in the report: your model ID.
+  tool, without a wrapper. The skill still runs in a sub-agent of its own, with
+  its own log, so the evidence below is found the same way. Model in the report: your model ID.
 - **Another model** (for example `low` → sonnet, or `--model`): run it in a
   wrapper, an agent of its own:
   - `subagent_type: general-purpose`, `model: <model from step 2>`, in the foreground
@@ -212,7 +214,7 @@ otherwise its evidence is the main run's and does not count. What counts:
   ran in `<WORK>` and `<WORK>` is still at `<head>`. Anything else (such as the
   fork's `main`, which may lag far behind) reviews a different change: drop
   its findings and retry the run once; if that fails too, report it as a problem, status `partial`. For a PR, the diff must come from
-  this PR in `<REPO>`: the full address, `--repo <REPO>`, `repos/<REPO>/pulls/<n>`, or
+  this PR in `<REPO>`: the full address, `--repo <REPO>` or `-R <REPO>`, `repos/<REPO>/pulls/<n>`, or
   a local diff against `<head>` that follows the same rule for its two ends
   as one for a branch, with the PR's base branch instead of `main`. A bare `gh pr diff <n>` counts only when
   `gh repo set-default --view` in that folder names `<REPO>`.

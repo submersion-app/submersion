@@ -64,19 +64,20 @@ CODE = re.compile(
     r"^web_hosting/(Caddyfile|_headers|[^/]+\.conf)$|"
     r"^web/([^/]+\.html|manifest\.json)$|"
     # Data the app shows as facts (emergency numbers, chambers), and the SDK.
-    r"^(assets/data|config)/.+\.json$|^\.github/flutter-version\.txt$|"
+    r"^(assets/data|config|scripts|tool)/.+\.json$|^scripts/(.+/)?requirements[\w-]*\.txt$|^\.github/flutter-version\.txt$|"
     # URL and checksum of the web database, kept by hand.
     r"^scripts/web/sqlite3_wasm\.lock$|"
     # Instructions an agent carries out are code, not documentation.
-    r"^\.claude/skills/)"
+    r"^\.claude/skills/|^CLAUDE\.md$|^\.github/copilot-instructions\.md$)"
 )
+INSTRUCTIONS = re.compile(r"^\.claude/skills/|^CLAUDE\.md$|^\.github/copilot-instructions\.md$")
 NATIVE = re.compile(
     r"(\.(kt|java|aidl|swift|m|mm|c|cc|cpp|h|hpp|patch)$|"
     r"(^|/)CMakeLists\.txt$|(^|/)pigeons/)"
 )
 # The Dart side of the native boundary: platform channels, FFI and Pigeon.
 CHANNEL = re.compile(
-    r"(\b(MethodChannel|EventChannel|BasicMessageChannel|invokeMethod|"
+    r"(\b(\w*MethodChannel|EventChannel|BasicMessageChannel|invoke(Map|List)?Method|receiveBroadcastStream|"
     r"setMethodCallHandler|DynamicLibrary|lookupFunction|NativeFunction|NativeCallable|asFunction)\b|"
     r"dart:ffi|@(HostApi|FlutterApi|Native)\b|\bextends\s+(ffi\.)?(Struct|Union|Opaque)\b)"
 )
@@ -87,7 +88,7 @@ CHANNEL = re.compile(
 # version rather than, say, a date range.
 SCHEMA_DART = re.compile(
     r"(extends\s+Table\b|@TableIndex\b|\b(Text|Int|Int64|BigInt|Real|Bool|DateTime|Blob)Column\s+get\b|"
-    r"\bget\s+(primaryKey|uniqueKeys)\b|schemaVersion|MigrationStrategy|\bMigrator\b|"
+    r"\bget\s+(primaryKey|uniqueKeys)\b|[sS]chemaVersion|MigrationStrategy|\bMigrator\b|"
     r"\b(createAll|createTable|addColumn|alterTable|renameColumn|deleteTable|createIndex|"
     r"createTrigger|createView)\(|\bm\.drop\()"
 )
@@ -114,9 +115,11 @@ COMMENT = re.compile(r"^\s*(//|$)")
 
 
 def is_schema_line(path, line):
+    if COMMENT.match(line):
+        return False
     if SCHEMA_DART.search(line) or SCHEMA_SQL.search(line):
         return True
-    if TABLES.search(path) and not COMMENT.match(line):
+    if TABLES.search(path):
         return True
     return bool(DATABASE.search(path) and (SCHEMA_VERSION_CHECK.search(line) or COLUMN_END.search(line)))
 
@@ -187,7 +190,7 @@ def classify(path):
         return "l10n"
     if TEST.search(path):
         return "test"
-    if (path.endswith(".md") and not path.startswith(".claude/skills/")) or path.startswith("docs/"):
+    if (path.endswith(".md") and not INSTRUCTIONS.search(path)) or path.startswith("docs/"):
         return "docs"
     if CODE.search(path):
         return "code"

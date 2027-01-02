@@ -76,7 +76,7 @@ FORBIDDEN_NAMES = re.compile(
 # home folder counts even there.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:(?:/|\\(?![dwsbDWSB](?![\w-])(?![\\/](?![dwsbDWSB](?![\w-]))[\w.-])))[^\s`]*|"
-    r"(?<![\w.~-])(?:/mnt|/cygdrive)?(?:/[A-Za-z])?[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
+    r"(?<![\w.~-])(?:/mnt|/cygdrive|/export|/usr|/var|/private|/Volumes/[\w.-]+)?(?:/[A-Za-z])?[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
     r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
     r"\b(?!git@)[\w.+-]+`?@(?!\d(?:\.\d)?x\.)[\w-]+`?\.[A-Za-z]{2,}\b)"
 )
@@ -102,6 +102,7 @@ CODE_SPAN = re.compile(
 REQUIRED = ("head", "model", "depth", "files_changed", "status", "findings")
 FINDING_KEYS = ("path", "line", "comment", "example", "weight")
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+MAX_TEXT = 65536  # characters GitHub takes in one review or comment
 SHA = re.compile(r"[0-9a-f]{40}")
 # Model IDs carry the vendor name as a prefix; the header names the model
 # by family and version only.
@@ -407,6 +408,11 @@ def main(argv=None):
     found = relative_path_problems(built["selected"] + built["repeated"]) + problems(
         [built["body"]] + [c["body"] for c in built["inline"]] + [str(c["path"]) for c in built["inline"]]
     )
+    texts = [as_text(built)] if args.as_text else [built["body"]] + [c["body"] for c in built["inline"]]
+    if max(map(len, texts)) > MAX_TEXT:
+        found.append(
+            "text of %d characters, GitHub takes %d: split the findings with --only" % (max(map(len, texts)), MAX_TEXT)
+        )
 
     if args.as_text:
         # Text with a problem is not handed out for pasting either.
@@ -424,7 +430,7 @@ def main(argv=None):
         "comments": built["inline"],
     }
     target = path.with_suffix(".payload.json")
-    target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print("Payload:", target)
     print("Header:", built["header"])
     print("Inline: %d, in the review body: %d" % (len(built["inline"]), len(built["outside"])))
@@ -438,5 +444,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())

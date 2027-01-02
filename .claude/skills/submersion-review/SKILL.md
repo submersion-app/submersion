@@ -132,7 +132,8 @@ ends as incomplete.
   the PR. Go on with step 6 without asking, unless `--local-only` is set or
   nothing can be posted (then post nothing and say so at the end). With a
   `status` other than `ok` nothing is posted automatically. Show the problems
-  and ask whether to post anyway; the header then says "incomplete review".
+  and ask whether to post anyway (without a result file there is nothing to
+  post: say that instead); the header then says "incomplete review".
 - **Target is a branch or the current worktree:** never post; go to step 7.
 
 ## 6. Post

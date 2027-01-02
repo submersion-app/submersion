@@ -284,6 +284,16 @@ class ParseLogTest(unittest.TestCase):
         self.assertTrue(status.diff_was_read(agents, parent))
         self.assertFalse(status.diff_was_read(agents[1:], parent))
 
+    def test_only_shell_calls_fetch_a_diff(self):
+        for call in ("Agent Scan git diff for bugs", "Grep git diff lib", "FAILED: Skill git diff a b"):
+            self.assertEqual(status.diff_commands(call), [])
+        for call in ("PowerShell git diff a b", "ONLY IN A FILE (a (1).txt): Bash git diff a b > 'a (1).txt'"):
+            self.assertEqual(len(status.diff_commands(call)), 1)
+
+    def test_a_partial_read_is_recorded(self):
+        path = self._log([assistant([("Read", {"file_path": "/t/x.diff", "offset": 1, "limit": 200})])])
+        self.assertEqual(status.parse_log(path)[0], ["Read /t/x.diff (offset 1, limit 200)"])
+
     def test_a_colored_patch_counts(self):
         colored = "\x1b[1mdiff --git a/a b/a\x1b[m\n\x1b[36m@@ -1 +1 @@\x1b[m\n"
         self.assertEqual(status.parse_log(self._bash("git diff a...b", colored))[0], ["Bash git diff a...b"])

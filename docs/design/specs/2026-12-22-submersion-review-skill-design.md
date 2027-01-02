@@ -63,8 +63,9 @@ the assistant's version.
 - Counted: added plus deleted lines in hand-written code (`.dart`, native
   code, scripts, workflows, build and platform files such as manifests,
   `Info.plist`, `Podfile`, `CMakeLists.txt`, the Git hooks in `hooks/`, the server files in `web_hosting/`,
-  the JSON data in `assets/data/` and `config/`, the checksums in
-  `sqlite3_wasm.lock`, the instructions in `.claude/skills/`, the pinned Flutter version,
+  the JSON data in `assets/data/`, `config/`, `scripts/` and `tool/`, the checksums in
+  `sqlite3_wasm.lock`, the instructions for agents (`.claude/skills/`, `CLAUDE.md`,
+  `copilot-instructions.md`), the pinned Flutter version,
   the libdivecomputer patches and the submodule pointer). A moved file counts
   only the lines that changed, for a branch as on GitHub.
 - Not counted: tests (`test/`, `integration_test/`, `*_test.*`, native ones
