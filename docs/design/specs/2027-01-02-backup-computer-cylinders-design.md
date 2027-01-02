@@ -59,6 +59,12 @@ none (a suit inflation bottle does not count), nothing is left out.
   any other computer's, in the merge and in the bulk removal. Alternative:
   drop them in favor of the other computer's. Rejected, because the diver
   chose that recording as the primary one.
+- **"Combine dives" does not preselect a backup as primary.** The dialog
+  defaults to the earliest dive. A backup that starts a few seconds before the
+  main computer would then keep all its cylinders, so the earliest dive of
+  another computer is preselected instead. The diver can still pick the
+  backup. Alternative: leave the default and rely on the diver to notice.
+  Rejected, because the setting would then have no effect by chance.
 - **A left-out cylinder is recorded as removed** (`removed_cylinders`), as a
   cylinder removed by hand is, so a re-parse does not add it back. It does not
   come back by itself when the backup's source is split off later. Undoing the

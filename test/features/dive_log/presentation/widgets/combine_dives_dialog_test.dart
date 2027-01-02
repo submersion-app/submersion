@@ -12,7 +12,9 @@ import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.d
 import 'package:submersion/features/dive_log/data/services/unmatched_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_alignment.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/combine_dives_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -211,6 +213,7 @@ Future<void> pumpCombineDialog(
   List<String>? requestIds,
   DiveRepository? repository,
   bool consolidateOnly = false,
+  Future<List<DiveComputer>> Function()? computers,
   Size size = const Size(1024, 768),
 }) async {
   tester.view.physicalSize = size;
@@ -229,6 +232,9 @@ Future<void> pumpCombineDialog(
           repository ?? _FakeDiveRepository(dives),
         ),
         settingsProvider.overrideWith((ref) => _FakeSettingsNotifier()),
+        allDiveComputersProvider.overrideWith(
+          (ref) => computers == null ? Future.value(const []) : computers(),
+        ),
         if (mergeService != null)
           diveMergeServiceProvider.overrideWithValue(mergeService),
         if (consolidationService != null)
@@ -890,6 +896,64 @@ void main() {
         final service = await open(tester, [cylinder('b1', leftOut: true)]);
         await confirm(tester);
         expect(service.capturedLeaveOutTankIds, {'b1'});
+      });
+
+      group('the preselected primary', () {
+        DiveComputer computer(String id, {bool isBackup = false}) =>
+            DiveComputer(
+              id: id,
+              name: id,
+              isBackup: isBackup,
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            );
+
+        Future<FakeDiveConsolidationService> merge(
+          WidgetTester tester, {
+          required Future<List<DiveComputer>> Function() computers,
+        }) async {
+          final service = FakeDiveConsolidationService(mergedDiveId: 'a');
+          final pair = _skewedPair();
+          await pumpCombineDialog(
+            tester,
+            dives: [
+              pair.first.copyWith(computerId: 'backup'),
+              pair.last.copyWith(computerId: 'main'),
+            ],
+            computers: computers,
+            consolidationService: service,
+          );
+          return service;
+        }
+
+        testWidgets('is not the backup that started first', (tester) async {
+          final service = await merge(
+            tester,
+            computers: () async => [
+              computer('backup', isBackup: true),
+              computer('main'),
+            ],
+          );
+          await confirm(tester);
+          expect(service.capturedTargetDiveId, 'b');
+        });
+
+        testWidgets('stays the earliest dive without a backup, among backups '
+            'only, or when the computers cannot be read', (tester) async {
+          for (final computers in <Future<List<DiveComputer>> Function()>[
+            () async => [computer('backup'), computer('main')],
+            () async => [
+              computer('backup', isBackup: true),
+              computer('main', isBackup: true),
+            ],
+            () async => throw StateError('no database'),
+          ]) {
+            final service = await merge(tester, computers: computers);
+            await confirm(tester);
+            expect(service.capturedTargetDiveId, 'a');
+            await tester.pumpWidget(const SizedBox.shrink());
+          }
+        });
       });
 
       testWidgets('with none, the list stays away', (tester) async {

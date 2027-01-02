@@ -174,7 +174,7 @@ Turn on **Backup computer** on the computer's page to leave them out. From then 
 
 On a dive where the backup is the only or the primary computer, its cylinders count as usual.
 
-You can decide differently for one import: on the review step of a dive computer download, open **Options** and change **Leave out extra cylinders**. In **Combine dives**, every cylinder only the other computer lists has a tick of its own.
+You can decide differently for one import: on the review step of a dive computer download, open **Options** and change **Leave out extra cylinders**. In **Combine dives**, every cylinder only the other computer lists has a tick of its own, and your main computer is selected as the primary one even if the backup started first.
 
 For dives merged earlier, unlock the page and choose **Remove extra cylinders from past dives** under the setting. Submersion shows how many cylinders on how many dives it would remove. Cylinders with pressures or a gas switch are only included if you tick them, and any you edited are never removed. The removal is one entry in the [change log](change-log.md), so you can undo it there.
 
