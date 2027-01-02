@@ -17,13 +17,16 @@ class FillNotices extends ConsumerWidget {
   const FillNotices({
     super.key,
     required this.finishedMix,
-    required this.endPressureBar,
+    required this.highestPressureBar,
     required this.addedGases,
     this.cylinder,
   });
 
   final GasMix finishedMix;
-  final double endPressureBar;
+
+  /// The highest the gauge reads: the settled pressure, or the one to stop at
+  /// where a warm fill reads above it.
+  final double highestPressureBar;
 
   /// The gases that go into the cylinder.
   final Iterable<GasMix> addedGases;
@@ -47,9 +50,9 @@ class FillNotices extends ConsumerWidget {
     }
 
     final notes = [
-      if (rated != null && endPressureBar > rated + _pressureSlackBar)
+      if (rated != null && highestPressureBar > rated + _pressureSlackBar)
         l10n.gasBlender_notice_overPressure(
-          units.formatPressure(endPressureBar),
+          units.formatPressure(highestPressureBar),
           cylinder!.name,
           units.formatPressure(rated),
         ),

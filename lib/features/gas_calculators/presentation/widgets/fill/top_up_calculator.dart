@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -167,7 +169,7 @@ class _TopUpFormState extends ConsumerState<_TopUpForm> {
           ),
           FillNotices(
             finishedMix: result.mix,
-            endPressureBar: fill.endPressureBar,
+            highestPressureBar: math.max(fill.endPressureBar, result.fillToBar),
             addedGases: [fill.fillGas],
             cylinder: fill.start.cylinder,
           ),

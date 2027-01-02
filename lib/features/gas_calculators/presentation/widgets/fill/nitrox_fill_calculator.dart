@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -197,7 +199,9 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
       ),
       FillNotices(
         finishedMix: target,
-        endPressureBar: fill.targetPressureBar,
+        highestPressureBar: [
+          for (final step in fills) step.pressureBar,
+        ].fold(fill.targetPressureBar, math.max),
         addedGases: result.steps.map((s) => s.fillGas).nonNulls,
         cylinder: fill.start.cylinder,
       ),

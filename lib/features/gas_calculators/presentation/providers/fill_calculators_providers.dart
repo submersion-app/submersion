@@ -157,9 +157,8 @@ class NitroxFill {
     this.targetO2 = 32,
   });
 
-  /// The form shows only the O2 share. Helium from the last fill of a chosen
-  /// cylinder is kept, so the blend is refused rather than mislabelled, until
-  /// the diver enters an O2 share of their own.
+  /// Helium from the last fill of a chosen cylinder is kept, so the blend is
+  /// refused rather than mislabelled, until the diver sets it to zero.
   final FillCylinderInput start;
   final double targetPressureBar;
   final double targetO2;

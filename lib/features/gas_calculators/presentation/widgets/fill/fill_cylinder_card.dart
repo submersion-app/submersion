@@ -39,6 +39,9 @@ class FillCylinderCard extends ConsumerStatefulWidget {
   final String title;
   final FillCylinderInput value;
   final ValueChanged<FillCylinderInput> onChanged;
+
+  /// Whether the He field is always there. Without it the field still appears
+  /// for a cylinder that holds helium, see [_FillCylinderCardState._showHelium].
   final bool showHelium;
   final bool showVolume;
 
@@ -57,6 +60,11 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
   late final TextEditingController _pressure;
   late final TextEditingController _o2;
   late final TextEditingController _he;
+
+  /// Helium a cylinder came with stays until the diver clears it, in a field
+  /// that is there to clear it. Decided once, so the field does not vanish
+  /// while a zero is being typed; choosing a cylinder rebuilds the card.
+  late final bool _showHelium = widget.showHelium || widget.value.mix.he > 0;
 
   @override
   void initState() {
@@ -80,11 +88,6 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
     }
     super.dispose();
   }
-
-  /// Without its He field the form could not show, or clear, helium that came
-  /// with a cylinder.
-  FillCylinderInput _withoutHiddenHelium(FillCylinderInput value) =>
-      widget.showHelium ? value : value.copyWith(mix: GasMix(o2: value.mix.o2));
 
   Future<void> _choose() async {
     final chosen = await pickFillCylinder(context, ref);
@@ -137,11 +140,7 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
                         units.formatPressure(bar),
                     ].join(' · '),
                   ),
-                  onDeleted: () {
-                    widget.onChanged(
-                      _withoutHiddenHelium(value).withoutCylinder(),
-                    );
-                  },
+                  onDeleted: () => widget.onChanged(value.withoutCylinder()),
                 ),
               ),
             const SizedBox(height: Spacing.s8),
@@ -156,7 +155,7 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
               ),
               pressureController: _pressure,
               o2Controller: _o2,
-              heController: widget.showHelium ? _he : null,
+              heController: _showHelium ? _he : null,
               errorText: isValidGasMix(value.mix)
                   ? null
                   : l10n.gasCalculators_blender_error_invalidMix,
@@ -175,10 +174,7 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
                   widget.value.copyWith(
                     mix: GasMix(
                       o2: mixPercentOrKeep(_o2.text, current.o2),
-                      // A share typed on a form without He is a nitrox.
-                      he: widget.showHelium
-                          ? mixPercentOrKeep(_he.text, current.he)
-                          : 0,
+                      he: mixPercentOrKeep(_he.text, current.he),
                     ),
                   ),
                 );

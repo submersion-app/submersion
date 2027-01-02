@@ -43,7 +43,12 @@ A Planning card "Gas blender" beside "Gas Calculators", with four calculators:
 - **The hypoxic, MOD and oxygen limits are the app's existing ones.** Cylinders
   come from the diver's own gear and the tank presets. No new lists.
 - **Notices inform, they never block.** Over working pressure, not breathable at
-  the surface, oxygen-clean cylinder, analyze the mix.
+  the surface, oxygen-clean cylinder, analyze the mix. The working pressure is
+  held against the highest gauge reading, which for a warm fill is the one to
+  stop at rather than the settled one.
+- **Helium a cylinder came with stays until it is set to zero.** The nitrox
+  blender shows a He field for such a cylinder and refuses the blend. Editing
+  the oxygen share or removing the cylinder does not clear it.
 - **Inputs of the three new calculators live in memory**, like those of the
   other gas calculators. Only the trimix blender's settings are stored.
 - **Stored navigation shortcuts keep working.** `gas-blender` stays the id of

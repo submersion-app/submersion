@@ -151,8 +151,8 @@ void main() {
       expect(find.text('1. O₂ up to 77.8 bar'), findsOneWidget);
     });
 
-    testWidgets('refuses a cylinder last filled with trimix, until it is '
-        'cleared', (tester) async {
+    testWidgets('refuses a cylinder last filled with trimix, until its helium '
+        'is set to zero', (tester) async {
       final t = DateTime(2026, 1, 2);
       final container = await pump(
         tester,
@@ -174,29 +174,60 @@ void main() {
       await tester.enterText(field('Pressure (bar)'), '20');
       await tester.pump();
       await choose(tester, 'Twin');
-      expect(container.read(nitroxFillProvider).start.mix.he, 45);
+      GasMix start() => container.read(nitroxFillProvider).start.mix;
+      expect(start().he, 45);
+      expect(field('He (%)'), findsOneWidget);
       expect(find.textContaining('holds helium'), findsOneWidget);
 
-      // Another cylinder does not inherit helium the form never showed.
+      // Another cylinder does not inherit it.
       await choose(tester, 'Steel 12L');
-      expect(container.read(nitroxFillProvider).start.mix.he, 0);
+      expect(start().he, 0);
+      expect(find.widgetWithText(TextField, 'He (%)'), findsNothing);
       await choose(tester, 'Twin');
-      expect(container.read(nitroxFillProvider).start.mix.he, 45);
+      expect(start().he, 45);
 
-      // Neither does a share the diver types: the tank was refilled since.
-      await tester.enterText(field('O₂ (%)'), '32');
-      await tester.pump();
-      expect(
-        container.read(nitroxFillProvider).start.mix,
-        const GasMix(o2: 32),
-      );
-      expect(find.textContaining('holds helium'), findsNothing);
-      await choose(tester, 'Twin');
-
+      // An edit of the O2 share says nothing about the helium, nor does
+      // letting go of the cylinder.
+      for (final o2 in ['', '32']) {
+        await tester.enterText(field('O₂ (%)'), o2);
+        await tester.pump();
+        expect(start().he, 45);
+        expect(find.textContaining('holds helium'), findsOneWidget);
+      }
       await tester.tap(find.byTooltip('Delete'));
       await tester.pumpAndSettle();
-      expect(container.read(nitroxFillProvider).start.mix.he, 0);
+      expect(start(), const GasMix(o2: 32, he: 45));
+      expect(find.textContaining('holds helium'), findsOneWidget);
+
+      // An empty cylinder holds none, whatever was in it.
+      await tester.enterText(field('Pressure (bar)'), '0');
+      await tester.pump();
       expect(find.textContaining('holds helium'), findsNothing);
+      await tester.enterText(field('Pressure (bar)'), '20');
+      await tester.pump();
+      expect(find.textContaining('holds helium'), findsOneWidget);
+
+      await tester.enterText(field('He (%)'), '0');
+      await tester.pump();
+      expect(start(), const GasMix(o2: 32));
+      expect(find.textContaining('holds helium'), findsNothing);
+      // Still there to correct a slip.
+      expect(field('He (%)'), findsOneWidget);
+    });
+
+    testWidgets('warns when a warm fill stops above the working pressure', (
+      tester,
+    ) async {
+      final container = await pump(tester, const NitroxFillCalculator());
+      await choose(tester, 'Steel 12L');
+      expect(find.textContaining('above the working pressure'), findsNothing);
+      container.read(blenderFillTempProvider.notifier).state = 30;
+      await tester.pump();
+      expect(find.text('2. Air up to 206.8 bar'), findsOneWidget);
+      expect(
+        find.textContaining('207 bar is above the working pressure'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -275,6 +306,13 @@ void main() {
       await tester.pump();
       expect(find.text('Fill to, at 40°C'), findsOneWidget);
       expect(find.text('213.6 bar'), findsOneWidget);
+
+      // A cylinder rated for the settled pressure is over it while warm.
+      await choose(tester, 'Steel 12L');
+      expect(
+        find.textContaining('214 bar is above the working pressure'),
+        findsOneWidget,
+      );
     });
   });
 

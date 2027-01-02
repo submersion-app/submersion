@@ -91,7 +91,7 @@ class _TransfillFormState extends ConsumerState<_TransfillForm> {
           _resultCard(context, units, result),
           FillNotices(
             finishedMix: result.receiverMix,
-            endPressureBar: result.receiverEndBar,
+            highestPressureBar: result.receiverEndBar,
             addedGases: [fill.storage.mix],
             cylinder: fill.receiver.cylinder,
           ),
