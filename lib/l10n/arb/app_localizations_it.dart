@@ -5834,6 +5834,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get preDive_item_required => 'Obbligatorio';
 
   @override
+  String get preDive_item_valueOptional => 'Nessun valore richiesto';
+
+  @override
   String get preDive_item_type_check => 'Casella di controllo';
 
   @override
@@ -6017,6 +6020,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Inserisci una lettura';
+
+  @override
+  String get preDive_runner_valueOptional => 'Facoltativo';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Nessun valore registrato';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -8573,6 +8582,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_avgDepth => 'Profondità media';
+
+  @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Temp. acqua\n(max/min/media)';
 
   @override
   String get diveLog_detail_label_buddy => 'Compagno';
@@ -12792,6 +12805,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF Alto';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF alto bailout';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF basso bailout';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Basso';
 
   @override
@@ -12828,15 +12847,47 @@ class AppLocalizationsIt extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'Fattore RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Moltiplicatore del compagno/team per il calcolo del gas condiviso.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV in stress';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Ritmo respiratorio di emergenza per questo piano. Scegli «Fattore RMV in stress» per seguire invece i valori predefiniti del pianificatore.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Fattore RMV in stress';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Usato quando non è inserito un RMV sotto stress: RMV di fondo × questo fattore = RMV sotto stress.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Modifica in «Valori predefiniti del pianificatore»';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'Minuti trascorsi in profondità per risolvere un problema prima di iniziare la risalita. Il gas respirato in quel tempo si aggiunge al gas di emergenza.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Limiti di ppO2 in decompressione distinti per gas con contenuto di ossigeno basso, medio e alto. Quando sono attivi, sostituiscono il limite unico di ppO2 in decompressione.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Un ritmo respiratorio più alto all’inizio di un bailout in circuito aperto, causato dall’accumulo di anidride carbonica. Trascorsa la sua durata, il piano usa l’RMV in stress.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Tempo di risoluzione del problema';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'Durata minima della sosta in secondi a ogni cambio di gas. Il valore 0 disattiva la sosta aggiuntiva.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13653,6 +13704,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Ricerca della località non riuscita. Controlla la connessione e riprova.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Suggerimento: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'In base alla posizione e al tipo del sito. Tocca per usarlo.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Trovato per queste coordinate';
 
@@ -14068,9 +14128,9 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count siti con coordinate non hanno paese, regione, città o specchio d\'acqua.',
+          '$count siti con coordinate non hanno paese, regione, città, specchio d\'acqua o tipo di acqua.',
       one:
-          '1 sito con coordinate non ha paese, regione, città o specchio d\'acqua.',
+          '1 sito con coordinate non ha paese, regione, città, specchio d\'acqua o tipo di acqua.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -24879,6 +24939,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Gas di bailout insufficiente per il caso peggiore';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'Calcolato con GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Piano dal caso peggiore';
 
   @override
@@ -24931,6 +24996,29 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (circuito aperto)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Prima tappa $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Nessuna tappa di decompressione';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Fino a $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'Fino alla superficie: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'Tabella delle tappe solo per confronto. La verifica del gas e gli avvisi restano a GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33795,6 +33883,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF per il bailout';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'Uguale al GF normale';
+
+  @override
+  String get settings_decompression_bailoutGf_own =>
+      'GF proprio per il bailout';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Mai sotto il tuo GF Basso normale ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'GF per il bailout aumentato da $fromLow/$fromHigh a $low/$high: non può essere inferiore al GF Basso normale.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'Per il bailout in circuito aperto dei piani CCR, SCR e pSCR. Un GF più alto accorcia la risalita di emergenza, ma lascia meno margine contro la malattia da decompressione. L\'immersione sul circuito mantiene il proprio GF.';
 
   @override
   String get settings_decompression_header_gradientFactors =>
@@ -46461,6 +46578,57 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna delle immersioni selezionate ha dati grezzi salvati da rianalizzare.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Imposta fonte principale';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Scegli il computer di cui queste immersioni mostrano prima i dati. Note, valutazione e altri valori inseriti da te restano invariati.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'Il computer subacqueo mostrato per ogni immersione diventa quello scelto, anche se ne avevi inserito un altro.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Il conservatorismo e il tempo di fondo modificati in una versione precedente dell\'app possono essere sostituiti.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Verranno cambiate: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Saltate, già principale: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Saltate, nessun dato da questo computer: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Nessuna delle immersioni selezionate ha un altro computer a cui passare.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Fonte principale impostata. Immersioni cambiate: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Immersioni che non è stato possibile cambiare: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Fonte principale ripristinata';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Fonte principale impostata';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions =>
       'Recupera le condizioni';
 
@@ -52545,6 +52713,37 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dataQuality_redundantSources_button =>
       'Rimuovi le fonti da file ridondanti';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Ripulisci le note di Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ripulire le note di $count immersioni?',
+      one: 'Ripulire le note di 1 immersione?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Rimuove le righe dell\'importazione da Diving Log che non aggiungono nulla: un semplice nome di gas, la fascia di altitudine più bassa e la muta quando all\'immersione è associata una muta umida o stagna. Tutto il resto del testo rimane. Annulla ripristina le righe.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Note di $count immersioni ripulite',
+      one: 'Note di 1 immersione ripulite',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -72549,6 +72748,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Visibilità rivalutata sulla scala del viaggio';
 
   @override
+  String get changeLog_label_cleanImportNotes => 'Note importate ripulite';
+
+  @override
   String get changeLog_label_autoSiteLink =>
       'Immersioni scaricate collegate al sito più vicino';
 
@@ -78642,6 +78844,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed lungo il fondale)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Rotta: $heading (nord geografico)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Rotte rispetto al nord geografico';
 
   @override
   String get lakeMap_sources_title => 'Fonti dei dati';

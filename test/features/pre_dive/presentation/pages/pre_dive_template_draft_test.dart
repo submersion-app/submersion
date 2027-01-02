@@ -46,6 +46,20 @@ void main() {
     );
   });
 
+  test('an optional value counts only on a required item that records one', () {
+    EditablePreDiveItem on(PreDiveItemType type, {required bool required}) =>
+        _item(
+          'a',
+        ).copyWith(itemType: type, isRequired: required, valueOptional: true);
+    bool drafted(EditablePreDiveItem item) =>
+        _draft(items: [item]).items.single.valueOptional;
+
+    expect(drafted(on(PreDiveItemType.value, required: true)), isTrue);
+    expect(drafted(on(PreDiveItemType.cellLinearity, required: true)), isTrue);
+    expect(drafted(on(PreDiveItemType.value, required: false)), isFalse);
+    expect(drafted(on(PreDiveItemType.check, required: true)), isFalse);
+  });
+
   test('a threshold drafts alike whatever the number locale', () {
     final item = _item('a', valueMin: 0.5);
     expect(

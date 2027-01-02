@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -37,6 +38,10 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(mapStyle: style);
 
   @override
+  Future<void> setPlannerSacStressedFactor(double value) async =>
+      state = state.copyWith(plannerSacStressedFactor: value);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -58,6 +63,12 @@ Widget _harness({
     ),
   ],
   child: const SingleChildScrollView(child: PlanGasOptionsSection()),
+);
+
+/// The number box of the row labelled [label].
+Finder _box(String label) => find.descendant(
+  of: find.widgetWithText(PlanNumberField, label),
+  matching: find.byType(TextField),
 );
 
 void main() {
@@ -140,13 +151,13 @@ void main() {
       final stressed =
           settings.plannerSacBottom * settings.plannerSacStressedFactor;
       expect(
-        find.textContaining('${stressed.toStringAsFixed(1)} L/min'),
+        find.text('Hypercapnia RMV: ${stressed.toStringAsFixed(1)} L/min'),
         findsOneWidget,
       );
     });
   });
 
-  testWidgets('editing the RMV factor updates the notifier state', (
+  testWidgets('editing the buddy RMV factor updates the notifier state', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
@@ -155,16 +166,16 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanGasOptionsSection)),
     );
-    // Declaration order in PlanGasOptionsSection: Deco RMV, stressed RMV
-    // (issue #3552), RMV factor, problem solving time, gas switch stop,
-    // ppO2 bottom, ppO2 deco, best-mix END.
+    // Factor mode has no box for the stressed rate, so the visible fields are
+    // deco RMV, buddy factor, problem-solving time, gas-switch stop, ppO2
+    // bottom, ppO2 deco, and best-mix END.
     final fields = tester
         .widgetList<TextField>(find.byType(TextField))
         .toList();
-    expect(fields, hasLength(8));
+    expect(fields, hasLength(7));
     expect(fields.first.decoration?.hintText, '15');
 
-    await tester.enterText(find.byType(TextField).at(2), '3');
+    await tester.enterText(_box('RMV factor'), '3');
     await tester.pumpAndSettle();
 
     expect(container.read(divePlanNotifierProvider).sacFactor, 3.0);
@@ -205,7 +216,7 @@ void main() {
 
     notifier.updateMode(PlanMode.oc);
     await tester.pumpAndSettle();
-    final field = tester.widget<TextField>(find.byType(TextField).at(2));
+    final field = tester.widget<TextField>(_box('RMV factor'));
     expect(field.controller?.text, '3');
   });
 
@@ -318,8 +329,19 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanGasOptionsSection)),
     );
+    // Factor mode is the default: bottom RMV 15 times the 2.5 factor, both
+    // from Settings, worked out and not editable here.
+    expect(find.text('15.0 L/min × 2.5 = 37.5 L/min'), findsOneWidget);
+    expect(find.widgetWithText(PlanNumberField, 'Stressed RMV'), findsNothing);
+    expect(
+      find.widgetWithText(PlanNumberField, 'Stressed RMV factor'),
+      findsNothing,
+    );
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Stressed RMV'));
+    await tester.pumpAndSettle();
+
     final stressed = tester.widgetList<TextField>(find.byType(TextField));
-    // Unset: bottom RMV 15 (Settings) times the 2.5 Settings factor.
     expect(stressed.elementAt(1).decoration?.hintText, '37.5');
 
     await tester.enterText(find.byType(TextField).at(1), '45');
@@ -331,6 +353,88 @@ void main() {
     container.read(divePlanNotifierProvider.notifier).updateSacRate(20);
     await tester.pumpAndSettle();
     expect(container.read(divePlanNotifierProvider).sacStressed, 45.0);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Stressed RMV factor'));
+    await tester.pumpAndSettle();
+    expect(container.read(divePlanNotifierProvider).sacStressed, isNull);
+  });
+
+  testWidgets('erasing the stressed RMV digit by digit keeps the rate from '
+      'before the edit', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanGasOptionsSection)),
+    );
+    double? held() => container.read(divePlanNotifierProvider).sacStressed;
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .updateGasOptions(sacStressed: 45);
+    await tester.pumpAndSettle();
+
+    final field = _box('Stressed RMV');
+    await tester.enterText(field, '4');
+    await tester.pumpAndSettle();
+    await tester.enterText(field, '');
+    await tester.pumpAndSettle();
+    expect(held(), 45);
+    await tester.tap(find.byType(TextField).first);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field).controller!.text, '45');
+    expect(held(), 45);
+  });
+
+  testWidgets('the stressed RMV factor follows Settings and the bottom RMV', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanGasOptionsSection)),
+    );
+    await container
+        .read(settingsProvider.notifier)
+        .setPlannerSacStressedFactor(3);
+    container.read(divePlanNotifierProvider.notifier).updateSacRate(20);
+    await tester.pumpAndSettle();
+    expect(find.text('20.0 L/min × 3 = 60.0 L/min'), findsOneWidget);
+    expect(container.read(divePlanNotifierProvider).sacStressed, isNull);
+  });
+
+  testWidgets('the stressed RMV factor links to the planner defaults', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(
+            body: SingleChildScrollView(child: PlanGasOptionsSection()),
+          ),
+        ),
+        GoRoute(
+          path: '/settings/safety/planner-defaults',
+          builder: (_, _) => const Scaffold(body: Text('planner defaults')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testAppRouter(
+        router: router,
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Change in Planner Defaults'));
+    await tester.pumpAndSettle();
+    expect(find.text('planner defaults'), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(PlanGasOptionsSection), findsOneWidget);
   });
 
   testWidgets('editing problem solving time updates the notifier state', (
@@ -342,7 +446,7 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanGasOptionsSection)),
     );
-    await tester.enterText(find.byType(TextField).at(3), '4');
+    await tester.enterText(_box('Problem solving time'), '4');
     await tester.pumpAndSettle();
 
     expect(container.read(divePlanNotifierProvider).problemSolvingMinutes, 4);
@@ -363,7 +467,7 @@ void main() {
 
     // Entered in seconds, so a switch shorter than a minute can be planned
     // (issue #4160).
-    await tester.enterText(find.byType(TextField).at(4), '30');
+    await tester.enterText(_box('Gas switch stop'), '30');
     await tester.pumpAndSettle();
 
     expect(container.read(divePlanNotifierProvider).gasSwitchStopSeconds, 30);

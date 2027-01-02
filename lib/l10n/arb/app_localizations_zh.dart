@@ -5487,6 +5487,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get preDive_item_required => '必需';
 
   @override
+  String get preDive_item_valueOptional => '无需填写数值';
+
+  @override
   String get preDive_item_type_check => '复选框';
 
   @override
@@ -5665,6 +5668,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => '请输入读数';
+
+  @override
+  String get preDive_runner_valueOptional => '可选';
+
+  @override
+  String get preDive_runner_noValueRecorded => '未记录数值';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -8121,6 +8130,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_avgDepth => '平均深度';
+
+  @override
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温\n(最高/最低/平均)';
 
   @override
   String get diveLog_detail_label_buddy => '潜伴';
@@ -12152,6 +12164,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF 高值';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => '逃生 GF 高值';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => '逃生 GF 低值';
+
+  @override
   String get divePlanner_label_gfLow => 'GF 低值';
 
   @override
@@ -12188,13 +12206,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV 系数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '用于计算共享气体需求的队友/团队乘数。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => '压力 RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      '此计划使用的应急呼吸速率。选择“压力 RMV 系数”可改为采用计划器默认值。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => '压力 RMV 系数';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      '未输入应激 RMV 时使用：底部 RMV × 此系数 = 应激 RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '在“计划器默认值”中更改';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '开始上升前在深处处理问题所用的分钟数。这段时间消耗的气体会计入应急气体。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '按气体含氧量低、中、高分别设置的减压 ppO2 上限。启用后，将取代单一的减压 ppO2 上限。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      '开放循环应急上升开始时，因二氧化碳积聚而升高的呼吸速率。设定时长结束后，计划改用压力 RMV。';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '问题处理时间';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      '每次切换气体时的最短停留时间（秒）。设为 0 可取消额外停留。';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => '换气停留';
@@ -12973,6 +13021,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_snackbar_lookupFailed => '地点查找失败。请检查网络连接后重试。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '建议：$waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      '根据潜点的位置和类型得出。点按即可使用。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => '根据这些坐标找到';
 
   @override
@@ -13366,8 +13423,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个有坐标的潜点缺少国家、地区、城镇或水域。',
-      one: '1 个有坐标的潜点缺少国家、地区、城镇或水域。',
+      other: '$count 个有坐标的潜点缺少国家、地区、城镇、水域或水体类型。',
+      one: '1 个有坐标的潜点缺少国家、地区、城镇、水域或水体类型。',
     );
     return '$_temp0 Submersion 将在 OpenStreetMap 上逐个查找，并仅填写空白字段。大约需要 $minutes 分钟。';
   }
@@ -23567,6 +23624,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_bailout_insufficient => '逃生气体不足以应对最坏情况';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return '按 GF $low/$high 计算';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => '基于最坏情况的计划';
 
   @override
@@ -23617,6 +23679,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => '逃生（开式呼吸）';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return '首个停留 $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => '无减压停留';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return '到 $depth：$minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return '到水面：$minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return '停留表仅供比较。气体检查和警告仍按 GF $low/$high 计算。';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -31778,6 +31863,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => '逃生用 GF';
+
+  @override
+  String get settings_decompression_bailoutGf_same => '与普通 GF 相同';
+
+  @override
+  String get settings_decompression_bailoutGf_own => '逃生专用 GF';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return '绝不低于您的正常梯度因子低值（$low）。';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return '逃生 GF 已从 $fromLow/$fromHigh 提高到 $low/$high：不能低于正常梯度因子低值。';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      '用于 CCR、SCR 和 pSCR 计划的开放式逃生。较高的 GF 会缩短紧急上升时间，但对减压病的余量更小。回路上的潜水仍使用自己的 GF。';
 
   @override
   String get settings_decompression_header_gradientFactors => '梯度因子';
@@ -43620,6 +43733,54 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reparseBatch_noneWithRawData => '所选潜水均没有可重新解析的原始数据。';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource => '设置主要来源';
+
+  @override
+  String get diveLog_primarySource_body =>
+      '选择这些潜水优先显示哪台电脑的数据。你输入的备注、评分和其他值保持不变。';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      '每次潜水显示的潜水电脑将变为所选的电脑，即使你填写过其他电脑。';
+
+  @override
+  String get diveLog_primarySource_olderEdits => '你在旧版应用中更改过的保守程度和底部时间可能会被替换。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '将切换：$count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return '已跳过，已是主要来源：$count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return '已跳过，没有该电脑的数据：$count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '所选潜水都没有可切换的其他电脑。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return '已设置主要来源。已切换的潜水：$count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '无法切换的潜水：$count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => '已恢复主要来源';
+
+  @override
+  String get changeLog_label_setPrimarySource => '已设置主要来源';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => '获取环境条件';
 
   @override
@@ -49394,6 +49555,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataQuality_redundantSources_button => '移除冗余的文件来源';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return '清理 Diving Log 备注 ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '清理 $count 次潜水的备注？',
+      one: '清理 1 次潜水的备注？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      '移除 Diving Log 导入时写入的无用行：仅有气体名称的行、最低海拔范围，以及潜水已关联湿衣或干衣时的潜水服行。其他文字均保留。撤销可恢复这些行。';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已清理 $count 次潜水的备注',
+      one: '已清理 1 次潜水的备注',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -68041,6 +68233,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
 
   @override
+  String get changeLog_label_cleanImportNotes => '已清理导入的备注';
+
+  @override
   String get changeLog_label_autoSiteLink => '已将下载的潜水关联到最近的潜点';
 
   @override
@@ -73641,6 +73836,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance（沿水底 $bed）';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return '航向：$heading（真北）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '航向以真北为准';
 
   @override
   String get lakeMap_sources_title => '数据来源';

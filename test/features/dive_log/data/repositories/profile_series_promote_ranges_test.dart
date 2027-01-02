@@ -112,6 +112,16 @@ void main() {
     expect(promoted.single, kept.id);
   });
 
+  test('two revisions of one source that meet at one second promote '
+      'one', () async {
+    // Each a crop of one profile, to its first and to its second half. Only
+    // the parts of a combined dive, which have a source row each, may meet.
+    await segment('first half', 0, 600);
+    await segment('second half', 600, 1200);
+
+    expect(await promote(), ['second half']);
+  });
+
   test('a source with nothing of its own promotes nothing', () async {
     expect(await promote(), isEmpty);
   });

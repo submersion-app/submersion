@@ -5587,6 +5587,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get preDive_item_required => '必須';
 
   @override
+  String get preDive_item_valueOptional => '値の入力は不要';
+
+  @override
   String get preDive_item_type_check => 'チェックボックス';
 
   @override
@@ -5765,6 +5768,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => '読み取り値を入力してください';
+
+  @override
+  String get preDive_runner_valueOptional => '任意';
+
+  @override
+  String get preDive_runner_noValueRecorded => '値の記録なし';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -8242,6 +8251,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_avgDepth => '平均水深';
+
+  @override
+  String get diveLog_detail_label_waterTempMaxMinAvg => '水温\n(最高/最低/平均)';
 
   @override
   String get diveLog_detail_label_buddy => 'バディ';
@@ -12315,6 +12327,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF High';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'ベイルアウトGF High';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'ベイルアウトGF Low';
+
+  @override
   String get divePlanner_label_gfLow => 'GF Low';
 
   @override
@@ -12351,13 +12369,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp => '共有ガス要件に使用するバディ／チーム倍率。';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'ストレス時RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'このプランで使う緊急時の呼吸量です。プランナーのデフォルトに従うには「ストレス時RMV係数」を選びます。';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'ストレス時RMV係数';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'ストレス時RMVが入力されていない場合に使用する倍率。ボトムRMV × この倍率 = ストレス時RMV。';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault => '「プランナーのデフォルト」で変更';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      '浮上を始める前に、水深にとどまって問題に対処する時間（分）です。その間に消費するガスは緊急用のガス量に加算されます。';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      '酸素濃度が低い、中程度、高いガスごとに分けた減圧時のppO2上限です。オンにすると、単一の減圧時ppO2上限に代わって使われます。';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'オープンサーキットへのベイルアウト開始時に、二酸化炭素の蓄積で高くなる呼吸量です。設定した継続時間が過ぎると、プランはストレス時RMVを使います。';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => '問題対処時間';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'ガス切り替え時の最短停止時間（秒）です。0 にすると追加の停止はありません。';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'ガス切り替え停止';
@@ -13145,6 +13193,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '場所の検索に失敗しました。接続を確認して、もう一度お試しください。';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return '候補: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'サイトの位置と種類に基づきます。タップして使用します。';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => 'この座標から取得';
 
   @override
@@ -13539,8 +13596,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '座標のあるサイト$count件で、国、地域、町、水域のいずれかが空欄です。',
-      one: '座標のあるサイト1件で、国、地域、町、水域のいずれかが空欄です。',
+      other: '座標のあるサイト$count件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
+      one: '座標のあるサイト1件で、国、地域、町、水域、水の種類のいずれかが空欄です。',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -23904,6 +23961,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_bailout_insufficient => '最悪の場合に対してベイルアウトガスが不足しています';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high で計算';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => '最悪の場合のスケジュール';
 
   @override
@@ -23954,6 +24016,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'ベイルアウト（オープンサーキット）';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return '最初の停止 $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => '減圧停止なし';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return '$depthまで: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return '水面まで: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return '停止表は比較用です。ガスの確認と警告は GF $low/$high のままです。';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -32262,6 +32347,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'ベイルアウトのGF';
+
+  @override
+  String get settings_decompression_bailoutGf_same => '通常のGFと同じ';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'ベイルアウト専用のGF';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return '通常のGF Low（$low）を下回ることはありません。';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'ベイルアウト用GFを $fromLow/$fromHigh から $low/$high に引き上げました。通常のGF Lowを下回ることはできません。';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'CCR、SCR、pSCRプランのオープンサーキット・ベイルアウトに使います。GFを高くすると緊急浮上は短くなりますが、減圧症に対する余裕は小さくなります。ループでのダイビングは元のGFのままです。';
 
   @override
   String get settings_decompression_header_gradientFactors => 'グラディエントファクター';
@@ -44362,6 +44475,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'メインソースを設定';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'これらのダイブで最初に表示するデータのコンピュータを選んでください。メモ、評価、その他の入力した値はそのまま残ります。';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      '各ダイブに表示されるダイブコンピューターは、別のものを入力していた場合も、選択したものになります。';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      '以前のバージョンのアプリで変更した保守性とボトムタイムは置き換えられることがあります。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '切り替え対象: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'スキップ（すでにメイン）: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'スキップ（データなし）: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '選択したダイブには、切り替え可能な別のコンピュータがありません。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'メインソースを設定しました。切り替えたダイブ: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '切り替えできなかったダイブ: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'メインソースを元に戻しました';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'メインソースを設定';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'コンディションを取得';
 
   @override
@@ -50227,6 +50389,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataQuality_redundantSources_button => '重複したファイルソースを削除';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving Logのメモを整理 ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブのメモを整理しますか？',
+      one: '1件のダイブのメモを整理しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Diving Logのインポートが書き込んだ不要な行を削除します。対象は、ガス名だけの行、最も低い標高範囲、およびウェットスーツまたはドライスーツがダイブに登録されている場合のスーツの行です。その他のテキストは残ります。元に戻すと行が復元されます。';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブのメモを整理しました',
+      one: '1件のダイブのメモを整理しました',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -69474,6 +69667,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
 
   @override
+  String get changeLog_label_cleanImportNotes => 'インポートしたメモを整理';
+
+  @override
   String get changeLog_label_autoSiteLink => 'ダウンロードしたダイブを最寄りのサイトに関連付け';
 
   @override
@@ -75276,6 +75472,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance（水底沿い $bed）';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return '方位: $heading（真北基準）';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth => '方位は真北基準';
 
   @override
   String get lakeMap_sources_title => 'データソース';

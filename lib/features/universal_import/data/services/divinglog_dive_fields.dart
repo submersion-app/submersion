@@ -1,5 +1,7 @@
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/universal_import/data/services/divemate_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_cylinder_systems.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_note_lines.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_weather_values.dart';
@@ -94,8 +96,8 @@ abstract final class DivingLogDiveFields {
         dive['surfacePressure'] = pressure / 1000;
       } else if (height != null) {
         dive['altitude'] = height;
-      } else {
-        notes.add('Altitude / surface pressure: $altitude');
+      } else if (!DivingLogNoteLines.isLowestAltitudeRange(altitude)) {
+        notes.add('${DivingLogNoteLines.altitudePrefix}$altitude');
       }
     }
 
@@ -125,8 +127,11 @@ abstract final class DivingLogDiveFields {
             : 'buhlmann';
         dive['gradientFactorLow'] = low;
         dive['gradientFactorHigh'] = high;
-      } else {
-        notes.add('Gas / computer settings: $gas');
+      } else if (!DivingLogNoteLines.isPlainGasName(
+        gas,
+        recorded: _recordedGases(dive),
+      )) {
+        notes.add('${DivingLogNoteLines.gasPrefix}$gas');
       }
     }
     // After the computer settings, so a gauge-mode dive stays gauge.
@@ -138,5 +143,20 @@ abstract final class DivingLogDiveFields {
         notes.join('\n'),
       ].join('\n\n');
     }
+  }
+
+  /// The gases other than air in the cylinders of [dive].
+  static RecordedGases _recordedGases(Map<String, dynamic> dive) {
+    final tanks = dive['tanks'];
+    final mixes = [
+      if (tanks is List)
+        for (final tank in tanks)
+          if (tank is Map)
+            if (tank['gasMix'] case final GasMix mix) mix,
+    ];
+    return (
+      nitrox: mixes.any((mix) => mix.isNitrox),
+      helium: mixes.any((mix) => mix.isTrimix),
+    );
   }
 }

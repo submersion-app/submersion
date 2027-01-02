@@ -48,6 +48,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/trip_group_hea
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/find_species_batch_flow.dart';
 import 'package:submersion/features/trips/presentation/helpers/new_trip_from_selection.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/bulk_primary_source_action.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_bulk_action.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
@@ -2154,6 +2155,12 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
       // Missing weather for the checked dives, from the archive (#4329). Only
       // needs the network, so unlike Re-parse it is offered everywhere.
       fetchConditionsBulkAction(
+        context,
+        ref,
+        selected: () => _selectedIds.toSet(),
+      ),
+      // One computer as the primary source of the checked dives (#6318).
+      setPrimarySourceBulkAction(
         context,
         ref,
         selected: () => _selectedIds.toSet(),

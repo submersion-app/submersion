@@ -222,6 +222,50 @@ void main() {
     expect(find.text('Max (warning)'), findsOneWidget);
   });
 
+  testWidgets('a required recorded value offers No value required, and the '
+      'choice shows on the item (#6271)', (tester) async {
+    await pumpPage(tester);
+    await openAddItemDialog(tester);
+    final offer = find.widgetWithText(SwitchListTile, 'No value required');
+    final required = find.widgetWithText(SwitchListTile, 'Required');
+
+    Future<void> toggle(Finder tile) async {
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Title'),
+      'Pressure',
+    );
+    await toggle(required);
+    expect(offer, findsNothing, reason: 'a checkbox records no value');
+
+    await tester.tap(find.text('Checkbox'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Recorded value').last);
+    await tester.pumpAndSettle();
+    expect(offer, findsOneWidget);
+    expect(tester.widget<SwitchListTile>(offer).value, isFalse);
+
+    await toggle(required);
+    expect(offer, findsNothing, reason: 'an optional item never insists');
+
+    await toggle(required);
+    await toggle(offer);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Recorded value - Required - No value required'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Pressure'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(offer).value, isTrue);
+  });
+
   testWidgets('switching back from Recorded value hides the value fields', (
     tester,
   ) async {

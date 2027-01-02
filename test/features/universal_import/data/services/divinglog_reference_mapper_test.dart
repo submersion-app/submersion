@@ -1,9 +1,14 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
+import 'package:submersion/features/universal_import/data/csv/transforms/dive_type_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_reference_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_site_keys.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 DivingLogLogbook logbook({
   Map<int, DivingLogRawBuddy> buddies = const {},
@@ -463,6 +468,113 @@ void main() {
       expect(type['name'], 'Live Aboard');
       expect(type['sortOrder'], 6);
       expect(type['isBuiltIn'], isFalse);
+    });
+
+    test('a built-in name in a script without a slug keeps its type '
+        '(#6232)', () {
+      final book = logbook(
+        diveTypes: {
+          1: const DivingLogRawDiveType(id: 1, name: '\u30ca\u30a4\u30c8'),
+        },
+        dives: [
+          const DivingLogRawDive(id: 1, diveTypeIds: [1]),
+        ],
+      );
+      final type = DivingLogReferenceMapper.diveTypes(book).values.single;
+      expect(type['name'], '\u30ca\u30a4\u30c8');
+      expect(DivingLogReferenceMapper.diveTypeIdsFor(book, book.dives.single), [
+        type['id'],
+      ]);
+    });
+
+    test('two-word names in such a script stay two types (#6232)', () {
+      final l10n = lookupAppLocalizations(const Locale('ar'));
+      final names = [
+        builtInDiveTypeName(l10n, 'boat')!,
+        builtInDiveTypeName(l10n, 'shore')!,
+      ];
+      expect(names, everyElement(contains(' ')));
+      final book = logbook(
+        diveTypes: {
+          1: DivingLogRawDiveType(id: 1, name: names[0]),
+          2: DivingLogRawDiveType(id: 2, name: names[1]),
+          3: const DivingLogRawDiveType(id: 3, name: '! ?'),
+        },
+        dives: [
+          const DivingLogRawDive(id: 1, diveTypeIds: [1, 2, 3]),
+        ],
+      );
+      final types = DivingLogReferenceMapper.diveTypes(book);
+      expect(types.values.map((t) => t['name']), names);
+      final dive = book.dives.single;
+      expect(
+        DivingLogReferenceMapper.diveTypeIdsFor(book, dive),
+        types.keys.toList(),
+      );
+      expect(DivingLogReferenceMapper.unresolvedDiveTypeCount(book, dive), 1);
+    });
+
+    test("the diver's own types in such a script stay apart (#6232)", () {
+      const names = [
+        '\u05e6\u05dc\u05d9\u05dc\u05ea \u05e6\u05d9\u05dc\u05d5\u05dd',
+        '\u05e6\u05dc\u05d9\u05dc\u05ea \u05dc\u05d9\u05de\u05d5\u05d3',
+        '\u05e7\u05d5\u05e8\u05e1 2',
+        '\u05de\u05d1\u05d7\u05df 2',
+        '\u05e7\u05d5\u05e8\u05e1 *',
+        '\u05e7\u05d5\u05e8\u05e1 **',
+        '\u05e7\u05d5\u05e8\u05e1 A',
+        '\u05de\u05d1\u05d7\u05df A',
+      ];
+      final book = logbook(
+        diveTypes: {
+          for (final (i, name) in names.indexed)
+            i: DivingLogRawDiveType(id: i, name: name),
+        },
+        dives: [
+          const DivingLogRawDive(id: 1, diveTypeIds: [0, 1, 2, 3, 4, 5, 6, 7]),
+        ],
+      );
+      final types = DivingLogReferenceMapper.diveTypes(book);
+      expect(types.values.map((t) => t['name']), names);
+      // As stored ids they survive a UDDF round trip.
+      expect(types.keys.map(mapDiveType), types.keys);
+      final dive = book.dives.single;
+      expect(
+        DivingLogReferenceMapper.diveTypeIdsFor(book, dive),
+        types.keys.toList(),
+      );
+      expect(DivingLogReferenceMapper.unresolvedDiveTypeCount(book, dive), 0);
+    });
+
+    test('a name spelled with separate marks is the same type', () {
+      final book = logbook(
+        diveTypes: {
+          1: const DivingLogRawDiveType(
+            id: 1,
+            name: '\u30db\u3099\u30fc\u30c8\u91e3\u308a',
+          ),
+          2: const DivingLogRawDiveType(
+            id: 2,
+            name: '\u30dc\u30fc\u30c8\u91e3\u308a',
+          ),
+        },
+        dives: [
+          const DivingLogRawDive(id: 1, diveTypeIds: [1, 2]),
+        ],
+      );
+      final type = DivingLogReferenceMapper.diveTypes(book).values.single;
+      expect(type['name'], '\u30dc\u30fc\u30c8\u91e3\u308a');
+    });
+
+    test('a Latin name spelled with separate accents is the same type', () {
+      final book = logbook(
+        diveTypes: {
+          1: const DivingLogRawDiveType(id: 1, name: 'E\u0301preuve'),
+          2: const DivingLogRawDiveType(id: 2, name: '\u00C9preuve'),
+        },
+      );
+      final type = DivingLogReferenceMapper.diveTypes(book).values.single;
+      expect(type['name'], '\u00C9preuve');
     });
 
     test('counts a dive type whose name yields no slug as unresolved', () {

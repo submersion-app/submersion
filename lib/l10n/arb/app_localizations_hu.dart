@@ -5809,6 +5809,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get preDive_item_required => 'Kötelező';
 
   @override
+  String get preDive_item_valueOptional => 'Nem szükséges érték';
+
+  @override
   String get preDive_item_type_check => 'Jelölőnégyzet';
 
   @override
@@ -5991,6 +5994,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'Adj meg egy mért értéket';
+
+  @override
+  String get preDive_runner_valueOptional => 'Nem kötelező';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'Nincs rögzített érték';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -8549,6 +8558,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_avgDepth => 'Átlag mélység';
+
+  @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'Vízhőm.\n(max/min/átlag)';
 
   @override
   String get diveLog_detail_label_buddy => 'Búvártárs';
@@ -12763,6 +12776,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF magas';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'Bailout felső GF';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'Bailout alsó GF';
+
+  @override
   String get divePlanner_label_gfLow => 'GF alacsony';
 
   @override
@@ -12799,15 +12818,47 @@ class AppLocalizationsHu extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'RMV-szorzó';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'Társ-/csapatszorzó a megosztott gázszükséglet számításához.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'Stresszelt RMV';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'Vészhelyzeti légzési ütem ehhez a tervhez. Válassza a(z) „Stresszelt RMV-szorzó” lehetőséget, ha inkább a tervező alapértékeit követné.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor =>
       'Stresszelt RMV-szorzó';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'Ha nincs megadva stresszelt RMV: alap-RMV × ez a szorzó = stresszelt RMV.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'Módosítás itt: Tervező alapértékei';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'A mélyben egy probléma megoldásával töltött percek az emelkedés megkezdése előtt. Az ez alatt belélegzett gáz hozzáadódik a vészhelyzeti gázhoz.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'Külön dekompressziós ppO2-határok az alacsony, közepes és magas oxigéntartalmú gázokhoz. Bekapcsolva az egyetlen dekompressziós ppO2-határt váltják fel.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'Magasabb légzési ütem a nyílt körös bailout elején, amelyet a szén-dioxid felhalmozódása okoz. Az időtartam letelte után a terv a stresszelt RMV-vel számol.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes =>
       'Problémamegoldási idő';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'A megálló minimális időtartama másodpercben minden gázváltáskor. A 0 érték kikapcsolja a plusz megállót.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds =>
@@ -13624,6 +13675,15 @@ class AppLocalizationsHu extends AppLocalizations {
       'A helylekérdezés nem sikerült. Ellenőrizze a kapcsolatot, és próbálja újra.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'Javaslat: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'A merülőhely helyzete és típusa alapján. Koppints a használatához.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip =>
       'Ezekhez a koordinátákhoz találva';
 
@@ -14036,9 +14096,9 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count koordinátával rendelkező merülőhelynek üres az országa, régiója, települése vagy víztestje.',
+          '$count koordinátával rendelkező merülőhelynek üres az országa, régiója, települése, víztestje vagy víztípusa.',
       one:
-          '1 koordinátával rendelkező merülőhelynek üres az országa, régiója, települése vagy víztestje.',
+          '1 koordinátával rendelkező merülőhelynek üres az országa, régiója, települése, víztestje vagy víztípusa.',
     );
     return '$_temp0 A Submersion mindegyiket lekérdezi az OpenStreetMapról, és csak az üres mezőket tölti ki. Ez körülbelül $minutes percet vesz igénybe.';
   }
@@ -24761,6 +24821,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bailout gáz nem elegendő a legrosszabb esethez';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'GF $low/$high értékkel számítva';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'Terv a legrosszabb esetből';
 
   @override
@@ -24813,6 +24878,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (nyitott rendszer)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'Első megálló $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'Nincs dekompressziós megálló';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'Eddig: $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'A felszínig: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'A megállótáblázat csak összehasonlításra szolgál. A gázellenőrzés és a figyelmeztetések GF $low/$high értéken maradnak.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -33597,6 +33685,35 @@ class AppLocalizationsHu extends AppLocalizations {
   String settings_decompression_gfValue(Object gfLow, Object gfHigh) {
     return 'GF $gfLow/$gfHigh';
   }
+
+  @override
+  String get settings_decompression_bailoutGf_title => 'GF a bailouthoz';
+
+  @override
+  String get settings_decompression_bailoutGf_same =>
+      'Megegyezik a normál GF-fel';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'Saját GF a bailouthoz';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'Soha nem alacsonyabb a normál GF alacsony értéknél ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'A bailout GF értéke $fromLow/$fromHigh helyett $low/$high: nem lehet alacsonyabb a normál GF alacsony értéknél.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'A CCR-, SCR- és pSCR-tervek nyílt körös bailoutjához. A magasabb GF lerövidíti a vészemelkedést, de kisebb tartalékot hagy a dekompressziós betegséggel szemben. A zárt körös merülés megtartja a saját GF-jét.';
 
   @override
   String get settings_decompression_header_gradientFactors =>
@@ -46187,6 +46304,57 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kijelölt merülések egyikéhez sincs újraelemezhető nyers adat.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Elsődleges forrás beállítása';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Válaszd ki a számítógépet, amelynek adatait ezek a merülések elsőként mutatják. A jegyzetek, az értékelés és a többi általad megadott érték változatlan marad.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'Az egyes merüléseknél megjelenő búvárkomputer a kiválasztott lesz, akkor is, ha másikat adtál meg.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Az alkalmazás egy régebbi verziójában módosított konzervativizmus és fenékidő felülíródhat.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Átállítandó: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Kihagyva, már elsődleges: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Kihagyva, nincs róla adat: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'A kijelölt merülések egyikéhez sincs másik számítógép, amelyre át lehetne állni.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Elsődleges forrás beállítva. Átállított merülések: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Nem átállítható merülések: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Elsődleges forrás visszaállítva';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Elsődleges forrás beállítva';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions =>
       'Körülmények lekérése';
 
@@ -52236,6 +52404,37 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dataQuality_redundantSources_button =>
       'Felesleges fájlforrások eltávolítása';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'Diving Log-jegyzetek tisztítása ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés jegyzeteinek tisztítása?',
+      one: '1 merülés jegyzeteinek tisztítása?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'Eltávolítja a Diving Log-importálás semmitmondó sorait: a puszta gáznevet, a legalacsonyabb magassági tartományt és a ruhát, ha nedves- vagy szárazruha van a merüléshez rendelve. Minden más szöveg megmarad. A visszavonás visszaállítja a sorokat.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés jegyzetei megtisztítva',
+      one: '1 merülés jegyzetei megtisztítva',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -72125,6 +72324,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Látótávolság újraértékelve az út skáláján';
 
   @override
+  String get changeLog_label_cleanImportNotes =>
+      'Importált jegyzetek megtisztítva';
+
+  @override
   String get changeLog_label_autoSiteLink =>
       'Letöltött merülések a legközelebbi helyhez rendelve';
 
@@ -78130,6 +78333,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance (a fenék mentén $bed)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'Irány: $heading (földrajzi észak)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'Irányok a földrajzi északtól';
 
   @override
   String get lakeMap_sources_title => 'Adatforrások';
