@@ -5,11 +5,13 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/notification_service.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_import/data/services/health_auto_import_service.dart';
+import 'package:submersion/features/dive_import/data/services/health_body_measurement_import_service.dart';
 import 'package:submersion/features/dive_import/data/services/dive_health_metrics_service.dart';
 import 'package:submersion/features/dive_import/data/services/health_dive_writer.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_health_metrics_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -25,10 +27,17 @@ final healthAutoImportServiceProvider = Provider<HealthAutoImportService?>((
   final health = ref.watch(healthImportServiceProvider);
   if (health == null) return null;
   final dives = ref.watch(diveRepositoryProvider);
+  final bodyMeasurements = HealthBodyMeasurementImportService(
+    health: health,
+    measurements: ref.watch(diverHealthMeasurementRepositoryProvider),
+  );
   return HealthAutoImportService(
     health: health,
     prefs: ref.watch(sharedPreferencesProvider),
     boundDiverId: () => ref.read(healthSettingsProvider).autoImportDiverId,
+    bodyMeasurementImporter: bodyMeasurements,
+    bodyCompositionDiverId: () =>
+        ref.read(healthSettingsProvider).bodyCompositionDiverId,
     dives: dives,
     writer: HealthDiveWriter(
       dives: dives,

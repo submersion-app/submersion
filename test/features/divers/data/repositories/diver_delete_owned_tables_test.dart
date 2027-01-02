@@ -134,6 +134,30 @@ void main() {
   /// `diver-a` (plus the child rows that hang off it) and names the rows the
   /// delete must have removed, as (table, sync entity type, id).
   final seeders = <String, Future<List<(String, String, String)>> Function()>{
+    'a Health body measurement': () async {
+      await db
+          .into(db.diverHealthMeasurements)
+          .insert(
+            DiverHealthMeasurementsCompanion.insert(
+              id: 'health-a',
+              diverId: 'diver-a',
+              measurementType: 'bodyMass',
+              value: 80,
+              canonicalUnit: 'kg',
+              sourceUnit: 'kg',
+              measuredAt: stale,
+              endedAt: stale,
+              sourceId: 'scale-a',
+              sourceName: 'Scale',
+              sourceDeviceId: 'watch-a',
+              createdAt: stale,
+              updatedAt: stale,
+            ),
+          );
+      return [
+        ('diver_health_measurements', 'diverHealthMeasurements', 'health-a'),
+      ];
+    },
     'a custom service kind': () async {
       await insertServiceKind('kind-a', diverId: 'diver-a');
       return [('service_kinds', 'serviceKinds', 'kind-a')];
@@ -1134,6 +1158,7 @@ const _clearedByDelete = {
   'dive_sites',
   'dive_types',
   'diver_settings',
+  'diver_health_measurements',
   'diver_weight_entries',
   'dives',
   'documents',

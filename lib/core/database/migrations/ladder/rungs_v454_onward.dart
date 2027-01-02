@@ -213,7 +213,7 @@ extension RungsFromV454 on AppDatabase {
     // prepaid fill card a tank was filled from and how many fills it took.
     // Nullable, no backfill, re-asserted in beforeOpen. The floor moves to
     // 690: an older reader would drop the link and later publish it as
-    // null. Numbered 690: main holds 670, and open #6045 claims 680.
+    // null. Numbered 690: this migration is now part of main.
     if (from < 690) await _assertFillCardLinkSchema();
     if (from < 690) await reportProgress();
 
@@ -243,7 +243,7 @@ extension RungsFromV454 on AppDatabase {
     if (from < 790) await reportProgress();
 
     // v791: Local dive energy candidates and export receipts.
-    // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
+    // #6048 takes v791. The floor stays at v780.
     if (from < 791) await _assertDiveEnergyTables();
     if (from < 791) await reportProgress();
 
@@ -268,5 +268,10 @@ extension RungsFromV454 on AppDatabase {
     // holds 830, and open PRs claim up to 837 and 850.
     if (from < 840) await _assertDiveComputerBackupColumn();
     if (from < 840) await reportProgress();
+
+    // v841: Local Apple Health body measurements. #6045 takes this rung after
+    // main's v840; the floor stays at v780.
+    if (from < 841) await _assertDiverHealthMeasurementsTable();
+    if (from < 841) await reportProgress();
   }
 }

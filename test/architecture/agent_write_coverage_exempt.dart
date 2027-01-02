@@ -19,6 +19,9 @@ final exempt = <String, String>{
         'to move its dives first',
   '$divers/diver_repository.dart:setActiveDiverIdInSettings':
       'which profile this device shows, an app preference',
+  '$divers/diver_health_measurement_repository.dart:*':
+      'Apple Health provenance rows are imported from the device health store; '
+      'an agent does not author or edit them',
   'lib/features/settings/data/repositories/app_settings_repository.dart:*':
       'app preferences, not logbook records',
   'lib/features/settings/data/repositories/diver_settings_repository.dart:*':

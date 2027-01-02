@@ -2,6 +2,8 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_repository.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
+import 'package:submersion/features/divers/data/repositories/diver_health_measurement_repository.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
@@ -102,6 +104,25 @@ class DiverSeeder implements DemoSeeder {
         ),
       );
     }
+
+    await DiverHealthMeasurementRepository().upsertFromHealth(
+      diverId: DemoSeedContext.diverId,
+      measurements: [
+        HealthBodyMeasurement(
+          id: 'demo-health-weight',
+          type: HealthBodyMeasurementType.bodyMass,
+          value: 78.0,
+          canonicalUnit: 'kg',
+          sourceUnit: 'kg',
+          measuredAt: firstDive.subtract(const Duration(days: 1)),
+          endedAt: firstDive.subtract(const Duration(days: 1)),
+          sourceId: 'demo-health-weight',
+          sourceName: 'Apple Health',
+          sourceDeviceId: 'demo-device',
+          deviceModel: 'Demo device',
+        ),
+      ],
+    );
 
     final buddies = BuddyRepository();
     for (final person in ctx.plan.people) {

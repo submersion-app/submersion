@@ -37,6 +37,7 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/conflict_field_catalogue.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/dive_lab_fields.dart';
+import 'package:submersion/features/settings/presentation/conflicts/catalogue/health_measurement_fields.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -161,5 +162,22 @@ void main() {
       expect(themeModeLabeler(en, mode), isNotEmpty);
     }
     expect(siteFeatureTypeLabeler(en, 'wreck'), isNotEmpty);
+  });
+
+  test('health measurement provenance fields use their stored-value kinds', () {
+    expect(
+      healthMeasurementFields.map((key, field) => MapEntry(key, field.kind)),
+      {
+        'measurementType': FieldKind.shortText,
+        'canonicalUnit': FieldKind.shortText,
+        'sourceUnit': FieldKind.shortText,
+        'endedAt': FieldKind.dateTime,
+        'sourceId': FieldKind.shortText,
+        'sourceName': FieldKind.shortText,
+        'sourceDeviceId': FieldKind.shortText,
+        'deviceModel': FieldKind.shortText,
+        'sourceKind': FieldKind.shortText,
+      },
+    );
   });
 }

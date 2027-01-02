@@ -28,4 +28,41 @@ void main() {
     expect(entry.copyWith(bodyFatPercent: 18.5).bodyFatPercent, 18.5);
     expect(entry.copyWith(bodyFatPercent: 21).bodyFatPercent, 21.0);
   });
+
+  test('copyWith preserves and clears imported provenance', () {
+    final imported = DiverWeightEntry(
+      id: 'w2',
+      diverId: 'd1',
+      measuredAt: at,
+      weightKg: 80,
+      leanBodyMassKg: 62,
+      sourceKind: 'appleHealth',
+      sourceId: 'sample-1',
+      sourceName: 'Scale',
+      sourceDeviceId: 'watch-1',
+      sourceUnit: 'kg',
+      sourceMeasuredAt: at,
+      createdAt: at,
+      updatedAt: at,
+    );
+
+    expect(imported.copyWith(), imported);
+    expect(imported.copyWith(leanBodyMassKg: 61.5).leanBodyMassKg, 61.5);
+    final cleared = imported.copyWith(
+      leanBodyMassKg: null,
+      sourceKind: null,
+      sourceId: null,
+      sourceName: null,
+      sourceDeviceId: null,
+      sourceUnit: null,
+      sourceMeasuredAt: null,
+    );
+    expect(cleared.leanBodyMassKg, isNull);
+    expect(cleared.sourceKind, isNull);
+    expect(cleared.sourceId, isNull);
+    expect(cleared.sourceName, isNull);
+    expect(cleared.sourceDeviceId, isNull);
+    expect(cleared.sourceUnit, isNull);
+    expect(cleared.sourceMeasuredAt, isNull);
+  });
 }

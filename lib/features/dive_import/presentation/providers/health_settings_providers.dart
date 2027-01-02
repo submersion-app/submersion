@@ -14,6 +14,7 @@ class HealthSettings {
     this.metricsDiverId,
     this.exportDiverId,
     this.exportSince,
+    this.bodyCompositionDiverId,
   });
 
   /// "Import Apple Watch dives automatically".
@@ -30,11 +31,15 @@ class HealthSettings {
   /// when [exportDiverId] is.
   final DateTime? exportSince;
 
+  /// Body mass, body fat, height and lean body mass from Apple Health.
+  final String? bodyCompositionDiverId;
+
   HealthSettings copyWith({
     String? Function()? autoImportDiverId,
     String? Function()? metricsDiverId,
     String? Function()? exportDiverId,
     DateTime? Function()? exportSince,
+    String? Function()? bodyCompositionDiverId,
   }) => HealthSettings(
     autoImportDiverId: autoImportDiverId == null
         ? this.autoImportDiverId
@@ -44,6 +49,9 @@ class HealthSettings {
         : metricsDiverId(),
     exportDiverId: exportDiverId == null ? this.exportDiverId : exportDiverId(),
     exportSince: exportSince == null ? this.exportSince : exportSince(),
+    bodyCompositionDiverId: bodyCompositionDiverId == null
+        ? this.bodyCompositionDiverId
+        : bodyCompositionDiverId(),
   );
 }
 
@@ -74,6 +82,9 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
       exportSince: bound
           ? DateTime.fromMillisecondsSinceEpoch(sinceMillis, isUtc: true)
           : null,
+      bodyCompositionDiverId: prefs.getString(
+        SettingsKeys.healthBodyCompositionDiver,
+      ),
     );
   }
 
@@ -103,6 +114,12 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
     await _set(state.copyWith(exportSince: () => since));
   }
 
+  Future<void> enableBodyComposition(String diverId) =>
+      _set(state.copyWith(bodyCompositionDiverId: () => diverId));
+
+  Future<void> disableBodyComposition() =>
+      _set(state.copyWith(bodyCompositionDiverId: () => null));
+
   /// Turns off a switch whose diver no longer exists (deleted, or merged
   /// into another profile), so nothing is written for them. The lookups
   /// await the database, so the switches are read again after them: one
@@ -115,7 +132,13 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
     final autoImportGone = await gone(before.autoImportDiverId);
     final metricsGone = await gone(before.metricsDiverId);
     final exportGone = await gone(before.exportDiverId);
-    if (!autoImportGone && !metricsGone && !exportGone) return;
+    final bodyCompositionGone = await gone(before.bodyCompositionDiverId);
+    if (!autoImportGone &&
+        !metricsGone &&
+        !exportGone &&
+        !bodyCompositionGone) {
+      return;
+    }
     final now = state;
     bool still(bool isGone, String? was, String? current) =>
         isGone && current == was;
@@ -140,6 +163,14 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
             : null,
         exportDiverId: clearExport ? () => null : null,
         exportSince: clearExport ? () => null : null,
+        bodyCompositionDiverId:
+            still(
+              bodyCompositionGone,
+              before.bodyCompositionDiverId,
+              now.bodyCompositionDiverId,
+            )
+            ? () => null
+            : null,
       ),
     );
   }
@@ -155,6 +186,10 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
     await _write(SettingsKeys.healthAutoImportDiver, next.autoImportDiverId);
     await _write(SettingsKeys.healthMetricsDiver, next.metricsDiverId);
     await _write(SettingsKeys.healthExportDiver, next.exportDiverId);
+    await _write(
+      SettingsKeys.healthBodyCompositionDiver,
+      next.bodyCompositionDiverId,
+    );
     final since = next.exportSince;
     if (since == null) {
       await _prefs.remove(SettingsKeys.healthExportSince);

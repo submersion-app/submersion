@@ -145,6 +145,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     DiveEquipment,
     DiveWeights,
     DiverWeightEntries,
+    DiverHealthMeasurements,
     DivePlanEquipment,
     EquipmentSets,
     EquipmentSetItems,
@@ -404,7 +405,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 840;
+  static const int currentSchemaVersion = 841;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2350,7 +2351,8 @@ class AppDatabase extends _$AppDatabase {
     620,
     // v640: courses may be planned before their start date is known
     // (issue #5677). The start date becomes nullable, and the floor moves to
-    // it. The captured main commit owns this rung and floor.
+    // it. Renumbered from 541 as main passed it: a database past a rung
+    // never runs it. Numbered 640: this migration is now part of main.
     640,
     // v650: dive_centers.whatsapp, a center's WhatsApp number (issue #5660).
     // A synced column, and the floor moves to it. Numbered 650: main holds
@@ -2360,11 +2362,11 @@ class AppDatabase extends _$AppDatabase {
     // dive_plans.ascent_setpoint_stages, CCR ascent setpoint stages (issue
     // #5923). Nullable columns an older peer omits, so the floor does not
     // move. Renumbered from 464 as main passed it; numbered 670: main holds
-    // 650, and open pull requests claim up to 660.
+    // 650, and #6166 took the intervening 660 slot.
     670,
     // v690: dive_tanks.fill_card_id and fill_card_fills, the fill card a tank
     // was filled from (issue #6093). Synced columns, and the floor moves to
-    // it. Numbered 690: main holds 670, and open #6045 claims 680.
+    // it. Numbered 690: this migration is now part of main.
     690,
     // v700: diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site, the switches for linking a downloaded
@@ -2384,7 +2386,7 @@ class AppDatabase extends _$AppDatabase {
     // open PRs claim 701 to 780.
     790,
     // v791: Local dive energy candidates and export receipts.
-    // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
+    // #6048 takes v791. The floor stays at v780.
     791,
     // v820: diver_settings.planner_bailout_gf_enabled/low/high and
     // dive_plans.bailout_gf_low/high, the gradient factors of a loop plan's
@@ -2403,6 +2405,9 @@ class AppDatabase extends _$AppDatabase {
     // #6410). Defaulted off, no backfill; the floor does not move. Numbered
     // 840: main holds 830, and open PRs claim up to 837 and 850.
     840,
+    // v841: Local Apple Health body measurements. #6045 takes v841 after
+    // main's v840. The floor stays at v780.
+    841,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

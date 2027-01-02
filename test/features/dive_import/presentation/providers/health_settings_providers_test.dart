@@ -56,6 +56,18 @@ void main() {
     expect(notifier().state.autoImportDiverId, isNull);
   });
 
+  test('body composition binding persists and can be disabled', () async {
+    final n = notifier();
+
+    await n.enableBodyComposition('a');
+    expect(n.state.bodyCompositionDiverId, 'a');
+    expect(notifier().state.bodyCompositionDiverId, 'a');
+
+    await n.disableBodyComposition();
+    expect(n.state.bodyCompositionDiverId, isNull);
+    expect(notifier().state.bodyCompositionDiverId, isNull);
+  });
+
   test(
     'a switch turned on while the bound divers are checked stays on',
     () async {
@@ -88,6 +100,18 @@ void main() {
     expect(n.state.autoImportDiverId, isNull);
     expect(n.state.metricsDiverId, isNull);
     expect(notifier().state.autoImportDiverId, isNull);
+  });
+
+  test('a deleted body-composition diver turns only that switch off', () async {
+    final n = notifier();
+    await n.enableAutoImport('b');
+    await n.enableBodyComposition('a');
+    divers = {'b'};
+
+    await n.verifyBoundDivers();
+
+    expect(n.state.autoImportDiverId, 'b');
+    expect(n.state.bodyCompositionDiverId, isNull);
   });
 
   group('Save dives to Apple Health (issue #2931)', () {

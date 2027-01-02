@@ -462,6 +462,13 @@ const List<DiverDeleteStep> diverLibrarySteps = [
     entityType: 'diveComputers',
     where: 'diver_id = ?1',
   ),
+  // Health body measurements have a non-cascading diver foreign key and
+  // therefore must be removed before the diver itself (v831).
+  (
+    table: 'diver_health_measurements',
+    entityType: 'diverHealthMeasurements',
+    where: 'diver_id = ?1',
+  ),
   (
     table: 'diver_weight_entries',
     entityType: 'diverWeightEntries',

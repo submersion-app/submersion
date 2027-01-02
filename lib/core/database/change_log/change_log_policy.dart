@@ -81,6 +81,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'dive_weights': ChangeLogClass.tracked,
   'diver_settings': ChangeLogClass.tracked,
   'diver_weight_entries': ChangeLogClass.tracked,
+  'diver_health_measurements': ChangeLogClass.tracked,
   'divers': ChangeLogClass.tracked,
   'dives': ChangeLogClass.tracked,
   'document_owner_links': ChangeLogClass.tracked,

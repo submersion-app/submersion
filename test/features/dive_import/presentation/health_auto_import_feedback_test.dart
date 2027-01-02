@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_import/data/services/dive_health_metrics_service.dart';
 import 'package:submersion/features/dive_import/data/services/health_auto_import_service.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_health_metrics_providers.dart';
+import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
+import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
+import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// What the diver hears after an automatic Apple Health import (issue #637).
@@ -88,6 +93,40 @@ void main() {
     expect(throttle.take(), isTrue);
   });
 
+  testWidgets('service provider wires body-composition import', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        healthImportServiceProvider.overrideWithValue(_HealthStore()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(healthAutoImportServiceProvider), isNotNull);
+  });
+
+  testWidgets('wired service evaluates the selected body-composition diver', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        healthImportServiceProvider.overrideWithValue(_HealthStore()),
+        healthSettingsProvider.overrideWith(
+          (ref) =>
+              HealthSettingsNotifier(prefs, diverExists: (_) async => true),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(healthAutoImportServiceProvider)!.run();
+  });
+
   group('after the import', () {
     Future<WidgetRef> refFor(
       WidgetTester tester, {
@@ -167,3 +206,5 @@ class _Metrics extends Fake implements DiveHealthMetricsService {
   @override
   Future<void> refreshPending({DateTime? now}) async => calls++;
 }
+
+class _HealthStore extends Fake implements HealthImportService {}
