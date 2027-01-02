@@ -182,6 +182,40 @@ void main() {
       expect(stats.average, closeTo((900 * 10 + 600 * 20) / 1500, 1e-9));
     });
 
+    test('samples at the same second count the same in either order', () {
+      // Two readings at one second: their mean stands for the time, and each
+      // still counts towards the maximum and the minimum.
+      const before = DiveProfilePoint(timestamp: 0, depth: 5, temperature: 20);
+      const cold = DiveProfilePoint(timestamp: 60, depth: 5, temperature: 10);
+      const warm = DiveProfilePoint(timestamp: 60, depth: 5, temperature: 36);
+      const after = DiveProfilePoint(timestamp: 120, depth: 5);
+      for (final points in [
+        [before, cold, warm, after],
+        [before, warm, cold, after],
+      ]) {
+        expect(of(points), (maximum: 36.0, minimum: 10.0, average: 21.5));
+      }
+    });
+
+    test('a surface sample at the second of an underwater one ends the '
+        'descent in either order', () {
+      for (final shared in [
+        [at(30, 5, 20), at(30, 0, 30)],
+        [at(30, 0, 30), at(30, 5, 20)],
+      ]) {
+        // Half a minute at 20 before it and a minute at 10 at the end; the
+        // time between the two began at the surface.
+        final stats = of([
+          at(0, 5, 20),
+          ...shared,
+          at(120, 5, 10),
+          at(180, 5, 10),
+        ])!;
+        expect(stats.average, closeTo((30 * 20 + 60 * 10) / 90, 1e-9));
+        expect(stats.maximum, 20);
+      }
+    });
+
     test('a sparse recording is not taken for gaps', () {
       final stats = of([for (var t = 0; t <= 1800; t += 120) at(t, 10, 12)])!;
       expect(stats.average, 12);

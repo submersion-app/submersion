@@ -70,14 +70,13 @@ abstract final class ProfileWaterTemperature {
   static ({double maximum, double minimum, double average})? underwaterRangeOf(
     List<DiveProfilePoint> points,
   ) {
-    final ordered = [...points]
-      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
-    final seconds = _secondsUnderwaterAfter(ordered);
-    final held = _heldPerDescent(ordered, seconds);
-    final settled = _rangeOf(ordered, held, seconds, skip: settleSeconds);
+    final moments = _momentsOf(points);
+    final seconds = _secondsUnderwaterAfter(moments);
+    final held = _heldPerDescent(moments, seconds);
+    final settled = _rangeOf(moments, held, seconds, skip: settleSeconds);
     return settled != null && settled.seconds >= settleSeconds
         ? settled.range
-        : _rangeOf(ordered, held, seconds, skip: 0)?.range;
+        : _rangeOf(moments, held, seconds, skip: 0)?.range;
   }
 
   /// How many times its own mean sample interval a recording may skip before
@@ -87,37 +86,61 @@ abstract final class ProfileWaterTemperature {
   static const int _maxSampleGapFactor = 4;
   static const int _minSampleGapSeconds = 60;
 
-  /// For each of [ordered], the seconds to the next sample when the diver
-  /// stayed underwater between the two, else null: at the surface, before
+  /// [points] in time order, with the samples of one second put together so
+  /// that their order among themselves, which nothing defines, changes no
+  /// result.
+  static List<_Moment> _momentsOf(List<DiveProfilePoint> points) {
+    final bySecond = <int, List<DiveProfilePoint>>{};
+    for (final p in points) {
+      (bySecond[p.timestamp] ??= []).add(p);
+    }
+    return [
+      for (final second in bySecond.keys.toList()..sort())
+        (
+          second: second,
+          surface: bySecond[second]!.any(
+            (p) => p.depth <= kGasUseSurfaceDepthM,
+          ),
+          underwater: bySecond[second]!.any(
+            (p) => p.depth > kGasUseSurfaceDepthM,
+          ),
+          readings: [for (final p in bySecond[second]!) ?_inWaterReading(p)]
+            ..sort(),
+        ),
+    ];
+  }
+
+  /// For each of [moments], the seconds to the next one when the diver
+  /// stayed underwater between the two, else null: from the surface, before
   /// surfacing, before a gap in the recording and at the end.
-  static List<int?> _secondsUnderwaterAfter(List<DiveProfilePoint> ordered) {
-    if (ordered.isEmpty) return const [];
-    final span = ordered.last.timestamp - ordered.first.timestamp;
+  static List<int?> _secondsUnderwaterAfter(List<_Moment> moments) {
+    if (moments.isEmpty) return const [];
+    final span = moments.last.second - moments.first.second;
     final longest = math.max(
       _minSampleGapSeconds,
-      _maxSampleGapFactor * span / math.max(1, ordered.length - 1),
+      _maxSampleGapFactor * span / math.max(1, moments.length - 1),
     );
-    bool underwater(int i) => ordered[i].depth > kGasUseSurfaceDepthM;
     int? after(int i) {
-      if (i + 1 >= ordered.length || !underwater(i) || !underwater(i + 1)) {
-        return null;
-      }
-      final seconds = ordered[i + 1].timestamp - ordered[i].timestamp;
+      if (i + 1 >= moments.length) return null;
+      if (moments[i].surface || !moments[i + 1].underwater) return null;
+      final seconds = moments[i + 1].second - moments[i].second;
       return seconds <= longest ? seconds : null;
     }
 
-    return [for (var i = 0; i < ordered.length; i++) after(i)];
+    return [for (var i = 0; i < moments.length; i++) after(i)];
   }
 
-  /// The water temperature that stood at each of [ordered]: its own reading,
-  /// else the one before it, else the first one after it, within one descent
-  /// (as [secondsAfter] separates them). Null at the surface and in a descent
-  /// without any reading.
+  /// The water temperature that stood at each of [moments]: the mean of its
+  /// own readings, else the one before it, else the first one after it,
+  /// within one descent (as [secondsAfter] separates them). Null at the
+  /// surface and in a descent without any reading.
   static List<double?> _heldPerDescent(
-    List<DiveProfilePoint> ordered,
+    List<_Moment> moments,
     List<int?> secondsAfter,
   ) {
-    final held = [for (final p in ordered) _inWaterReading(p)];
+    final held = [
+      for (final m in moments) m.readings.isEmpty ? null : _meanOf(m.readings),
+    ];
     for (var i = 1; i < held.length; i++) {
       if (secondsAfter[i - 1] != null) held[i] ??= held[i - 1];
     }
@@ -127,48 +150,46 @@ abstract final class ProfileWaterTemperature {
     return held;
   }
 
-  /// The range of [held] with the first [skip] seconds underwater left out,
-  /// and the seconds it was weighed over. Null when nothing is left.
+  static double _meanOf(List<double> temps) =>
+      temps.reduce((a, b) => a + b) / temps.length;
+
+  /// The range of [moments] with the first [skip] seconds underwater left
+  /// out, and the seconds it was weighed over. The time goes to [held], the
+  /// maximum and the minimum to each reading. Null when nothing is left.
   static ({
     ({double maximum, double minimum, double average}) range,
     int seconds,
   })?
   _rangeOf(
-    List<DiveProfilePoint> ordered,
+    List<_Moment> moments,
     List<double?> held,
     List<int?> secondsAfter, {
     required int skip,
   }) {
-    double? maximum;
-    double? minimum;
-    var sum = 0.0;
-    var count = 0;
+    final temps = <double>[];
     var weighted = 0.0;
     var weighedSeconds = 0;
     var underwater = 0;
-    for (var i = 0; i < ordered.length; i++) {
-      final seconds = secondsAfter[i] ?? 0;
+    for (var i = 0; i < moments.length; i++) {
       final start = underwater;
-      underwater += seconds;
+      underwater += secondsAfter[i] ?? 0;
       final t = held[i];
       // Wholly inside the settle window, or nothing known about it.
       if (t == null || (start < skip && underwater <= skip)) continue;
       final counted = underwater - math.max<int>(start, skip);
-      maximum = maximum == null ? t : math.max(maximum, t);
-      minimum = minimum == null ? t : math.min(minimum, t);
       weighted += counted * t;
       weighedSeconds += counted;
-      if (_inWaterReading(ordered[i]) != null) {
-        sum += t;
-        count++;
-      }
+      final own = moments[i].readings;
+      temps.addAll(own.isEmpty ? [t] : own);
     }
-    if (maximum == null || minimum == null) return null;
+    if (temps.isEmpty) return null;
     return (
       range: (
-        maximum: maximum,
-        minimum: minimum,
-        average: weighedSeconds > 0 ? weighted / weighedSeconds : sum / count,
+        maximum: temps.reduce(math.max),
+        minimum: temps.reduce(math.min),
+        average: weighedSeconds > 0
+            ? weighted / weighedSeconds
+            : _meanOf(temps),
       ),
       seconds: weighedSeconds,
     );
@@ -254,3 +275,13 @@ abstract final class ProfileWaterTemperature {
     return temps.last;
   }
 }
+
+/// The samples of one second of a profile: whether any was at the surface,
+/// whether any was underwater, and the readings taken underwater, coldest
+/// first.
+typedef _Moment = ({
+  int second,
+  bool surface,
+  bool underwater,
+  List<double> readings,
+});
