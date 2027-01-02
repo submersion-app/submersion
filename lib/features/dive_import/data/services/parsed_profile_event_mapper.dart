@@ -30,10 +30,22 @@ List<ProfileEvent> profileEventsFromParsed({
     // The computer that logged it, when the caller resolved one (a backup's
     // event names its computer by a <source> ordinal); none otherwise.
     final computerId = m['computerId'];
+    // What the map states of the event itself: a backup's row and a FIT alert
+    // name all three, and the factories below would put a fixed severity, a
+    // 0 m depth or no value in their place (issue #5447).
+    final severity = EventSeverity.values.asNameMap()[m['severity']];
+    final depth = m['depth'];
+    final rawValue = m['value'];
+    final value = rawValue is num ? rawValue.toDouble() : null;
     void add(ProfileEvent e) {
-      final logged = computerId is String && computerId.isNotEmpty
-          ? e.copyWith(computerId: computerId)
-          : e;
+      final logged = e.copyWith(
+        computerId: computerId is String && computerId.isNotEmpty
+            ? computerId
+            : null,
+        severity: severity,
+        depth: depth is num ? depth.toDouble() : null,
+        value: value,
+      );
       events.add(
         userAuthored ? logged.copyWith(source: EventSource.user) : logged,
       );
@@ -43,7 +55,6 @@ List<ProfileEvent> profileEventsFromParsed({
     if (eventTypeStr == null || eventTypeStr.isEmpty) continue;
     final timestamp = m['timestamp'] as int?;
     if (timestamp == null) continue;
-    final value = m['value'] as double?;
     final description = m['description'] as String?;
     // A file written by this app carries each row's id (#4109); any other
     // file gets a fresh one.
@@ -51,7 +62,6 @@ List<ProfileEvent> profileEventsFromParsed({
     final id = givenId is String && givenId.isNotEmpty ? givenId : _uuid.v4();
     switch (eventTypeStr) {
       case 'annotation':
-        final depth = m['depth'];
         add(
           ProfileEvent.annotation(
             id: id,
@@ -179,6 +189,32 @@ List<ProfileEvent> profileEventsFromParsed({
             diveId: diveId,
             timestamp: timestamp,
             value: value,
+            createdAt: now,
+          ),
+        );
+        break;
+
+      // A computer's own alerts that carry no measured value: a FIT file's
+      // (issue #5447), and a backup's of a dive imported from a cloud
+      // account. `value` may hold the computer's own code for the alert.
+      case 'safetyStopEnd':
+      case 'decoStopEnd':
+      case 'ascentRateCritical':
+      case 'missedStop':
+      case 'lowGas':
+      case 'cnsWarning':
+      case 'cnsCritical':
+      case 'lowNoDecoTime':
+      case 'decompressionDive':
+        final type = ProfileEventType.values.byName(eventTypeStr);
+        add(
+          ProfileEvent(
+            id: id,
+            diveId: diveId,
+            timestamp: timestamp,
+            eventType: type,
+            severity: EventSeverity.values.byName(type.defaultSeverity),
+            description: description,
             createdAt: now,
           ),
         );

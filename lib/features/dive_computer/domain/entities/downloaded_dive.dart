@@ -568,10 +568,14 @@ class DownloadedEvent {
   /// Event value (if available)
   final int? value;
 
+  /// The severity the computer gave it; null takes the event type's own.
+  final EventSeverity? severity;
+
   const DownloadedEvent({
     required this.timeSeconds,
     required this.type,
     this.flags,
     this.value,
+    this.severity,
   });
 }

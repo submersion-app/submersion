@@ -15520,6 +15520,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => '減圧ダイブ';
 
   @override
+  String get enum_profileEvent_fit_decoComplete => '減圧完了';
+
+  @override
+  String get enum_profileEvent_fit_diluentPpO2Low => '希釈ガスのppO2低下';
+
+  @override
+  String get enum_profileEvent_fit_otuCritical => 'OTUアラーム';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'OTU警告';
+
+  @override
+  String get enum_profileEvent_fit_ppO2CriticalHigh => 'ppO2高アラーム';
+
+  @override
+  String get enum_profileEvent_fit_ppO2Warning => 'ppO2高警告';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken => '安全停止違反';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopComplete => '安全停止完了';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'ガス切り替え';
 
   @override

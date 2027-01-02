@@ -16019,6 +16019,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => 'Decompressieduik';
 
   @override
+  String get enum_profileEvent_fit_decoComplete => 'Deco voltooid';
+
+  @override
+  String get enum_profileEvent_fit_diluentPpO2Low => 'Lage ppO2 in diluent';
+
+  @override
+  String get enum_profileEvent_fit_otuCritical => 'Alarm OTU';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'Waarschuwing OTU';
+
+  @override
+  String get enum_profileEvent_fit_ppO2CriticalHigh => 'Alarm hoge ppO2';
+
+  @override
+  String get enum_profileEvent_fit_ppO2Warning => 'Waarschuwing hoge ppO2';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken =>
+      'Veiligheidsstop onderbroken';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopComplete =>
+      'Veiligheidsstop voltooid';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'Gaswisseling';
 
   @override

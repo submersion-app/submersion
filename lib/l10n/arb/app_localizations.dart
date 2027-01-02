@@ -25294,6 +25294,54 @@ abstract class AppLocalizations {
   /// **'Decompression Dive'**
   String get enum_profileEvent_decompressionDive;
 
+  /// No description provided for @enum_profileEvent_fit_decoComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco Complete'**
+  String get enum_profileEvent_fit_decoComplete;
+
+  /// No description provided for @enum_profileEvent_fit_diluentPpO2Low.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Diluent ppO2'**
+  String get enum_profileEvent_fit_diluentPpO2Low;
+
+  /// No description provided for @enum_profileEvent_fit_otuCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'OTU Alarm'**
+  String get enum_profileEvent_fit_otuCritical;
+
+  /// No description provided for @enum_profileEvent_fit_otuWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'OTU Warning'**
+  String get enum_profileEvent_fit_otuWarning;
+
+  /// No description provided for @enum_profileEvent_fit_ppO2CriticalHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High ppO2 Alarm'**
+  String get enum_profileEvent_fit_ppO2CriticalHigh;
+
+  /// No description provided for @enum_profileEvent_fit_ppO2Warning.
+  ///
+  /// In en, this message translates to:
+  /// **'High ppO2 Warning'**
+  String get enum_profileEvent_fit_ppO2Warning;
+
+  /// No description provided for @enum_profileEvent_fit_safetyStopBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety Stop Broken'**
+  String get enum_profileEvent_fit_safetyStopBroken;
+
+  /// No description provided for @enum_profileEvent_fit_safetyStopComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety Stop Complete'**
+  String get enum_profileEvent_fit_safetyStopComplete;
+
   /// No description provided for @enum_profileEvent_gasSwitch.
   ///
   /// In en, this message translates to:

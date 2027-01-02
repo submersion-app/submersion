@@ -16145,6 +16145,32 @@ class AppLocalizationsFr extends AppLocalizations {
       'Plongée avec décompression';
 
   @override
+  String get enum_profileEvent_fit_decoComplete => 'Décompression terminée';
+
+  @override
+  String get enum_profileEvent_fit_diluentPpO2Low => 'ppO2 basse du diluant';
+
+  @override
+  String get enum_profileEvent_fit_otuCritical => 'Alarme OTU';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'Avertissement OTU';
+
+  @override
+  String get enum_profileEvent_fit_ppO2CriticalHigh => 'Alarme ppO2 élevée';
+
+  @override
+  String get enum_profileEvent_fit_ppO2Warning => 'Avertissement ppO2 élevée';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken =>
+      'Palier de sécurité rompu';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopComplete =>
+      'Palier de sécurité terminé';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'Changement de gaz';
 
   @override

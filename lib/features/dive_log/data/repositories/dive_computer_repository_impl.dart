@@ -2713,7 +2713,9 @@ class DiveComputerRepository {
                 computerId: Value(computerId),
                 timestamp: Value(event.timestamp),
                 eventType: Value(eventType),
-                severity: Value(_eventSeverity(eventType)),
+                severity: Value(
+                  event.severity?.name ?? _eventSeverity(eventType),
+                ),
                 source: const Value('imported'), // native DC events are imports
                 depth: Value(depthAtEvent),
                 value: Value(event.value?.toDouble()),
@@ -3360,7 +3362,14 @@ class DiveComputerRepository {
         // mean the gas supply is running short at the current rate.
         return 'lowGas';
       // The Suunto Cloud parser (suunto_cloud_event_map) names these
-      // ProfileEventType values directly -- no libdivecomputer equivalent.
+      // ProfileEventType values directly -- no libdivecomputer equivalent --
+      // and the Garmin import (FitDiveAlert) names all of its own.
+      case 'safetyStopStart':
+      case 'safetyStopEnd':
+      case 'decoStopEnd':
+      case 'decoViolation':
+      case 'ascentRateCritical':
+      case 'ppO2High':
       case 'cnsWarning':
       case 'cnsCritical':
       case 'missedStop':
@@ -3378,6 +3387,7 @@ class DiveComputerRepository {
   /// Uses the default severity from [ProfileEventType] where possible.
   String _eventSeverity(String eventType) {
     switch (eventType) {
+      case 'ascentRateCritical':
       case 'decoViolation':
       case 'ppO2High':
       case 'ppO2Low':
@@ -3545,11 +3555,15 @@ class EventData {
   /// Event value (if available)
   final int? value;
 
+  /// The severity the computer gave it; null takes the event type's own.
+  final EventSeverity? severity;
+
   const EventData({
     required this.timestamp,
     required this.type,
     this.flags,
     this.value,
+    this.severity,
   });
 }
 

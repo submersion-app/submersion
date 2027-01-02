@@ -1448,6 +1448,7 @@ class DiveImportService {
             type: e.type,
             flags: e.flags,
             value: e.value,
+            severity: e.severity,
           ),
         )
         .toList();

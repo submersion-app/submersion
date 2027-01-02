@@ -2274,29 +2274,45 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
 
   /// Whether this dive carries the computer's own (imported) events.
   ///
-  /// Ascent-rate warnings alone do not count: Diving Log and DiveMate keep
-  /// only the computer's ascent flags, not its event log (#5942), so they
-  /// do not replace the computed safety stop, max depth and ppO2 markers.
+  /// Ascent-rate flags alone do not count: Diving Log and DiveMate keep
+  /// only the computer's ascent flags, not its event log (#5942), and a Garmin
+  /// dive's one alert may be a fast ascent (#5447), so they do not replace the
+  /// computed safety stop, max depth and ppO2 markers.
   bool get _diveHasImportedEvents =>
       widget.events?.any(
-        (e) =>
-            e.source == EventSource.imported &&
-            e.eventType != ProfileEventType.ascentRateWarning,
+        (e) => e.source == EventSource.imported && !_isAscentRateFlag(e),
       ) ??
       false;
 
-  /// Whether the computer's ascent flags are this dive's only imported
-  /// events (#5942). They then stand in for the app's computed ascent-rate
-  /// warnings, which would mark the same fast ascent twice, while the other
-  /// computed markers stay.
-  bool get _importedAscentWarningsOnly =>
-      !_diveHasImportedEvents &&
-      (widget.events?.any(
-            (e) =>
-                e.source == EventSource.imported &&
-                e.eventType == ProfileEventType.ascentRateWarning,
-          ) ??
-          false);
+  /// The ascent flags the computer logged, when they are this dive's only
+  /// imported events (#5942), else empty. They then stand in for computed
+  /// flags (see [_replacesAscentFlag]), while the other computed markers stay.
+  List<ProfileEvent> get _importedAscentFlagsOnly => _diveHasImportedEvents
+      ? const []
+      : [
+          for (final e in widget.events ?? const <ProfileEvent>[])
+            if (e.source == EventSource.imported && _isAscentRateFlag(e)) e,
+        ];
+
+  /// How close a computed ascent flag lies to the computer's own critical one
+  /// to mark the same fast ascent.
+  static const int _sameAscentSeconds = 60;
+
+  /// Whether the computer's ascent flag [logged] stands in for the app's
+  /// [computed] one, which would mark the same fast ascent twice. Logged
+  /// warnings replace every computed warning (#5942). A Garmin watch logs only
+  /// its critical ascents (#5447), so one of those replaces just the computed
+  /// flags around it and not those elsewhere in the dive.
+  static bool _replacesAscentFlag(ProfileEvent logged, ProfileEvent computed) =>
+      _isAscentRateFlag(computed) &&
+      (logged.eventType == ProfileEventType.ascentRateWarning
+          ? computed.eventType == ProfileEventType.ascentRateWarning
+          : (logged.timestamp - computed.timestamp).abs() <=
+                _sameAscentSeconds);
+
+  static bool _isAscentRateFlag(ProfileEvent event) =>
+      event.eventType == ProfileEventType.ascentRateWarning ||
+      event.eventType == ProfileEventType.ascentRateCritical;
 
   /// Seed the legend's "Computed events" toggle from this dive: hidden when the
   /// dive carries the computer's own events, shown otherwise (issue #1523). The
@@ -8387,17 +8403,18 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     // Drop events attributed to a computer that's been toggled off (a null
     // computerId is treated as the primary computer, see _isComputerVisible),
     // and the app's own computed events when that legend toggle is off
-    // (issue #1523), or, for its ascent-rate warnings, when the computer's
-    // own ascent flags are all it imported (#5942).
-    final ascentFlagsOnly = _importedAscentWarningsOnly;
+    // (issue #1523), or, for its ascent-rate flags, where the computer's own
+    // flags are all it imported and stand in for them (#5942).
+    final loggedAscentFlags = _importedAscentFlagsOnly;
     final visibleEvents = computerEvents
         .where(
           (e) =>
               _isComputerVisible(e.computerId) &&
               (e.source != EventSource.computed ||
                   (_showComputedEvents &&
-                      !(ascentFlagsOnly &&
-                          e.eventType == ProfileEventType.ascentRateWarning))),
+                      !loggedAscentFlags.any(
+                        (f) => _replacesAscentFlag(f, e),
+                      ))),
         )
         .toList();
     if (visibleEvents.isEmpty && annotations.isEmpty) return [];

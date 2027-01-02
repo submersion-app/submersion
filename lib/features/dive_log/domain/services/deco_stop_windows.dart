@@ -2,6 +2,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/codecs/deco_type.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show DiveProfilePoint;
+import 'package:submersion/features/dive_log/domain/entities/fit_dive_alert.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
 
 /// A hold in the safety stop band, in seconds from the start of the dive.
@@ -60,9 +61,10 @@ const safetyStopExitDeep = 8.0;
 /// [ProfileEvent.countsFor]), since an analysis keeps every computer's events
 /// for the chart to filter. [events] is sorted by timestamp.
 ///
-/// Only a calculated stop has an end. Every import writes a computer's stop as
-/// a lone start, so a start with no end of its own runs to the end of its hold
-/// on [profile].
+/// Only a calculated stop has an end. An import writes a computer's stop as a
+/// lone start, or, from a Garmin watch, with the moment its countdown ran out
+/// (issue #5447), which the diver may well stay past. So a start with no
+/// calculated end runs to the end of its hold on [profile].
 List<StopWindow> safetyStopWindows(
   List<ProfileEvent> events, {
   required List<DiveProfilePoint> profile,
@@ -72,7 +74,8 @@ List<StopWindow> safetyStopWindows(
     for (final event in events)
       if (event.countsFor(analyzedSource) &&
           (event.eventType == ProfileEventType.safetyStopStart ||
-              event.eventType == ProfileEventType.safetyStopEnd))
+              (event.eventType == ProfileEventType.safetyStopEnd &&
+                  FitDiveAlert.of(event) == null)))
         event,
   ];
   final windows = <StopWindow>[];

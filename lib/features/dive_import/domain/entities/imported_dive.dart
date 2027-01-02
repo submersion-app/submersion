@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
+import 'package:submersion/features/dive_log/domain/entities/fit_dive_alert.dart';
 
 /// Source of imported dive data
 enum ImportSource { appleWatch, garmin, suunto, uddf }
@@ -99,6 +100,19 @@ class ImportedGasSwitch extends Equatable {
   List<Object?> get props => [timeSeconds, tankIndex, depth];
 }
 
+/// An alert the dive computer logged during the dive (issue #5447).
+class ImportedDiveAlert extends Equatable {
+  const ImportedDiveAlert({required this.timeSeconds, required this.alert});
+
+  /// Seconds since dive start.
+  final int timeSeconds;
+
+  final FitDiveAlert alert;
+
+  @override
+  List<Object?> get props => [timeSeconds, alert];
+}
+
 /// A dive imported from an external source (wearable device, file, etc.)
 class ImportedDive extends Equatable {
   final String sourceId;
@@ -144,6 +158,7 @@ class ImportedDive extends Equatable {
   final String? computerFirmware;
   final List<ImportedTank> tanks;
   final List<ImportedGasSwitch> gasSwitches;
+  final List<ImportedDiveAlert> alerts;
   final List<ImportedProfileSample> profile;
   final String? sourceFileName;
   final String? sourceFileFormat;
@@ -185,6 +200,7 @@ class ImportedDive extends Equatable {
     this.computerFirmware,
     this.tanks = const [],
     this.gasSwitches = const [],
+    this.alerts = const [],
     required this.profile,
     this.sourceFileName,
     this.sourceFileFormat,
@@ -228,6 +244,7 @@ class ImportedDive extends Equatable {
     computerFirmware,
     tanks,
     gasSwitches,
+    alerts,
     profile,
     sourceFileName,
     sourceFileFormat,

@@ -16406,6 +16406,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => 'غوصة تخفيف ضغط';
 
   @override
+  String get enum_profileEvent_fit_decoComplete => 'اكتمل تخفيف الضغط';
+
+  @override
+  String get enum_profileEvent_fit_diluentPpO2Low =>
+      'ppO2 منخفض في غاز التخفيف';
+
+  @override
+  String get enum_profileEvent_fit_otuCritical => 'إنذار OTU';
+
+  @override
+  String get enum_profileEvent_fit_otuWarning => 'تحذير OTU';
+
+  @override
+  String get enum_profileEvent_fit_ppO2CriticalHigh => 'إنذار ppO2 مرتفع';
+
+  @override
+  String get enum_profileEvent_fit_ppO2Warning => 'تحذير ppO2 مرتفع';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopBroken => 'كسر توقف الأمان';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopComplete => 'اكتمل توقف الأمان';
+
+  @override
   String get enum_profileEvent_gasSwitch => 'تبديل الغاز';
 
   @override
