@@ -83,6 +83,23 @@ The password you set when exporting the .p12 file.
 Any arbitrary password (e.g., `ci-keychain-password`). Only used to create a
 temporary keychain in CI.
 
+### App Store Signing (iOS and macOS)
+
+**APPLE_DISTRIBUTION_CERTIFICATE_BASE64**
+
+Signs the App Store exports. Export "Apple Distribution: [Your Name]" from
+Keychain Access as a .p12 and encode it as for `MACOS_CERTIFICATE_BASE64`
+above.
+
+**APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD**
+
+The password you set when exporting that .p12 file.
+
+The same builds archive with the Apple Development certificate. Export and
+encode it the same way as `APPLE_DEVELOPMENT_CERTIFICATE_BASE64` and
+`APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD`, but store that pair as repository
+secrets, because pull request builds use it.
+
 ### macOS Notarization
 
 **APPLE_ID**
@@ -100,6 +117,25 @@ Generate an app-specific password:
 **APPLE_TEAM_ID**
 
 Your Apple Developer Team ID: `8U3RSKF42Q`
+
+### Update Signing (Sparkle and WinSparkle)
+
+**SPARKLE_EDDSA_PRIVATE_KEY**
+
+Signs the macOS DMG and the Windows installer, so that installed apps accept
+them as updates. Keep the existing key pair: an installed app checks an update
+against the public key it shipped with. Export the private key on the Mac whose
+keychain holds it, and paste the file's contents as the secret value. The tool
+is there once CocoaPods has installed the macOS pods:
+
+```bash
+./macos/Pods/Sparkle/bin/generate_keys -x sparkle_private_key
+```
+
+Delete the file afterwards. The matching public key is in
+`macos/Runner/Info.plist` (`SUPublicEDKey`), `windows/runner/Runner.rc`
+(`EdDSAPub`) and `EXPECTED_PUBLIC_KEY` in `build-all.yml`. The Windows build
+fails if the private key does not match it.
 
 ### Android Signing
 
@@ -123,6 +159,22 @@ The alias of the key within the keystore (e.g., `submersion`).
 **ANDROID_KEY_PASSWORD**
 
 The password for the key (often the same as the keystore password).
+
+### Google Play Upload
+
+**GOOGLE_PLAY_SERVICE_ACCOUNT_KEY**
+
+The base64-encoded JSON key of a Google Cloud service account, used for every
+Play upload and promotion:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), enable the
+   Google Play Android Developer API
+2. IAM & Admin > Service Accounts > create an account, then add a JSON key to it
+3. In the [Play Console](https://play.google.com/console/), under Users and
+   permissions, invite the service account's email address and give it
+   permission to release the app to production and to the testing tracks
+4. Base64 encode: `base64 -i service-account-key.json | pbcopy`
+5. Paste as the secret value, and delete the downloaded file
 
 ### Beta Pipeline (beta-builds publishing)
 
