@@ -14,11 +14,6 @@ const double _selectedOutline = 4;
 /// clips the ring.
 const double kSiteBubblePadding = _selectedOutline;
 
-/// How close two bubbles get, in pixels, before they merge. Small enough
-/// that sized bubbles stay apart at regional zoom. Shared with the marks
-/// drawn around a site, which must merge exactly as its bubble does.
-const int kSiteClusterRadius = 36;
-
 /// One circle on the Insights map: a site, or several sites merged into one
 /// when zoomed out ([siteCount] above one, shown in a badge).
 class SiteBubble extends StatelessWidget {

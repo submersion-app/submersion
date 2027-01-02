@@ -34,6 +34,16 @@ void main() {
     expect(bands.extent, 136);
   });
 
+  test('sites merge sooner once two or more of the four are on', () {
+    expect(siteClusterRadius({'sites'}), 36);
+    expect(siteClusterRadius({'sites', 'density', 'trips'}), 36);
+    for (final id in all) {
+      expect(siteClusterRadius({'sites', id}), 36, reason: id);
+    }
+    expect(siteClusterRadius({kSeasonsLayerId, kWindLayerId}), 80);
+    expect(siteClusterRadius({'sites', ...all}), 80);
+  });
+
   test('layers of no band of their own change nothing', () {
     expect(
       siteBands(bubbleRadius: 6, on: {'sites', kSeasonsLayerId}),

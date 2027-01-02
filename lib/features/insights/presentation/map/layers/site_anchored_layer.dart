@@ -15,7 +15,6 @@ import 'package:submersion/features/insights/presentation/map/insights_map_selec
 import 'package:submersion/features/insights/presentation/map/layers/arrow_marks.dart';
 import 'package:submersion/features/insights/presentation/map/layers/ring_marks.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
-import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_ring_painters.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
@@ -204,7 +203,7 @@ class _SiteAnchoredMarksState extends ConsumerState<_SiteAnchoredMarks> {
 
     return MarkerClusterLayerOptions(
       markers: _markers!,
-      maxClusterRadius: kSiteClusterRadius,
+      maxClusterRadius: siteClusterRadius(on),
       size: Size.square(
         siteBands(bubbleRadius: kSiteBubbleMaxRadius, on: on).extent,
       ),

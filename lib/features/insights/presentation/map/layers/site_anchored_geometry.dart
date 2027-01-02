@@ -36,6 +36,24 @@ const double kSiteMarkPadding = 4;
 /// The dot a ring is drawn round while the Sites layer is off.
 const double kSiteCentreDotRadius = 3;
 
+/// How close two sites get, in pixels, before they merge. Small enough that
+/// sized bubbles, and one layer's ring or arrows around them, stay apart at
+/// regional zoom.
+const int _clusterRadius = 36;
+
+/// The same while two or more layers are drawn around each site: their
+/// bands reach further out, and at the usual distance neighbors would be
+/// drawn over each other.
+const int _stackedClusterRadius = 80;
+
+/// How close two sites get before they merge, with the layers in [on] on.
+/// The Sites layer and the marks around its bubbles both ask this, so they
+/// always merge the same sites and a ring stays on its bubble.
+int siteClusterRadius(Set<String> on) =>
+    kSiteAnchoredLayerIds.where(on.contains).length > 1
+    ? _stackedClusterRadius
+    : _clusterRadius;
+
 typedef SiteBand = ({double inner, double outer});
 
 /// Where each layer's ink sits around a bubble. A band exists only while

@@ -95,6 +95,11 @@ and changes nothing about the page, the panel or the legend structure.
 12. **The buddy ring shares the Sites layer's category palette.** Each
     legend is headed by its layer's name, and the two marks are never the
     same shape.
+13. **Sites merge sooner while two or more of these layers are on**, at
+    80 px instead of 36. Chosen from renders of the built layers: with
+    one layer on, neighbouring sites read well at 36 px; with all four,
+    their bands were drawn over each other. The site bubbles merge at the
+    same distance, so a ring stays on its bubble.
 
 Proposed by the designer and not objected to:
 
@@ -246,7 +251,8 @@ The four layers share one cluster layer, built by the helper and drawn
 once, by whichever of the four is lowest in draw order among those that
 are on; the other three's `buildMapLayer` draw nothing. It holds one
 marker for every site the Sites layer draws, in the same order and with
-the Sites layer's merge distance, whatever there is to draw there. A site
+the Sites layer's merge distance (36 px, or 80 px for both while two or
+more of the four are on), whatever there is to draw there. A site
 with nothing to draw gets an empty marker. So these layers and the Sites
 layer merge the same sites at every zoom, and a merged ring is centred on
 its merged bubble. One cluster layer instead of four also means one merge
@@ -617,6 +623,9 @@ Tests are written first.
 
 ## Settled while building
 
+- **The merge distance depends on how many of the four are on.** See
+  decision 13. `siteClusterRadius` holds the rule for the Sites layer and
+  for these, so the two cannot drift apart.
 - **Round marks sit side by side.** Current's is a little left of the top
   and Wind's a little right of it. On one spot, the one drawn last would
   hide the other at a site with both and no heading in either.

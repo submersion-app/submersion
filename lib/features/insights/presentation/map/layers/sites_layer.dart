@@ -6,10 +6,12 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_anchored_geometry.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
@@ -98,11 +100,13 @@ class _SitesMapLayer extends ConsumerStatefulWidget {
 class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
   /// What the cached [_options] were built from. The cluster plugin rebuilds
   /// its whole tree when it gets a new marker list, so the list is reused
-  /// until the data, the paint or the language changes; a selection change
+  /// until the data, the paint, the language or the merge distance changes
+  /// (the plugin reads the distance only with a new list); a selection change
   /// reaches only the bubbles, which watch it themselves.
   List<SiteMapAggregate>? _sites;
   SiteMapPaint? _paint;
   AppLocalizations? _l10n;
+  int? _clusterRadius;
   bool? _spiderfy;
   List<Marker>? _markers;
   MarkerClusterLayerOptions? _options;
@@ -115,21 +119,27 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
+    final clusterRadius = ref.watch(
+      enabledInsightsMapLayersProvider.select(siteClusterRadius),
+    );
     // Below the zoom a tapped cluster frames to, a tap always zooms in, so
     // the plugin must not also fan the cluster's sites out (it would build
     // every one of them, then fold them back as the camera moves). From
     // there in, spreading them in place is the only way to reach them.
     final spiderfy = MapCamera.of(context).zoom >= kInsightsClusterMaxZoom;
     // The plugin re-clusters every marker whenever it gets a new marker
-    // list, so the list is rebuilt only for new data, paint or language;
+    // list, so the list is rebuilt only for new data, paint, language or
+    // merge distance;
     // crossing the spread-in-place zoom swaps the options, not the list.
     if (!identical(sites, _sites) ||
         !identical(paint, _paint) ||
         l10n != _l10n ||
+        clusterRadius != _clusterRadius ||
         _markers == null) {
       _sites = sites;
       _paint = paint;
       _l10n = l10n;
+      _clusterRadius = clusterRadius;
       _markers = _buildMarkers(sites, paint, l10n);
       _options = null;
     }
@@ -140,6 +150,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
         paint,
         l10n,
         _markers!,
+        clusterRadius: clusterRadius,
         spiderfy: spiderfy,
       );
     }
@@ -175,6 +186,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
     SiteMapPaint paint,
     AppLocalizations l10n,
     List<Marker> markers, {
+    required int clusterRadius,
     required bool spiderfy,
   }) {
     final byId = {for (final s in sites) s.siteId: s};
@@ -194,7 +206,7 @@ class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
 
     return MarkerClusterLayerOptions(
       markers: markers,
-      maxClusterRadius: kSiteClusterRadius,
+      maxClusterRadius: clusterRadius,
       size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
       computeSize: (markers) {
         final m = merged(membersOf(markers));

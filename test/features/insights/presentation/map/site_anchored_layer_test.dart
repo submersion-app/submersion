@@ -5,11 +5,13 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/features/insights/domain/map/map_arrow_records.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/layers/current_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/planned_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/seasons_layer.dart';
@@ -121,6 +123,46 @@ void main() {
       (partsOf(tester, merged).single as MonthRingPart).months,
       ringMonths({7: 12}),
     );
+  });
+
+  testWidgets('switching a second layer on merges rings and bubbles sooner, '
+      'together, and switching it off parts them', (tester) async {
+    final container = await pumpMapLayer(
+      tester,
+      sitesLayer,
+      overrides: ringOverrides(
+        // About 58 px apart: past the usual distance, within the wider one.
+        sites: [
+          ringSite('a'),
+          ringSite('b', at: const LatLng(12.1, -68.24)),
+        ],
+        on: {'sites', 'seasons'},
+        months: {'a': july, 'b': july},
+        currents: const MapArrows(
+          diverId: null,
+          bySite: {'a': MapArrowTally(none: 1), 'b': MapArrowTally(none: 1)},
+        ),
+      ),
+      alsoDrawn: const [layer, CurrentLayer()],
+    );
+    Set<(int, int)> centres(Finder finder) => {
+      for (final element in finder.evaluate())
+        if (tester.getCenter(find.byWidget(element.widget)) case final c)
+          (c.dx.round(), c.dy.round()),
+    };
+    final layers = container.read(enabledInsightsMapLayersProvider.notifier);
+    for (final (on, marks) in [
+      (const {'sites', 'seasons'}, 2),
+      (const {'sites', 'seasons', 'current'}, 1),
+      (const {'sites', 'current'}, 2),
+      (const {'sites'}, 2),
+    ]) {
+      layers.state = on;
+      await settleMap(tester);
+      final bubbles = centres(find.byType(SiteBubble));
+      expect(bubbles, hasLength(marks), reason: '$on');
+      if (on.length > 1) expect(centres(ringMarks), bubbles, reason: '$on');
+    }
   });
 
   testWidgets('with Sites off the ring draws round a centre dot at the '
