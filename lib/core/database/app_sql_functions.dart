@@ -74,6 +74,11 @@ const String kCatalogueNameKeyFunction = 'catalogue_name_key';
 /// restating that rule in SQL.
 const String kSameComputerIdentityFunction = 'same_computer_identity';
 
+/// `local_day(epoch_ms)`: the calendar day of an instant in this device's
+/// time zone, as the number yyyymmdd, for ordering by day where some rows
+/// carry a time of day and others midnight. NULL for what is not a time.
+const String kLocalDayFunction = 'local_day';
+
 /// Registers the app's SQL functions on [db].
 void registerAppSqlFunctions(CommonDatabase db) {
   db.createFunction(
@@ -114,6 +119,25 @@ void registerAppSqlFunctions(CommonDatabase db) {
     argumentCount: const AllowedArgumentCount(4),
     deterministic: true,
   );
+  // Not deterministic: the device can change its time zone.
+  db.createFunction(
+    functionName: kLocalDayFunction,
+    function: _localDay,
+    argumentCount: const AllowedArgumentCount(1),
+  );
+}
+
+/// The largest epoch millisecond count a `DateTime` holds; beyond it the
+/// constructor throws, which would fail the whole statement, not the row.
+const int _maxDateTimeMillis = 8640000000000000;
+
+Object? _localDay(SqliteArguments arguments) {
+  final millis = _realOrNull(arguments[0]);
+  if (millis == null || millis.isNaN || millis.abs() > _maxDateTimeMillis) {
+    return null;
+  }
+  final at = DateTime.fromMillisecondsSinceEpoch(millis.toInt());
+  return at.year * 10000 + at.month * 100 + at.day;
 }
 
 Object? _catalogueNameKey(SqliteArguments arguments) {

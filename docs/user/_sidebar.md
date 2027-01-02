@@ -57,6 +57,7 @@
 - [Set Up This Device](set-up-this-device.md)
 - [Submersion in a Browser](web-app.md)
 - [Update Channels](update-channels.md)
+- [How Releases Work](how-releases-work.md)
 - [Backups](backup-and-restore.md)
 - [Change Log](change-log.md)
 - [Agent Access](agent-access.md)

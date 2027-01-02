@@ -39,6 +39,8 @@ Future<HealthExportSweepResult?> runHealthExportNow(
 Stream<void> healthExportChanges(AppDatabase db) => db.tableUpdates(
   TableUpdateQuery.onAllTables([
     db.dives,
+    db.diveEnergyRecords,
+    db.diverWeightEntries,
     db.diveSites,
     db.diveComputers,
     db.diveDataSources,

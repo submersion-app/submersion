@@ -110,6 +110,35 @@ void main() {
     expect(candidates.map((c) => c.id), ['plain']);
   });
 
+  for (final model in ['Apple Watch', 'Apple Apple Watch']) {
+    test('leaves out a dive with a recording named "$model"', () async {
+      // The name is all that is left once the computer is deleted.
+      await addDive('watched');
+      await addDive('plain', at: DateTime.utc(2024, 6, 3));
+      for (final (dive, name) in [('watched', model), ('plain', 'Perdix')]) {
+        await db
+            .into(db.diveDataSources)
+            .insert(
+              DiveDataSourcesCompanion.insert(
+                id: 'src-$dive',
+                diveId: dive,
+                computerModel: Value(name),
+                importedAt: DateTime.utc(2024),
+                createdAt: DateTime.utc(2024),
+              ),
+            );
+      }
+
+      final candidates = await readHealthExportCandidates(
+        db,
+        diverId: 'a',
+        since: DateTime.utc(2024, 6, 1),
+      );
+
+      expect(candidates.map((c) => c.id), ['plain']);
+    });
+  }
+
   test('versions a dive by its HLC and its site\'s', () async {
     await db
         .into(db.diveSites)

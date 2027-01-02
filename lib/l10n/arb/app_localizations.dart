@@ -4367,6 +4367,12 @@ abstract class AppLocalizations {
   /// **'{title} map view'**
   String accessibility_label_mapViewTitle(Object title);
 
+  /// Screen reader action on the divider between the list and detail panes that puts the list back to its default width
+  ///
+  /// In en, this message translates to:
+  /// **'Reset list width'**
+  String get accessibility_label_resetMasterPaneWidth;
+
   /// Semantics label for the draggable divider between the master and detail panes in master-detail scaffold
   ///
   /// In en, this message translates to:
@@ -39456,6 +39462,12 @@ abstract class AppLocalizations {
   /// **'Apply to all dives'**
   String get plannerSeries_scope_applyAll;
 
+  /// No description provided for @plannerSeries_openCircuitOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only used on open-circuit dives'**
+  String get plannerSeries_openCircuitOnly;
+
   /// The tank's name or gas, such as EAN32
   ///
   /// In en, this message translates to:
@@ -57743,6 +57755,366 @@ abstract class AppLocalizations {
   /// **'More photos'**
   String get insights_map_legend_photoDensityHigh;
 
+  /// No description provided for @insights_map_group_places.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get insights_map_group_places;
+
+  /// No description provided for @insights_map_layer_incidents.
+  ///
+  /// In en, this message translates to:
+  /// **'Near-misses'**
+  String get insights_map_layer_incidents;
+
+  /// No description provided for @insights_map_layer_findings.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety findings'**
+  String get insights_map_layer_findings;
+
+  /// No description provided for @insights_map_layer_diveCentres.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centers'**
+  String get insights_map_layer_diveCentres;
+
+  /// No description provided for @insights_map_layer_chambers.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency chambers'**
+  String get insights_map_layer_chambers;
+
+  /// No description provided for @insights_map_layer_wishList.
+  ///
+  /// In en, this message translates to:
+  /// **'Wish list'**
+  String get insights_map_layer_wishList;
+
+  /// No description provided for @insights_map_layer_undived.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites not dived'**
+  String get insights_map_layer_undived;
+
+  /// No description provided for @insights_map_layer_landmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmarks'**
+  String get insights_map_layer_landmarks;
+
+  /// No description provided for @insights_map_legend_notFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not affected by the filter'**
+  String get insights_map_legend_notFiltered;
+
+  /// No description provided for @insights_map_legend_labelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {count}'**
+  String insights_map_legend_labelCount(String label, int count);
+
+  /// No description provided for @insights_map_option_includeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Include info-level'**
+  String get insights_map_option_includeInfo;
+
+  /// No description provided for @insights_map_legend_findingsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety review is switched off'**
+  String get insights_map_legend_findingsOff;
+
+  /// No description provided for @insights_map_centreSize_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get insights_map_centreSize_dives;
+
+  /// No description provided for @insights_map_centreSize_fills.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas fills'**
+  String get insights_map_centreSize_fills;
+
+  /// No description provided for @insights_map_centreSize_same.
+  ///
+  /// In en, this message translates to:
+  /// **'Same size'**
+  String get insights_map_centreSize_same;
+
+  /// No description provided for @insights_map_legend_centreSizeDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger marks have more dives'**
+  String get insights_map_legend_centreSizeDives;
+
+  /// No description provided for @insights_map_legend_centreSizeFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger marks have more gas fills'**
+  String get insights_map_legend_centreSizeFills;
+
+  /// No description provided for @insights_map_legend_passportFills.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills in a cylinder\'s own history have no place and aren\'t counted'**
+  String get insights_map_legend_passportFills;
+
+  /// No description provided for @insights_map_card_openCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Open center'**
+  String get insights_map_card_openCentre;
+
+  /// No description provided for @insights_map_option_rings.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance rings'**
+  String get insights_map_option_rings;
+
+  /// No description provided for @insights_map_legend_chamberUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed for diving emergencies'**
+  String get insights_map_legend_chamberUnconfirmed;
+
+  /// No description provided for @insights_map_legend_straightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight-line distance, not travel time.'**
+  String get insights_map_legend_straightLine;
+
+  /// No description provided for @insights_map_legend_chambersIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'This list is not complete. A place with no ring may still have a chamber.'**
+  String get insights_map_legend_chambersIncomplete;
+
+  /// No description provided for @insights_map_legend_chambersNoSites.
+  ///
+  /// In en, this message translates to:
+  /// **'No sites to measure from yet'**
+  String get insights_map_legend_chambersNoSites;
+
+  /// No description provided for @insights_map_card_chamberDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Chamber directory'**
+  String get insights_map_card_chamberDirectory;
+
+  /// No description provided for @insights_map_card_notDivedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not dived yet'**
+  String get insights_map_card_notDivedYet;
+
+  /// No description provided for @insights_map_card_onWishList.
+  ///
+  /// In en, this message translates to:
+  /// **'On a wish list'**
+  String get insights_map_card_onWishList;
+
+  /// No description provided for @insights_map_card_divesYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, {years}'**
+  String insights_map_card_divesYears(String dives, String years);
+
+  /// No description provided for @insights_map_card_yearRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String insights_map_card_yearRange(String from, String to);
+
+  /// No description provided for @insights_map_card_fillsByMix.
+  ///
+  /// In en, this message translates to:
+  /// **'{fills}: {mixes}'**
+  String insights_map_card_fillsByMix(String fills, String mixes);
+
+  /// No description provided for @insights_map_fillMix_air.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} air'**
+  String insights_map_fillMix_air(int count);
+
+  /// No description provided for @insights_map_fillMix_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} nitrox'**
+  String insights_map_fillMix_nitrox(int count);
+
+  /// No description provided for @insights_map_fillMix_oxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} oxygen'**
+  String insights_map_fillMix_oxygen(int count);
+
+  /// No description provided for @insights_map_fillMix_trimix.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} trimix'**
+  String insights_map_fillMix_trimix(int count);
+
+  /// No description provided for @insights_map_fillMix_heliox.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} heliox'**
+  String insights_map_fillMix_heliox(int count);
+
+  /// No description provided for @insights_map_fillMix_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mix not recorded'**
+  String insights_map_fillMix_unknown(int count);
+
+  /// No description provided for @insights_map_legend_rings.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings at {near}, {mid} and {far}'**
+  String insights_map_legend_rings(String near, String mid, String far);
+
+  /// No description provided for @insights_map_card_nearestSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest of your sites: {site}, {distance}'**
+  String insights_map_card_nearestSite(String site, String distance);
+
+  /// No description provided for @insights_map_card_chamberChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {date}'**
+  String insights_map_card_chamberChecked(String date);
+
+  /// No description provided for @insights_map_card_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth: {depth}'**
+  String insights_map_card_depth(String depth);
+
+  /// No description provided for @insights_map_card_bearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing: {bearing}'**
+  String insights_map_card_bearing(String bearing);
+
+  /// No description provided for @insights_map_card_reports.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} near-miss} other{{count} near-misses}}'**
+  String insights_map_card_reports(int count);
+
+  /// No description provided for @insights_map_legend_reportsUnplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} near-miss can\'t be placed on the map} other{{count} near-misses can\'t be placed on the map}}'**
+  String insights_map_legend_reportsUnplaced(int count);
+
+  /// No description provided for @insights_map_legend_unreviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive in this view hasn\'t been reviewed} other{{count} dives in this view haven\'t been reviewed}}'**
+  String insights_map_legend_unreviewed(int count);
+
+  /// No description provided for @insights_map_legend_findingsNoSite.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Findings on {count} dive with no site aren\'t on the map} other{Findings on {count} dives with no site aren\'t on the map}}'**
+  String insights_map_legend_findingsNoSite(int count);
+
+  /// No description provided for @insights_map_card_findings.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} finding} other{{count} findings}}'**
+  String insights_map_card_findings(int count);
+
+  /// No description provided for @insights_map_card_findingsOnDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{findings} on {count} dive} other{{findings} on {count} dives}}'**
+  String insights_map_card_findingsOnDives(String findings, int count);
+
+  /// No description provided for @insights_map_legend_centres.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive center} other{{count} dive centers}}'**
+  String insights_map_legend_centres(int count);
+
+  /// No description provided for @insights_map_legend_centresNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} dive center has no position} other{{count} dive centers have no position}}'**
+  String insights_map_legend_centresNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_fillsNoCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} gas fill names no dive center} other{{count} gas fills name no dive center}}'**
+  String insights_map_legend_fillsNoCentre(int count);
+
+  /// No description provided for @insights_map_card_fills.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} gas fill} other{{count} gas fills}}'**
+  String insights_map_card_fills(int count);
+
+  /// No description provided for @insights_map_legend_chambers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} chamber} other{{count} chambers}}'**
+  String insights_map_legend_chambers(int count);
+
+  /// No description provided for @insights_map_legend_chambersNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} chamber has no position} other{{count} chambers have no position}}'**
+  String insights_map_legend_chambersNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_sitesBeyond.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} of your sites is more than {distance} from a chamber listed here} other{{count} of your sites are more than {distance} from a chamber listed here}}'**
+  String insights_map_legend_sitesBeyond(String distance, int count);
+
+  /// No description provided for @insights_map_legend_wished.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} wished site} other{{count} wished sites}}'**
+  String insights_map_legend_wished(int count);
+
+  /// No description provided for @insights_map_legend_wishedNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} wished site has no position} other{{count} wished sites have no position}}'**
+  String insights_map_legend_wishedNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_undived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} site not dived} other{{count} sites not dived}}'**
+  String insights_map_legend_undived(int count);
+
+  /// No description provided for @insights_map_legend_undivedNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} site not dived has no position} other{{count} sites not dived have no position}}'**
+  String insights_map_legend_undivedNoPosition(int count);
+
+  /// No description provided for @insights_map_legend_landmarksZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Zoom in to see {count} landmark} other{Zoom in to see {count} landmarks}}'**
+  String insights_map_legend_landmarksZoom(int count);
+
+  /// No description provided for @insights_map_legend_landmarksUnplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} landmark can\'t be placed on the map} other{{count} landmarks can\'t be placed on the map}}'**
+  String insights_map_legend_landmarksUnplaced(int count);
+
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
   /// In en, this message translates to:
@@ -66291,6 +66663,24 @@ abstract class AppLocalizations {
   /// **'This format is not yet supported. Please export as UDDF or CSV.'**
   String get universalImport_error_unsupportedFormat;
 
+  /// Import review: an already logged dive was found by its depth profile; the clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive.'**
+  String get universalImport_profileMatch_sameClock;
+
+  /// Import review: a logged dive was found by its depth profile; the clock of the computer being downloaded is behind by {duration}, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive. Clock is {duration} behind.'**
+  String universalImport_profileMatch_clockBehind(String duration);
+
+  /// As universalImport_profileMatch_clockBehind, with the clock ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as a logged dive. Clock is {duration} ahead.'**
+  String universalImport_profileMatch_clockAhead(String duration);
+
   /// No description provided for @universalImport_fillDraft_ambiguous.
   ///
   /// In en, this message translates to:
@@ -70275,7 +70665,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_appleHealth_export_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.'**
+  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. With a body weight logged, estimated active energy is saved too and counts toward the Move ring.'**
   String get settings_appleHealth_export_subtitle;
 
   /// Under the Save dives to Apple Health switch: the first date saved
@@ -70283,6 +70673,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dives from {date}'**
   String settings_appleHealth_export_since(String date);
+
+  /// No description provided for @settings_appleHealth_energy_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow active energy'**
+  String get settings_appleHealth_energy_title;
+
+  /// No description provided for @settings_appleHealth_energy_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives are saved without calories until Submersion may save active energy.'**
+  String get settings_appleHealth_energy_subtitle;
+
+  /// No description provided for @settings_appleHealth_energy_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Submersion to save active energy in Settings > Privacy & Security > Health'**
+  String get settings_appleHealth_energy_denied;
 
   /// No description provided for @settings_appleHealth_backfill_title.
   ///
@@ -71978,6 +72386,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get universalImport_computerOwner_profileLabel;
+
+  /// Import review step: shown when the file has prices but no currency; the currency the import assumes
+  ///
+  /// In en, this message translates to:
+  /// **'This file does not say which currency its prices are in. They will be imported as {currency}.'**
+  String universalImport_priceCurrency_notice(String currency);
+
+  /// Button beside the assumed currency that opens the currency picker
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get universalImport_priceCurrency_change;
+
+  /// Title of the picker for the currency of the prices in an imported file
+  ///
+  /// In en, this message translates to:
+  /// **'Currency of the prices'**
+  String get universalImport_priceCurrency_pickerTitle;
 
   /// Label for the import options button
   ///
@@ -79949,6 +80375,18 @@ abstract class AppLocalizations {
   /// **'{percent}% match with a dive {minutes} min apart'**
   String dataQuality_msg_duplicate(int percent, int minutes);
 
+  /// Finding: two logged dives are one dive on two computers, found by the depth profile; {duration} is how far the clocks differ, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile, clocks {duration} apart'**
+  String dataQuality_msg_duplicateProfile(String duration);
+
+  /// As dataQuality_msg_duplicateProfile, when the clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Same depth profile as another dive'**
+  String get dataQuality_msg_duplicateProfile_sameClock;
+
   /// No description provided for @dataQuality_msg_split.
   ///
   /// In en, this message translates to:
@@ -80627,6 +81065,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} failed'**
   String dataQuality_bulk_failed(int count);
+
+  /// Tooltip of the inbox button that merges dives two computers recorded; {count} is the number of pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge dives with the same profile ({count})'**
+  String dataQuality_profileMerge_button(int count);
+
+  /// Title of the sheet listing the pairs to merge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge dives with the same profile'**
+  String get dataQuality_profileMerge_title;
+
+  /// Explains the bulk merge above the list of pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Two computers recorded each of these dives. The dive you logged first stays, with its date, time and entries, unless you swap the two. The other recording is added to it as a second computer.'**
+  String get dataQuality_profileMerge_body;
+
+  /// Notice at the top of the sheet when a sync or an edit changed some of the listed dives before the merge was confirmed. Nothing was merged yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these dives changed while the list was open. Pairs that changed are updated and unticked, and pairs that no longer match are gone.'**
+  String get dataQuality_profileMerge_changed;
+
+  /// Checkbox that ticks all pairs or none, naming how many are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} selected'**
+  String dataQuality_profileMerge_selected(int count, int total);
+
+  /// Row of the sheet, under the dive that stays: the recording added to it, named by computer, number and date.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {recording}'**
+  String dataQuality_profileMerge_adds(String recording);
+
+  /// Tooltip of the button on a pair that swaps which of its two dives stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the other dive'**
+  String get dataQuality_profileMerge_swap;
+
+  /// Row of the sheet: how far the two computers' clocks differ, e.g. 1h 8m.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocks {duration} apart'**
+  String dataQuality_profileMerge_clockApart(String duration);
+
+  /// Row of the sheet: the two computers' clocks agree.
+  ///
+  /// In en, this message translates to:
+  /// **'Clocks agree'**
+  String get dataQuality_profileMerge_sameClock;
+
+  /// Row of the sheet: the mean depth difference between the two recordings, with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{depth} mean depth difference'**
+  String dataQuality_profileMerge_depthDifference(String depth);
+
+  /// Button that merges the ticked pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Merge 1 dive} other{Merge {count} dives}}'**
+  String dataQuality_profileMerge_confirm(int count);
+
+  /// Snackbar after the pairs were merged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Merged 1 dive} other{Merged {count} dives}}'**
+  String dataQuality_profileMerge_done(int count);
 
   /// Tooltip of the inbox toolbar button that removes file sources which only repeat a downloaded recording.
   ///
@@ -93562,6 +94072,30 @@ abstract class AppLocalizations {
   /// **'Stat 2'**
   String get columnConfig_slot_stat2;
 
+  /// No description provided for @columnConfig_slot_stat3.
+  ///
+  /// In en, this message translates to:
+  /// **'Stat 3 (optional)'**
+  String get columnConfig_slot_stat3;
+
+  /// No description provided for @columnConfig_slot_stat4.
+  ///
+  /// In en, this message translates to:
+  /// **'Stat 4 (optional)'**
+  String get columnConfig_slot_stat4;
+
+  /// No description provided for @columnConfig_slot_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get columnConfig_slot_empty;
+
+  /// No description provided for @columnConfig_optionalStats_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The optional stats appear only where the list is wide enough, stat 4 last. The rows keep their height.'**
+  String get columnConfig_optionalStats_description;
+
   /// No description provided for @columnConfig_slot_subtitle.
   ///
   /// In en, this message translates to:
@@ -100387,6 +100921,12 @@ abstract class AppLocalizations {
   /// **'Water Temperature - water temperature samples recorded during dives'**
   String get settings_dataSources_appleHealth_dataTypeWaterTemp;
 
+  /// No description provided for @settings_dataSources_appleHealth_dataTypeActiveEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Energy - energy recorded with your dive workouts'**
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy;
+
   /// Permission row shown when the platform will not disclose read access.
   ///
   /// In en, this message translates to:
@@ -106026,6 +106566,12 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get query_dives_runtime;
 
+  /// Measured dive runtime in seconds in the query builder
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime (s)'**
+  String get query_dives_runtimeSeconds;
+
   /// Field label in the query builder
   ///
   /// In en, this message translates to:
@@ -109297,6 +109843,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload quality'**
   String get settings_photos_quality;
+
+  /// Photos & videos, Advanced, Upload quality: switch on iPhone, iPad and Mac. Apple Photos is the app and its library
+  ///
+  /// In en, this message translates to:
+  /// **'Only keep thumbnails of Apple Photos items'**
+  String get settings_photos_thumbsOnly_titleApple;
+
+  /// No description provided for @settings_photos_thumbsOnly_subtitleApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Full photos and videos stay in your Photos library. Your other Apple devices find them there. Other devices and the web app show a thumbnail.'**
+  String get settings_photos_thumbsOnly_subtitleApple;
+
+  /// No description provided for @settings_photos_thumbsOnly_titleAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only keep thumbnails of photos from this phone\'s library'**
+  String get settings_photos_thumbsOnly_titleAndroid;
+
+  /// No description provided for @settings_photos_thumbsOnly_subtitleAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Full photos and videos stay on this phone. If Google Photos frees up space, Submersion can show only the thumbnail.'**
+  String get settings_photos_thumbsOnly_subtitleAndroid;
+
+  /// No description provided for @settings_photos_thumbsOnly_turnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is uploaded now. For full copies, use \"{action}\".'**
+  String settings_photos_thumbsOnly_turnedOff(String action);
+
+  /// No description provided for @settings_photos_thumbsOnly_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save this setting. Try again.'**
+  String get settings_photos_thumbsOnly_saveFailed;
+
+  /// Dialog title; account is the cloud account the copies are in
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies from {account}?'**
+  String settings_photos_fullCopies_dialogTitle(String account);
+
+  /// No description provided for @settings_photos_fullCopies_dialogTitleUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies?'**
+  String get settings_photos_fullCopies_dialogTitleUnnamed;
+
+  /// No description provided for @settings_photos_fullCopies_dialogBodyApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} photo or video, about {size}. A thumbnail stays, and nothing is deleted from your Photos library.} other{Up to {count} photos and videos, about {size}. A thumbnail of each stays, and nothing is deleted from your Photos library.}}'**
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size);
+
+  /// No description provided for @settings_photos_fullCopies_dialogBodyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} photo or video, about {size}. A thumbnail stays, and nothing is deleted from this phone.} other{Up to {count} photos and videos, about {size}. A thumbnail of each stays, and nothing is deleted from this phone.}}'**
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size);
+
+  /// No description provided for @settings_photos_fullCopies_dialogCheckedApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Only copies of items found in this device\'s library are removed.'**
+  String get settings_photos_fullCopies_dialogCheckedApple;
+
+  /// No description provided for @settings_photos_fullCopies_dialogCheckedAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only copies of items found in this phone\'s library are removed.'**
+  String get settings_photos_fullCopies_dialogCheckedAndroid;
+
+  /// No description provided for @settings_photos_fullCopies_warnApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t check that iCloud Photos is on. If it\'s off, the only full copy is on this device.'**
+  String get settings_photos_fullCopies_warnApple;
+
+  /// No description provided for @settings_photos_fullCopies_warnAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t check that Google Photos has backed these up.'**
+  String get settings_photos_fullCopies_warnAndroid;
+
+  /// No description provided for @settings_photos_fullCopies_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them'**
+  String get settings_photos_fullCopies_keep;
+
+  /// No description provided for @settings_photos_fullCopies_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove copies'**
+  String get settings_photos_fullCopies_remove;
+
+  /// No description provided for @settings_photos_fullCopies_rowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies'**
+  String get settings_photos_fullCopies_rowTitle;
+
+  /// No description provided for @settings_photos_fullCopies_rowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} item, about {size}} other{Up to {count} items, about {size}}}'**
+  String settings_photos_fullCopies_rowSubtitle(int count, String size);
+
+  /// Under "Remove full copies" while they are being removed: how many are left
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to go'**
+  String settings_photos_fullCopies_rowRemoving(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNotFoundApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: not found in this device\'s library.} other{{count} full copies stay: not found in this device\'s library.}}'**
+  String settings_photos_fullCopies_keptNotFoundApple(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNotFoundAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: not found in this phone\'s library.} other{{count} full copies stay: not found in this phone\'s library.}}'**
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: Submersion can\'t see this device\'s whole photo library.} other{{count} full copies stay: Submersion can\'t see this device\'s whole photo library.}}'**
+  String settings_photos_fullCopies_keptNoAccess(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: the photo changed after it was uploaded.} other{{count} full copies stay: the photos changed after they were uploaded.}}'**
+  String settings_photos_fullCopies_keptChanged(int count);
+
+  /// No description provided for @settings_photos_fullCopies_startFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start removing the copies. Try again.'**
+  String get settings_photos_fullCopies_startFailed;
+
+  /// No description provided for @settings_photos_status_removing.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing full copies, {count} to go'**
+  String settings_photos_status_removing(int count);
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyRemoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the full copy'**
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy removed'**
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: not found in this device\'s library'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: no access to the whole photo library'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: the photo changed after it was uploaded'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged;
+
+  /// No description provided for @media_info_backupThumbnailKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail only'**
+  String get media_info_backupThumbnailKept;
+
+  /// No description provided for @media_info_checkThumbnailKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this phone. The thumbnail is kept.'**
+  String get media_info_checkThumbnailKept;
+
+  /// Placeholder on an Android tile whose photo is no longer on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this phone'**
+  String get media_unavailablePlaceholder_thumbnailKept;
+
+  /// Label over a soft picture in the full-screen viewer; type is photo or video, device is the name of the device it was added on
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is in the photo library on {device}.} other{Thumbnail only. The full photo is in the photo library on {device}.}}'**
+  String media_viewer_thumbnailOnly_onDevice(String device, String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_elsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is in the photo library it was added from.} other{Thumbnail only. The full photo is in the photo library it was added from.}}'**
+  String media_viewer_thumbnailOnly_elsewhere(String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_goneAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video isn\'t on this phone. Look for it in Google Photos.} other{Thumbnail only. The full photo isn\'t on this phone. Look for it in Google Photos.}}'**
+  String media_viewer_thumbnailOnly_goneAndroid(String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_goneApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is no longer in your Photos library.} other{Thumbnail only. The full photo is no longer in your Photos library.}}'**
+  String media_viewer_thumbnailOnly_goneApple(String type);
 
   /// Advanced: queue every photo already attached for upload
   ///
@@ -114792,6 +115560,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set how much deeper and longer the contingency plans go, then pick a turn rule and fraction.'**
   String get info_plannerSetup_contingencies_howToUse;
+
+  /// No description provided for @info_plannerSetup_contingenciesLoop_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'How far the contingency plans go.'**
+  String get info_plannerSetup_contingenciesLoop_summary;
+
+  /// No description provided for @info_plannerSetup_contingenciesLoop_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how much deeper and longer the contingency plans go.'**
+  String get info_plannerSetup_contingenciesLoop_howToUse;
 
   /// No description provided for @info_plannerSetup_dpvTeam_summary.
   ///

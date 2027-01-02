@@ -1168,7 +1168,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
               child: EntityTableView<SiteWithCount, SiteField>(
                 entities: sites,
                 idExtractor: (s) => s.site.id,
-                adapter: SiteFieldAdapter.instance,
+                adapter: SiteFieldAdapter(l10n: context.l10n),
                 config: config,
                 units: units,
                 onSortFieldChanged: notifier.setSortField,

@@ -7,6 +7,7 @@ import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
@@ -1504,6 +1505,54 @@ void main() {
         });
       },
     );
+
+    test('undo gives each dive its own active energy back', () async {
+      await seedConsolidatableFixture();
+      final energy = DiveEnergyRepository();
+      await energy.setManualOverride(diveId: 't', activeKilocalories: 300);
+      await energy.upsertImported(
+        diveId: 's',
+        activeKilocalories: 120,
+        sourceId: 'com.apple.workout',
+        sourceName: 'Apple Watch',
+      );
+      Future<List<DiveEnergyRecordRow>> rows() => (db.select(
+        db.diveEnergyRecords,
+      )..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+      final before = await rows();
+
+      final outcome = await service.apply(
+        targetDiveId: 't',
+        secondaryDiveIds: ['s'],
+      );
+      expect((await rows()).map((r) => r.diveId).toSet(), {'t'});
+
+      await service.undo(outcome.snapshot);
+      expect(await rows(), before);
+    });
+
+    test('leaves an estimate behind, which is made again', () async {
+      await seedConsolidatableFixture();
+      final energy = DiveEnergyRepository();
+      await energy.upsertEstimate(
+        diveId: 's',
+        activeKilocalories: 200,
+        method: 'met',
+        algorithmVersion: 'met-v1',
+        inputs: const {},
+        parameters: const {},
+      );
+      final before = await db.select(db.diveEnergyRecords).get();
+
+      final outcome = await service.apply(
+        targetDiveId: 't',
+        secondaryDiveIds: ['s'],
+      );
+      expect(await energy.candidatesForDive('t'), isEmpty);
+
+      await service.undo(outcome.snapshot);
+      expect(await db.select(db.diveEnergyRecords).get(), before);
+    });
 
     test(
       'unions role sets per person and undo restores them (#1221)',

@@ -14,12 +14,41 @@ class DuplicateDetector extends QualityDetector {
   @override
   String get id => 'duplicate';
   @override
-  int get version => 4;
+  int get version => 5;
   @override
   QualityCategory get category => QualityCategory.duplicate;
 
   @override
   List<QualityFinding> detect(DiveQualityContext ctx) {
+    final byProfile = ctx.profileMatch;
+    return [
+      if (byProfile != null) _profileFinding(ctx, byProfile),
+      ..._byTime(ctx, except: byProfile?.diveId),
+    ];
+  }
+
+  /// Another computer's recording of the dive, whatever its clock says
+  /// (issue #6392).
+  QualityFinding _profileFinding(
+    DiveQualityContext ctx,
+    QualityProfileMatch match,
+  ) => makePair(
+    ctx,
+    otherDiveId: match.diveId,
+    severity: QualitySeverity.critical,
+    params: {
+      'score': match.score,
+      'timeDiffMinutes': match.clockOffsetSeconds.abs() ~/ 60,
+      'profileMatch': true,
+      'clockDiffSeconds': match.clockOffsetSeconds.abs(),
+      // The search takes only pairs that name two different computers.
+      'sameComputer': false,
+    },
+  );
+
+  /// Dives minutes apart, compared by time, depth and duration. [except] is
+  /// reported already.
+  List<QualityFinding> _byTime(DiveQualityContext ctx, {String? except}) {
     final dive = ctx.dive;
     final entry = dive.effectiveEntryTime;
     final maxDepth = dive.maxDepth;
@@ -30,6 +59,7 @@ class DuplicateDetector extends QualityDetector {
     final serial = dive.diveComputerSerial;
     final out = <QualityFinding>[];
     for (final n in ctx.neighbors) {
+      if (n.id == except) continue;
       final nDepth = n.maxDepth;
       final nDuration = n.durationSeconds;
       if (nDepth == null || nDuration == null || nDuration <= 0) continue;

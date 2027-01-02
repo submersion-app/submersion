@@ -11,6 +11,7 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
@@ -233,6 +234,12 @@ void main() {
       "interventions_json, created_at, updated_at) VALUES ('scenario', "
       "'$diveId', 'Skip the deep stop', 30, '{}', 0, 0)",
     );
+    await DiveEnergyRepository().upsertImported(
+      diveId: diveId,
+      activeKilocalories: 120,
+      sourceId: 'com.apple.workout',
+      sourceName: 'Apple Watch',
+    );
     const tables = {
       'dives': 'id',
       'dive_data_sources': 'id',
@@ -242,6 +249,7 @@ void main() {
       'dive_profile_events': 'id',
       'dive_tanks': 'id',
       'dive_scenarios': 'id',
+      'dive_energy_records': 'id',
     };
     final before = {
       for (final MapEntry(key: table, value: order) in tables.entries)
@@ -249,6 +257,7 @@ void main() {
     };
     expect(before['dive_data_sources'], hasLength(2));
     expect(before['dive_profile_series'], hasLength(3));
+    expect(before['dive_energy_records'], hasLength(1));
 
     expect(await deleteAndUndo([diveId]), isTrue);
 

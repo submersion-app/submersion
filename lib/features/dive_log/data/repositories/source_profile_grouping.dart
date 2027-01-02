@@ -128,6 +128,47 @@ int primaryProfileSampleCount({
   return counted.fold(0, (total, s) => total + s.summary.sampleCount);
 }
 
+/// Whether the dive-level analysis has no one recording to replay, by the
+/// rule of `diveAnalysisSeriesProvider`, answered for a reader that cannot
+/// load every dive's samples: it reads only identity and summary columns,
+/// so [series] may hold no samples.
+///
+/// True for a dive that shows two or more sources, whose primary source
+/// owns no samples, and two or more of whose other sources recorded at
+/// once. Every other dive replays its primary source's own samples or its
+/// whole profile. The safety review writes nothing for a dive this is true
+/// of, so such a dive is never one that is waiting to be reviewed.
+///
+/// A source's span is its series' first and last timestamps, which for the
+/// time-ordered series every writer stores are the ends
+/// [sourceProfilesAreSequential] measures from the samples.
+bool hasNoRecordingToAnalyse({
+  required List<ProfileSeries> series,
+  required List<ShownSource> shownSources,
+  required Map<String, String> shownIdByRow,
+}) {
+  if (shownSources.length < 2) return false;
+  final live = _liveSeriesByShownSource(series, shownSources, shownIdByRow);
+  final spans = <(int, int)>[];
+  for (final source in shownSources) {
+    final recorded = [
+      for (final s in live.byShownId[source.id]!)
+        if (s.summary.sampleCount > 0) s.summary,
+    ];
+    if (recorded.isEmpty) continue;
+    // The primary's own samples are the recording.
+    if (source.id == shownSources.first.id) return false;
+    var start = recorded.first.startTimestamp;
+    var end = recorded.first.endTimestamp;
+    for (final summary in recorded) {
+      if (summary.startTimestamp < start) start = summary.startTimestamp;
+      if (summary.endTimestamp > end) end = summary.endTimestamp;
+    }
+    spans.add((start, end));
+  }
+  return spans.length >= 2 && !timeSpansAreSequential(spans);
+}
+
 /// The series behind each source's profile in [sourceProfilesReduction], kept
 /// apart and filed under the source row that owns each one, for a reader that
 /// has to reproduce them rather than draw them (issue #3965).

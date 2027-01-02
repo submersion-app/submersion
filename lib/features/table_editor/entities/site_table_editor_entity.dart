@@ -12,7 +12,6 @@ import 'package:submersion/features/table_editor/domain/table_draft.dart';
 import 'package:submersion/features/table_editor/domain/table_editor_column.dart';
 import 'package:submersion/features/table_editor/domain/table_editor_entity.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
-import 'package:submersion/shared/constants/entity_field.dart';
 
 typedef SiteEditorColumn = TableEditorColumn<SiteWithCount, SiteField>;
 
@@ -36,12 +35,13 @@ class SiteTableEditorEntity
     required SiteRepository repo,
     required this.editableLibrarySites,
     this.actingDiverId,
+    AppLocalizations? l10n,
   }) : _repo = repo,
+       adapter = SiteFieldAdapter(l10n: l10n),
        columns = _columns(editableLibrarySites);
 
   @override
-  EntityFieldAdapter<SiteWithCount, SiteField> get adapter =>
-      SiteFieldAdapter.instance;
+  final SiteFieldAdapter adapter;
 
   @override
   SiteField fieldFromName(String name) => adapter.fieldFromName(name);

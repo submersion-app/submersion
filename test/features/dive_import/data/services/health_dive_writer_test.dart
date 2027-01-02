@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_import/data/services/apple_watch_comput
 import 'package:submersion/features/dive_import/data/services/health_dive_writer.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -54,4 +55,30 @@ void main() {
     expect(await dives.getDiveById(id), isNotNull);
     expect(await SyncRepository().deletedIds('dives', [id]), isEmpty);
   });
+
+  test(
+    'stores positive workout active energy as an imported candidate',
+    () async {
+      final workoutWithEnergy = ImportedDive(
+        sourceId: workout.sourceId,
+        source: workout.source,
+        startTime: workout.startTime,
+        endTime: workout.endTime,
+        maxDepth: workout.maxDepth,
+        profile: workout.profile,
+        activeEnergyKcal: 123.5,
+      );
+      final energy = DiveEnergyRepository(db);
+
+      final dive = await HealthDiveWriter(
+        dives: dives,
+        energy: energy,
+      ).importAsNew(workoutWithEnergy, diverId: 'a');
+
+      final candidate = (await energy.candidatesForDive(dive.id)).single;
+      expect(candidate.activeKilocalories, 123.5);
+      expect(candidate.sourceId, 'w1');
+      expect(candidate.sourceName, 'Apple Watch');
+    },
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart' show EntryMethod;
 import 'package:submersion/features/dive_sites/domain/constants/site_field.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
@@ -24,11 +25,13 @@ const _config = EntityCardViewConfig<SiteField>(
   ],
 );
 
-Future<List<dynamic>> _overrides() async => [
+Future<List<dynamic>> _overrides([
+  EntityCardViewConfig<SiteField> config = _config,
+]) async => [
   ...await getBaseOverrides(),
   siteCompactCardConfigProvider.overrideWith(
     (ref) => EntityCardConfigNotifier<SiteField>(
-      defaultConfig: _config,
+      defaultConfig: config,
       fieldFromName: SiteFieldAdapter.instance.fieldFromName,
     ),
   ),
@@ -85,6 +88,41 @@ void main() {
       await tester.pump();
 
       expect(find.byType(Checkbox), findsOneWidget);
+    });
+
+    testWidgets('a shore exit does not read as an entry (#6380)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          overrides: await _overrides(
+            const EntityCardViewConfig<SiteField>(
+              slots: [
+                EntityCardSlotConfig(
+                  slotId: 'title',
+                  field: SiteField.siteName,
+                ),
+                EntityCardSlotConfig(
+                  slotId: 'subtitle',
+                  field: SiteField.exitMethod,
+                ),
+              ],
+            ),
+          ),
+          locale: const Locale('en'),
+          child: CompactSiteListTile(
+            entry: SiteWithDiveCount(
+              site: _entry.site.copyWith(exitMethods: [EntryMethod.shore]),
+              diveCount: 1,
+            ),
+            onTap: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Shore'), findsOneWidget);
+      expect(find.text('Shore Entry'), findsNothing);
     });
 
     testWidgets('handles a bare site gracefully', (tester) async {

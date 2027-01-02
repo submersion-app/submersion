@@ -3,9 +3,11 @@ import 'package:submersion/core/text/markdown/notes_plain_text.dart';
 import 'package:submersion/core/utils/bearing_cardinal.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/constants/site_field.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/constants/entity_field.dart';
 
 /// "Xh Ym" for a duration of an hour or more, "Xmin" otherwise.
@@ -27,8 +29,25 @@ String _formatDurationSeconds(num seconds) {
 /// Adapter bridging [SiteWithCount] entities with [SiteField] for the generic
 /// table infrastructure.
 class SiteFieldAdapter extends EntityFieldAdapter<SiteWithCount, SiteField> {
-  static final SiteFieldAdapter instance = SiteFieldAdapter._();
-  SiteFieldAdapter._();
+  SiteFieldAdapter({this.l10n});
+
+  /// Without l10n, for callers that show no value: field lists and names.
+  static final SiteFieldAdapter instance = SiteFieldAdapter();
+
+  /// Names the entry and exit methods in the app language, as the site detail
+  /// page does; the column header says entry or exit (issue #6380). On-screen
+  /// callers pass it, and without it a method keeps its English
+  /// [EntryMethod.displayName].
+  final AppLocalizations? l10n;
+
+  /// Equal for the same [l10n], so a table given a new adapter on each build
+  /// keeps its sorted rows (#3850).
+  @override
+  bool operator ==(Object other) =>
+      other is SiteFieldAdapter && identical(other.l10n, l10n);
+
+  @override
+  int get hashCode => identityHashCode(l10n);
 
   static final Map<String, List<SiteField>> _fieldsByCategory = () {
     final map = <String, List<SiteField>>{};
@@ -81,9 +100,9 @@ class SiteFieldAdapter extends EntityFieldAdapter<SiteWithCount, SiteField> {
       case SiteField.difficulty:
         return site.difficulty;
       case SiteField.entryType:
-        return _methodNames(site.entryMethods);
+        return _methodNames(site.entryMethods, l10n);
       case SiteField.exitMethod:
-        return _methodNames(site.exitMethods);
+        return _methodNames(site.exitMethods, l10n);
       case SiteField.bestSeason:
         // No backing column; retained for saved-layout compatibility.
         return null;
@@ -214,8 +233,13 @@ class SiteFieldAdapter extends EntityFieldAdapter<SiteWithCount, SiteField> {
   }
 }
 
-/// A site's entry or exit methods for a table cell, in the export vocabulary
-/// ([EntryMethod.displayName]); null when there are none.
-String? _methodNames(List<EntryMethod> methods) => methods.isEmpty
+/// A site's entry or exit methods for a table cell, in the app language, or
+/// without [l10n] in the export vocabulary ([EntryMethod.displayName]); null
+/// when there are none.
+String? _methodNames(List<EntryMethod> methods, AppLocalizations? l10n) =>
+    methods.isEmpty
     ? null
-    : joinEntryMethodNames(methods, (m) => m.displayName);
+    : joinEntryMethodNames(
+        methods,
+        (m) => l10n == null ? m.displayName : m.localizedName(l10n),
+      );

@@ -9,6 +9,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/dive_energy/data/services/departing_watch_energy.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
@@ -412,6 +413,11 @@ class DiveSourceRemovalService {
         entityType: 'diveDataSources',
         recordId: source.id,
       );
+      await DepartingWatchEnergy(
+        _db,
+        leaving: source,
+        sources: sources,
+      ).delete();
 
       var diveUpdate = DivesCompanion(updatedAt: Value(now));
       if (source.isPrimary) {

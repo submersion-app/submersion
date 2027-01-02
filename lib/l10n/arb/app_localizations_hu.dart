@@ -2881,6 +2881,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get accessibility_label_resetMasterPaneWidth =>
+      'Lista szélességének visszaállítása';
+
+  @override
   String get accessibility_label_resizeMasterPane => 'Fő panel átméretezése';
 
   @override
@@ -25158,6 +25162,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerSeries_scope_applyAll => 'Alkalmazás minden merülésre';
 
   @override
+  String get plannerSeries_openCircuitOnly =>
+      'Csak nyílt körös merüléseknél használatos';
+
+  @override
   String plannerSeries_fill(String tank) {
     return '$tank töltése';
   }
@@ -36529,6 +36537,378 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_map_legend_photoDensityHigh => 'Több fotó';
 
   @override
+  String get insights_map_group_places => 'Helyek';
+
+  @override
+  String get insights_map_layer_incidents => 'Kvázibalesetek';
+
+  @override
+  String get insights_map_layer_findings => 'Biztonsági megállapítások';
+
+  @override
+  String get insights_map_layer_diveCentres => 'Búvárközpontok';
+
+  @override
+  String get insights_map_layer_chambers => 'Sürgősségi kamrák';
+
+  @override
+  String get insights_map_layer_wishList => 'Kívánságlista';
+
+  @override
+  String get insights_map_layer_undived => 'Még nem merült helyek';
+
+  @override
+  String get insights_map_layer_landmarks => 'Tájékozódási pontok';
+
+  @override
+  String get insights_map_legend_notFiltered => 'A szűrő nem hat rá';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'Információs szint is';
+
+  @override
+  String get insights_map_legend_findingsOff =>
+      'A biztonsági áttekintés ki van kapcsolva';
+
+  @override
+  String get insights_map_centreSize_dives => 'Merülések';
+
+  @override
+  String get insights_map_centreSize_fills => 'Gáztöltések';
+
+  @override
+  String get insights_map_centreSize_same => 'Azonos méret';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'A nagyobb jelek több merülést jelentenek';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'A nagyobb jelek több gáztöltést jelentenek';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'A palack saját előzményeiben szereplő töltéseknek nincs helyük, ezért nem számítanak bele';
+
+  @override
+  String get insights_map_card_openCentre => 'Búvárközpont megnyitása';
+
+  @override
+  String get insights_map_option_rings => 'Távolsággyűrűk';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'Búvárbalesetek ellátására nem megerősített';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'Légvonalbeli távolság, nem utazási idő.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'Ez a lista nem teljes. Gyűrű nélküli helyen is lehet kamra.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'Még nincs hely, ahonnan mérni lehetne';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'Kamrajegyzék';
+
+  @override
+  String get insights_map_card_notDivedYet => 'Még nem merült';
+
+  @override
+  String get insights_map_card_onWishList => 'Kívánságlistán szerepel';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives, $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from és $to között';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count levegő';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count nitrox';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count oxigén';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count trimix';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count heliox';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count keverék megadása nélkül';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'Gyűrűk: $near, $mid és $far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'A legközelebbi saját hely: $site, $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'Ellenőrizve: $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'Mélység: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'Irány: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kvázibaleset',
+      one: '$count kvázibaleset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kvázibaleset nem helyezhető el a térképen',
+      one: '$count kvázibaleset nem helyezhető el a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ebben a nézetben $count merülés nincs áttekintve',
+      one: 'Ebben a nézetben $count merülés nincs áttekintve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hely nélküli merülés megállapításai nincsenek a térképen',
+      one: '$count hely nélküli merülés megállapításai nincsenek a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count megállapítás',
+      one: '$count megállapítás',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings $count merülésen',
+      one: '$findings $count merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpont',
+      one: '$count búvárközpont',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpontnak nincs pozíciója',
+      one: '$count búvárközpontnak nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gáztöltésnél nincs megadva búvárközpont',
+      one: '$count gáztöltésnél nincs megadva búvárközpont',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gáztöltés',
+      one: '$count gáztöltés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kamra',
+      one: '$count kamra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kamrának nincs pozíciója',
+      one: '$count kamrának nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count saját hely több mint $distance távolságra van az itt felsorolt kamráktól',
+      one:
+          '$count saját hely több mint $distance távolságra van az itt felsorolt kamráktól',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kívánt hely',
+      one: '$count kívánt hely',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kívánt helynek nincs pozíciója',
+      one: '$count kívánt helynek nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count még nem merült hely',
+      one: '$count még nem merült hely',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count még nem merült helynek nincs pozíciója',
+      one: '$count még nem merült helynek nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nagyíts rá $count tájékozódási pont megtekintéséhez',
+      one: 'Nagyíts rá $count tájékozódási pont megtekintéséhez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tájékozódási pont nem helyezhető el a térképen',
+      one: '$count tájékozódási pont nem helyezhető el a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get insights_category_marineLife_subtitle => 'Fajok észlelések';
 
   @override
@@ -42523,6 +42903,20 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a formátum még nem támogatott. Exportálj UDDF vagy CSV formátumban.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'Ugyanaz a mélységprofil, mint egy naplózott merülésé.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'Ugyanaz a mélységprofil, mint egy naplózott merülésé. Az óra késése: $duration.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'Ugyanaz a mélységprofil, mint egy naplózott merülésé. Az óra sietése: $duration.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -45058,12 +45452,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'Az új és szerkesztett merülések búvárkodás edzésként jelennek meg az Apple Healthben és a Fitneszben. Elégetett energia nem kerül mentésre, így alig számítanak bele a Mozgás körbe.';
+      'Az új és szerkesztett merülések búvárkodás edzésként jelennek meg az Apple Healthben és a Fitneszben. Rögzített testsúly esetén a becsült aktív energia is mentésre kerül, és beleszámít a Mozgás körbe.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'Merülések ettől: $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'Aktív energia engedélyezése';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'A merülések kalória nélkül kerülnek mentésre, amíg a Submersion nem menthet aktív energiát.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'Engedélyezd a Submersionnek az aktív energia mentését: Beállítások > Adatvédelem és biztonság > Egészség';
 
   @override
   String get settings_appleHealth_backfill_title =>
@@ -46181,6 +46586,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_computerOwner_profileLabel => 'Profil';
+
+  @override
+  String universalImport_priceCurrency_notice(String currency) {
+    return 'Ez a fájl nem adja meg az árak pénznemét. Az importálás pénzneme: $currency.';
+  }
+
+  @override
+  String get universalImport_priceCurrency_change => 'Módosítás';
+
+  @override
+  String get universalImport_priceCurrency_pickerTitle => 'Az árak pénzneme';
 
   @override
   String get universalImport_label_options => 'Beállítások';
@@ -51157,6 +51573,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'Azonos mélységprofil, órák eltérése: $duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'Ugyanaz a mélységprofil, mint egy másik merülésé';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'Ugyanaz a számítógép $minutes perces felszíni szünet után folytatódott';
   }
@@ -51752,6 +52177,71 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String dataQuality_bulk_failed(int count) {
     return '$count sikertelen';
+  }
+
+  @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'Azonos profilú merülések összevonása ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title =>
+      'Azonos profilú merülések összevonása';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'Ezeket a merüléseket két számítógép is rögzítette. Az elsőként naplózott merülés marad meg, a dátumával, idejével és adataival, hacsak fel nem cseréled a kettőt. A másik felvétel második számítógépként kerül hozzá.';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      'Néhány merülés megváltozott, amíg a lista nyitva volt. A megváltozott párok frissültek és nincsenek kijelölve, a már nem egyező párok kikerültek.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return '$count / $total kiválasztva';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'Hozzáadva: $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'A másik merülés megtartása';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'Órák eltérése: $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'Az órák egyeznek';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return '$depth átlagos mélységeltérés';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés összevonása',
+      one: '1 merülés összevonása',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés összevonva',
+      one: '1 merülés összevonva',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -59447,6 +59937,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get columnConfig_slot_stat2 => '2. statisztika';
 
   @override
+  String get columnConfig_slot_stat3 => '3. statisztika (opcionális)';
+
+  @override
+  String get columnConfig_slot_stat4 => '4. statisztika (opcionális)';
+
+  @override
+  String get columnConfig_slot_empty => 'Üres';
+
+  @override
+  String get columnConfig_optionalStats_description =>
+      'Az opcionális statisztikák csak elég széles listán jelennek meg, a 4. utolsóként. A sorok magassága nem változik.';
+
+  @override
   String get columnConfig_slot_subtitle => 'Alcím';
 
   @override
@@ -64184,6 +64687,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Vízhőmérséklet - a merülések során rögzített hőmérsékleti adatok';
 
   @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'Aktív energia - a búváredzésekkel rögzített energia';
+
+  @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>
       'A HealthKit hozzáférést a Health alkalmazásban kezelheted';
 
@@ -67769,6 +68276,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_runtime => 'Teljes idő';
 
   @override
+  String get query_dives_runtimeSeconds => 'Teljes idő (s)';
+
+  @override
   String get query_dives_sightings => 'Észlelések';
 
   @override
@@ -69720,6 +70230,278 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_photos_quality => 'Feltöltési minőség';
+
+  @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'Az Apple Fotók elemeiből csak bélyegkép megőrzése';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'A teljes fotók és videók a fotókönyvtáradban maradnak. A többi Apple-eszközöd ott megtalálja őket. Más eszközök és a webes alkalmazás bélyegképet mutatnak.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'A telefon könyvtárában lévő fotókból csak bélyegkép megőrzése';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'A teljes fotók és videók ezen a telefonon maradnak. Ha a Google Fotók helyet szabadít fel, a Submersion csak a bélyegképet tudja megmutatni.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'Most semmi sem töltődik fel. Teljes másolatokhoz használd ezt: „$action”.';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'A beállítás mentése nem sikerült. Próbáld újra.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'Eltávolítod a teljes másolatokat innen: $account?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'Eltávolítod a teljes másolatokat?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Legfeljebb $countString fotó és videó, körülbelül $size. Mindegyik bélyegképe megmarad, és a fotókönyvtáradból semmi sem törlődik.',
+      one:
+          'Legfeljebb $countString fotó vagy videó, körülbelül $size. A bélyegkép megmarad, és a fotókönyvtáradból semmi sem törlődik.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Legfeljebb $countString fotó és videó, körülbelül $size. Mindegyik bélyegképe megmarad, és erről a telefonról semmi sem törlődik.',
+      one:
+          'Legfeljebb $countString fotó vagy videó, körülbelül $size. A bélyegkép megmarad, és erről a telefonról semmi sem törlődik.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'Csak azoknak az elemeknek a másolatai törlődnek, amelyek megtalálhatók az eszköz könyvtárában.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'Csak azoknak az elemeknek a másolatai törlődnek, amelyek megtalálhatók a telefon könyvtárában.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'A Submersion nem tudja ellenőrizni, hogy az iCloud Fotók be van-e kapcsolva. Ha nincs, az egyetlen teljes másolat ezen az eszközön van.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'A Submersion nem tudja ellenőrizni, hogy a Google Fotók biztonsági másolatot készített-e ezekről.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'Megtartás';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'Másolatok eltávolítása';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle =>
+      'Teljes másolatok eltávolítása';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Legfeljebb $countString elem, körülbelül $size',
+      one: 'Legfeljebb $countString elem, körülbelül $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Még $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: nem találhatók az eszköz könyvtárában.',
+      one:
+          '$countString teljes másolat megmarad: nem található az eszköz könyvtárában.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: nem találhatók a telefon könyvtárában.',
+      one:
+          '$countString teljes másolat megmarad: nem található a telefon könyvtárában.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: a Submersion nem látja az eszköz teljes fotókönyvtárát.',
+      one:
+          '$countString teljes másolat megmarad: a Submersion nem látja az eszköz teljes fotókönyvtárát.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString teljes másolat megmarad: a fotók a feltöltés után megváltoztak.',
+      one:
+          '$countString teljes másolat megmarad: a fotó a feltöltés után megváltozott.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'A másolatok eltávolítása nem indult el. Próbáld újra.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Teljes másolatok eltávolítása, még $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'A teljes másolat eltávolítása';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'Teljes másolat eltávolítva';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'Teljes másolat megtartva: nem található az eszköz könyvtárában';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'Teljes másolat megtartva: nincs hozzáférés a teljes fotókönyvtárhoz';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'Teljes másolat megtartva: a fotó a feltöltés után megváltozott';
+
+  @override
+  String get media_info_backupThumbnailKept => 'Csak bélyegkép';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'Nincs ezen a telefonon. A bélyegkép megmarad.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept =>
+      'Nincs ezen a telefonon';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Csak bélyegkép. A teljes videó itt található a fotókönyvtárban: $device.',
+      'other':
+          'Csak bélyegkép. A teljes fotó itt található a fotókönyvtárban: $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Csak bélyegkép. A teljes videó abban a fotókönyvtárban van, ahonnan hozzáadták.',
+      'other':
+          'Csak bélyegkép. A teljes fotó abban a fotókönyvtárban van, ahonnan hozzáadták.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'Csak bélyegkép. A teljes videó nincs ezen a telefonon. Keresd a Google Fotókban.',
+      'other':
+          'Csak bélyegkép. A teljes fotó nincs ezen a telefonon. Keresd a Google Fotókban.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'Csak bélyegkép. A teljes videó már nincs a fotókönyvtáradban.',
+      'other': 'Csak bélyegkép. A teljes fotó már nincs a fotókönyvtáradban.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get settings_photos_uploadAll => 'Minden már csatolt elem feltöltése';
@@ -73422,6 +74204,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_plannerSetup_contingencies_howToUse =>
       'Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek, majd válasszon visszafordulási szabályt és hányadot.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_summary =>
+      'Meddig terjednek a vészhelyzeti tervek.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'Adja meg, mennyivel mélyebbre és hosszabbra mennek a vészhelyzeti tervek.';
 
   @override
   String get info_plannerSetup_dpvTeam_summary =>

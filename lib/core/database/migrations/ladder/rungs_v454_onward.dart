@@ -242,6 +242,11 @@ extension RungsFromV454 on AppDatabase {
     if (from < 790) await _assertShowModeledBuoyancyColumn();
     if (from < 790) await reportProgress();
 
+    // v791: Local dive energy candidates and export receipts.
+    // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
+    if (from < 791) await _assertDiveEnergyTables();
+    if (from < 791) await reportProgress();
+
     // v800 (issue #5686): dive_sites.shore_bearing_deg, the compass
     // bearing from the water back to shore. Nullable, no backfill,
     // re-asserted in beforeOpen. The floor does not move. Renumbered from

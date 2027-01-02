@@ -36,6 +36,7 @@
 		5935A2B22F0C3456001E4F60 /* VoiceActionIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5935A2A12F0C3456001E4F60 /* VoiceActionIntents.swift */; };
 		5935A3B22F0C3456001E4F60 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 5935A3A12F0C3456001E4F60 /* AppShortcuts.strings */; };
 		5935A4B22F0C3456001E4F60 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5935A4A12F0C3456001E4F60 /* Localizable.xcstrings */; };
+		5784A1B22F0C3456001E4F60 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5784A1A12F0C3456001E4F60 /* InfoPlist.xcstrings */; };
 		5935A5B22F0C3456001E4F60 /* VoiceActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5935A5A12F0C3456001E4F60 /* VoiceActionTests.swift */; };
 		59A40E566A0117E2B1E8579C /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EACD1CA9C6FB497DCA461AC3 /* AppModel.swift */; };
 		5E5C0DE05E5C0DE000000002 /* SystemProxyHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5C0DE05E5C0DE000000001 /* SystemProxyHandler.swift */; };
@@ -251,6 +252,11 @@
 		D5A6E570D5A6E57000000001 /* DeviceStorageHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceStorageHandler.swift; sourceTree = "<group>"; };
 		D8E9F0A12F0C3456001E4F50 /* LocalMediaHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocalMediaHandler.swift; sourceTree = "<group>"; };
 		D8E9F0B12F0C3456001E4F60 /* DeviceNameHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceNameHandler.swift; sourceTree = "<group>"; };
+		5935A4A12F0C3456001E4F60 /* Localizable.xcstrings */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		5784A1A12F0C3456001E4F60 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		5935A5A12F0C3456001E4F60 /* VoiceActionTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VoiceActionTests.swift; sourceTree = "<group>"; };
+		2931E0A32F0C3456001E4F60 /* SMExceptionCatcher.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SMExceptionCatcher.h; sourceTree = "<group>"; };
+		2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SMExceptionCatcher.m; sourceTree = "<group>"; };
 		DBBF9F6530874A986D338166 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		E1F1474223331BAC8ED32BC7 /* PhoneState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneState.swift; sourceTree = "<group>"; };
 		E46232CDEC285F8AF5F2095A /* SurfaceActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SurfaceActivityAttributes.swift; sourceTree = "<group>"; };
@@ -406,6 +412,7 @@
 				5935A2A12F0C3456001E4F60 /* VoiceActionIntents.swift */,
 				5935A3A12F0C3456001E4F60 /* AppShortcuts.strings */,
 				5935A4A12F0C3456001E4F60 /* Localizable.xcstrings */,
+				5784A1A12F0C3456001E4F60 /* InfoPlist.xcstrings */,
 				2931E0A32F0C3456001E4F60 /* SMExceptionCatcher.h */,
 				2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */,
 				4923258F3F6F94557F8E76F2 /* MultipeerHandler.swift */,
@@ -683,6 +690,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				5935A3B22F0C3456001E4F60 /* AppShortcuts.strings in Resources */,
 				5935A4B22F0C3456001E4F60 /* Localizable.xcstrings in Resources */,
+				5784A1B22F0C3456001E4F60 /* InfoPlist.xcstrings in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				5F1AA5DC2F05BD970097882F /* PrivacyInfo.xcprivacy in Resources */,
 			);

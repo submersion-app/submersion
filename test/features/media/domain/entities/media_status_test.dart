@@ -3,6 +3,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_provenance.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/entities/media_status.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 
 MediaStatus _status({
   MediaSourceType sourceType = MediaSourceType.platformGallery,
@@ -11,10 +12,12 @@ MediaStatus _status({
   bool thumbOnly = false,
   bool storeAttached = true,
   String? queueState,
+  MediaType mediaType = MediaType.photo,
+  LibraryThumbnailRule library = LibraryThumbnailRule.off,
 }) {
   final item = MediaItem(
     id: 'm1',
-    mediaType: MediaType.photo,
+    mediaType: mediaType,
     sourceType: sourceType,
     platformAssetId: 'asset-1',
     isOrphaned: missing,
@@ -30,6 +33,7 @@ MediaStatus _status({
       item,
       storeAttached: storeAttached,
       queue: queueState == null ? null : QueueFacts(state: queueState),
+      library: library,
     ),
   );
 }
@@ -164,6 +168,44 @@ void main() {
       // their relative order in the ladder can never matter.
       expect(_status(missing: true, uploaded: true), MediaStatus.cloudOnly);
       expect(_status(missing: false), MediaStatus.notBackedUp);
+    });
+  });
+
+  // Issue #5815.
+  group('a photo library item that keeps only a thumbnail', () {
+    const on = LibraryThumbnailRule(apple: true);
+
+    test('is silent once its thumbnail is copied', () {
+      expect(_status(thumbOnly: true, library: on), MediaStatus.none);
+      expect(_status(thumbOnly: true), MediaStatus.notBackedUp);
+      expect(_status(library: on), MediaStatus.notBackedUp);
+    });
+
+    test('is broken when the original goes: the store cannot stand in', () {
+      expect(
+        _status(missing: true, thumbOnly: true, library: on),
+        MediaStatus.broken,
+      );
+    });
+
+    test('is still served by a full copy not removed yet', () {
+      expect(
+        _status(missing: true, uploaded: true, library: on),
+        MediaStatus.cloudOnly,
+      );
+    });
+
+    test('leaves connector videos as they are', () {
+      expect(
+        _status(
+          sourceType: MediaSourceType.serviceConnector,
+          mediaType: MediaType.video,
+          missing: true,
+          thumbOnly: true,
+          library: on,
+        ),
+        MediaStatus.cloudOnly,
+      );
     });
   });
 }
