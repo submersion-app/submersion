@@ -1,9 +1,11 @@
 import 'dart:ui' show FrameTiming;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
+import 'package:submersion/core/presentation/widgets/ocean_clock.dart';
 
 const _abyssTop = Color(0xFF0B2540);
 const _lightTop = Color(0xFF00ACC1);
@@ -192,6 +194,40 @@ void main() {
       // Resumes from where it froze rather than jumping ahead by the time
       // spent in the background.
       expect(animationValueOf(tester) - frozen, lessThan(0.15));
+    });
+
+    testWidgets('gives its child no time while frozen, then starts anew', (
+      tester,
+    ) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      late ValueListenable<double?> time;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: OceanBackground(
+            child: Builder(
+              builder: (context) {
+                time = OceanClock.maybeOf(context)!;
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 7));
+      expect(time.value, greaterThan(0.5));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump(const Duration(seconds: 1));
+      expect(time.value, isNull);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(time.value, inInclusiveRange(0, 0.05));
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('paints a still frame when reduce motion is on', (

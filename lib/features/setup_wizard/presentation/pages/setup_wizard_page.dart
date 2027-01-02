@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -377,10 +378,11 @@ class _SetupWizardPageState extends ConsumerState<SetupWizardPage> {
 
     return Scaffold(
       body: OceanBackground(
-        // Resolve brightness the same way the startup splash does, so the
-        // background does not visibly shift when the splash dissolves into
-        // the wizard.
+        // Resolve brightness and motif the same way the startup splash does,
+        // so the background does not visibly shift when the splash dissolves
+        // into the wizard.
         brightness: oceanBrightness,
+        motif: FestiveCalendar.today(),
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(

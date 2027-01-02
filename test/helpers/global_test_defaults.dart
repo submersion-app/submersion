@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:google_fonts/google_fonts.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/festive/festive_calendar.dart';
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
@@ -52,6 +53,8 @@ import 'blocked_network.dart';
 /// for real: the labels ring spun while that analysis waited on real IO,
 /// and a pumpAndSettle that overlapped it timed out, in CI only.
 ///
+/// No festival is on, whatever date the suite runs on.
+///
 /// Network access is limited to this machine (test/helpers/blocked_network.dart):
 /// a request or socket to any other host fails with the URL or host, the same
 /// way in a file run alone and in a bundle.
@@ -59,6 +62,7 @@ import 'blocked_network.dart';
 /// `Directory.systemTemp` is a directory of this test process alone
 /// (test/helpers/private_system_temp.dart).
 void applyGlobalTestDefaults() {
+  FestiveCalendar.enabled = false;
   QualityScanScheduler.enabled = false;
   SensorSummaryScheduler.enabled = false;
   DerivedMetricsScheduler.enabled = false;

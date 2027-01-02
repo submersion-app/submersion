@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/festive/festive_calendar.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/core/presentation/widgets/unlock_form.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -30,6 +31,7 @@ class LockScreenView extends StatelessWidget {
     return Scaffold(
       body: OceanBackground(
         brightness: brightness,
+        motif: FestiveCalendar.today(),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
