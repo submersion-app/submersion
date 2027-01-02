@@ -1,3 +1,4 @@
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
@@ -22,24 +23,35 @@ class DiveTypeSelection {
 /// when the two share a slug: the built-ins wreck, cave and cavern, or a
 /// custom type the diver named the same on both sides. The id alone cannot
 /// match custom types, because a custom site type's id always carries a
-/// random suffix, so the names are compared too. A name whose slug is empty
-/// (the slug keeps only a-z and 0-9, so every non-Latin name) is never
-/// compared: two such names share the empty slug without being alike.
+/// random suffix, so the names are compared too. Two names in another script
+/// are compared by their characters, since what a slug leaves of them (an
+/// underscore, a number) can be the same for names that are not alike. Beside
+/// a Latin name the slug decides, so "Wreck" still matches the same word
+/// followed by its translation.
 List<String> diveTypeIdsForSiteTypes({
   required List<SiteTypeEntity> siteTypes,
   required List<DiveTypeEntity> diveTypes,
 }) {
   if (siteTypes.isEmpty) return const [];
   final siteKeys = {
-    for (final t in siteTypes) ...[t.id, _nameKey(t.name)],
-  }..remove('');
+    for (final t in siteTypes) ...[t.id, ?importedDiveTypeId(t.name)],
+  };
+  // The Latin words of site types named in two scripts, for Latin dive types.
+  final latinParts = {
+    for (final t in siteTypes)
+      if (hasNonLatinLetter(t.name)) ?readableDiveTypeSlug(t.name),
+  };
+  bool matches(DiveTypeEntity t) =>
+      siteKeys.contains(t.id) ||
+      siteKeys.contains(importedDiveTypeId(t.name)) ||
+      (hasNonLatinLetter(t.name) ? siteKeys : latinParts).contains(
+        readableDiveTypeSlug(t.name),
+      );
   return [
     for (final t in diveTypes)
-      if (siteKeys.contains(t.id) || siteKeys.contains(_nameKey(t.name))) t.id,
+      if (matches(t)) t.id,
   ];
 }
-
-String _nameKey(String name) => DiveTypeEntity.generateSlug(name);
 
 /// The ids of the [diveTypes] that [siteType] adds once the diver's edits to
 /// the mapping ([links], issue #2026) are applied: its name matches (see

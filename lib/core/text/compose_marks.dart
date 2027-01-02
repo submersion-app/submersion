@@ -1,50 +1,115 @@
-/// The combining marks of kana and Arabic letters.
-const _voiced = 0x3099;
-const _semiVoiced = 0x309A;
-const _madda = 0x653;
-const _hamzaAbove = 0x654;
-const _hamzaBelow = 0x655;
+/// For each combining mark, the letters it joins and, in the same order, the
+/// one character Unicode composes each pair to: Latin, Greek, Cyrillic, kana
+/// and Arabic. Ancient Greek accents are left out. The characters are
+/// matched by position, so none may be rewritten in two parts.
+const _letters = <int, (String, String)>{
+  0x300: (
+    'AEIOUaeiouÜüNnЕИеиĒēŌōWwÂâĂăÊêÔôƠơƯưYy',
+    'ÀÈÌÒÙàèìòùǛǜǸǹЀЍѐѝḔḕṐṑẀẁẦầẰằỀềỒồỜờỪừỲỳ',
+  ),
+  0x301: (
+    'AEIOUYaeiouyCcLlNnRrSsZzÜüGgÅåÆæØø¨ΑΕΗΙΟΥΩϊαεηιϋουωϒГКгкÇçĒēÏïKkMmÕõŌōPpŨũWwÂâĂăÊêÔôƠơƯư',
+    'ÁÉÍÓÚÝáéíóúýĆćĹĺŃńŔŕŚśŹźǗǘǴǵǺǻǼǽǾǿ΅ΆΈΉΊΌΎΏΐάέήίΰόύώϓЃЌѓќḈḉḖḗḮḯḰḱḾḿṌṍṒṓṔṕṸṹẂẃẤấẮắẾếỐốỚớỨứ',
+  ),
+  0x302: (
+    'AEIOUaeiouCcGgHhJjSsWwYyZzẠạẸẹỌọ',
+    'ÂÊÎÔÛâêîôûĈĉĜĝĤĥĴĵŜŝŴŵŶŷẐẑẬậỆệỘộ',
+  ),
+  0x303: ('ANOanoIiUuVvÂâĂăEeÊêÔôƠơƯưYy', 'ÃÑÕãñõĨĩŨũṼṽẪẫẴẵẼẽỄễỖỗỠỡỮữỸỹ'),
+  0x304: (
+    'AaEeIiOoUuÜüÄäȦȧÆæǪǫÖöÕõȮȯYyИиУуGgḶḷṚṛ',
+    'ĀāĒēĪīŌōŪūǕǖǞǟǠǡǢǣǬǭȪȫȬȭȰȱȲȳӢӣӮӯḠḡḸḹṜṝ',
+  ),
+  0x306: ('AaEeGgIiOoUuУИиуЖжАаЕеȨȩẠạ', 'ĂăĔĕĞğĬĭŎŏŬŭЎЙйўӁӂӐӑӖӗḜḝẶặ'),
+  0x307: (
+    'CcEeGgIZzAaOoBbDdFfHhMmNnPpRrSsŚśŠšṢṣTtWwXxYyſ',
+    'ĊċĖėĠġİŻżȦȧȮȯḂḃḊḋḞḟḢḣṀṁṄṅṖṗṘṙṠṡṤṥṦṧṨṩṪṫẆẇẊẋẎẏẛ',
+  ),
+  0x308: (
+    'AEIOUaeiouyYΙΥιυϒЕІеіАаӘәЖжЗзИиОоӨөЭэУуЧчЫыHhÕõŪūWwXxt',
+    'ÄËÏÖÜäëïöüÿŸΪΫϊϋϔЁЇёїӒӓӚӛӜӝӞӟӤӥӦӧӪӫӬӭӰӱӴӵӸӹḦḧṎṏṺṻẄẅẌẍẗ',
+  ),
+  0x309: ('AaÂâĂăEeÊêIiOoÔôƠơUuƯưYy', 'ẢảẨẩẲẳẺẻỂểỈỉỎỏỔổỞởỦủỬửỶỷ'),
+  0x30A: ('AaUuwy', 'ÅåŮůẘẙ'),
+  0x30B: ('OoUuУу', 'ŐőŰűӲӳ'),
+  0x30C: (
+    'CcDdEeLlNnRrSsTtZzAaIiOoUuÜüGgKkƷʒjHh',
+    'ČčĎďĚěĽľŇňŘřŠšŤťŽžǍǎǏǐǑǒǓǔǙǚǦǧǨǩǮǯǰȞȟ',
+  ),
+  0x30F: ('AaEeIiOoRrUuѴѵ', 'ȀȁȄȅȈȉȌȍȐȑȔȕѶѷ'),
+  0x311: ('AaEeIiOoRrUu', 'ȂȃȆȇȊȋȎȏȒȓȖȗ'),
+  0x31B: ('OoUu', 'ƠơƯư'),
+  0x323: (
+    'BbDdHhKkLlMmNnRrSsTtVvWwZzAaEeIiOoƠơUuƯưYy',
+    'ḄḅḌḍḤḥḲḳḶḷṂṃṆṇṚṛṢṣṬṭṾṿẈẉẒẓẠạẸẹỊịỌọỢợỤụỰựỴỵ',
+  ),
+  0x324: ('Uu', 'Ṳṳ'),
+  0x325: ('Aa', 'Ḁḁ'),
+  0x326: ('SsTt', 'ȘșȚț'),
+  0x327: ('CcGgKkLlNnRrSsTtEeDdHh', 'ÇçĢģĶķĻļŅņŖŗŞşŢţȨȩḐḑḨḩ'),
+  0x328: ('AaEeIiUuOo', 'ĄąĘęĮįŲųǪǫ'),
+  0x32D: ('DdEeLlNnTtUu', 'ḒḓḘḙḼḽṊṋṰṱṶṷ'),
+  0x32E: ('Hh', 'Ḫḫ'),
+  0x330: ('EeIiUu', 'ḚḛḬḭṴṵ'),
+  0x331: ('BbDdKkLlNnRrTtZzh', 'ḆḇḎḏḴḵḺḻṈṉṞṟṮṯẔẕẖ'),
+  0x653: ('ا', 'آ'),
+  0x654: ('اويەہے', 'أؤئۀۂۓ'),
+  0x655: ('ا', 'إ'),
+  0x3099: (
+    'かきくけこさしすせそたちつてとはひふへほうゝカキクケコサシスセソタチツテトハヒフヘホウワヰヱヲヽ',
+    'がぎぐげござじずぜぞだぢづでどばびぶべぼゔゞガギグゲゴザジズゼゾダヂヅデドバビブベボヴヷヸヹヺヾ',
+  ),
+  0x309A: ('はひふへほハヒフヘホ', 'ぱぴぷぺぽパピプペポ'),
+};
 
-final _marks = RegExp('[\u3099\u309A\u0653-\u0655]');
-
-/// From a hiragana letter to its katakana.
-const _toKatakana = 0x60;
-
-/// Letter and mark to the one character Unicode composes them to.
+/// Letter and mark to the one character they compose to.
 final Map<(int, int), int> _composed = Map.unmodifiable({
-  for (final shift in const [0, _toKatakana]) ...{
-    // ka to di, then du, de and do: each voiced letter follows its plain one.
-    for (var c = 0x304B; c <= 0x3061; c += 2)
-      (c + shift, _voiced): c + shift + 1,
-    for (var c = 0x3064; c <= 0x3068; c += 2)
-      (c + shift, _voiced): c + shift + 1,
-    // ha to ho: plain, voiced, semi-voiced.
-    for (var c = 0x306F; c <= 0x307B; c += 3) ...{
-      (c + shift, _voiced): c + shift + 1,
-      (c + shift, _semiVoiced): c + shift + 2,
-    },
-    (0x3046 + shift, _voiced): 0x3094 + shift, // vu
-    (0x309D + shift, _voiced): 0x309E + shift, // iteration mark
-  },
-  for (var c = 0x30EF; c <= 0x30F2; c++) (c, _voiced): c + 8, // va to vo
-  (0x627, _madda): 0x622,
-  (0x627, _hamzaAbove): 0x623,
-  (0x627, _hamzaBelow): 0x625,
-  (0x648, _hamzaAbove): 0x624,
-  (0x64A, _hamzaAbove): 0x626,
+  for (final MapEntry(key: mark, value: (plain, whole)) in _letters.entries)
+    for (final (i, letter) in plain.runes.indexed)
+      (letter, mark): whole.runes.elementAt(i),
 });
 
-/// [input] with each kana or Arabic letter and the mark after it written as
-/// the one character Unicode calls their equal, so the two spellings of a
-/// name compare equal. Files made on a Mac often hold the two-part spelling.
-///
-/// These are the letters of the app's languages that `foldForSearch` leaves
-/// apart: a Latin accent it drops in either spelling.
+/// The marks of [_letters], and the Hangul vowels and final consonants.
+final _joining = RegExp(
+  '[\u0300-\u0331\u0653-\u0655\u1161-\u1175\u11A8-\u11C2\u3099\u309A]',
+);
+
+// Hangul syllables are laid out by lead consonant, vowel and final consonant,
+// so Unicode composes them by arithmetic.
+const _firstSyllable = 0xAC00;
+const _firstLead = 0x1100;
+const _leads = 19;
+const _firstVowel = 0x1161;
+const _vowels = 21;
+const _beforeFirstFinal = 0x11A7;
+const _finals = 28;
+
+int? _hangul(int before, int after) {
+  final lead = before - _firstLead;
+  final vowel = after - _firstVowel;
+  if (lead >= 0 && lead < _leads && vowel >= 0 && vowel < _vowels) {
+    return _firstSyllable + (lead * _vowels + vowel) * _finals;
+  }
+  final syllable = before - _firstSyllable;
+  final last = after - _beforeFirstFinal;
+  final open =
+      syllable >= 0 &&
+      syllable < _leads * _vowels * _finals &&
+      syllable % _finals == 0;
+  return open && last > 0 && last < _finals ? before + last : null;
+}
+
+/// [input] with each letter and the mark after it written as the one
+/// character Unicode calls their equal, and Hangul letters joined into
+/// syllables, so the two spellings of a name compare equal. Files made on a
+/// Mac often hold the spelling in parts.
 String composeMarks(String input) {
-  if (!input.contains(_marks)) return input;
+  if (!input.contains(_joining)) return input;
   final out = <int>[];
   for (final rune in input.runes) {
-    final whole = out.isEmpty ? null : _composed[(out.last, rune)];
+    final whole = out.isEmpty
+        ? null
+        : _composed[(out.last, rune)] ?? _hangul(out.last, rune);
     if (whole == null) {
       out.add(rune);
     } else {

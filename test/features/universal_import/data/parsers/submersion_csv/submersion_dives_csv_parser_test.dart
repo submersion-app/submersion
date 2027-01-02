@@ -353,6 +353,19 @@ void main() {
     }
   });
 
+  test('names in another script stay apart without ids (#6232)', () async {
+    final payload = await const SubmersionDivesCsvParser().parse(
+      _bytes(
+        'Dive Number,Date,Time,Dive Type\n'
+        '1,2025-03-15,09:05,ボート 釣り; 講習 ダイブ; ナイト\n',
+      ),
+    );
+    final types = payload.entitiesOf(ImportEntityType.diveTypes);
+    expect(types.map((t) => t['name']), ['ボート 釣り', '講習 ダイブ', 'ナイト']);
+    final parsed = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(parsed['diveTypeIds'], [for (final t in types) t['id']]);
+  });
+
   test('a name ending in ";" still pairs with its id', () async {
     // "Rec;" joined with "; " reads "Rec;; Night"; splitting on the real
     // separator gives the two names back.

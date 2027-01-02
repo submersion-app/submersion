@@ -9,7 +9,7 @@ import 'package:submersion/core/services/export/csv/codec/tank_capacity.dart';
 import 'package:submersion/core/services/export/csv/dive_csv_columns.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
@@ -308,8 +308,8 @@ class SubmersionDivesCsvParser implements ImportParser {
     }
     for (final name in (namesCell ?? '').split(';')) {
       final trimmed = name.trim();
-      final slug = DiveTypeEntity.generateSlug(trimmed);
-      if (slug.isEmpty || ids.contains(slug)) continue;
+      final slug = importedDiveTypeId(trimmed);
+      if (slug == null || ids.contains(slug)) continue;
       ids.add(slug);
       types.putIfAbsent(
         slug,

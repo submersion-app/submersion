@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_import/domain/models/dive_match_record.
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_start_time_index.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/query/built_in_dive_type_names.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -724,6 +725,14 @@ class ImportDuplicateChecker {
       existingById[t.id.toLowerCase()] = t;
     }
 
+    final fileNames = [
+      for (final type in importedTypes) ?type['name'] as String?,
+    ];
+    final timesFormerId = <String, int>{};
+    for (final id in fileNames.expand(formerDiveTypeIds)) {
+      timesFormerId[id] = (timesFormerId[id] ?? 0) + 1;
+    }
+
     final indices = <int>{};
     final matches = <int, EntityMatchResult>{};
 
@@ -744,8 +753,9 @@ class ImportDuplicateChecker {
       // it is not matched by a translation. Nor is a type a currency rule of
       // the file counts by id, since the rule is restored as written.
       if (existing == null && name != null && !countedByRules.contains(id)) {
-        final builtIn = existingById[builtInDiveTypeIdNamed(name)];
+        final builtIn = existingById[builtInDiveTypeIdInFile(name, fileNames)];
         if (builtIn != null && builtIn.isBuiltIn) existing = builtIn;
+        existing ??= _typeUnderFormerId(name, id, existingById, timesFormerId);
       }
 
       if (existing != null) {
@@ -760,6 +770,32 @@ class ImportDuplicateChecker {
     }
 
     return _EntityCheckResult(indices: indices, matches: matches);
+  }
+
+  /// The type in the library that an import before #6232 stored under the slug
+  /// of [name], when [id] is the one imports give that name now.
+  ///
+  /// The slug alone says little, so it counts for the built-in type it names
+  /// ("Night" beside the same word in another script) and for a type the
+  /// diver renamed since: one whose own name still makes the slug is another
+  /// type. Nor does it count when several types of the file make it.
+  static DiveTypeEntity? _typeUnderFormerId(
+    String name,
+    String? id,
+    Map<String, DiveTypeEntity> existingById,
+    Map<String, int> timesFormerId,
+  ) {
+    if (id == null || id != importedDiveTypeId(name)) return null;
+    for (final former in formerDiveTypeIds(name)) {
+      final type = existingById[former];
+      if (type == null) continue;
+      if (type.isBuiltIn) return type;
+      if (timesFormerId[former] == 1 &&
+          readableDiveTypeSlug(type.name) != former) {
+        return type;
+      }
+    }
+    return null;
   }
 
   // ======================== Dive Matching ========================

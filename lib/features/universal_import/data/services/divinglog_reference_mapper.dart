@@ -1,6 +1,5 @@
 import 'package:submersion/core/text/compose_marks.dart';
 import 'package:submersion/features/dive_types/domain/dive_type_name_key.dart';
-import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_row_values.dart';
@@ -288,12 +287,12 @@ class DivingLogReferenceMapper {
     return out;
   }
 
-  /// Dive types, keyed by the slug the importer matches on.
+  /// Dive types, keyed by the id the importer matches on.
   ///
-  /// MacDive already establishes the convention: the entity's `id` and
-  /// `uddfId` are both `DiveTypeEntity.generateSlug(name)`, and a dive
-  /// references them through `diveTypeIds` holding the same slugs. A name
-  /// used as the key would reach nothing.
+  /// As for MacDive, the entity's `id` and `uddfId` are both
+  /// `importedDiveTypeId(name)`, and a dive references them through
+  /// `diveTypeIds` holding the same ids. A name used as the key would reach
+  /// nothing.
   static Map<String, Map<String, dynamic>> diveTypes(DivingLogLogbook book) {
     final out = <String, Map<String, dynamic>>{};
     for (final entry in book.diveTypesById.entries) {
@@ -314,30 +313,15 @@ class DivingLogReferenceMapper {
     return out;
   }
 
-  /// The key dive type [id] resolves to, its slug if that says anything, or
-  /// null when it reaches nothing importable.
+  /// The id dive type [id] resolves to, or null when it reaches nothing
+  /// importable.
   ///
   /// One predicate for the entity, the ref and the count. Two of those
   /// agreeing and a third testing something close but different is how a
   /// reference goes missing without anything reporting it: a name can be
-  /// non-blank and still slugify to nothing readable, since `generateSlug`
-  /// strips every character outside `[a-z0-9 -]`.
-  static String? _diveTypeSlug(DivingLogLogbook book, int id) {
-    final name = book.diveTypesById[id]?.name?.trim();
-    if (name == null || name.isEmpty) return null;
-    final slug = DiveTypeEntity.generateSlug(name);
-    // The slug drops every letter of another script: what is left of such a
-    // name is at most an underscore, a number or an abbreviation that several
-    // types can share. It is keyed by its characters instead (#6232), and the
-    // duplicate check, which knows the built-in names and the diver's own
-    // types, links it.
-    if (hasNonLatinLetter(name)) return diveTypeNameKey(name);
-    return _slugCharacter.hasMatch(slug) ? slug : null;
-  }
-
-  /// Two words in such a script leave only the underscore between them, which
-  /// says nothing about the type.
-  static final _slugCharacter = RegExp('[a-z0-9]');
+  /// non-blank and still say nothing readable.
+  static String? _diveTypeSlug(DivingLogLogbook book, int id) =>
+      importedDiveTypeId(book.diveTypesById[id]?.name?.trim() ?? '');
 
   /// The `diveTypeIds` for [dive]: slugs, matching [diveTypes].
   static List<String> diveTypeIdsFor(

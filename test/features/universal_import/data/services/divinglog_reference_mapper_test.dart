@@ -568,6 +568,17 @@ void main() {
       expect(type['name'], '\u30dc\u30fc\u30c8\u91e3\u308a');
     });
 
+    test('a Latin name spelled with separate accents is the same type', () {
+      final book = logbook(
+        diveTypes: {
+          1: const DivingLogRawDiveType(id: 1, name: 'E\u0301preuve'),
+          2: const DivingLogRawDiveType(id: 2, name: '\u00C9preuve'),
+        },
+      );
+      final type = DivingLogReferenceMapper.diveTypes(book).values.single;
+      expect(type['name'], '\u00C9preuve');
+    });
+
     test('counts a dive type whose name yields no slug as unresolved', () {
       // generateSlug strips everything outside [a-z0-9 -], so a name can be
       // non-blank and still produce nothing. Both diveTypes and

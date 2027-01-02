@@ -1,7 +1,10 @@
 import 'package:submersion/core/text/compose_marks.dart';
+import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
+import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 
 const _prefix = 'type-';
 final _key = RegExp(r'^type(-\d{1,7})+$');
+final _slugWord = RegExp('[a-z0-9]');
 final _space = RegExp(r'\s+');
 final _otherScript = RegExp(r'(?!\p{Script=Latin})\p{L}', unicode: true);
 
@@ -35,3 +38,28 @@ String? diveTypeNameOfKey(String id) {
   final name = String.fromCharCodes(runes);
   return hasNonLatinLetter(name) ? name : null;
 }
+
+/// The slug of [name], or null when it keeps no letter or digit: two words in
+/// another script leave only the underscore between them.
+String? readableDiveTypeSlug(String name) {
+  final slug = DiveTypeEntity.generateSlug(name);
+  return _slugWord.hasMatch(slug) ? slug : null;
+}
+
+/// The id an import gives a dive type the file knows only by [name], or null
+/// when the name says nothing.
+///
+/// A slug drops every letter of another script: what is left is at most an
+/// abbreviation or a number that several types can share. Such a name is
+/// keyed by its characters instead (issue #6232), and the duplicate check,
+/// which knows the built-in names and the diver's own types, links it.
+String? importedDiveTypeId(String name) => hasNonLatinLetter(name)
+    ? diveTypeNameKey(name)
+    : readableDiveTypeSlug(composeMarks(name));
+
+/// The other ids a dive type called [name] may have in a library: the slugs
+/// imports gave it before [importedDiveTypeId] keyed it by its characters, or
+/// before they joined a letter and its accent.
+Set<String> formerDiveTypeIds(String name) =>
+    {?readableDiveTypeSlug(name), ?readableDiveTypeSlug(foldForSearch(name))}
+      ..remove(importedDiveTypeId(name));
