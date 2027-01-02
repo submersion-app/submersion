@@ -7882,6 +7882,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'Name is required';
 
   @override
+  String get diveComputer_action_connect => 'Connect computer';
+
+  @override
   String get diveComputer_action_setFavorite => 'Set as favorite';
 
   @override
@@ -61262,6 +61265,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String importWizard_dc_knownComputerBody(String name) {
     return 'Saved as \"$name\". Only new dives will be downloaded.';
   }
+
+  @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name is not connected yet';
+  }
+
+  @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Submersion has no saved connection for $name. Connect it to download over Bluetooth or USB; the dives it already has stay with it. You can also import dives from a file.';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Connects to $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'This device becomes a connection of the computer you already have. Its dives stay with it, and no second entry is created.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Different model';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'The device found is a $found, but the saved computer is $saved. If you connect it anyway, its dives are added to $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'Connect anyway';
 
   @override
   String get importWizard_dc_noDirectDownload =>

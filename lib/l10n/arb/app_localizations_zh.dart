@@ -7570,6 +7570,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_validation_nameRequired => '名称为必填项';
 
   @override
+  String get diveComputer_action_connect => '连接电脑';
+
+  @override
   String get diveComputer_action_setFavorite => '设为常用';
 
   @override
@@ -58297,6 +58300,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String importWizard_dc_knownComputerBody(String name) {
     return '已保存为「$name」。仅会下载新的潜水记录。';
   }
+
+  @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name 尚未连接';
+  }
+
+  @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Submersion 没有 $name 的已保存连接。连接后即可通过蓝牙或 USB 下载，已有的潜水记录会保留。您也可以从文件导入潜水记录。';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return '将连接到 $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      '此设备将成为您已有电脑的一个连接。其潜水记录会保留，不会创建第二个条目。';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => '型号不同';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return '找到的设备是 $found，但已保存的电脑是 $saved。如果仍要连接，其潜水记录将添加到 $saved。';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => '仍然连接';
 
   @override
   String get importWizard_dc_noDirectDownload => '无法直接从此潜水电脑下载';

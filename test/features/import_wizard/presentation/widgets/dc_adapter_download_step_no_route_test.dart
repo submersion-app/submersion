@@ -146,6 +146,11 @@ class _Harness {
           ],
         ),
         GoRoute(
+          path: '/dive-computers/discover',
+          builder: (context, state) =>
+              Scaffold(body: Text('discover route ?${state.uri.query}')),
+        ),
+        GoRoute(
           path: '/transfer/import-wizard',
           builder: (context, state) => Scaffold(
             body: Text(
@@ -215,7 +220,8 @@ void main() {
   );
 
   testWidgets(
-    'a cloud computer with no stored connection gets the generic explanation',
+    'a cloud computer with no stored connection can be connected, in place '
+    'of the dead end (issue #6331)',
     (tester) async {
       final harness = _Harness();
       await tester.pumpWidget(
@@ -232,8 +238,13 @@ void main() {
       expect(find.byType(DownloadStepWidget), findsNothing);
       expect(find.byType(DcNoDirectDownloadView), findsOneWidget);
       expect(find.textContaining('GARMIN/Activity'), findsNothing);
-      expect(find.textContaining('Suunto EON Core'), findsOneWidget);
+      expect(find.text('Suunto EON Core is not connected yet'), findsOneWidget);
       expect(harness.hostApi.calls, isNot(contains('startDownload')));
+
+      await tester.tap(find.text('Connect computer'));
+      await tester.pumpAndSettle();
+      expect(find.text('discover route ?computer=dc-1'), findsOneWidget);
+      expect(find.byType(DcNoDirectDownloadView), findsNothing);
     },
   );
 
@@ -310,6 +321,21 @@ void main() {
         find.text('import wizard route ?source=garmin-device&computer=dc-1'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('also for one a file saved without a manufacturer', (
+      tester,
+    ) async {
+      final harness = _Harness(
+        garminWatches: const [
+          GarminMtpWatch(deviceId: 'watch-1', displayName: 'Descent G2'),
+        ],
+      );
+      await tester.pumpWidget(
+        harness.build(_computer(manufacturer: '', model: 'Garmin Descent G2')),
+      );
+      await _settle(tester);
+      expect(find.text('Download from Watch'), findsOneWidget);
     });
 
     testWidgets('unplugged, asks for the watch', (tester) async {

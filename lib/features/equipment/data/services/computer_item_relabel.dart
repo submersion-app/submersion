@@ -59,7 +59,8 @@ Future<void> carryRelabelToItemAndDevices(
 ///
 /// The item, which the Firmware card matches against the catalogue, follows
 /// only while it still holds what the computer had: its model moves while it
-/// is still [fromModel], so a model the diver typed is kept. Its name moves
+/// is still [fromModel], so a model the diver typed is kept. An empty brand
+/// of such an item takes a make the computer had none of. Its name moves
 /// while it is still [fromName], whatever became of its model, because a
 /// device's item and its computer share one name (issue #3676).
 ///
@@ -81,11 +82,13 @@ Future<({bool written, bool renamed})> carryComputerRelabelToItem(
 }) async {
   final oldModel = fromModel?.trim() ?? '';
   final newModel = toModel?.trim() ?? '';
-  if (oldModel.isEmpty ||
-      newModel.isEmpty ||
-      _key(oldModel) == _key(newModel)) {
-    return _nothing;
-  }
+  final newMake = toManufacturer?.trim() ?? '';
+  if (oldModel.isEmpty || newModel.isEmpty) return _nothing;
+  final remodeled = _key(oldModel) != _key(newModel);
+  // A file import may leave the make in the model ("Shearwater Teric") or
+  // out altogether; the first download names it (issue #6331).
+  final gainsMake = _key(fromManufacturer).isEmpty && newMake.isNotEmpty;
+  if (!remodeled && !gainsMake) return _nothing;
 
   final item = await (db.select(
     db.equipment,
@@ -96,8 +99,11 @@ Future<({bool written, bool renamed})> carryComputerRelabelToItem(
 
   final oldName = fromName?.trim() ?? '';
   final newName = toName?.trim() ?? '';
-  final takesModel = _key(item.model) == _key(oldModel);
+  final sameModel = _key(item.model) == _key(oldModel);
+  final takesModel = remodeled && sameModel;
+  final takesBrand = gainsMake && sameModel && _key(item.brand).isEmpty;
   final takesName =
+      remodeled &&
       oldName.isNotEmpty &&
       newName.isNotEmpty &&
       oldName != newName &&
@@ -110,11 +116,12 @@ Future<({bool written, bool renamed})> carryComputerRelabelToItem(
       newName ==
           domain.DiveComputer.fullNameOf(newName, toManufacturer, toModel) &&
       item.name.trim() == oldName;
-  if (!takesModel && !takesName) return _nothing;
+  if (!takesModel && !takesBrand && !takesName) return _nothing;
 
   await (db.update(db.equipment)..where((t) => t.id.equals(itemId))).write(
     EquipmentCompanion(
       model: takesModel ? Value(newModel) : const Value.absent(),
+      brand: takesBrand ? Value(newMake) : const Value.absent(),
       name: takesName ? Value(newName) : const Value.absent(),
       updatedAt: Value(now),
     ),

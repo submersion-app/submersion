@@ -7,7 +7,13 @@ extension _DiveComputerAdapterConnections on DiveComputerAdapter {
   /// device's address first, then the legacy stored Bluetooth address. Each
   /// outcome is logged (issue #5820).
   Future<void> _resolveKnownComputer(DiscoveredDevice device) async {
+    if (_attachComputerId case final id?) return _resolveAttached(id, device);
     if (computer != null) return;
+    await _resolveByAddress(device);
+  }
+
+  /// Finds the saved computer already recorded at [device]'s address.
+  Future<void> _resolveByAddress(DiscoveredDevice device) async {
     if (_activeDiverId.isNotEmpty && await _resolveByLocalConnection(device)) {
       DiveComputerAdapter._log.info(
         'Computer match: ${computer?.id} by the saved connection for '
@@ -38,6 +44,37 @@ extension _DiveComputerAdapterConnections on DiveComputerAdapter {
       'Computer match: none for ${device.address} before the download; it '
       'will transfer without a saved marker',
     );
+  }
+
+  /// The saved computer with the hardware identity [device] reported.
+  ///
+  /// Only the serial is required (#3106): a blank manufacturer or model on
+  /// either side is compatible, so a computer first registered by a file
+  /// import is found here too.
+  Future<DiveComputer?> _findBySerial(
+    DiscoveredDevice device,
+    String serialNumber,
+    String? reportedProduct,
+  ) async {
+    final scannedModel = device.model?.trim();
+    Future<DiveComputer?> find(String? model) => _findAcrossProfiles(
+      (diverId) => _computerRepository.findByHardwareIdentity(
+        manufacturer: device.manufacturer?.trim(),
+        model: model,
+        serialNumber: serialNumber,
+        diverId: diverId,
+      ),
+    );
+    final found = await find(reportedProduct ?? scannedModel);
+    // A build before issue #422 saved the computer under the model it was
+    // scanned as; find that record rather than creating a duplicate.
+    if (found == null &&
+        reportedProduct != null &&
+        scannedModel?.isNotEmpty == true &&
+        scannedModel != reportedProduct) {
+      return find(scannedModel);
+    }
+    return found;
   }
 
   /// Whether this device's connections name the computer at [device]'s

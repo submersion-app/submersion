@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_computer/data/services/fingerprint_util
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
+import 'package:submersion/features/dive_computer/presentation/navigation/connect_computer_location.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
@@ -428,6 +429,7 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
       return DcNoDirectDownloadView(
         computer: computer,
         reason: DcNoDirectDownloadReason.usbUnavailable,
+        onConnect: () => _connect(computer),
         onImportFromFile: () => context.push('/transfer/import-wizard'),
         onDone: () => context.pop(),
       );
@@ -477,6 +479,7 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
         onImportFromFile: () => context.push('/transfer/import-wizard'),
         readsConnectedWatches: ref.watch(garminMtpSourceProvider) != null,
         onDownloadFromWatch: _connectedGarminImport(computer),
+        onConnect: () => _connect(computer),
         onDone: () => context.pop(),
       );
     }
@@ -526,7 +529,9 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     _downloadDevice = device;
     return DownloadStepWidget(
       device: device,
-      computer: computer,
+      // A computer being connected (#6331) is written once the serial is
+      // known, by the adapter, which keeps its name.
+      computer: widget.adapter.attachTarget == null ? computer : null,
       forceFullDownload: widget.adapter.forceFullDownload,
       firstSyncCutoffDefault: cutoffDefault,
       onComplete: () {
@@ -601,7 +606,9 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     final reported = state.serialNumber?.trim() ?? '';
     final usedDevice =
         ref.read(discoveryNotifierProvider).selectedDevice ?? _downloadDevice;
-    if (_adoptedStandIn &&
+    // Neither do those of a device the diver chose for a saved computer that
+    // has another serial (#6331).
+    if ((_adoptedStandIn || widget.adapter.attachTarget != null) &&
         usedDevice != null &&
         widget.adapter.reportsAnotherUnit(usedDevice, reported)) {
       _log.warning(
@@ -698,6 +705,11 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
     });
   }
 
+  /// Opens the pairing flow for [computer] in place of this page, whose
+  /// adapter was built without the connection the flow adds (issue #6331).
+  void _connect(DiveComputer computer) =>
+      context.pushReplacement(connectComputerLocation(computer.id));
+
   /// With a Garmin connected, a saved Garmin's dives can be imported
   /// straight from it (issue #4223): mounted as a drive on any desktop, or
   /// over MTP on Windows. Null otherwise, which keeps the file import as the
@@ -707,7 +719,7 @@ class _DcAdapterDownloadStepState extends ConsumerState<DcAdapterDownloadStep> {
   /// marker everywhere, which puts "Re-import all dives" on its page, and
   /// that button has to lead somewhere that can read every activity.
   VoidCallback? _connectedGarminImport(DiveComputer computer) {
-    if (computer.manufacturer?.trim().toLowerCase() != 'garmin') return null;
+    if (!isGarminComputer(computer)) return null;
     final watches = ref.watch(garminDevicesProvider).valueOrNull ?? const [];
     if (watches.isEmpty) return null;
     // Its own marker, or every activity for "Re-import all dives".

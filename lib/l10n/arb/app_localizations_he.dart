@@ -7827,6 +7827,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'שם נדרש';
 
   @override
+  String get diveComputer_action_connect => 'חיבור מחשב';
+
+  @override
   String get diveComputer_action_setFavorite => 'הגדר כמועדף';
 
   @override
@@ -60916,6 +60919,36 @@ class AppLocalizationsHe extends AppLocalizations {
   String importWizard_dc_knownComputerBody(String name) {
     return 'נשמר בשם \"$name\". רק צלילות חדשות יורדו.';
   }
+
+  @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name עדיין לא מחובר';
+  }
+
+  @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'ל-Submersion אין חיבור שמור עבור $name. חברו אותו כדי להוריד דרך Bluetooth או USB; הצלילות שכבר יש לו נשמרות. אפשר גם לייבא צלילות מקובץ.';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'מתחבר אל $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'המכשיר הזה הופך לחיבור של המחשב שכבר יש לך. הצלילות שלו נשמרות ולא נוצרת רשומה שנייה.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'דגם שונה';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'המכשיר שנמצא הוא $found, אבל המחשב השמור הוא $saved. אם תחברו אותו בכל זאת, הצלילות שלו יתווספו אל $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'חיבור בכל זאת';
 
   @override
   String get importWizard_dc_noDirectDownload =>

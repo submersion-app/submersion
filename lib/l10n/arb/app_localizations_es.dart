@@ -8000,6 +8000,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'El nombre es requerido';
 
   @override
+  String get diveComputer_action_connect => 'Conectar ordenador';
+
+  @override
   String get diveComputer_action_setFavorite => 'Establecer como favorito';
 
   @override
@@ -62221,6 +62224,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String importWizard_dc_knownComputerBody(String name) {
     return 'Guardado como «$name». Solo se descargarán las inmersiones nuevas.';
   }
+
+  @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name aún no está conectado';
+  }
+
+  @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'Submersion no tiene ninguna conexión guardada para $name. Conéctalo para descargar por Bluetooth o USB; las inmersiones que ya tiene se conservan. También puedes importar inmersiones desde un archivo.';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Se conecta a $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'Este dispositivo se añade como conexión del ordenador que ya tienes. Sus inmersiones se conservan y no se crea una segunda entrada.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Modelo diferente';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'El dispositivo encontrado es un $found, pero el ordenador guardado es $saved. Si lo conectas de todos modos, sus inmersiones se añadirán a $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm =>
+      'Conectar de todos modos';
 
   @override
   String get importWizard_dc_noDirectDownload =>

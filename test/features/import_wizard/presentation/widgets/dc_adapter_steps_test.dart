@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_computer/presentation/providers/clock_s
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_step_widget.dart';
+import 'package:submersion/features/import_wizard/presentation/widgets/dc_another_unit_view.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
@@ -104,6 +105,16 @@ class _FakeDiveComputerRepository extends DiveComputerRepository {
     String address, {
     String? diverId,
   }) async => null;
+}
+
+/// Repository holding one saved computer, which a file import brought.
+class _SavedDiveComputerRepository extends _FakeDiveComputerRepository {
+  _SavedDiveComputerRepository(this.saved);
+  final DiveComputer saved;
+
+  @override
+  Future<DiveComputer?> getComputerById(String id) async =>
+      id == saved.id ? saved : null;
 }
 
 /// Repository that records the computers created through it, so a test can
@@ -270,6 +281,7 @@ DiveComputer _makeComputer({
   String? manufacturer = 'Shearwater',
   String? model = 'Perdix',
   String? bluetoothAddress = 'AA:BB:CC:DD:EE:FF',
+  String? serialNumber,
 }) {
   final now = DateTime(2026, 3, 20);
   return DiveComputer(
@@ -277,6 +289,7 @@ DiveComputer _makeComputer({
     name: name,
     manufacturer: manufacturer,
     model: model,
+    serialNumber: serialNumber,
     bluetoothAddress: bluetoothAddress,
     connectionType: 'bluetooth',
     createdAt: now,
@@ -297,6 +310,7 @@ DiveComputerAdapter _makeAdapter({
   DiveComputer? knownComputer,
   DiveComputerRepository? computerRepository,
   WidgetRef? ref,
+  String? attachComputerId,
 }) {
   final repo = computerRepository ?? _FakeDiveComputerRepository();
   final diveRepository = DiveRepository();
@@ -308,6 +322,7 @@ DiveComputerAdapter _makeAdapter({
     diverId: 'diver-1',
     knownComputer: knownComputer,
     ref: ref,
+    attachComputerId: attachComputerId,
   );
 }
 
@@ -362,6 +377,7 @@ Widget _buildConfirmStep({
   return _scopeWithOverrides(
     discoveryState: discoveryState,
     child: MaterialApp(
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -383,6 +399,7 @@ Widget _buildDownloadStep({
     downloadState: downloadState,
     extraOverrides: extraOverrides,
     child: MaterialApp(
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -411,6 +428,7 @@ void main() {
       await tester.pumpWidget(
         _scopeWithOverrides(
           child: MaterialApp(
+            locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: DcAdapterScanStep(adapter: adapter)),
@@ -466,6 +484,69 @@ void main() {
       expect(find.text('Shearwater'), findsOneWidget);
       // Recognized device badge
       expect(find.text('Recognized Device'), findsOneWidget);
+    });
+
+    group('connecting a saved computer (issue #6331)', () {
+      Future<ProviderContainer> pumpAttach(
+        WidgetTester tester, {
+        required String savedModel,
+      }) async {
+        final adapter = _makeAdapter(
+          computerRepository: _SavedDiveComputerRepository(
+            _makeComputer(
+              name: 'Boat computer',
+              manufacturer: null,
+              model: savedModel,
+              bluetoothAddress: null,
+            ),
+          ),
+          attachComputerId: 'computer-1',
+        );
+        await tester.pumpWidget(
+          _buildConfirmStep(
+            adapter: adapter,
+            discoveryState: DiscoveryState(selectedDevice: _testDevice),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Connects to Boat computer'), findsOneWidget);
+        // It joins a computer that has a name already.
+        expect(find.byType(TextField), findsNothing);
+        return ProviderScope.containerOf(
+          tester.element(find.byType(DcConfirmDeviceStep)),
+        );
+      }
+
+      Future<void> tapConnect(WidgetTester tester) async {
+        final button = find.text('Connect & Download');
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('goes on at once with the same model', (tester) async {
+        final container = await pumpAttach(
+          tester,
+          savedModel: 'Shearwater Perdix',
+        );
+        await tapConnect(tester);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(container.read(dcAdapterConfirmCanAdvanceProvider), isTrue);
+      });
+
+      testWidgets('asks first when another model was found', (tester) async {
+        final container = await pumpAttach(tester, savedModel: 'Suunto D5');
+        await tapConnect(tester);
+        expect(find.text('Different model'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(container.read(dcAdapterConfirmCanAdvanceProvider), isFalse);
+
+        await tapConnect(tester);
+        await tester.tap(find.text('Connect anyway'));
+        await tester.pumpAndSettle();
+        expect(container.read(dcAdapterConfirmCanAdvanceProvider), isTrue);
+      });
     });
 
     testWidgets('shows warning for unrecognized device', (tester) async {
@@ -701,6 +782,44 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(dcAdapterDownloadCanAdvanceProvider), isTrue);
+    });
+
+    testWidgets('connecting a saved computer to a device with another serial '
+        'imports nothing and says so (issue #6331)', (tester) async {
+      final adapter = _makeAdapter(
+        computerRepository: _SavedDiveComputerRepository(
+          _makeComputer(bluetoothAddress: null, serialNumber: '12345'),
+        ),
+        attachComputerId: 'computer-1',
+      );
+      await tester.pumpWidget(
+        _buildDownloadStep(
+          adapter: adapter,
+          discoveryState: DiscoveryState(selectedDevice: _testDevice),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      // The adapter writes the record, once the serial is known.
+      expect(
+        tester
+            .widget<DownloadStepWidget>(find.byType(DownloadStepWidget))
+            .computer,
+        isNull,
+      );
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(DcAdapterDownloadStep)),
+      );
+      container.read(downloadNotifierProvider.notifier).state = DownloadState(
+        phase: DownloadPhase.complete,
+        downloadedDives: [_downloadedDive()],
+        serialNumber: 'A1B2C3D4',
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DcAnotherUnitView), findsOneWidget);
+      expect(container.read(dcAdapterDownloadCanAdvanceProvider), isFalse);
     });
 
     testWidgets('a saved USB computer\'s completed download records its '
@@ -991,6 +1110,7 @@ void main() {
         _scopeWithOverrides(
           discoveryState: DiscoveryState(selectedDevice: _testDevice),
           child: MaterialApp(
+            locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -1053,6 +1173,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(

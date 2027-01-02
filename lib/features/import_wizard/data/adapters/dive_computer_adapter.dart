@@ -52,6 +52,7 @@ import 'package:submersion/features/import_wizard/presentation/widgets/downloade
 import 'package:submersion/features/firmware/presentation/providers/firmware_recorder_provider.dart';
 import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 
+part 'dive_computer_adapter_attach.dart';
 part 'dive_computer_adapter_connections.dart';
 part 'dive_computer_adapter_import_steps.dart';
 part 'dive_computer_adapter_target.dart';
@@ -106,11 +107,13 @@ class DiveComputerAdapter
     Future<bool> Function()? followComputerOwner,
     DiverNameLookup? diverName,
     String? bindEquipmentId,
+    String? attachComputerId,
     TransmitterAutoRegistrar? transmitterRegistrar,
     TransmitterGearLinker? transmitterGearLinker,
     TransmitterRepository? transmitterRepository,
     FirmwareReport? reportFirmware,
   }) : _bindEquipmentId = bindEquipmentId,
+       _attachComputerId = attachComputerId,
        _reportFirmware = reportFirmware,
        _importService = importService,
        _transmitterRegistrar = transmitterRegistrar,
@@ -153,6 +156,16 @@ class DiveComputerAdapter
   /// The hand-added Dive Computer item "Connect and download" started from
   /// (issue #3676): a device seen for the first time is created on it.
   final String? _bindEquipmentId;
+
+  /// The saved computer the diver chose to connect (issue #6331), such as
+  /// one a file import brought: the device found becomes a connection of
+  /// this record. See [_DiveComputerAdapterAttach].
+  final String? _attachComputerId;
+
+  /// That record, once a device was found for it that has no record of its
+  /// own; null in any other download.
+  DiveComputer? _attachTarget;
+  DiveComputer? get attachTarget => _attachTarget;
 
   /// Hands a firmware version this adapter writes to the firmware history
   /// (issue #5104); the app's shared one when not given.
@@ -422,18 +435,34 @@ class DiveComputerAdapter
     // it and identify the unit by its hardware instead.
     final resolved = _computer;
     if (resolved != null &&
-        _resolvedByAddress &&
+        (_resolvedByAddress || _attachTarget != null) &&
         _reportsAnotherComputer(resolved, device, serialNumber)) {
       _log.warning(
-        '${device.address} matched ${resolved.displayName}, but the download '
+        '${device.address} was taken for ${resolved.displayName}, but the download '
         'reported serial ${serialNumber?.trim()}; matching by serial instead',
       );
       _computer = null;
       _resolvedByAddress = false;
+      _attachTarget = null;
     }
+
+    await _yieldToOwnerOfSerial(
+      device,
+      serialNumber,
+      hasReported ? reported : null,
+    );
 
     if (computer case final known?) {
       _noteItemOf(known);
+      if (_attachTarget != null) {
+        await _saveAttachedDevice(
+          device,
+          connectionTypeStr,
+          serialNumber: serialNumber,
+          firmwareVersion: firmwareVersion,
+          reportedProduct: hasReported ? reported : null,
+        );
+      }
       await _recordDirectConnection(device, serialNumber);
       return;
     }
@@ -442,36 +471,12 @@ class DiveComputerAdapter
     // discovery, use the stable hardware identity to rebind this host's
     // identifier instead of creating a duplicate synced computer record.
     final normalizedSerial = serialNumber?.trim();
-    final normalizedManufacturer = device.manufacturer?.trim();
-    final scannedModel = device.model?.trim();
-    final normalizedModel = hasReported ? reported : scannedModel;
-    // Only the serial is required (#3106): a blank manufacturer or model on
-    // either side is compatible, so a computer first registered by a file
-    // import is found here too.
     if (normalizedSerial?.isNotEmpty == true) {
-      var existing = await _findAcrossProfiles(
-        (diverId) => _computerRepository.findByHardwareIdentity(
-          manufacturer: normalizedManufacturer,
-          model: normalizedModel,
-          serialNumber: normalizedSerial!,
-          diverId: diverId,
-        ),
+      final existing = await _findBySerial(
+        device,
+        normalizedSerial!,
+        hasReported ? reported : null,
       );
-      // A build before issue #422 saved the computer under the model it was
-      // scanned as; find that record rather than creating a duplicate.
-      if (existing == null &&
-          hasReported &&
-          scannedModel?.isNotEmpty == true &&
-          scannedModel != normalizedModel) {
-        existing = await _findAcrossProfiles(
-          (diverId) => _computerRepository.findByHardwareIdentity(
-            manufacturer: normalizedManufacturer,
-            model: scannedModel!,
-            serialNumber: normalizedSerial!,
-            diverId: diverId,
-          ),
-        );
-      }
       if (existing != null) {
         final rebound =
             relabelToReportedProduct(

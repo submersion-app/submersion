@@ -1,4 +1,5 @@
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_computer/domain/services/known_computer_reacquisition.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/universal_import/data/services/garmin_activity_marker.dart';
@@ -118,7 +119,7 @@ class RepositoryGarminDownloadHistory implements GarminDownloadHistory {
       // The diver may also have plugged in a different Garmin than the one
       // whose Download they chose; that watch has its own marker.
       if (computer != null &&
-          _isGarmin(computer) &&
+          isGarminComputer(computer) &&
           !_isOtherWatch(computer, serial)) {
         return computer;
       }
@@ -135,9 +136,6 @@ class RepositoryGarminDownloadHistory implements GarminDownloadHistory {
     }
     return null;
   }
-
-  static bool _isGarmin(DiveComputer computer) =>
-      computer.manufacturer?.trim().toLowerCase() == 'garmin';
 
   static bool _isOtherWatch(DiveComputer computer, String? watchSerial) {
     final saved = _clean(computer.serialNumber);

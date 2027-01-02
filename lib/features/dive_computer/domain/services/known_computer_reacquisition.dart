@@ -1,3 +1,4 @@
+import 'package:submersion/core/database/dive_computer_gear_identity.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 
@@ -68,6 +69,49 @@ bool canFindByModel(DiveComputer computer) {
   return manufacturer.isNotEmpty &&
       manufacturer != 'garmin' &&
       _normalize(computer.model).isNotEmpty;
+}
+
+/// Whether [computer] is a Garmin, which is never downloaded directly: its
+/// dives come from FIT files. A file import may keep the whole name in the
+/// model and no manufacturer.
+bool isGarminComputer(DiveComputer computer) {
+  final name = computerFullName(computer.manufacturer, computer.model);
+  return name == 'garmin' || name.startsWith('garmin ');
+}
+
+/// Whether [computer] is one a Bluetooth or USB search can find (issue
+/// #6331). A Garmin's dives come from FIT files and an Apple Watch's from
+/// Apple Health, so neither can be connected.
+bool canBeConnected(DiveComputer computer) =>
+    !isGarminComputer(computer) && !computer.isAppleWatch;
+
+/// Whether [device] can be the unit saved as [computer], judged by make and
+/// model (issue #6331). A file import often keeps the whole name in the
+/// model ("Shearwater Teric") and names no manufacturer, so the names are
+/// compared however they are split. True when either side names no model:
+/// there is nothing to contradict.
+bool deviceFitsSavedComputer(DiscoveredDevice device, DiveComputer computer) {
+  final manufacturer = _normalize(device.manufacturer);
+  final found = _normalize(device.model);
+  if (found.isEmpty || _normalize(computer.model).isEmpty) return true;
+  if (computerNamesAgree(
+    brandA: device.manufacturer,
+    modelA: device.model,
+    brandB: computer.manufacturer,
+    modelB: computer.model,
+  )) {
+    return true;
+  }
+  final savedMake = _normalize(computer.manufacturer);
+  if (savedMake.isNotEmpty && savedMake != manufacturer) return false;
+  final saved = _normalize(computer.model);
+  return _sameModel(
+    manufacturer,
+    found,
+    saved.startsWith('$manufacturer ')
+        ? saved.substring(manufacturer.length + 1)
+        : saved,
+  );
 }
 
 /// The transport a saved computer's connection type names, or null for

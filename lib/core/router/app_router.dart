@@ -2606,6 +2606,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 // Dive Computer item (issue #3676).
                 builder: (context, state) => _DiveComputerDiscoveryWizardRoute(
                   bindEquipmentId: state.uri.queryParameters['equipment'],
+                  // ?computer= adds the connection to that saved computer
+                  // (issue #6331).
+                  attachComputerId: state.uri.queryParameters['computer'],
                 ),
               ),
               GoRoute(
@@ -2729,9 +2732,13 @@ class _HealthKitUnavailableScreen extends StatelessWidget {
 
 /// Wrapper that creates a [DiveComputerAdapter] for device discovery.
 class _DiveComputerDiscoveryWizardRoute extends ConsumerWidget {
-  const _DiveComputerDiscoveryWizardRoute({this.bindEquipmentId});
+  const _DiveComputerDiscoveryWizardRoute({
+    this.bindEquipmentId,
+    this.attachComputerId,
+  });
 
   final String? bindEquipmentId;
+  final String? attachComputerId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -2750,6 +2757,7 @@ class _DiveComputerDiscoveryWizardRoute extends ConsumerWidget {
         diverId: diverId,
         ref: ref,
         bindEquipmentId: bindEquipmentId,
+        attachComputerId: attachComputerId,
       ),
     );
   }

@@ -7980,6 +7980,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_validation_nameRequired => 'Név megadása kötelező';
 
   @override
+  String get diveComputer_action_connect => 'Komputer csatlakoztatása';
+
+  @override
   String get diveComputer_action_setFavorite => 'Beállítás kedvencként';
 
   @override
@@ -61831,6 +61834,36 @@ class AppLocalizationsHu extends AppLocalizations {
   String importWizard_dc_knownComputerBody(String name) {
     return 'Mentve mint \"$name\". Csak az új merülések töltődnek le.';
   }
+
+  @override
+  String importWizard_dc_notConnectedTitle(String name) {
+    return '$name még nincs csatlakoztatva';
+  }
+
+  @override
+  String importWizard_dc_notConnectedBody(String name) {
+    return 'A Submersionben nincs mentett kapcsolat ehhez: $name. Csatlakoztasd, hogy Bluetoothon vagy USB-n letölthess; a meglévő merülései megmaradnak. Merüléseket fájlból is importálhatsz.';
+  }
+
+  @override
+  String importWizard_dc_attachTitle(String name) {
+    return 'Csatlakozik ehhez: $name';
+  }
+
+  @override
+  String get importWizard_dc_attachBody =>
+      'Ez az eszköz a már meglévő komputered kapcsolata lesz. A merülései megmaradnak, és nem jön létre második bejegyzés.';
+
+  @override
+  String get importWizard_dc_attachOtherModelTitle => 'Eltérő modell';
+
+  @override
+  String importWizard_dc_attachOtherModelBody(String found, String saved) {
+    return 'A talált eszköz $found, a mentett komputer viszont $saved. Ha mégis csatlakoztatod, a merülései ehhez kerülnek: $saved.';
+  }
+
+  @override
+  String get importWizard_dc_attachOtherModelConfirm => 'Csatlakoztatás mégis';
 
   @override
   String get importWizard_dc_noDirectDownload =>
