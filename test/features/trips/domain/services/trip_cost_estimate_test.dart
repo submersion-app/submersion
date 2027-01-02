@@ -10,6 +10,7 @@ DiveCenterPrice _price(
   PriceKind kind,
   double amount, {
   int? dives,
+  String notes = '',
 }) => DiveCenterPrice(
   id: id,
   diveCenterId: 'c1',
@@ -18,6 +19,7 @@ DiveCenterPrice _price(
   unit: kind.defaultUnit,
   amount: amount,
   currency: 'EUR',
+  notes: notes,
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
 );
@@ -25,7 +27,12 @@ DiveCenterPrice _price(
 void main() {
   final single = _price('single', PriceKind.singleDive, 45);
   final tenPack = _price('ten', PriceKind.divePackage, 400, dives: 10);
-  final rental = _price('rental', PriceKind.gearRental, 25);
+  final rental = _price(
+    'rental',
+    PriceKind.gearRental,
+    25,
+    notes: 'Includes BCD and regulator',
+  );
 
   List<TripCost> lines({Map<DiveCenterPrice, double> extras = const {}}) =>
       plannedLinesFor(
@@ -59,6 +66,7 @@ void main() {
     expect(made.last.sourcePriceId, 'rental');
     expect(made.last.quantity, 5);
     expect(made.last.total, 125);
+    expect(made.last.notes, 'Includes BCD and regulator');
   });
 
   test('planned line keeps its amount after price edit', () {

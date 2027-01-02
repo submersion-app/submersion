@@ -69,6 +69,7 @@ DiveCenterPrice _price(
   double amount, {
   int? dives,
   String? currency = 'EUR',
+  String notes = '',
 }) => DiveCenterPrice(
   id: id,
   diveCenterId: 'c1',
@@ -77,6 +78,7 @@ DiveCenterPrice _price(
   unit: kind.defaultUnit,
   amount: amount,
   currency: currency,
+  notes: notes,
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
 );
@@ -127,7 +129,12 @@ void main() {
                 [
                   _price('single', PriceKind.singleDive, 45),
                   _price('ten', PriceKind.divePackage, 400, dives: 10),
-                  _price('rental', PriceKind.gearRental, 25),
+                  _price(
+                    'rental',
+                    PriceKind.gearRental,
+                    25,
+                    notes: 'Includes BCD and regulator',
+                  ),
                 ],
           ),
           divesForTripProvider('t1').overrideWith((ref) async => <Dive>[]),
@@ -243,6 +250,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    expect(find.text('Includes BCD and regulator'), findsOneWidget);
     // Two a day over six days: 12 dives.
     expect(find.text('€490.00 for 12 dives'), findsOneWidget);
     expect(find.text('12 single dives: €540.00'), findsOneWidget);
@@ -269,6 +277,7 @@ void main() {
       ('single', 2),
       ('rental', 5),
     ]);
+    expect(added!.last.notes, 'Includes BCD and regulator');
     expect(added!.every((l) => l.status == TripCostStatus.planned), isTrue);
   });
 
