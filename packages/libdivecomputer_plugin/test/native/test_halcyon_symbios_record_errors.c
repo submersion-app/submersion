@@ -17,7 +17,8 @@
      finds the first gas again. A tank seen before the edit keeps the mix it
      was dived with, also one seen ahead of the gas list. An edit ahead of the
      first depth record is no switch, and the list has room for eight slots
-     and several edits;
+     and several edits. On the loop, an edited diluent and its first mix are
+     both reported as diluents, so the app reads no bailout to open circuit;
    - a tank transmitter naming a slot the gas list does not hold keeps its
      pressure readings, and does not undo a gas switch;
    - a record type of an unexpected size is passed over, with one warning,
@@ -48,11 +49,14 @@
 #define ID_HEADER 0x01
 #define ID_DEPTH 0x03
 #define ID_GAS_TRANSMITTER 0x06
+#define ID_GPS 0x08
 #define ID_FOOTER 0x0C
 #define ID_LOG_VERSION 0x0F
 #define ID_TRIM 0x10
 #define ID_GAS_CONFIG 0x11
 #define ID_SGC 0x14
+#define ID_GF_DATA 0x15
+#define ID_UNKNOWN 0x20 /* no such type: a newer firmware's record */
 
 #define MAX_LOG 65536
 #define INTERVAL 5
@@ -63,6 +67,9 @@
 #define TIME_START 189000000u
 
 #define MODE_OC 0
+#define MODE_CCR 1
+
+#define HEADER_MODE (4 + 13) /* the dive mode, behind the log version record */
 
 typedef struct {
     unsigned char data[MAX_LOG];
@@ -99,6 +106,12 @@ static void put_transmitter(log_t *log, unsigned char slot, unsigned int pressur
 static void put_depth(log_t *log) {
     const unsigned char record[] = {ID_DEPTH, 4, 0xD0, 0x07}; /* 20 m */
     put(log, record, sizeof(record));
+}
+
+/* A record of [length] bytes, zeros behind the type and the length. */
+static void put_zeros(log_t *log, unsigned char type, unsigned char length) {
+    unsigned char record[255] = {type, length};
+    put(log, record, length);
 }
 
 /* Log version 1.13 and a header on UTC+2. */
@@ -302,6 +315,35 @@ static void test_gas_edited_before_the_dive_is_no_switch(void) {
     printf("  PASS: a gas edited before the dive is no switch\n");
 }
 
+static void test_edited_diluent_is_still_a_diluent(void) {
+    for (int edited = 0; edited < 2; edited++) {
+        put_header(&g_log);
+        g_log.data[HEADER_MODE] = MODE_CCR;
+        put_gas(&g_log, 0, 50, 1); /* GAS1: the bailout */
+        put_gas(&g_log, 5, 10, 1); /* DIL1 */
+        put_gas(&g_log, 6, 18, 1); /* DIL2: not edited */
+        for (unsigned int i = 0; i < 6; i++) {
+            put_depth(&g_log);
+            if (edited && i == 3) put_gas(&g_log, 5, 12, 1);
+            put_transmitter(&g_log, 5, 2200 - i);
+        }
+
+        libdc_parsed_dive_t dive;
+        assert(parse(&g_log, &dive) == 0);
+        assert(dive.dive_mode == DC_DIVEMODE_CCR);
+        assert(dive.gasmix_count == (edited ? 4u : 3u));
+        /* Without an edit the app works out the diluent, as before. */
+        const unsigned int usage = edited ? DC_USAGE_DILUENT : DC_USAGE_NONE;
+        assert(dive.gasmixes[0].usage == DC_USAGE_NONE);
+        for (unsigned int i = 1; i < dive.gasmix_count; i++)
+            assert(dive.gasmixes[i].usage == usage);
+        assert(dive.samples[2].gasmix == 1);
+        assert(dive.samples[5].gasmix == (edited ? 3u : 1u));
+        release(&dive);
+    }
+    printf("  PASS: an edited diluent is still a diluent\n");
+}
+
 static void test_full_gas_list_has_room_for_edits(void) {
     put_header(&g_log);
     for (unsigned char slot = 0; slot < 8; slot++) put_gas(&g_log, slot, 21 + slot, 0);
@@ -358,6 +400,26 @@ static void test_record_of_another_size_is_passed_over(void) {
     expect_whole_dive(&dive);
     release(&dive);
     printf("  PASS: a record of another size is passed over\n");
+}
+
+/* A longer record holds a value where the normal size would end, and any
+   value can look like the type and length of a record. */
+static void test_longer_record_may_hold_any_value(void) {
+    put_start(&g_log);
+    for (unsigned int i = 0; i < 100; i++) {
+        unsigned int value = 1060 - i; /* passes 0x0414: an ID_SGC of 4 bytes */
+        const unsigned char trim[] = {ID_TRIM, 8, 45, 0, value & 0xFF, (value >> 8) & 0xFF, 0, 0};
+        put_depth(&g_log);
+        put(&g_log, trim, sizeof(trim));
+        put_transmitter(&g_log, 0, 2200 - i);
+    }
+    put_footer(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    assert(dive.sample_count == 100);
+    release(&dive);
+    printf("  PASS: a longer record may hold any value\n");
 }
 
 /* A log that stops making sense at 36 minutes. */
@@ -469,6 +531,56 @@ static void test_damaged_length_never_loses_samples_silently(void) {
     printf("  PASS: a damaged length never loses samples silently\n");
 }
 
+static void count_depths(dc_sample_type_t type, const dc_sample_value_t *value, void *userdata) {
+    (void)value;
+    if (type == DC_SAMPLE_DEPTH) (*(unsigned int *)userdata)++;
+}
+
+/* The same damage in logs whose records are not all of a known type and
+   size. Only records of the size their type should have are damaged: nothing
+   says what size another one should be. */
+static void test_damaged_length_next_to_odd_records(void) {
+    static log_t whole, damaged;
+    dc_context_t *context = NULL;
+    assert(dc_context_new(&context) == DC_STATUS_SUCCESS);
+    dc_context_set_loglevel(context, DC_LOGLEVEL_NONE);
+    dc_descriptor_t *descriptor = symbios_descriptor(context);
+
+    const unsigned char odd[][2] = {
+        {ID_GF_DATA, 6}, /* the old size, before log version 1.12 */
+        {ID_TRIM, 6},
+        {ID_UNKNOWN, 4},
+    };
+    for (size_t k = 0; k < sizeof(odd) / sizeof(odd[0]); k++) {
+        put_start(&whole);
+        for (unsigned int i = 0; i < 20; i++) {
+            put_depth(&whole);
+            if (i == 10) put_zeros(&whole, ID_GPS, 12); /* once in the log */
+            put_zeros(&whole, odd[k][0], odd[k][1]);
+            put_transmitter(&whole, 0, 2200 - i);
+        }
+        put_footer(&whole);
+
+        for (size_t offset = 0; offset < whole.size; offset += whole.data[offset + 1]) {
+            if (whole.data[offset] == odd[k][0] && odd[k][0] != ID_GF_DATA) continue;
+            for (unsigned int length = 0; length < 256; length++) {
+                damaged = whole;
+                damaged.data[offset + 1] = (unsigned char)length;
+                dc_parser_t *parser = NULL;
+                unsigned int depths = 0;
+                assert(dc_parser_new2(&parser, context, descriptor, damaged.data, damaged.size) ==
+                       DC_STATUS_SUCCESS);
+                if (dc_parser_samples_foreach(parser, count_depths, &depths) == DC_STATUS_SUCCESS)
+                    assert(depths == 20);
+                dc_parser_destroy(parser);
+            }
+        }
+    }
+    dc_descriptor_free(descriptor);
+    dc_context_free(context);
+    printf("  PASS: a damaged length next to odd records is an error\n");
+}
+
 static void test_unreadable_log_keeps_its_summary(void) {
     const unsigned char zero[] = {0x00, 0x00};
     const unsigned char trim[] = {ID_TRIM, 6, 45, 0, 0, 0}; /* was 4 until now */
@@ -502,12 +614,15 @@ int main(void) {
     test_gas_edited_before_the_dive_is_one_gas();
     test_gas_edited_before_the_dive_is_no_switch();
     test_gas_edit_leaves_an_early_tank_on_its_gas();
+    test_edited_diluent_is_still_a_diluent();
     test_full_gas_list_has_room_for_edits();
     test_transmitter_on_an_unlisted_slot_keeps_its_pressure();
     test_transmitter_on_an_unlisted_slot_keeps_the_gas_switch();
     test_record_of_another_size_is_passed_over();
     test_record_type_of_another_size_warns_once();
+    test_longer_record_may_hold_any_value();
     test_damaged_length_never_loses_samples_silently();
+    test_damaged_length_next_to_odd_records();
     test_unreadable_log_keeps_its_summary();
     return 0;
 }
