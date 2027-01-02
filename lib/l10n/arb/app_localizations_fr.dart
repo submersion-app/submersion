@@ -45827,7 +45827,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Après un téléchargement depuis l\'ordinateur de plongée, relier chaque nouvelle plongée à votre site le plus proche dans la distance de correspondance';
+      'Après un téléchargement depuis l\'ordinateur de plongée, relier chaque nouvelle plongée à votre site le plus proche dans la distance de correspondance et récupérer la météo des plongées dont la position est connue';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77677,6 +77677,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'Lacs hors ligne';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Météo des nouvelles heures ?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'La météo de $count plongées a été récupérée pour leurs anciennes heures.',
+      one:
+          'La météo de $count plongée a été récupérée pour son ancienne heure.',
+    );
+    return '$_temp0 La remplacer par la météo à l\'heure corrigée ? Les valeurs météo que vous avez saisies à côté sont aussi remplacées. Votre description de la météo, la température de l\'air et la pression en surface sont conservées.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Météo de la nouvelle heure ?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'La météo de cette plongée a été récupérée pour son ancienne heure. La remplacer par la météo à l\'heure corrigée ? Les valeurs météo que vous avez saisies à côté sont aussi remplacées. Votre description de la météo, la température de l\'air et la pression en surface sont conservées.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => 'Météo du nouveau site ?';

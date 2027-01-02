@@ -45421,7 +45421,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand';
+      'Koppel na een download van de duikcomputer elke nieuwe duik aan je dichtstbijzijnde eigen locatie binnen de koppelafstand en haal het weer op voor duiken met een bekende positie';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77081,6 +77081,29 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'Offline meren';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Weer voor de nieuwe tijden?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Het weer van $count duiken is opgehaald voor de oude tijden.',
+      one: 'Het weer van 1 duik is opgehaald voor de oude tijd.',
+    );
+    return '$_temp0 Vervangen door het weer op de gecorrigeerde tijd? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Weer voor de nieuwe tijd?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Het weer van deze duik is opgehaald voor de oude tijd. Vervangen door het weer op de gecorrigeerde tijd? Ook weerwaarden die je er zelf naast hebt ingevuld worden vervangen. Je eigen weerbeschrijving, de luchttemperatuur en de luchtdruk aan het oppervlak blijven behouden.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

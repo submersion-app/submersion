@@ -47,6 +47,32 @@ void main() {
     expect(find.text('Replace'), findsOneWidget);
   });
 
+  testWidgets('for a corrected time, asks about this dive alone', (
+    tester,
+  ) async {
+    bool? result;
+    await tester.pumpWidget(
+      localizedMaterialApp(
+        locale: const Locale('en'),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async =>
+                  result = await askToReplaceWeatherForTime(context),
+              child: const Text('save'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weather for the new time?'), findsOneWidget);
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+    expect(result, isTrue);
+  });
+
   testWidgets('Replace answers true', (tester) async {
     expect(
       await answer(tester, () => tester.tap(find.text('Replace'))),

@@ -12,8 +12,10 @@ import 'package:submersion/features/dive_log/presentation/pages/profile_editor_p
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_editor_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_editor_chart.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/fake_moved_weather.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../weather/data/repositories/weather_repository_test.mocks.dart';
 
@@ -35,6 +37,7 @@ void main() {
 
   late MockDiveRepository mockRepo;
   late Dive dive;
+  late FakeMovedWeather weather;
   bool? popResult;
 
   setUp(() {
@@ -45,6 +48,7 @@ void main() {
       profile: [...primaryPoints, ...secondPoints]
         ..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
     );
+    weather = FakeMovedWeather({dive.id}, entry: DateTime.utc(2026, 5, 7, 10));
     when(
       mockRepo.saveEditedProfileWithKind(
         diveId: anyNamed('diveId'),
@@ -81,6 +85,7 @@ void main() {
         overrides: [
           ...base,
           diveRepositoryProvider.overrideWithValue(mockRepo),
+          bulkConditionsServiceProvider.overrideWithValue(weather),
           diveProvider(dive.id).overrideWith((ref) async => dive),
           sourceProfilesProvider(dive.id).overrideWith(
             (ref) => loadProfiles?.call() ?? Future.value(sourceProfiles),
@@ -183,6 +188,27 @@ void main() {
       ),
     ).called(1);
     // The caller refreshes its form only when the editor reports a save.
+    expect(popResult, isTrue);
+  });
+
+  testWidgets('an edit whose source moves the dive to another hour asks about '
+      'its weather before the editor closes', (tester) async {
+    when(
+      mockRepo.saveEditedProfileWithKind(
+        diveId: anyNamed('diveId'),
+        editedPoints: anyNamed('editedPoints'),
+        editKind: anyNamed('editKind'),
+        sourceId: anyNamed('sourceId'),
+      ),
+    ).thenAnswer((_) async => weather.entry = DateTime.utc(2026, 5, 7, 12));
+    await pumpEditor(tester, sourceId: 'src-b');
+    await smoothAndSave(tester);
+    expect(find.text('Weather for the new times?'), findsOneWidget);
+    expect(popResult, isNull);
+
+    await tester.tap(find.text('Keep'));
+    await tester.pumpAndSettle();
+    expect(weather.refetched, isEmpty);
     expect(popResult, isTrue);
   });
 

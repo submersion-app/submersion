@@ -44986,7 +44986,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'After a dive computer download, link each new dive to your nearest own site within the matching distance';
+      'After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position';
 
   @override
   String get settings_siteMatch_usePhone_title => 'Use phone location';
@@ -76377,6 +76377,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'Offline lakes';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Weather for the new times?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The weather of $count dives was fetched for their old times.',
+      one: 'The weather of 1 dive was fetched for its old time.',
+    );
+    return '$_temp0 Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Weather for the new time?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

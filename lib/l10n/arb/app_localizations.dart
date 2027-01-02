@@ -70658,7 +70658,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_siteMatch_autoAssign_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance'**
+  /// **'After a dive computer download, link each new dive to your nearest own site within the matching distance, and fetch the weather for dives with a known position'**
   String get settings_siteMatch_autoAssign_subtitle;
 
   /// No description provided for @settings_siteMatch_usePhone_title.
@@ -119674,6 +119674,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline lakes'**
   String get settings_storageUsage_category_offlineLakes;
+
+  /// Fix dive times: title of the question asked after the fix when moved dives hold weather fetched for their old times
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new times?'**
+  String get diveLog_fetchConditions_newTimesTitle;
+
+  /// Fix dive times: body of the question whether to replace fetched weather; count is the number of dives
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The weather of 1 dive was fetched for its old time.} other{The weather of {count} dives was fetched for their old times.}} Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String diveLog_fetchConditions_newTimesBody(int count);
+
+  /// Dive page: title of the question asked on save when a dive with fetched weather got another time
+  ///
+  /// In en, this message translates to:
+  /// **'Weather for the new time?'**
+  String get diveLog_edit_timeWeatherReplace_title;
+
+  /// Dive page: body of the question asked on save whether to replace weather fetched for the old time
+  ///
+  /// In en, this message translates to:
+  /// **'The weather of this dive was fetched for its old time. Replace it with the weather at the corrected time? Weather values you entered yourself beside it are replaced too. Your own weather description, air temperature and surface pressure are kept.'**
+  String get diveLog_edit_timeWeatherReplace_body;
 
   /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
   ///

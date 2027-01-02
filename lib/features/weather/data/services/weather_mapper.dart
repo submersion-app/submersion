@@ -120,6 +120,21 @@ class WeatherMapper {
     );
   }
 
+  /// Whether a dive entered at [a] and at [b] reads the same hourly sample, so
+  /// that moving it from one to the other leaves its weather right. The sample
+  /// is the nearest full hour of the same day, the earlier of two as near, as
+  /// [_findClosestHourIndex] picks it.
+  static bool sameSample(DateTime a, DateTime b) =>
+      _sampleOf(a) == _sampleOf(b);
+
+  static DateTime _sampleOf(DateTime entry) {
+    final wall = _wallClock(entry);
+    final hour = DateTime.utc(wall.year, wall.month, wall.day, wall.hour);
+    if (wall.difference(hour) <= const Duration(minutes: 30)) return hour;
+    // The fetch asks for one day only, so its last hour is 23:00.
+    return wall.hour == 23 ? hour : hour.add(const Duration(hours: 1));
+  }
+
   /// Index of the hourly sample nearest [target], compared on wall-clock
   /// fields only.
   ///

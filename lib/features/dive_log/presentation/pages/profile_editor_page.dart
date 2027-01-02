@@ -20,6 +20,9 @@ import 'package:submersion/features/dive_log/presentation/widgets/editor_toolbar
 import 'package:submersion/features/dive_log/presentation/widgets/profile_editor_app_bar.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_editor_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/remove_source_flow.dart';
+import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
+import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Page for editing a dive profile's depth data.
@@ -135,8 +138,11 @@ class _ProfileEditorPageState extends ConsumerState<ProfileEditorPage> {
 
     if (confirmed != true || !mounted) return;
 
+    final conditions = ref.read(bulkConditionsServiceProvider);
+    final Map<String, DateTime> before;
     try {
       final repository = ref.read(diveRepositoryProvider);
+      before = await readWeatherTimes(conditions, {widget.diveId});
       await repository.saveEditedProfileWithKind(
         diveId: widget.diveId,
         editedPoints: state.editedProfile,
@@ -162,7 +168,25 @@ class _ProfileEditorPageState extends ConsumerState<ProfileEditorPage> {
 
     if (mounted) {
       _didApplyProfileChange = true;
-      context.pop(true);
+      await _offerWeather(conditions, before);
+      if (mounted) context.pop(true);
+    }
+  }
+
+  /// Asks about weather fetched for the time the dive had [before]: a save, a
+  /// revision switch and a deletion can each make another source primary, and
+  /// the dive then takes that one's time (issue #6272).
+  Future<void> _offerWeather(
+    BulkConditionsService conditions,
+    Map<String, DateTime> before,
+  ) async {
+    final replaced = await offerWeatherForMovedDives(
+      context: context,
+      service: conditions,
+      before: before,
+    );
+    if (replaced != null && mounted) {
+      ref.invalidate(diveProvider(widget.diveId));
     }
   }
 
@@ -239,6 +263,8 @@ class _ProfileEditorPageState extends ConsumerState<ProfileEditorPage> {
 
     try {
       final repository = ref.read(diveRepositoryProvider);
+      final conditions = ref.read(bulkConditionsServiceProvider);
+      final before = await readWeatherTimes(conditions, {diveId});
       await repository.deleteProfileSeriesWithHistoryForDive(diveId, seriesId);
 
       if (!mounted) return;
@@ -249,6 +275,8 @@ class _ProfileEditorPageState extends ConsumerState<ProfileEditorPage> {
       ref.invalidate(diveDataSourcesProvider(diveId));
 
       _didApplyProfileChange = true;
+      await _offerWeather(conditions, before);
+      if (!mounted) return;
       context.pop(true);
     } catch (_) {
       if (!mounted) return;
@@ -577,10 +605,12 @@ class _ProfileEditorPageState extends ConsumerState<ProfileEditorPage> {
           enabled: enabled,
           onSelected: (seriesId) async {
             if (seriesId == active.seriesId) return;
+            final repository = ref.read(diveRepositoryProvider);
+            final conditions = ref.read(bulkConditionsServiceProvider);
+            final before = await readWeatherTimes(conditions, {diveId});
             try {
-              await ref
-                  .read(diveRepositoryProvider)
-                  .setActiveProfileSeries(diveId, seriesId);
+              await repository.setActiveProfileSeries(diveId, seriesId);
+              if (!mounted) return;
               _didApplyProfileChange = true;
               // Invalidate profile-related providers to refresh the editor.
               // The switch can change the primary source too (issue #3067).
@@ -590,6 +620,7 @@ class _ProfileEditorPageState extends ConsumerState<ProfileEditorPage> {
               // An editor started from the primary source reads it here.
               ref.invalidate(sourceProfilesProvider(diveId));
               ref.invalidate(diveDataSourcesProvider(diveId));
+              await _offerWeather(conditions, before);
             } catch (_) {
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(

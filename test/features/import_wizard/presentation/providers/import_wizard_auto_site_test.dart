@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/dive_computer/data/services/download_conditions_fetcher.dart';
 import 'package:submersion/features/dive_computer/data/services/download_phone_fix_capture.dart';
 import 'package:submersion/features/dive_computer/data/services/download_site_linker.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -13,6 +16,8 @@ import 'package:submersion/features/import_wizard/domain/models/import_phase.dar
 import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
 import 'package:submersion/features/import_wizard/presentation/providers/import_wizard_providers.dart';
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
+
+import '../../../../helpers/test_database.dart';
 
 /// Returns [result], first running [during] as if the diver acted mid-import.
 class _Adapter implements ImportSourceAdapter {
@@ -200,6 +205,125 @@ void main() {
 
     expect(dives['d1']!.site, isNull);
     expect(wizard.state.autoSites.linked, isEmpty);
+  });
+
+  group('the weather of the new dives (issue #6272)', () {
+    late Completer<void> network;
+    late List<Set<String>> asked;
+    // The site each dive had when its weather was asked for.
+    late List<String?> sitesWhenAsked;
+    late List<String?> operations;
+
+    setUp(() {
+      network = Completer<void>();
+      asked = [];
+      sitesWhenAsked = [];
+      operations = [];
+    });
+
+    DownloadConditionsFetcher fetcher() => DownloadConditionsFetcher(
+      isEnabledFor: (_) async => true,
+      fill: (ids, operationId, _) {
+        asked.add(ids);
+        operations.add(operationId);
+        sitesWhenAsked.addAll([for (final id in ids) dives[id]?.site?.id]);
+        return network.future;
+      },
+    );
+
+    test('is fetched once they have their sites, without holding the '
+        'summary', () async {
+      final wizard = ImportWizardNotifier(
+        adapter,
+        siteLinker: linker(),
+        conditionsFetcher: fetcher(),
+      )..setBundle(_bundle);
+
+      await wizard.performImport();
+      await pumpEventQueue();
+
+      expect(wizard.state.importResult?.importedDiveIds, ['d1']);
+      expect(wizard.state.isImporting, isFalse);
+      expect(asked, [
+        {'d1'},
+      ]);
+      expect(sitesWhenAsked, ['reef']);
+      expect(wizard.state.fetchingConditions, isTrue);
+
+      network.complete();
+      await pumpEventQueue();
+      expect(wizard.state.fetchingConditions, isFalse);
+    });
+
+    test('is filed under the import', () async {
+      final db = await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      final wizard = ImportWizardNotifier(
+        adapter,
+        siteLinker: linker(),
+        conditionsFetcher: fetcher(),
+      )..setBundle(_bundle);
+
+      await wizard.performImport();
+      await pumpEventQueue();
+
+      final imports = await (db.select(
+        db.changeLogOperations,
+      )..where((o) => o.source.equals('import'))).get();
+      expect(operations, [imports.single.id]);
+    });
+
+    test('goes on when the wizard closes meanwhile', () async {
+      final wizard = ImportWizardNotifier(
+        adapter,
+        siteLinker: linker(),
+        conditionsFetcher: fetcher(),
+      )..setBundle(_bundle);
+      await wizard.performImport();
+      await pumpEventQueue();
+
+      wizard.dispose();
+      network.complete();
+      await pumpEventQueue();
+
+      expect(asked, hasLength(1));
+    });
+
+    test('is left alone after a cancelled import', () async {
+      final wizard = ImportWizardNotifier(
+        adapter,
+        siteLinker: linker(),
+        conditionsFetcher: fetcher(),
+      )..setBundle(_bundle);
+      adapter.during = wizard.cancelImport;
+
+      await wizard.performImport();
+      await pumpEventQueue();
+
+      expect(asked, isEmpty);
+      expect(wizard.state.fetchingConditions, isFalse);
+    });
+
+    test('is not fetched for dives read from files', () async {
+      final wizard = ImportWizardNotifier(
+        _Adapter(
+          const UnifiedImportResult(
+            importedCounts: {ImportEntityType.dives: 1},
+            consolidatedCount: 0,
+            skippedCount: 0,
+            importedDiveIds: ['d1'],
+          ),
+        ),
+        siteLinker: linker(),
+        conditionsFetcher: fetcher(),
+      )..setBundle(_bundle);
+
+      await wizard.performImport();
+      await pumpEventQueue();
+
+      expect(asked, isEmpty);
+      expect(wizard.state.fetchingConditions, isFalse);
+    });
   });
 
   test('an import without a linker reports nothing to undo', () async {

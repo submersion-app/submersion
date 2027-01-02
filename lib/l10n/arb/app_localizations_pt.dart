@@ -45689,7 +45689,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Após um download do computador de mergulho, associar cada novo mergulho ao seu local mais próximo dentro da distância de correspondência';
+      'Após um download do computador de mergulho, associar cada novo mergulho ao seu local mais próximo dentro da distância de correspondência e obter o tempo dos mergulhos com posição conhecida';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77496,6 +77496,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'Lagos offline';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Dados meteorológicos das novas horas?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Os dados meteorológicos de $count mergulhos foram obtidos para as horas antigas.',
+      one:
+          'Os dados meteorológicos de $count mergulho foram obtidos para a hora antiga.',
+    );
+    return '$_temp0 Substituí-los pelos da hora corrigida? Os valores do tempo que introduziste ao lado desses dados também são substituídos. A tua descrição do tempo, a temperatura do ar e a pressão à superfície são mantidas.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Dados meteorológicos da nova hora?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Os dados meteorológicos deste mergulho foram obtidos para a hora antiga. Substituí-los pelos da hora corrigida? Os valores do tempo que introduziste ao lado desses dados também são substituídos. A tua descrição do tempo, a temperatura do ar e a pressão à superfície são mantidas.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => 'Tempo do novo local?';

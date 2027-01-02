@@ -42937,7 +42937,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点';
+      '从潜水电脑下载后，将每次新潜水关联到匹配距离内最近的自有潜点，并获取位置已知的潜水的天气';
 
   @override
   String get settings_siteMatch_usePhone_title => '使用手机位置';
@@ -72605,6 +72605,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => '离线湖泊';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle => '使用新时间的天气？';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 次潜水的天气是按旧时间获取的。',
+    );
+    return '$_temp0要替换为更正后时间的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => '使用新时间的天气？';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      '此潜水的天气是按旧时间获取的。要替换为更正后时间的天气吗？你在其中自行填写的天气数值也会被替换。你自己写的天气描述、气温和地面气压将保留。';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';

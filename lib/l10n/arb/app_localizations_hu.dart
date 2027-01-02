@@ -45465,7 +45465,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül';
+      'Búvárkomputer-letöltés után minden új merülést a legközelebbi saját merülőhelyhez rendel az egyeztetési távolságon belül, és lekéri az időjárást az ismert helyű merülésekhez';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77036,6 +77036,29 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'Offline tavak';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Időjárás az új időpontokhoz?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés időjárása a régi időpontra lett lekérve.',
+      one: '1 merülés időjárása a régi időpontra lett lekérve.',
+    );
+    return '$_temp0 Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Időjárás az új időponthoz?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Ennek a merülésnek az időjárása a régi időpontra lett lekérve. Lecseréled a javított időpont időjárására? Az emellett általad megadott időjárási értékek is lecserélődnek. A saját időjárás-leírásod, a levegő hőmérséklete és a felszíni légnyomás megmarad.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

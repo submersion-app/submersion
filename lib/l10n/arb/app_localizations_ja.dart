@@ -43667,7 +43667,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付けます';
+      'ダイブコンピューターからのダウンロード後、新しいダイブを照合距離内で最も近い自分のサイトに関連付け、位置がわかるダイブの天気を取得します';
 
   @override
   String get settings_siteMatch_usePhone_title => 'スマートフォンの位置情報を使用';
@@ -74226,6 +74226,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'オフラインの湖';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle => '新しい時刻の天気にしますか？';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブの天気は以前の時刻で取得されています。',
+      one: '1本のダイブの天気は以前の時刻で取得されています。',
+    );
+    return '$_temp0修正後の時刻の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => '新しい時刻の天気にしますか？';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'このダイブの天気は以前の時刻で取得されています。修正後の時刻の天気に置き換えますか？あわせて自分で入力した天気の値も置き換えられます。自分で書いた天気の説明、気温、地表気圧はそのまま残ります。';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';

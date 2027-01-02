@@ -142,9 +142,33 @@ a public service, which means sending it a question.
 
 ### What happens without you doing anything
 
-One thing only. Submersion checks GitHub for a newer version of the app.
-This sends nothing about you or your diving. GitHub sees a request from your
-IP address asking what the latest version is.
+Submersion checks GitHub for a newer version of the app. This sends nothing
+about you or your diving. GitHub sees a request from your IP address asking
+what the latest version is.
+
+After you download dives from a dive computer, Submersion looks up the weather
+for the new dives whose position is known. It sends Open-Meteo the coordinates
+of the dive site, or of the dive computer's GPS fix, and the date of the dive,
+and nothing else. To stop this, turn off **Assign dive site automatically** in
+**Settings > Data > Advanced > Import options**. A lookup that is already
+running then sends nothing further.
+
+Some things you do in your dive log also start a lookup, without you opening a
+weather or tide feature:
+
+- Saving a new dive at a site whose position is known, moving a dive to such a
+  site, or giving a dive's site its position, asks Open-Meteo for the weather
+  there on the day of the dive, and for the elevation of a site that got its
+  position. The tide is worked out as well, which can ask NOAA for tide data
+  near that position.
+- A draft dive whose entry position your phone recorded gets its weather and
+  tide the same way, from that position. This is tried when the draft appears
+  and again when you next open the app.
+- Opening a trip asks Open-Meteo for the weather of its days that have none yet.
+
+These send the same as the features below: a position and, for weather, a date.
+The switch above does not affect them. Where no position is recorded there is
+nothing to look up, and nothing is sent.
 
 ### Features that send a dive site's coordinates
 
@@ -169,7 +193,9 @@ These are independent organisations with their own privacy policies. They are
 not partners of Submersion, receive no payment from us and send us nothing.
 We ask them a question on your behalf and show you the answer.
 
-If you would rather not contact them, do not open those features. Maps can
+If you would rather not contact them, do not open those features, and turn off
+the weather lookup after a download as described above. The lookups that
+follow from saving a dive happen only where a position is recorded. Maps can
 also be used offline by downloading a region in advance, which avoids further
 tile requests for that area.
 
@@ -333,9 +359,13 @@ in yourself.
 Separately from that, the online features described above send coordinates to
 public map, weather, tide and marine data services in order to answer a
 question you asked. That is a real transfer and we would rather name it than
-hide it behind the word "never". It is limited to coordinates and to the text
-of a dive center search, it carries nothing that identifies you, and it
-happens only when you open the feature that needs it.
+hide it behind the word "never". It is limited to coordinates, to the date of
+a dive when its weather is looked up, and to the text of a dive center search,
+and it carries nothing that identifies you. It happens when you open the
+feature that needs it, and also on its own after a dive computer download,
+when you save certain dives, for a draft your phone gave a position, and when
+you open a trip. Each of these is described under
+[What happens without you doing anything](#what-happens-without-you-doing-anything).
 
 ## Device Permissions
 

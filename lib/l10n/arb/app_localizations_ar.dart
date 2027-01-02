@@ -46518,7 +46518,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة';
+      'بعد التنزيل من كمبيوتر الغوص، يُربط كل غوص جديد بأقرب موقع خاص بك ضمن مسافة المطابقة، ويُجلب الطقس للغوصات المعروفة الموقع';
 
   @override
   String get settings_siteMatch_usePhone_title => 'استخدام موقع الهاتف';
@@ -78946,6 +78946,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'بحيرات بلا اتصال';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle => 'الطقس للأوقات الجديدة؟';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      many: 'تم جلب طقس $count غطسة لأوقاتها القديمة.',
+      few: 'تم جلب طقس $count غطسات لأوقاتها القديمة.',
+      two: 'تم جلب طقس غطستين لوقتيهما القديمين.',
+      one: 'تم جلب طقس غطسة واحدة لوقتها القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الوقت المصحح؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => 'الطقس للوقت الجديد؟';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'تم جلب طقس هذه الغطسة لوقتها القديم. هل تريد استبداله بالطقس في الوقت المصحح؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

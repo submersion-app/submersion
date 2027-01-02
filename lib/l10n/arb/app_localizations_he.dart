@@ -44643,7 +44643,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה';
+      'לאחר הורדה ממחשב הצלילה, כל צלילה חדשה תשויך לאתר הקרוב ביותר שלך בטווח ההתאמה, ומזג האוויר יאוחזר לצלילות שמיקומן ידוע';
 
   @override
   String get settings_siteMatch_usePhone_title => 'שימוש במיקום הטלפון';
@@ -75963,6 +75963,28 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'אגמים לא מקוונים';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'מזג האוויר לזמנים החדשים?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'מזג האוויר של $count צלילות אוחזר עבור הזמנים הישנים.',
+      one: 'מזג האוויר של צלילה אחת אוחזר עבור הזמן הישן.',
+    );
+    return '$_temp0 להחליף אותו במזג האוויר בזמן המתוקן? גם ערכי מזג אוויר שהזנת בעצמך לצידו יוחלפו. תיאור מזג האוויר שלך, טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => 'מזג האוויר לזמן החדש?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'מזג האוויר של צלילה זו אוחזר עבור הזמן הישן. להחליף אותו במזג האוויר בזמן המתוקן? גם ערכי מזג אוויר שהזנת בעצמך לצידו יוחלפו. תיאור מזג האוויר שלך, טמפרטורת האוויר והלחץ על פני השטח יישמרו.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

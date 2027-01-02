@@ -45738,7 +45738,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Tras una descarga del ordenador de buceo, vincular cada inmersión nueva con tu sitio propio más cercano dentro de la distancia de coincidencia';
+      'Tras una descarga del ordenador de buceo, vincular cada inmersión nueva con tu sitio propio más cercano dentro de la distancia de coincidencia y obtener el tiempo de las inmersiones con posición conocida';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77555,6 +77555,31 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_storageUsage_category_offlineLakes =>
       'Lagos sin conexión';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      '¿Datos meteorológicos de las nuevas horas?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Los datos meteorológicos de $count inmersiones se obtuvieron para sus horas anteriores.',
+      one:
+          'Los datos meteorológicos de 1 inmersión se obtuvieron para su hora anterior.',
+    );
+    return '$_temp0 ¿Sustituirlos por los de la hora corregida? También se sustituyen los valores del tiempo que hayas introducido junto a esos datos. Se conservan tu descripción del tiempo, la temperatura del aire y la presión en superficie.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      '¿Datos meteorológicos de la nueva hora?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Los datos meteorológicos de esta inmersión se obtuvieron para su hora anterior. ¿Sustituirlos por los de la hora corregida? También se sustituyen los valores del tiempo que hayas introducido junto a esos datos. Se conservan tu descripción del tiempo, la temperatura del aire y la presión en superficie.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>

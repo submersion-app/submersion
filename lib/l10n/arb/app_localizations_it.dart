@@ -45735,7 +45735,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Dopo uno scaricamento dal computer subacqueo, collega ogni nuova immersione al tuo sito più vicino entro la distanza di abbinamento';
+      'Dopo uno scaricamento dal computer subacqueo, collega ogni nuova immersione al tuo sito più vicino entro la distanza di abbinamento e recupera il meteo delle immersioni con posizione nota';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77537,6 +77537,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'Laghi offline';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle => 'Meteo dei nuovi orari?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Il meteo di $count immersioni è stato recuperato per i vecchi orari.',
+      one: 'Il meteo di 1 immersione è stato recuperato per il vecchio orario.',
+    );
+    return '$_temp0 Sostituirlo con il meteo all\'orario corretto? Vengono sostituiti anche i valori meteo inseriti da te accanto a questi dati. La tua descrizione del meteo, la temperatura dell\'aria e la pressione in superficie vengono mantenute.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title => 'Meteo del nuovo orario?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Il meteo di questa immersione è stato recuperato per il vecchio orario. Sostituirlo con il meteo all\'orario corretto? Vengono sostituiti anche i valori meteo inseriti da te accanto a questi dati. La tua descrizione del meteo, la temperatura dell\'aria e la pressione in superficie vengono mantenute.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';

@@ -45619,7 +45619,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_siteMatch_autoAssign_subtitle =>
-      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen';
+      'Nach dem Download vom Tauchcomputer jeden neuen Tauchgang dem nächstgelegenen eigenen Tauchplatz innerhalb der Zuordnungsdistanz zuordnen und das Wetter für Tauchgänge mit bekannter Position abrufen';
 
   @override
   String get settings_siteMatch_usePhone_title =>
@@ -77374,6 +77374,30 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineLakes => 'Offline-Seen';
+
+  @override
+  String get diveLog_fetchConditions_newTimesTitle =>
+      'Wetter für die neuen Zeiten?';
+
+  @override
+  String diveLog_fetchConditions_newTimesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Das Wetter von $count Tauchgängen wurde für die alten Zeiten abgerufen.',
+      one: 'Das Wetter von 1 Tauchgang wurde für die alte Zeit abgerufen.',
+    );
+    return '$_temp0 Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
+  }
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_title =>
+      'Wetter für die neue Zeit?';
+
+  @override
+  String get diveLog_edit_timeWeatherReplace_body =>
+      'Das Wetter dieses Tauchgangs wurde für die alte Zeit abgerufen. Durch das Wetter zur korrigierten Zeit ersetzen? Daneben selbst eingetragene Wetterwerte werden mit ersetzt. Die eigene Wetterbeschreibung, Lufttemperatur und Oberflächendruck bleiben erhalten.';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title =>
