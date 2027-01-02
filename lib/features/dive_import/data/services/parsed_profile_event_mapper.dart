@@ -35,6 +35,8 @@ List<ProfileEvent> profileEventsFromParsed({
     // 0 m depth or no value in their place (issue #5447).
     final severity = EventSeverity.values.asNameMap()[m['severity']];
     final depth = m['depth'];
+    final rawValue = m['value'];
+    final value = rawValue is num ? rawValue.toDouble() : null;
     void add(ProfileEvent e) {
       final logged = e.copyWith(
         computerId: computerId is String && computerId.isNotEmpty
@@ -42,7 +44,7 @@ List<ProfileEvent> profileEventsFromParsed({
             : null,
         severity: severity,
         depth: depth is num ? depth.toDouble() : null,
-        value: m['value'] as double?,
+        value: value,
       );
       events.add(
         userAuthored ? logged.copyWith(source: EventSource.user) : logged,
@@ -53,7 +55,6 @@ List<ProfileEvent> profileEventsFromParsed({
     if (eventTypeStr == null || eventTypeStr.isEmpty) continue;
     final timestamp = m['timestamp'] as int?;
     if (timestamp == null) continue;
-    final value = m['value'] as double?;
     final description = m['description'] as String?;
     // A file written by this app carries each row's id (#4109); any other
     // file gets a fresh one.

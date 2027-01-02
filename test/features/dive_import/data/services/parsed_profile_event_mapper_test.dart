@@ -53,7 +53,7 @@ void main() {
       final e = map({
         'eventType': type.name,
         'timestamp': 90,
-        'value': 14351.0,
+        'value': 14351, // a whole number, as a parser may hand it on
         'depth': 5,
       }).single;
       expect(e.eventType, type);

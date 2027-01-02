@@ -28,7 +28,9 @@ class ProfileEvent extends Equatable {
   /// Depth at which event occurred (meters)
   final double? depth;
 
-  /// Associated value (e.g., ascent rate, ppO2 value)
+  /// Associated value (e.g., ascent rate, ppO2 value). An alert a Suunto or
+  /// Garmin watch logged holds the watch's own code here instead
+  /// (SuuntoNativeEvent, FitDiveAlert), so it is not a measurement.
   final double? value;
 
   /// Associated tank ID (for gas switches)

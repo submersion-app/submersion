@@ -16071,6 +16071,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => 'Dekompressziós merülés';
 
   @override
+  String get enum_profileEvent_fit_decoComplete => 'Dekompresszió befejezve';
+
+  @override
+  String get enum_profileEvent_fit_diluentPpO2Low =>
+      'Alacsony ppO2 a diluensben';
+
+  @override
   String get enum_profileEvent_fit_otuCritical => 'OTU riasztás';
 
   @override
@@ -16085,6 +16092,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get enum_profileEvent_fit_safetyStopBroken =>
       'Biztonsági megállás megszakítva';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopComplete =>
+      'Biztonsági megállás teljesítve';
 
   @override
   String get enum_profileEvent_gasSwitch => 'Gázcserélés';

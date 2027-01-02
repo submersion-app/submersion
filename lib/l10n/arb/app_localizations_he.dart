@@ -15775,6 +15775,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_profileEvent_decompressionDive => 'צלילת דקומפרסיה';
 
   @override
+  String get enum_profileEvent_fit_decoComplete => 'הדקומפרסיה הושלמה';
+
+  @override
+  String get enum_profileEvent_fit_diluentPpO2Low => 'ppO2 נמוך במדלל';
+
+  @override
   String get enum_profileEvent_fit_otuCritical => 'אזעקת OTU';
 
   @override
@@ -15788,6 +15794,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_profileEvent_fit_safetyStopBroken => 'עצירת ביטחון הופרה';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopComplete => 'עצירת הביטחון הושלמה';
 
   @override
   String get enum_profileEvent_gasSwitch => 'החלפת גז';

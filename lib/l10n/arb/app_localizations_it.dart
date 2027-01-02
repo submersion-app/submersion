@@ -16111,6 +16111,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Immersione con decompressione';
 
   @override
+  String get enum_profileEvent_fit_decoComplete => 'Decompressione completata';
+
+  @override
+  String get enum_profileEvent_fit_diluentPpO2Low => 'ppO2 basso nel diluente';
+
+  @override
   String get enum_profileEvent_fit_otuCritical => 'Allarme OTU';
 
   @override
@@ -16125,6 +16131,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get enum_profileEvent_fit_safetyStopBroken =>
       'Sosta di sicurezza interrotta';
+
+  @override
+  String get enum_profileEvent_fit_safetyStopComplete =>
+      'Sosta di sicurezza completata';
 
   @override
   String get enum_profileEvent_gasSwitch => 'Cambio gas';

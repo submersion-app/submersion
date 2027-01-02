@@ -49,6 +49,9 @@ void main() {
     expect(label(FitDiveAlert.otuWarning), 'OTU Warning');
     expect(label(FitDiveAlert.otuCritical), 'OTU Alarm');
     expect(label(FitDiveAlert.safetyStopBroken), 'Safety Stop Broken');
+    expect(label(FitDiveAlert.safetyStopComplete), 'Safety Stop Complete');
+    expect(label(FitDiveAlert.decoComplete), 'Deco Complete');
+    expect(label(FitDiveAlert.ccrDiluentPpO2Low), 'Low Diluent ppO2');
     expect(label(FitDiveAlert.cnsWarning), 'CNS Warning');
   });
 

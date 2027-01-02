@@ -101,6 +101,10 @@ extension FitDiveAlertDisplay on FitDiveAlert {
       l10n.enum_profileEvent_fit_safetyStopBroken,
     FitDiveAlert.otuWarning => l10n.enum_profileEvent_fit_otuWarning,
     FitDiveAlert.otuCritical => l10n.enum_profileEvent_fit_otuCritical,
+    FitDiveAlert.safetyStopComplete =>
+      l10n.enum_profileEvent_fit_safetyStopComplete,
+    FitDiveAlert.decoComplete => l10n.enum_profileEvent_fit_decoComplete,
+    FitDiveAlert.ccrDiluentPpO2Low => l10n.enum_profileEvent_fit_diluentPpO2Low,
     _ => null,
   };
 }
