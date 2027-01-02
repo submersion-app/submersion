@@ -126,6 +126,15 @@ void main() {
           ),
         ),
       );
+      expect(
+        logs
+            .singleWhere(
+              (entry) =>
+                  entry.message.startsWith('Interactive update check failed'),
+            )
+            .message,
+        contains('stack:'),
+      );
     });
 
     test('does nothing where there is no Sparkle', () async {
@@ -192,22 +201,30 @@ void main() {
     );
   });
 
-  test('logs native updater errors but not normal no-update events', () async {
-    final sub = service.statusChanges.listen((_) {});
-    final listener = events.listeners.single;
+  test(
+    'logs native updater errors, including missing WinSparkle details',
+    () async {
+      final sub = service.statusChanges.listen((_) {});
+      final listener = events.listeners.single;
 
-    listener.onUpdaterUpdateNotAvailable(UpdaterError('You are up to date'));
-    listener.onUpdaterError(UpdaterError('DNS lookup failed'));
-    await pumpEventQueue(times: 10);
+      listener.onUpdaterUpdateNotAvailable(UpdaterError('You are up to date'));
+      listener.onUpdaterError(UpdaterError('DNS lookup failed'));
+      listener.onUpdaterError(null);
+      await pumpEventQueue(times: 10);
 
-    expect(
-      logs.where(
-        (entry) => entry.message.startsWith('Native update check failed'),
-      ),
-      hasLength(1),
-    );
-    await sub.cancel();
-  });
+      expect(
+        logs.where(
+          (entry) => entry.message.startsWith('Native update check failed'),
+        ),
+        hasLength(2),
+      );
+      expect(
+        logs.last.message,
+        contains('native updater reported an error without details'),
+      );
+      await sub.cancel();
+    },
+  );
 
   test('dispose leaves the plugin with no listener', () {
     service.statusChanges.listen((_) {});

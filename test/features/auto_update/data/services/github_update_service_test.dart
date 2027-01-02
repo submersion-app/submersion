@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -236,7 +235,12 @@ void main() {
 
     test('returns UpdateError on network failure', () async {
       final client = MockClient((request) async {
-        throw const SocketException('No internet');
+        throw http.ClientException(
+          'No internet',
+          Uri.parse(
+            'https://api.github.com/repos/test-owner/test-repo/releases/latest?token=secret',
+          ),
+        );
       });
 
       final service = GithubUpdateService(
@@ -258,7 +262,13 @@ void main() {
               .having(
                 (entry) => entry.message,
                 'message',
-                allOf(contains('Update check failed'), contains('No internet')),
+                allOf(
+                  contains('Update check failed'),
+                  contains('No internet'),
+                  contains('stack:'),
+                  isNot(contains('api.github.com')),
+                  isNot(contains('token=secret')),
+                ),
               ),
         ),
       );

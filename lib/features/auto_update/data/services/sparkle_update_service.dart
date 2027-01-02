@@ -31,8 +31,12 @@ class SparkleUpdateService extends UpdateService {
   late final SparkleStatusListener _listener = SparkleStatusListener(
     _statuses.add,
     onError: (error) {
-      if (error == null) return;
-      _log.error('Native update check failed', error: error);
+      _log.error(
+        'Native update check failed',
+        error: error == null
+            ? 'native updater reported an error without details'
+            : LoggerService.sanitizeDiagnostic(error),
+      );
     },
   );
 
@@ -73,7 +77,7 @@ class SparkleUpdateService extends UpdateService {
     } catch (e, stackTrace) {
       _log.error(
         'Update check failed while using Sparkle/WinSparkle',
-        error: e,
+        error: LoggerService.sanitizeDiagnostic(e),
         stackTrace: stackTrace,
       );
       return UpdateError(message: e.toString());
@@ -97,7 +101,7 @@ class SparkleUpdateService extends UpdateService {
     } catch (e, stackTrace) {
       _log.error(
         'Interactive update check failed while using Sparkle/WinSparkle',
-        error: e,
+        error: LoggerService.sanitizeDiagnostic(e),
         stackTrace: stackTrace,
       );
       return UserUpdateCheck(UpdateError(message: e.toString()));

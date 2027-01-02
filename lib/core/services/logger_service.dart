@@ -15,6 +15,9 @@ typedef _HeldLine = ({LogEntry entry, bool alwaysPersist});
 /// Uses Dart's developer.log for structured logging and writes to a
 /// persistent log file via [LogFileService].
 class LoggerService {
+  static const _diagnosticTextLimit = 512;
+  static const _diagnosticStackTraceLimit = 4096;
+
   final String _name;
 
   /// The category a call gets when it names none. Media code pins
@@ -50,6 +53,30 @@ class LoggerService {
   /// completes. The debug log viewer re-reads the file on each, so it never
   /// races a write and never re-reads for a line the file will not hold.
   static Stream<LogEntry> get persistedLogStream => _persistedController.stream;
+
+  /// Formats diagnostic values for the user-exportable log.
+  ///
+  /// Exceptions can include request URLs, query strings, or response bodies,
+  /// so callers must not put their raw text in a log entry. Keep this bounded
+  /// and single-line because [LogEntry] is written as one physical line.
+  static String sanitizeDiagnostic(Object value, {bool isStackTrace = false}) {
+    var text = value.toString();
+    text = text.replaceAll(
+      RegExp(r'https?://[^\s\])},]+', caseSensitive: false),
+      '[URL]',
+    );
+    text = text.replaceAll(
+      RegExp(r'\b(?:uri|url)=[^\s\])},]+', caseSensitive: false),
+      'uri=[URL]',
+    );
+    text = redactSecrets(text).replaceAll(RegExp(r'\s+'), ' ').trim();
+
+    final limit = isStackTrace
+        ? _diagnosticStackTraceLimit
+        : _diagnosticTextLimit;
+    if (text.length <= limit) return text;
+    return '${text.substring(0, limit)}…';
+  }
 
   /// Most lines [bufferUntilFileAttached] holds; the oldest are dropped.
   static const startupBufferLimit = 500;
@@ -314,12 +341,17 @@ class LoggerService {
     StackTrace? stackTrace,
     bool alwaysPersist = false,
   }) {
+    final safeError = error == null ? null : sanitizeDiagnostic(error);
+    final safeStackTrace = stackTrace == null
+        ? null
+        : sanitizeDiagnostic(stackTrace, isStackTrace: true);
+
     // Console logging via dart:developer
     developer.log(
       message,
       name: _name,
       level: developerLevel,
-      error: error,
+      error: safeError,
       stackTrace: stackTrace,
     );
 
@@ -328,7 +360,11 @@ class LoggerService {
         timestamp: DateTime.now(),
         category: category,
         level: level,
-        message: error != null ? '$message | error: $error' : message,
+        message: [
+          message,
+          if (safeError != null) 'error: $safeError',
+          if (safeStackTrace != null) 'stack: $safeStackTrace',
+        ].join(' | '),
       ),
       alwaysPersist,
       _name,

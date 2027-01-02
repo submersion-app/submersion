@@ -89,7 +89,11 @@ class GithubUpdateService extends UpdateService {
       _log.info('Update check completed: version $remoteVersion is available');
       return result;
     } catch (e, stackTrace) {
-      _log.error('Update check failed', error: e, stackTrace: stackTrace);
+      _log.error(
+        'Update check failed',
+        error: LoggerService.sanitizeDiagnostic(e),
+        stackTrace: stackTrace,
+      );
       return UpdateError(message: e.toString());
     }
   }
