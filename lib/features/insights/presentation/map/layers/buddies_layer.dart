@@ -93,9 +93,9 @@ class _BuddiesOptions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final data = ref.watch(mapBuddiesShownProvider).value;
+    final data = ref.watch(mapBuddiesShownProvider);
     final pickedId = ref.watch(mapBuddyPickedProvider);
-    final buddies = data?.buddies ?? const <MapBuddy>[];
+    final buddies = data.value?.buddies ?? const <MapBuddy>[];
     final picked = buddies.where((b) => b.id == pickedId).firstOrNull;
     final enabled = buddies.isNotEmpty;
 
@@ -109,14 +109,18 @@ class _BuddiesOptions extends ConsumerWidget {
       ref.read(mapBuddyChoiceProvider.notifier).state = choice.id;
     }
 
-    final notes = [
-      if (data != null && !enabled) l10n.insights_map_buddies_noneToPick,
-      if (data != null && data.bySite.isEmpty)
-        ...switch (_leftOut(l10n, data)) {
-          [] => [l10n.insights_map_legend_none],
-          final notes => notes,
-        },
-    ];
+    final notes = siteMarkNotes(
+      l10n,
+      data,
+      whyEmpty: (data) => [
+        if (!enabled) l10n.insights_map_buddies_noneToPick,
+        if (data.bySite.isEmpty)
+          ...switch (_leftOut(l10n, data)) {
+            [] => [l10n.insights_map_legend_none],
+            final notes => notes,
+          },
+      ],
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,6 +146,7 @@ class _BuddiesOptions extends ConsumerWidget {
                   decoration: InputDecoration(
                     enabled: enabled,
                     isDense: true,
+                    filled: false,
                     border: const UnderlineInputBorder(),
                     contentPadding: const EdgeInsets.symmetric(
                       vertical: Spacing.s4,

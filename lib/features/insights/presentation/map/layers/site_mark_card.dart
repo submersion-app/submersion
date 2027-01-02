@@ -8,6 +8,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_anchor
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/open_chart_dives.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A card's facts line and what it lists under it.
@@ -116,6 +117,19 @@ List<LatLng>? watchSiteMarkPoints<T>(
   final failed =
       (sites.hasError && !sites.hasValue) || (data.hasError && !data.hasValue);
   return failed ? const [] : null;
+}
+
+/// What a layer's switch says while the layer draws nothing: that its data
+/// could not be read, or what [whyEmpty] gives for data with nothing to
+/// draw. The legend says the same, but a phone's legend starts closed and
+/// an open card replaces it. Nothing while the data loads.
+List<String> siteMarkNotes<T>(
+  AppLocalizations l10n,
+  AsyncValue<T> data, {
+  required List<String> Function(T data) whyEmpty,
+}) {
+  if (data.hasValue) return whyEmpty(data.requireValue);
+  return data.hasError ? [l10n.insights_map_legend_loadFailed] : const [];
 }
 
 /// One layer's ink, as it is drawn on the map, for a legend row.

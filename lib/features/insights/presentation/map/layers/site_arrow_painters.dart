@@ -16,9 +16,12 @@ const List<double> _windShafts = [1.5, 2.5, 3.5];
 const List<double> _headHalf = [3.5, 4.25, 5];
 const double _headLength = 7;
 
-/// The line around an arrow, and around one whose card is open.
+/// The white line around an arrow, and the selection's color outside it
+/// while its card is open. The white stays between the two: the theme's
+/// color can be close to the arrow's own, and would make a light current
+/// look like a strong one.
 const double _halo = 1.25;
-const double _selectedHalo = 2.5;
+const double _selectedHalo = 2;
 
 /// How far from an arrow's line, or from the round mark, a tap still
 /// counts.
@@ -51,16 +54,21 @@ void paintSiteArrow(
     ..lineTo(length, 0)
     ..lineTo(neck, _headHalf[step])
     ..close();
-  final halo = Paint()
-    ..color = outline ?? MapDataColors.outline
-    ..style = PaintingStyle.stroke
-    ..strokeJoin = StrokeJoin.round
-    ..strokeWidth = 2 * (outline == null ? _halo : _selectedHalo);
+  void halo(Color color, double width) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = 2 * width;
+    canvas
+      ..drawPath(line, paint)
+      ..drawPath(head, paint);
+  }
+
+  if (outline != null) halo(outline, _halo + _selectedHalo);
+  halo(MapDataColors.outline, _halo);
   final ink = Paint()..color = color;
-  canvas
-    ..drawPath(line, halo)
-    ..drawPath(head, halo)
-    ..drawPath(line, ink);
+  canvas.drawPath(line, ink);
   if (style == SiteArrowStyle.current) {
     canvas.drawPath(head, ink);
   } else {
@@ -85,13 +93,12 @@ void paintSiteRoundMark(
   required Color color,
   Color? outline,
 }) {
+  const edge = _roundRadius + 1 + _halo;
+  if (outline != null) {
+    canvas.drawCircle(centre, edge + _selectedHalo, Paint()..color = outline);
+  }
   canvas
-    ..drawCircle(
-      centre,
-      _roundRadius + 1 + (outline == null ? _halo : _selectedHalo),
-      Paint()..color = outline ?? MapDataColors.outline,
-    )
-    ..drawCircle(centre, _roundRadius, Paint()..color = MapDataColors.outline)
+    ..drawCircle(centre, edge, Paint()..color = MapDataColors.outline)
     ..drawCircle(
       centre,
       _roundRadius,

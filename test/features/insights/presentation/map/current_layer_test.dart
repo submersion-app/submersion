@@ -214,6 +214,14 @@ void main() {
         ],
       );
       expect(inLegend("Couldn't load this layer"), findsOneWidget);
+      // A phone's legend starts closed, so the switch says it too.
+      expect(
+        find.descendant(
+          of: find.byKey(notes),
+          matching: find.text("Couldn't load this layer"),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Retry'), findsOneWidget);
     });
   });

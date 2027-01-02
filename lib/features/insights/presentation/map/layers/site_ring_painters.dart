@@ -8,7 +8,7 @@ import 'package:submersion/features/insights/presentation/map/layers/site_anchor
 
 /// The line around a segment, and around one whose card is open.
 const double _edge = 1.5;
-const double _selectedEdge = 3;
+const double _selectedEdge = 2;
 
 /// How far short of its neighbors a month stops, in radians on each side.
 const double _monthGap = 2 * math.pi / 180;
@@ -61,12 +61,21 @@ void _pale(Canvas canvas, Path path) {
   _stroke(canvas, path, MapDataColors.buddies, 1);
 }
 
-/// Both edges of [band] in the selection's color.
+/// The selection's color just outside both edges of [band], so the ring
+/// keeps its full width.
 void _select(Canvas canvas, Offset centre, SiteBand band, Color? outline) {
   if (outline == null) return;
   _stroke(
     canvas,
-    _segment(centre, band, 0, 2 * math.pi),
+    _segment(
+      centre,
+      (
+        inner: band.inner - _selectedEdge / 2,
+        outer: band.outer + _selectedEdge / 2,
+      ),
+      0,
+      2 * math.pi,
+    ),
     outline,
     _selectedEdge,
   );

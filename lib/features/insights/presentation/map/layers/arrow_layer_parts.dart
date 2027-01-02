@@ -57,13 +57,17 @@ class ArrowLayerNotes extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final data = ref.watch(kind.shown).value;
     return mapOptionNotes(
       context,
       key: ValueKey('insights_map_${kind.layerId}Notes'),
       notes: [
         _pointsText(l10n, kind),
-        if (data != null && !data.drawsAny) ..._leftOut(l10n, kind, data),
+        ...siteMarkNotes(
+          l10n,
+          ref.watch(kind.shown),
+          whyEmpty: (data) =>
+              data.drawsAny ? const [] : _leftOut(l10n, kind, data),
+        ),
       ],
     );
   }

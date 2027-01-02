@@ -73,12 +73,19 @@ class _SeasonsNotes extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(mapSeasonsShownProvider).value;
-    if (data == null || data.bySite.isNotEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final notes = siteMarkNotes(
+      l10n,
+      ref.watch(mapSeasonsShownProvider),
+      whyEmpty: (data) => [
+        if (data.bySite.isEmpty) l10n.insights_map_legend_none,
+      ],
+    );
+    if (notes.isEmpty) return const SizedBox.shrink();
     return mapOptionNotes(
       context,
       key: const ValueKey('insights_map_seasonsNotes'),
-      notes: [context.l10n.insights_map_legend_none],
+      notes: notes,
     );
   }
 }
