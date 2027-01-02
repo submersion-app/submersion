@@ -24539,6 +24539,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_library_filter_any => 'Beliebig';
 
   @override
+  String get media_library_filter_noneSpecies => 'Keine';
+
+  @override
   String get media_library_filter_title => 'Medien filtern';
 
   @override

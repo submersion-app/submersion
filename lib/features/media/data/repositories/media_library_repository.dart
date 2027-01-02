@@ -283,6 +283,9 @@ class MediaLibraryRepository {
               ),
           );
     }
+    if (filter.noSpecies) {
+      where = where & LibraryTileMarkers.hasSpecies.not();
+    }
     final tagIds = filter.tagIds;
     if (tagIds.isNotEmpty) {
       // Any of the tags (issue #1970). EXISTS for the same reason as the
@@ -770,6 +773,26 @@ class MediaLibraryRepository {
           ..where(_baseWhere(diverId, filter) & _mappable);
     final row = await query.getSingle();
     return row.read(count) ?? 0;
+  }
+
+  /// Species attached to gallery rows in the current scope. The caller
+  /// removes the species facet from [filter], so changing the current species
+  /// does not make the picker lose its selected option.
+  Future<List<String>> speciesIdsInScope({
+    required String? diverId,
+    MediaLibraryFilter filter = MediaLibraryFilter.none,
+  }) async {
+    final ms = _db.mediaSpecies;
+    final m = _db.media;
+    final query =
+        _db.selectOnly(ms, distinct: true).join([
+            innerJoin(m, m.id.equalsExp(ms.mediaId)),
+          ])
+          ..addColumns([ms.speciesId])
+          ..where(_baseWhere(diverId, filter))
+          ..orderBy([OrderingTerm.asc(ms.speciesId)]);
+    final rows = await query.get();
+    return [for (final row in rows) row.read(ms.speciesId)!];
   }
 
   /// Emits whenever anything that can move a map point, or change which

@@ -115,7 +115,14 @@ class MediaLibraryActiveFilterChips extends ConsumerWidget {
     }
 
     final speciesId = filter.speciesId;
-    if (speciesId != null) {
+    if (filter.noSpecies) {
+      chips.add(
+        chip(
+          l10n.media_library_filter_noneSpecies,
+          () => _update(ref, (f) => f.copyWith(noSpecies: false)),
+        ),
+      );
+    } else if (speciesId != null) {
       final name =
           species
               .where((s) => s.id == speciesId)

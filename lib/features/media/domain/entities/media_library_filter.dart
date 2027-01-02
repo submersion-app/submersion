@@ -50,6 +50,7 @@ class MediaLibraryFilter {
     this.tripId,
     this.diveId,
     this.speciesId,
+    this.noSpecies = false,
     this.fromDate,
     this.toDate,
     this.sourceType,
@@ -69,6 +70,10 @@ class MediaLibraryFilter {
 
   /// Rows tagged with this species (a `media_species` row for the pair).
   final String? speciesId;
+
+  /// Rows with no species tag at all. Kept separate from [speciesId] so the
+  /// picker can distinguish Any from None.
+  final bool noSpecies;
 
   /// Inclusive bounds applied to the sort key (takenAt, falling back to
   /// createdAt).
@@ -119,6 +124,7 @@ class MediaLibraryFilter {
       tripId == null &&
       diveId == null &&
       speciesId == null &&
+      !noSpecies &&
       fromDate == null &&
       toDate == null &&
       sourceType == null &&
@@ -137,6 +143,7 @@ class MediaLibraryFilter {
     Object? tripId = _undefined,
     Object? diveId = _undefined,
     Object? speciesId = _undefined,
+    bool? noSpecies,
     Object? fromDate = _undefined,
     Object? toDate = _undefined,
     Object? sourceType = _undefined,
@@ -158,6 +165,7 @@ class MediaLibraryFilter {
       speciesId: speciesId == _undefined
           ? this.speciesId
           : speciesId as String?,
+      noSpecies: noSpecies ?? this.noSpecies,
       fromDate: fromDate == _undefined ? this.fromDate : fromDate as DateTime?,
       toDate: toDate == _undefined ? this.toDate : toDate as DateTime?,
       sourceType: sourceType == _undefined
@@ -191,6 +199,7 @@ class MediaLibraryFilter {
     'tripId': tripId,
     'diveId': diveId,
     'speciesId': speciesId,
+    if (noSpecies) 'noSpecies': true,
     'fromDate': _dateToMillis(fromDate),
     'toDate': _dateToMillis(toDate),
     'sourceType': sourceType?.name,
@@ -219,6 +228,7 @@ class MediaLibraryFilter {
       tripId: json['tripId'] as String?,
       diveId: json['diveId'] as String?,
       speciesId: json['speciesId'] as String?,
+      noSpecies: json['noSpecies'] == true,
       fromDate: _dateFromMillis(json['fromDate']),
       toDate: _dateFromMillis(json['toDate']),
       sourceType: _enumByName(MediaSourceType.values, json['sourceType']),
@@ -267,6 +277,7 @@ class MediaLibraryFilter {
         other.tripId == tripId &&
         other.diveId == diveId &&
         other.speciesId == speciesId &&
+        other.noSpecies == noSpecies &&
         other.fromDate == fromDate &&
         other.toDate == toDate &&
         other.sourceType == sourceType &&
@@ -289,6 +300,7 @@ class MediaLibraryFilter {
     tripId,
     diveId,
     speciesId,
+    noSpecies,
     fromDate,
     toDate,
     sourceType,

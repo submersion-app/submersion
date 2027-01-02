@@ -6937,6 +6937,7 @@
   "media_library_filter_notPlacedInDive": "ダイブ内に配置されていない",
   "media_library_filter_clear": "フィルターをクリア",
   "media_library_filter_any": "すべて",
+  "media_library_filter_noneSpecies": "なし",
   "media_library_filter_title": "メディアを絞り込む",
   "media_library_filter_apply": "適用",
   "media_library_thumbnailSize": "サムネイルのサイズ",

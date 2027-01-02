@@ -24553,6 +24553,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_library_filter_any => 'Cualquiera';
 
   @override
+  String get media_library_filter_noneSpecies => 'Ninguna';
+
+  @override
   String get media_library_filter_title => 'Filtrar medios';
 
   @override

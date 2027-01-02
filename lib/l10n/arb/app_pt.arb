@@ -7134,6 +7134,7 @@
   "media_library_filter_notPlacedInDive": "Não posicionado no mergulho",
   "media_library_filter_clear": "Limpar filtros",
   "media_library_filter_any": "Qualquer",
+  "media_library_filter_noneSpecies": "Nenhuma",
   "media_library_filter_title": "Filtrar mídia",
   "media_library_filter_apply": "Aplicar",
   "media_library_thumbnailSize": "Tamanho das miniaturas",

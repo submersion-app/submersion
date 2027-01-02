@@ -48,6 +48,20 @@ final mediaLibraryFilterProvider = StateProvider<MediaLibraryFilter>(
   (ref) => MediaLibraryFilter.none,
 );
 
+/// Species available in the current gallery scope. The species facet itself
+/// is excluded so the selected option remains clearable.
+final mediaLibrarySpeciesOptionsProvider = FutureProvider<List<String>>((
+  ref,
+) async {
+  final repository = ref.watch(mediaLibraryRepositoryProvider);
+  final diverId = ref.watch(currentDiverIdProvider);
+  final filter = ref
+      .watch(mediaLibraryFilterProvider)
+      .copyWith(speciesId: null, noSpecies: false);
+  ref.invalidateSelfWhen(repository.watchLibraryChanges());
+  return repository.speciesIdsInScope(diverId: diverId, filter: filter);
+});
+
 /// Persisted view mode for the library (grid / by dive / timeline / map).
 final mediaLibraryViewModeProvider =
     StateNotifierProvider<MediaLibraryViewModeNotifier, MediaLibraryViewMode>((

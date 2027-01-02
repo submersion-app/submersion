@@ -15569,6 +15569,10 @@
   "@media_library_filter_any": {
     "description": "Value shown for a filter facet that is not constrained, e.g. Site: Any"
   },
+  "media_library_filter_noneSpecies": "None",
+  "@media_library_filter_noneSpecies": {
+    "description": "Media library species filter option for media with no species tag"
+  },
   "media_library_filter_title": "Filter media",
   "@media_library_filter_title": {
     "description": "Title of the media library filter sheet, and the filter button's tooltip"

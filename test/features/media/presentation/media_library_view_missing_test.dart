@@ -73,4 +73,34 @@ void main() {
       expect(find.text('Missing files'), findsOneWidget);
     },
   );
+
+  testWidgets('a filtered empty library uses the filtered empty state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          mediaLibraryNotifierProvider.overrideWith(
+            (ref) => _SeededLibraryNotifier(),
+          ),
+          mediaLibraryFilterProvider.overrideWith(
+            (ref) => const MediaLibraryFilter(noSpecies: true),
+          ),
+          appSettingsRepositoryProvider.overrideWithValue(_FakeSettingsRepo()),
+          sitesProvider.overrideWith((ref) async => const []),
+          allTripsProvider.overrideWith((ref) async => const []),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: MediaLibraryView()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No media matches these filters'), findsOneWidget);
+    expect(find.text('None'), findsOneWidget);
+  });
 }

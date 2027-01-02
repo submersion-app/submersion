@@ -15,9 +15,21 @@ void main() {
       toDate: DateTime(2026, 6, 30),
       sourceType: MediaSourceType.localFile,
       health: MediaHealthFilter.missing,
+      noSpecies: true,
     );
 
+    expect(filter.toJson()['noSpecies'], isTrue);
     expect(MediaLibraryFilter.fromJson(filter.toJson()), filter);
+  });
+
+  test('false noSpecies is omitted from saved filters', () {
+    final json = const MediaLibraryFilter(noSpecies: false).toJson();
+
+    expect(json, isNot(contains('noSpecies')));
+    expect(
+      MediaLibraryFilter.fromJson({...json, 'noSpecies': false}).noSpecies,
+      isFalse,
+    );
   });
 
   test('an empty filter round-trips to none', () {
