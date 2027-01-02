@@ -1,0 +1,252 @@
+diff --git a/src/halcyon_symbios_parser.c b/src/halcyon_symbios_parser.c
+index 0f3f99d..cda75e4 100644
+--- a/src/halcyon_symbios_parser.c
++++ b/src/halcyon_symbios_parser.c
+@@ -82,6 +82,9 @@
+ 
+ #define TRANSMITTER_ID (1u << 16)
+ 
++// Marks the slot id of a gas whose slot was given another mix during the dive.
++#define INVALIDATED_ID (1u << 16)
++
+ typedef struct halcyon_symbios_gasmix_t {
+ 	unsigned int id;
+ 	unsigned int oxygen;
+@@ -185,8 +188,9 @@ halcyon_symbios_parser_get_datetime (dc_parser_t *abstract, dc_datetime_t *datet
+ 
+ 	// Cache the profile data.
+ 	if (!parser->cached) {
++		// A log that can't be read to its end still caches what was read.
+ 		status = halcyon_symbios_parser_samples_foreach (abstract, NULL, NULL);
+-		if (status != DC_STATUS_SUCCESS)
++		if (status != DC_STATUS_SUCCESS && !parser->cached)
+ 			return status;
+ 	}
+ 
+@@ -224,8 +228,9 @@ halcyon_symbios_parser_get_field (dc_parser_t *abstract, dc_field_type_t type, u
+ 
+ 	// Cache the profile data.
+ 	if (!parser->cached) {
++		// A log that can't be read to its end still caches what was read.
+ 		status = halcyon_symbios_parser_samples_foreach (abstract, NULL, NULL);
+-		if (status != DC_STATUS_SUCCESS)
++		if (status != DC_STATUS_SUCCESS && !parser->cached)
+ 			return status;
+ 	}
+ 
+@@ -323,6 +328,7 @@ halcyon_symbios_find_gasmix (const halcyon_symbios_gasmix_t gasmix[], unsigned i
+ static dc_status_t
+ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callback_t callback, void *userdata)
+ {
++	dc_status_t status = DC_STATUS_SUCCESS;
+ 	halcyon_symbios_parser_t *parser = (halcyon_symbios_parser_t *) abstract;
+ 	const unsigned char *data = abstract->data;
+ 	unsigned int size = abstract->size;
+@@ -385,9 +391,13 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 	unsigned int have_gasmix = 0;
+ 	unsigned int have_listed = 0;
+ 	unsigned int listall = 0;
++	unsigned int have_unlisted = 0;
+ 
+ 	unsigned int time = 0;
+ 	unsigned int offset = 0;
++	// An error stops the walk but not the function: what was read up to there
++	// is still cached below, so a log with a bad record keeps its date, its
++	// depth and its tanks.
+ 	while (offset + 2 <= size) {
+ 		dc_sample_value_t sample = {0};
+ 
+@@ -396,7 +406,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 
+ 		if (length < 2 || offset + length > size) {
+ 			ERROR (abstract->context, "Buffer overflow detected!");
+-			return DC_STATUS_DATAFORMAT;
++			status = DC_STATUS_DATAFORMAT;
++			break;
+ 		}
+ 
+ 		// Since log version 1.9, the ID_GF_INFO record has been deprecated and
+@@ -408,11 +419,19 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 			type = ID_GF_INFO;
+ 		}
+ 
+-		if (type < C_ARRAY_SIZE(lengths)) {
+-			if (length != lengths[type]) {
+-				ERROR (abstract->context, "Unexpected record size (%u %u).", length, lengths[type]);
+-				return DC_STATUS_DATAFORMAT;
++		if (type < C_ARRAY_SIZE(lengths) && length != lengths[type]) {
++			// The time of every sample depends on these records.
++			if (type == ID_LOG_VERSION || type == ID_HEADER || type == ID_DEPTH) {
++				ERROR (abstract->context, "Unexpected record size (type=%u, %u %u).", type, length, lengths[type]);
++				status = DC_STATUS_DATAFORMAT;
++				break;
+ 			}
++
++			// Any other record is passed over. Its length still tells where
++			// the next record starts.
++			WARNING (abstract->context, "Skipped a record with an unexpected size (type=%u, %u %u).", type, length, lengths[type]);
++			offset += length;
++			continue;
+ 		}
+ 
+ 		// Generate a timestamp for the first non-config record and every
+@@ -434,7 +453,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 			!have_listed && nskipped != 0) {
+ 			if (ngasmixes + nskipped > NGASMIXES) {
+ 				ERROR (abstract->context, "Maximum number of gas mixes reached.");
+-				return DC_STATUS_NOMEMORY;
++				status = DC_STATUS_NOMEMORY;
++				break;
+ 			}
+ 			for (unsigned int i = 0; i < nskipped; ++i) {
+ 				gasmix[ngasmixes + i] = skipped[i];
+@@ -494,7 +514,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 			if (idx >= ngasmixes) {
+ 				if (ngasmixes >= NGASMIXES) {
+ 					ERROR (abstract->context, "Maximum number of gas mixes reached.");
+-					return DC_STATUS_NOMEMORY;
++					status = DC_STATUS_NOMEMORY;
++					break;
+ 				}
+ 				gasmix[ngasmixes].id = id;
+ 				gasmix[ngasmixes].oxygen = o2;
+@@ -537,19 +558,22 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 					if (i < nskipped) {
+ 						if (ngasmixes >= NGASMIXES) {
+ 							ERROR (abstract->context, "Maximum number of gas mixes reached.");
+-							return DC_STATUS_NOMEMORY;
++							status = DC_STATUS_NOMEMORY;
++							break;
+ 						}
+ 						gasmix[ngasmixes] = skipped[i];
+ 						ngasmixes++;
+-					} else if (have_depth) {
+-						ERROR (abstract->context, "Invalid gas mix id (%u).", gas_id);
+-						return DC_STATUS_DATAFORMAT;
+ 					} else {
+-						// The gas list is still being written and the slot's
+-						// record may come later: its tank gets the gas once
+-						// the log is parsed. Forget the gas cached from the
+-						// previous record, so the new tank is not given it and
+-						// the next record looks its gas up again.
++						// The gas list doesn't hold the slot. Its record may
++						// still come later: the tank gets the gas once the
++						// log is parsed. The pressure is good either way.
++						// Forget the gas cached from the previous record, so
++						// a new tank is not given it and the next record
++						// looks its gas up again.
++						if (have_depth && !have_unlisted) {
++							WARNING (abstract->context, "Transmitter on an unlisted gas mix id (%u).", gas_id);
++							have_unlisted = 1;
++						}
+ 						idx = DC_GASMIX_UNKNOWN;
+ 						gasmix_id_previous = UNDEFINED;
+ 						gasmix_idx = DC_GASMIX_UNKNOWN;
+@@ -578,7 +602,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 				if (idx >= ntanks) {
+ 					if (ntanks >= NTANKS) {
+ 						ERROR (abstract->context, "Maximum number of tanks reached.");
+-						return DC_STATUS_NOMEMORY;
++						status = DC_STATUS_NOMEMORY;
++						break;
+ 					}
+ 					tank[ntanks].id = transmitter;
+ 					tank[ntanks].beginpressure = pressure;
+@@ -684,7 +709,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 				if (idx >= ntanks) {
+ 					if (ntanks >= NTANKS) {
+ 						ERROR (abstract->context, "Maximum number of tanks reached.");
+-						return DC_STATUS_NOMEMORY;
++						status = DC_STATUS_NOMEMORY;
++						break;
+ 					}
+ 					tank[ntanks].id = serial;
+ 					tank[ntanks].beginpressure = pressure;
+@@ -750,7 +776,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 				if (idx >= ngasmixes) {
+ 					if (ngasmixes >= NGASMIXES) {
+ 						ERROR (abstract->context, "Maximum number of gas mixes reached.");
+-						return DC_STATUS_NOMEMORY;
++						status = DC_STATUS_NOMEMORY;
++						break;
+ 					}
+ 					gasmix[ngasmixes].id = id;
+ 					gasmix[ngasmixes].oxygen = o2;
+@@ -766,13 +793,43 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 						if (callback) callback(DC_SAMPLE_GASMIX, &sample, userdata);
+ 					}
+ 				} else {
+-					if (gasmix[idx].oxygen != o2 ||
+-						gasmix[idx].helium != he) {
+-						ERROR (abstract->context, "Gas mix %u changed (%u/%u -> %u/%u).",
+-							gasmix[idx].id,
+-							gasmix[idx].oxygen, gasmix[idx].helium,
+-							o2, he);
+-						return DC_STATUS_DATAFORMAT;
++					unsigned int changed = gasmix[idx].oxygen != o2 ||
++						gasmix[idx].helium != he;
++					if (changed && !have_depth) {
++						// Nothing was breathed yet: the slot has a new mix.
++						gasmix[idx].oxygen = o2;
++						gasmix[idx].helium = he;
++					} else if (changed) {
++						// The diver can edit a gas during the dive. The gas
++						// breathed so far stays in the list, under an id no
++						// record refers to, and the slot moves to the new
++						// mix. A mix the slot had earlier is used again.
++						gasmix[idx].id |= INVALIDATED_ID;
++
++						idx = 0;
++						while (idx < ngasmixes) {
++							if (gasmix[idx].id == (id | INVALIDATED_ID) &&
++								gasmix[idx].oxygen == o2 &&
++								gasmix[idx].helium == he)
++								break;
++							idx++;
++						}
++						if (idx >= ngasmixes) {
++							if (ngasmixes >= NGASMIXES) {
++								ERROR (abstract->context, "Maximum number of gas mixes reached.");
++								status = DC_STATUS_NOMEMORY;
++								break;
++							}
++							gasmix[ngasmixes].oxygen = o2;
++							gasmix[ngasmixes].helium = he;
++							ngasmixes++;
++						}
++						gasmix[idx].id = id;
++
++						// A tank first seen on this slot from here on holds
++						// the new mix.
++						if (gasmix_id_previous == id)
++							gasmix_idx = idx;
+ 					}
+ 
+ 					sample.gasmix = idx;
+@@ -800,7 +857,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 				if (idx >= ntanks) {
+ 					if (ntanks >= NTANKS) {
+ 						ERROR (abstract->context, "Maximum number of tanks reached.");
+-						return DC_STATUS_NOMEMORY;
++						status = DC_STATUS_NOMEMORY;
++						break;
+ 					}
+ 					tank[ntanks].id = id;
+ 					tank[ntanks].beginpressure = pressure;
+@@ -849,7 +907,8 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 				continue;
+ 			if (ngasmixes >= NGASMIXES) {
+ 				ERROR (abstract->context, "Maximum number of gas mixes reached.");
+-				return DC_STATUS_NOMEMORY;
++				status = DC_STATUS_NOMEMORY;
++				break;
+ 			}
+ 			gasmix[ngasmixes] = skipped[k];
+ 			ngasmixes++;
+@@ -885,5 +944,5 @@ halcyon_symbios_parser_samples_foreach (dc_parser_t *abstract, dc_sample_callbac
+ 		parser->tank[i] = tank[i];
+ 	}
+ 
+-	return DC_STATUS_SUCCESS;
++	return status;
+ }

@@ -1,0 +1,350 @@
+/* Issue #6429: a Halcyon Symbios dive of 80 minutes with one Tank Pod came
+   in with a profile that stopped at 36 minutes, a duration of 0, a maximum
+   depth of 0, the import time as its start, and no tank pressure at all.
+   Every download stopped at the same point.
+
+   The parser works out the summary (clock, duration, maximum depth, tanks)
+   while it walks the records, and it used to give up on the whole walk at
+   the first record it did not accept. The samples before that record had
+   already been reported, so they were all that was left: no clock, no
+   duration, and no tank for the pressure readings to belong to.
+
+   No log from that dive is at hand, so which record stopped it is not known.
+   This test puts each record that could do it at 36 minutes into an 80 minute
+   dive and pins that it costs no more than itself:
+   - a gas the diver edits during the dive (the same slot, another mix) is a
+     new gas and a switch to it, as upstream reads it, and editing it back
+     finds the first gas again;
+   - a tank transmitter naming a slot the gas list does not hold keeps its
+     pressure readings;
+   - a record of an unexpected size is passed over, since its own length says
+     where the next one starts.
+
+   A log whose records cannot be followed any further (a zero length, or a
+   length past the end) still fails, so a re-parse never replaces a stored
+   profile with part of one. But the summary of what was read is reported,
+   which a download keeps. A size mismatch in a record the clock depends on
+   (header, log version, depth) fails the same way, since passing it over
+   would shift every later sample. */
+
+#include <assert.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+
+#include <libdivecomputer/context.h>
+#include <libdivecomputer/descriptor.h>
+#include <libdivecomputer/iterator.h>
+#include <libdivecomputer/parser.h>
+
+#include "libdc_wrapper.h"
+
+#define ID_HEADER 0x01
+#define ID_DEPTH 0x03
+#define ID_GAS_TRANSMITTER 0x06
+#define ID_FOOTER 0x0C
+#define ID_LOG_VERSION 0x0F
+#define ID_TRIM 0x10
+#define ID_GAS_CONFIG 0x11
+
+#define MAX_LOG 65536
+#define INTERVAL 5
+#define NSAMPLES (80 * 60 / INTERVAL)
+#define NBEFORE (36 * 60 / INTERVAL)
+
+/* Seconds since 2021-01-01: 2026-12-28 12:00:00 UTC. */
+#define TIME_START 189000000u
+
+#define MODE_OC 0
+
+typedef struct {
+    unsigned char data[MAX_LOG];
+    size_t size;
+} log_t;
+
+static void put(log_t *log, const unsigned char *bytes, size_t n) {
+    assert(log->size + n <= MAX_LOG);
+    memcpy(log->data + log->size, bytes, n);
+    log->size += n;
+}
+
+static void set_uint32_le(unsigned char *out, unsigned int value) {
+    for (unsigned int i = 0; i < 4; i++) out[i] = (value >> (8 * i)) & 0xFF;
+}
+
+static void put_gas(log_t *log, unsigned char slot, unsigned char o2, unsigned char flag) {
+    const unsigned char record[] = {ID_GAS_CONFIG, 8, slot, o2, 0, flag, 0, 0};
+    put(log, record, sizeof(record));
+}
+
+static void put_transmitter(log_t *log, unsigned char slot, unsigned int pressure) {
+    const unsigned char record[] = {ID_GAS_TRANSMITTER, 12, slot, 0, 0x78, 0x0b,
+                                    pressure & 0xFF, (pressure >> 8) & 0xFF,
+                                    0x5c, 0x04, 0, 0};
+    put(log, record, sizeof(record));
+}
+
+/* Log version 1.13, a header on UTC+2, GAS1 32/0 on and GAS2 50/0 off. */
+static void put_start(log_t *log) {
+    const unsigned char version[] = {ID_LOG_VERSION, 4, 1, 13};
+    unsigned char header[64] = {ID_HEADER, 64};
+    log->size = 0;
+    header[2] = 7; /* model: Symbios Handset */
+    header[10] = INTERVAL;
+    header[13] = MODE_OC;
+    header[14] = 2; /* hours */
+    set_uint32_le(header + 24, TIME_START);
+    put(log, version, sizeof(version));
+    put(log, header, sizeof(header));
+    put_gas(log, 0, 32, 1);
+    put_gas(log, 1, 50, 0);
+}
+
+/* Samples [from] to [to]: 20 m, 25 m at 60 minutes, one trim reading and one
+   Tank Pod reading, 0.1 bar down per sample from 220 bar. */
+static void put_samples(log_t *log, unsigned int from, unsigned int to) {
+    for (unsigned int i = from; i < to; i++) {
+        unsigned int depth = i == 60 * 60 / INTERVAL ? 2500 : 2000;
+        const unsigned char record[] = {ID_DEPTH, 4, depth & 0xFF, (depth >> 8) & 0xFF};
+        const unsigned char trim[] = {ID_TRIM, 4, (unsigned char)-12, 0};
+        put(log, record, sizeof(record));
+        put(log, trim, sizeof(trim));
+        put_transmitter(log, 0, 2200 - i);
+    }
+}
+
+static void put_footer(log_t *log) {
+    unsigned char footer[16] = {ID_FOOTER, 16};
+    set_uint32_le(footer + 8, TIME_START + 80 * 60);
+    put(log, footer, sizeof(footer));
+}
+
+static int parse(const log_t *log, libdc_parsed_dive_t *dive) {
+    char err[256] = {0};
+    return libdc_parse_raw_dive("Halcyon", "Symbios Handset", 7, log->data,
+                                (unsigned int)log->size, dive, err, sizeof(err));
+}
+
+static void release(libdc_parsed_dive_t *dive) {
+    free(dive->samples);
+    free(dive->events);
+}
+
+static int near(double a, double b) { return fabs(a - b) < 1e-6; }
+
+/* The dive as the diver made it: all 80 minutes, its own clock, and the
+   pressure from the first sample to the last. */
+static void expect_whole_dive(const libdc_parsed_dive_t *dive) {
+    assert(dive->sample_count == NSAMPLES);
+    assert(dive->duration == 80 * 60);
+    assert(near(dive->max_depth, 25.0));
+    assert(dive->year == 2026 && dive->month == 12 && dive->day == 28);
+    assert(dive->hour == 14 && dive->minute == 0 && dive->second == 0);
+    assert(dive->timezone == 2 * 3600);
+
+    assert(dive->tank_count == 1);
+    assert(dive->tanks[0].serial == 0x045c);
+    assert(near(dive->tanks[0].beginpressure, 220.0));
+    assert(near(dive->tanks[0].endpressure, 220.0 - (NSAMPLES - 1) / 10.0));
+    for (unsigned int i = 0; i < NSAMPLES; i++) {
+        assert(near(dive->samples[i].tank_pressure[0], 220.0 - i / 10.0));
+        assert(dive->samples[i].trim == -12);
+    }
+}
+
+static log_t g_log;
+
+static void test_plain_dive(void) {
+    put_start(&g_log);
+    put_samples(&g_log, 0, NSAMPLES);
+    put_footer(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    expect_whole_dive(&dive);
+    assert(dive.gasmix_count == 1);
+    release(&dive);
+    printf("  PASS: a plain dive is read whole\n");
+}
+
+static void test_gas_edited_during_the_dive(void) {
+    put_start(&g_log);
+    put_samples(&g_log, 0, NBEFORE);
+    put_gas(&g_log, 0, 28, 1); /* GAS1 was 32/0 */
+    put_samples(&g_log, NBEFORE, NSAMPLES);
+    put_footer(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    expect_whole_dive(&dive);
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.32));
+    assert(near(dive.gasmixes[1].oxygen, 0.28));
+    assert(dive.samples[NBEFORE - 2].gasmix == 0);
+    assert(dive.samples[NBEFORE].gasmix == 1);
+    assert(dive.samples[NSAMPLES - 1].gasmix == 1);
+    release(&dive);
+    printf("  PASS: a gas edited during the dive is a new gas\n");
+}
+
+static void test_gas_edited_back_is_the_first_gas(void) {
+    put_start(&g_log);
+    put_samples(&g_log, 0, NBEFORE);
+    /* More edits than the gas list has room for, were each one a new gas. */
+    for (unsigned int i = 0; i < 8; i++) {
+        put_gas(&g_log, 0, 28, 1);
+        put_gas(&g_log, 0, 32, 1);
+    }
+    put_samples(&g_log, NBEFORE, NSAMPLES);
+    put_footer(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    expect_whole_dive(&dive);
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[0].oxygen, 0.32));
+    assert(dive.samples[NSAMPLES - 1].gasmix == 0);
+    release(&dive);
+    printf("  PASS: a gas edited back is the first gas again\n");
+}
+
+static void test_gas_edited_before_the_dive_is_one_gas(void) {
+    put_start(&g_log);
+    put_gas(&g_log, 0, 28, 1); /* GAS1 again, still ahead of the first depth */
+    put_samples(&g_log, 0, NSAMPLES);
+    put_footer(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    expect_whole_dive(&dive);
+    assert(dive.gasmix_count == 1);
+    assert(near(dive.gasmixes[0].oxygen, 0.28));
+    release(&dive);
+    printf("  PASS: a gas edited before the dive is one gas\n");
+}
+
+static void test_transmitter_on_an_unlisted_slot_keeps_its_pressure(void) {
+    put_start(&g_log);
+    put_samples(&g_log, 0, NBEFORE);
+    /* The same Tank Pod, now on GAS4, which has no mix and is not listed. It
+       overrides the sample's own reading, so it repeats that value. */
+    put_transmitter(&g_log, 3, 2200 - (NBEFORE - 1));
+    put_samples(&g_log, NBEFORE, NSAMPLES);
+    put_footer(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    expect_whole_dive(&dive);
+    assert(dive.gasmix_count == 1);
+    assert(dive.tanks[0].gasmix == 0);
+    assert(dive.samples[NSAMPLES - 1].gasmix == 0);
+    release(&dive);
+    printf("  PASS: a transmitter on an unlisted slot keeps its pressure\n");
+}
+
+static void test_record_of_another_size_is_passed_over(void) {
+    const unsigned char trim[] = {ID_TRIM, 6, 45, 0, 0, 0};
+    put_start(&g_log);
+    put_samples(&g_log, 0, NBEFORE);
+    put(&g_log, trim, sizeof(trim));
+    put_samples(&g_log, NBEFORE, NSAMPLES);
+    put_footer(&g_log);
+
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) == 0);
+    expect_whole_dive(&dive);
+    release(&dive);
+    printf("  PASS: a record of another size is passed over\n");
+}
+
+/* A log that stops making sense at 36 minutes. */
+static void put_unreadable(log_t *log, const unsigned char *bytes, size_t n) {
+    put_start(log);
+    put_samples(log, 0, NBEFORE);
+    put(log, bytes, n);
+    put_samples(log, NBEFORE, NSAMPLES);
+    put_footer(log);
+}
+
+static dc_descriptor_t *symbios_descriptor(dc_context_t *context) {
+    dc_iterator_t *iterator = NULL;
+    dc_descriptor_t *descriptor = NULL;
+    assert(dc_descriptor_iterator_new(&iterator, context) == DC_STATUS_SUCCESS);
+    while (dc_iterator_next(iterator, &descriptor) == DC_STATUS_SUCCESS) {
+        if (dc_descriptor_get_type(descriptor) == DC_FAMILY_HALCYON_SYMBIOS) break;
+        dc_descriptor_free(descriptor);
+        descriptor = NULL;
+    }
+    dc_iterator_free(iterator);
+    assert(descriptor != NULL);
+    return descriptor;
+}
+
+/* What a download reads, field by field, from a log that fails part way. */
+static void expect_summary_of_what_was_read(const log_t *log) {
+    dc_context_t *context = NULL;
+    dc_parser_t *parser = NULL;
+    assert(dc_context_new(&context) == DC_STATUS_SUCCESS);
+    dc_descriptor_t *descriptor = symbios_descriptor(context);
+    assert(dc_parser_new2(&parser, context, descriptor, log->data, log->size) ==
+           DC_STATUS_SUCCESS);
+
+    /* The clock first, as the wrapper asks for it: nothing is cached yet. */
+    dc_datetime_t dt = {0};
+    assert(dc_parser_get_datetime(parser, &dt) == DC_STATUS_SUCCESS);
+    assert(dt.year == 2026 && dt.month == 12 && dt.day == 28 && dt.hour == 14);
+
+    unsigned int divetime = 0;
+    assert(dc_parser_get_field(parser, DC_FIELD_DIVETIME, 0, &divetime) == DC_STATUS_SUCCESS);
+    assert(divetime == 36 * 60);
+
+    double maxdepth = 0;
+    assert(dc_parser_get_field(parser, DC_FIELD_MAXDEPTH, 0, &maxdepth) == DC_STATUS_SUCCESS);
+    assert(near(maxdepth, 20.0));
+
+    unsigned int ntanks = 0;
+    assert(dc_parser_get_field(parser, DC_FIELD_TANK_COUNT, 0, &ntanks) == DC_STATUS_SUCCESS);
+    assert(ntanks == 1);
+
+    /* The walk itself still says the log is not whole. */
+    assert(dc_parser_samples_foreach(parser, NULL, NULL) == DC_STATUS_DATAFORMAT);
+
+    dc_parser_destroy(parser);
+    dc_descriptor_free(descriptor);
+    dc_context_free(context);
+}
+
+static void test_unreadable_log_keeps_its_summary(void) {
+    const unsigned char zero[] = {0x00, 0x00};
+    const unsigned char depth[] = {ID_DEPTH, 6, 0xD0, 0x07, 0, 0};
+
+    put_unreadable(&g_log, zero, sizeof(zero));
+    expect_summary_of_what_was_read(&g_log);
+    libdc_parsed_dive_t dive;
+    assert(parse(&g_log, &dive) != 0); /* a re-parse still refuses it */
+    release(&dive);
+
+    put_unreadable(&g_log, depth, sizeof(depth));
+    expect_summary_of_what_was_read(&g_log);
+
+    /* Cut off inside the record that follows 36 minutes. */
+    put_start(&g_log);
+    put_samples(&g_log, 0, NBEFORE);
+    put(&g_log, depth, 3);
+    expect_summary_of_what_was_read(&g_log);
+    printf("  PASS: an unreadable log keeps the summary of what was read\n");
+}
+
+int main(void) {
+    printf("test_halcyon_symbios_record_errors\n");
+    test_plain_dive();
+    test_gas_edited_during_the_dive();
+    test_gas_edited_back_is_the_first_gas();
+    test_gas_edited_before_the_dive_is_one_gas();
+    test_transmitter_on_an_unlisted_slot_keeps_its_pressure();
+    test_record_of_another_size_is_passed_over();
+    test_unreadable_log_keeps_its_summary();
+    return 0;
+}
