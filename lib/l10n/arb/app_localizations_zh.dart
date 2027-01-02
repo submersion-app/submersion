@@ -15798,6 +15798,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_bulkTags_action => '编辑标签';
 
   @override
+  String get equipment_bulkType_action => '更改类型';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 件已连接的潜水电脑或发射器保留其类型',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return '已是$type类型';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return '添加到全部 $total 件';
   }

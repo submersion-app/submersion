@@ -10093,6 +10093,11 @@
     }
   },
   "equipment_bulkTags_action": "Edit tags",
+  "equipment_bulkType_action": "Change type",
+  "equipment_bulkType_locked": "{count, plural, =1{1 connected dive computer or transmitter kept its type} other{{count} connected dive computers or transmitters kept their type}}",
+  "@equipment_bulkType_locked": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_bulkType_unchanged": "Already of type {type}",
+  "@equipment_bulkType_unchanged": {"placeholders": {"type": {"type": "String"}}},
   "equipment_bulkTags_adding": "adding to all {total}",
   "@equipment_bulkTags_adding": {
     "placeholders": {

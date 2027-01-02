@@ -16606,6 +16606,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_bulkTags_action => 'Editar etiquetas';
 
   @override
+  String get equipment_bulkType_action => 'Alterar tipo';
+
+  @override
+  String equipment_bulkType_locked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count computadores de mergulho ou transmissores conectados mantêm seu tipo',
+      one:
+          '$count computador de mergulho ou transmissor conectado mantém seu tipo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_bulkType_unchanged(String type) {
+    return 'Já é do tipo $type';
+  }
+
+  @override
   String equipment_bulkTags_adding(int total) {
     return 'adicionando a todos os $total';
   }
