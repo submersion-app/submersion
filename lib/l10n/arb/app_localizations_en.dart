@@ -37822,7 +37822,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'A flag for each dive in a different country than the last one';
+      'The first country of each year, then a flag for every change of country';
 
   @override
   String get insights_geographic_crossings_title => 'Country Borders Crossed';

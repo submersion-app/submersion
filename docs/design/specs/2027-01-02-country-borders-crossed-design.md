@@ -27,8 +27,10 @@ country between consecutive dives.
 | Question | Chosen | Rejected, and why |
 | --- | --- | --- |
 | Dive without a country | Skipped | Breaking the run: two dives in one country would show its flag twice |
-| Country text with no known code | A question mark with the text as tooltip; compared by text | Dropping it: the crossing would be lost |
+| Country text with no known code | A question mark with the text as tooltip; compared by folded text (`countryLookupKey`) | Dropping it: the crossing would be lost |
 | Same country spelt differently | Compared by ISO code (`siteFlagCode`) | Comparing text: "Mexico" and "México" would read as a border |
-| Same timestamp on several dives | Dive number, then id | Id alone: date-only imports would be shuffled |
+| Order of dives | Entry time, else the dive's date, as the dive list orders them | `dive_date_time` alone: disagrees with the list when the two differ |
+| Same start on several dives | Dive number, then id | Id alone: date-only imports would be shuffled |
+| Site with a code but no country text | Named in the app's language | Showing the bare code |
 | Flag switches in Appearance | Not applied | Applying one: the card would be empty, and the switches cover flags beside names |
 | Many flags in a year | All shown, wrapped | "+N": the sequence is the content of the card |

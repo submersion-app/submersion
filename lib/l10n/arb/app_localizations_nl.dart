@@ -38189,7 +38189,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'Een vlag voor elke duik in een ander land dan de vorige';
+      'Het eerste land van elk jaar, daarna een vlag voor elke wisseling van land';
 
   @override
   String get insights_geographic_crossings_title => 'Landsgrenzen overgestoken';

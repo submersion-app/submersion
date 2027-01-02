@@ -8,22 +8,26 @@ typedef CountryCrossingRow = ({int year, String? country, String? code});
 
 /// A country a diver entered, as one flag on the country borders card.
 class CrossedCountry extends Equatable {
-  const CrossedCountry({required this.code, required this.name});
+  const CrossedCountry({required this.code, required this.name})
+    : assert(code != null || name != null, 'a country needs a code or a name');
 
   /// ISO 3166-1 alpha-2 code; null when the site's country text names no
   /// country the app recognises.
   final String? code;
 
-  /// The country as the site stores it, or the code when it stores no text.
-  final String name;
+  /// The country as the site stores it; null when it stores only a code.
+  final String? name;
 
   CrossedCountry copyWith({String? code, String? name}) =>
       CrossedCountry(code: code ?? this.code, name: name ?? this.name);
 
   /// Whether both stand for one country, however their sites spell it.
+  ///
+  /// Text that names no known country is folded as the country lookup folds
+  /// it, so an accent, a hyphen or casing is no border.
   bool isSameCountryAs(CrossedCountry other) => code != null
       ? code == other.code
-      : other.code == null && name.toLowerCase() == other.name.toLowerCase();
+      : other.code == null && _textKey(name!) == _textKey(other.name!);
 
   @override
   List<Object?> get props => [code, name];
@@ -65,9 +69,15 @@ List<CountryCrossingYear> countryCrossingsByYear(
       countries.add(country);
     }
   }
+  // By year rather than by first dive: a dive can start in one year and be
+  // dated in another.
+  final years = byYear.keys.toList()..sort();
   return [
-    for (final MapEntry(key: year, value: countries) in byYear.entries)
-      CountryCrossingYear(year: year, countries: List.unmodifiable(countries)),
+    for (final year in years)
+      CountryCrossingYear(
+        year: year,
+        countries: List.unmodifiable(byYear[year]!),
+      ),
   ];
 }
 
@@ -77,8 +87,16 @@ CrossedCountry? _crossedCountry(CountryCrossingRow row) {
     country: text,
     code: _textOrNull(row.code)?.toUpperCase(),
   );
-  final name = text ?? code;
-  return name == null ? null : CrossedCountry(code: code, name: name);
+  return text == null && code == null
+      ? null
+      : CrossedCountry(code: code, name: text);
+}
+
+/// [text] folded for comparison; its own lower case when folding leaves
+/// nothing of it ("...").
+String _textKey(String text) {
+  final key = countryLookupKey(text);
+  return key.isEmpty ? text.toLowerCase() : key;
 }
 
 String? _textOrNull(String? value) {

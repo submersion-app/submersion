@@ -10695,7 +10695,7 @@
   "insights_geographic_countries_title": "Bezochte landen",
   "insights_geographic_crossings_empty": "Geen duiken op een stek met een land",
   "insights_geographic_crossings_error": "Kan landsgrenzen niet laden",
-  "insights_geographic_crossings_subtitle": "Een vlag voor elke duik in een ander land dan de vorige",
+  "insights_geographic_crossings_subtitle": "Het eerste land van elk jaar, daarna een vlag voor elke wisseling van land",
   "insights_geographic_crossings_title": "Landsgrenzen overgestoken",
   "insights_geographic_crossings_year": "{year}: {countries}",
   "insights_geographic_regions_empty": "Geen regio's verkend",

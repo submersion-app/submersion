@@ -60101,7 +60101,7 @@ abstract class AppLocalizations {
   /// Subtitle of the country borders card: a row of flags per year.
   ///
   /// In en, this message translates to:
-  /// **'A flag for each dive in a different country than the last one'**
+  /// **'The first country of each year, then a flag for every change of country'**
   String get insights_geographic_crossings_subtitle;
 
   /// Title of the card listing, per year, each change of country between dives.

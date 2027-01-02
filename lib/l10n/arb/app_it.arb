@@ -10403,7 +10403,7 @@
   "insights_geographic_countries_title": "Paesi visitati",
   "insights_geographic_crossings_empty": "Nessuna immersione in un sito con un paese",
   "insights_geographic_crossings_error": "Impossibile caricare i confini",
-  "insights_geographic_crossings_subtitle": "Una bandiera per ogni immersione in un paese diverso dalla precedente",
+  "insights_geographic_crossings_subtitle": "Il primo paese di ogni anno, poi una bandiera per ogni cambio di paese",
   "insights_geographic_crossings_title": "Confini attraversati",
   "insights_geographic_crossings_year": "{year}: {countries}",
   "insights_geographic_regions_empty": "Nessuna regione esplorata",

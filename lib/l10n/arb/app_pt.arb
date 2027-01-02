@@ -10695,7 +10695,7 @@
   "insights_geographic_countries_title": "Países Visitados",
   "insights_geographic_crossings_empty": "Nenhum mergulho em um local com país",
   "insights_geographic_crossings_error": "Falha ao carregar as fronteiras",
-  "insights_geographic_crossings_subtitle": "Uma bandeira para cada mergulho em um país diferente do anterior",
+  "insights_geographic_crossings_subtitle": "O primeiro país de cada ano e depois uma bandeira a cada mudança de país",
   "insights_geographic_crossings_title": "Fronteiras Cruzadas",
   "insights_geographic_crossings_year": "{year}: {countries}",
   "insights_geographic_regions_empty": "Nenhuma região explorada",

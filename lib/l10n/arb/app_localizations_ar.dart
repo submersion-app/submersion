@@ -39023,7 +39023,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'علم لكل غطسة في دولة مختلفة عن سابقتها';
+      'أول دولة في كل سنة، ثم علم عند كل انتقال إلى دولة أخرى';
 
   @override
   String get insights_geographic_crossings_title => 'حدود الدول التي تم عبورها';

@@ -36119,7 +36119,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_geographic_crossings_error => '加载国界数据失败';
 
   @override
-  String get insights_geographic_crossings_subtitle => '每次在与上一次不同的国家潜水时添加一面国旗';
+  String get insights_geographic_crossings_subtitle =>
+      '每年的第一个国家，此后每次更换国家添加一面国旗';
 
   @override
   String get insights_geographic_crossings_title => '跨越的国界';

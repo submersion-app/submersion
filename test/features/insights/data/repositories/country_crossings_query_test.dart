@@ -31,6 +31,7 @@ void main() {
     String id,
     DateTime start,
     String? siteId, {
+    DateTime? entry,
     int? number,
     String? diverId,
     bool excluded = false,
@@ -43,6 +44,7 @@ void main() {
     siteId: Value(siteId),
     // The wall clock flagged as UTC, the way dive_date_time stores it.
     diveDateTime: Value(start.millisecondsSinceEpoch),
+    entryTime: Value(entry?.millisecondsSinceEpoch),
     maxDepth: Value(maxDepth),
     excludedFromStats: Value(excluded),
     isPlanned: Value(planned),
@@ -119,6 +121,37 @@ void main() {
 
     expect(await codes(), {
       2025: ['IT', 'DE'],
+    });
+  });
+
+  test('the entry time orders dives, as in the dive list', () async {
+    await seed(countries, [
+      dive(
+        'a',
+        DateTime.utc(2025, 5, 6, 14),
+        'de',
+        entry: DateTime.utc(2025, 5, 6, 9),
+      ),
+      dive('b', DateTime.utc(2025, 5, 6, 11), 'it'),
+    ]);
+
+    expect(await codes(), {
+      2025: ['DE', 'IT'],
+    });
+  });
+
+  test('a dive with an impossible date does not fail the card', () async {
+    await seed(countries, [
+      dive('a', DateTime.utc(2025, 5, 1), 'de'),
+      dive('b', DateTime.utc(2025, 5, 2), 'it'),
+    ]);
+    // Microseconds where milliseconds belong: strftime gives no year.
+    await db.customStatement(
+      "UPDATE dives SET dive_date_time = 1746144000000000 WHERE id = 'b'",
+    );
+
+    expect(await codes(), {
+      2025: ['DE'],
     });
   });
 

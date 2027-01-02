@@ -38436,7 +38436,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'Una bandera por cada inmersión en un país distinto al de la anterior';
+      'El primer país de cada año y después una bandera por cada cambio de país';
 
   @override
   String get insights_geographic_crossings_title => 'Fronteras cruzadas';

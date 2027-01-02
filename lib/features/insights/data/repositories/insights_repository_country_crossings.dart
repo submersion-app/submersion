@@ -6,9 +6,11 @@ part of 'insights_repository.dart';
 extension InsightsRepositoryCountryCrossings on InsightsRepository {
   /// Each year's countries in the order they were dived, oldest year first.
   ///
-  /// The year is the diver's own: `dive_date_time` is the wall clock flagged
-  /// as UTC. Dives logged at the same time (imports that carry only a date)
-  /// go by dive number, then by id so the order never wobbles.
+  /// Dives go by when they started, the order the dive list shows; those
+  /// that started at the same time (imports that carry only a date) go by
+  /// dive number, then by id so the order never wobbles. The year is the one
+  /// `dive_date_time` gives, as the dives per year chart counts. A dive whose
+  /// date is no date at all has no year and is left out.
   Future<List<CountryCrossingYear>> getCountryCrossings({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -27,16 +29,17 @@ extension InsightsRepositoryCountryCrossings on InsightsRepository {
         JOIN dive_sites ds ON ds.id = d.site_id
         WHERE (ds.country IS NOT NULL OR ds.country_code IS NOT NULL)
           $diverFilter ${df.clause}
-        ORDER BY d.dive_date_time, d.dive_number, d.id
+        ORDER BY COALESCE(d.entry_time, d.dive_date_time), d.dive_number, d.id
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       return countryCrossingsByYear([
         for (final row in results)
-          (
-            year: row.read<int>('year'),
-            country: row.read<String?>('country'),
-            code: row.read<String?>('code'),
-          ),
+          if (row.read<int?>('year') case final year?)
+            (
+              year: year,
+              country: row.read<String?>('country'),
+              code: row.read<String?>('code'),
+            ),
       ]);
     } catch (e, stackTrace) {
       _log.error(

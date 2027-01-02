@@ -38352,7 +38352,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'Eine Flagge für jeden Tauchgang in einem anderen Land als der vorherige';
+      'Das erste Land jedes Jahres, dann eine Flagge für jeden Länderwechsel';
 
   @override
   String get insights_geographic_crossings_title => 'Ländergrenzen überquert';

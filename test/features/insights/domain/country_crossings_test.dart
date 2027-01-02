@@ -6,7 +6,7 @@ void main() {
   CountryCrossingRow row(int year, String? country, [String? code]) =>
       (year: year, country: country, code: code);
 
-  Map<int, List<String>> names(List<CountryCrossingRow> rows) => {
+  Map<int, List<String?>> names(List<CountryCrossingRow> rows) => {
     for (final year in countryCrossingsByYear(rows))
       year.year: [for (final country in year.countries) country.name],
   };
@@ -61,10 +61,10 @@ void main() {
     ]);
   });
 
-  test('a stored code without text is named by its code', () {
+  test('a stored code without text has no name of its own', () {
     final years = countryCrossingsByYear([row(2025, null, 'eg')]);
     expect(years.single.countries, const [
-      CrossedCountry(code: 'EG', name: 'EG'),
+      CrossedCountry(code: 'EG', name: null),
     ]);
   });
 
@@ -85,6 +85,29 @@ void main() {
         ('DE', 'Germany'),
       ],
     );
+  });
+
+  test('spellings of an unrecognised country are one country', () {
+    expect(
+      names([
+        row(2025, 'Saint-Exemple'),
+        row(2025, 'saint  exemple'),
+        row(2025, 'The Saint Exémple'),
+      ]),
+      {
+        2025: ['Saint-Exemple'],
+      },
+    );
+    expect(names([row(2025, '...'), row(2025, '. .')]), {
+      2025: ['...', '. .'],
+    });
+  });
+
+  test('years come oldest first even when the rows do not', () {
+    expect(names([row(2025, 'Germany'), row(2024, 'Italy')]).keys, [
+      2024,
+      2025,
+    ]);
   });
 
   test('copyWith replaces only what it is given', () {

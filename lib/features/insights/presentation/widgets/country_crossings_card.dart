@@ -5,6 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/insights/domain/country_crossings.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/stat_section_card.dart';
+import 'package:submersion/features/lake_map/presentation/lake_country_name.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 
@@ -33,7 +34,9 @@ class CountryCrossingsCard extends ConsumerWidget {
                 icon: Icons.flag_outlined,
                 message: l10n.insights_geographic_crossings_empty,
               )
-            : _CrossingYears(years: years),
+            // Its own layer, so scrolling the page moves a long card's flags
+            // rather than painting every one again.
+            : RepaintBoundary(child: _CrossingYears(years: years)),
         loading: () => const SizedBox(
           height: _loadingHeight,
           child: Center(child: CircularProgressIndicator()),
@@ -46,6 +49,15 @@ class CountryCrossingsCard extends ConsumerWidget {
     );
   }
 }
+
+/// What [country] is called: as the site stores it, else its name in the
+/// app's language.
+String _nameOf(BuildContext context, CrossedCountry country) =>
+    country.name ??
+    lakeCountryName(
+      country.code!,
+      Localizations.localeOf(context).languageCode,
+    );
 
 class _CrossingYears extends StatelessWidget {
   const _CrossingYears({required this.years});
@@ -80,7 +92,7 @@ class _CrossingYears extends StatelessWidget {
                 label: l10n.insights_geographic_crossings_year(
                   '${year.year}',
                   year.countries
-                      .map((country) => country.name)
+                      .map((country) => _nameOf(context, country))
                       .join(l10n.trips_countryFlags_separator),
                 ),
                 excludeSemantics: true,
@@ -120,7 +132,7 @@ class _CrossingFlag extends StatelessWidget {
     final code = country.code;
     final height = MediaQuery.textScalerOf(context).scale(_height);
     return Tooltip(
-      message: country.name,
+      message: _nameOf(context, country),
       excludeFromSemantics: true,
       child: code != null && CountryFlag.canDraw(code)
           ? CountryFlag(code: code, height: height)

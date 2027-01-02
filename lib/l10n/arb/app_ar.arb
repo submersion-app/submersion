@@ -10695,7 +10695,7 @@
   "insights_geographic_countries_title": "الدول التي تمت زيارتها",
   "insights_geographic_crossings_empty": "لا توجد غطسات في موقع له دولة",
   "insights_geographic_crossings_error": "فشل تحميل حدود الدول",
-  "insights_geographic_crossings_subtitle": "علم لكل غطسة في دولة مختلفة عن سابقتها",
+  "insights_geographic_crossings_subtitle": "أول دولة في كل سنة، ثم علم عند كل انتقال إلى دولة أخرى",
   "insights_geographic_crossings_title": "حدود الدول التي تم عبورها",
   "insights_geographic_crossings_year": "{year}: {countries}",
   "insights_geographic_regions_empty": "لم يتم استكشاف أي مناطق",

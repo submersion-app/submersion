@@ -38521,7 +38521,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'Un drapeau pour chaque plongée dans un autre pays que la précédente';
+      'Le premier pays de chaque année, puis un drapeau à chaque changement de pays';
 
   @override
   String get insights_geographic_crossings_title => 'Frontières franchies';

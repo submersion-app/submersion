@@ -37513,7 +37513,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'דגל לכל צלילה במדינה שונה מהקודמת';
+      'המדינה הראשונה בכל שנה, ואז דגל לכל מעבר למדינה אחרת';
 
   @override
   String get insights_geographic_crossings_title => 'גבולות מדינה שנחצו';

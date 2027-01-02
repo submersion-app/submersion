@@ -22119,7 +22119,7 @@
   "insights_geographic_countries_title": "Countries Visited",
   "insights_geographic_crossings_empty": "No dives at a site with a country",
   "insights_geographic_crossings_error": "Failed to load country borders",
-  "insights_geographic_crossings_subtitle": "A flag for each dive in a different country than the last one",
+  "insights_geographic_crossings_subtitle": "The first country of each year, then a flag for every change of country",
   "insights_geographic_crossings_title": "Country Borders Crossed",
   "insights_geographic_crossings_year": "{year}: {countries}",
   "@insights_geographic_crossings_empty": {"description": "Shown on the country borders card when no counted dive has a country."},

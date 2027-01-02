@@ -10407,7 +10407,7 @@
   "insights_geographic_countries_title": "Látogatott országok",
   "insights_geographic_crossings_empty": "Nincs merülés országgal megadott helyszínen",
   "insights_geographic_crossings_error": "Nem sikerült az országhatárok betöltése",
-  "insights_geographic_crossings_subtitle": "Egy zászló minden merüléshez, amely más országban volt, mint az előző",
+  "insights_geographic_crossings_subtitle": "Minden év első országa, majd egy zászló minden országváltáshoz",
   "insights_geographic_crossings_title": "Átlépett országhatárok",
   "insights_geographic_crossings_year": "{year}: {countries}",
   "insights_geographic_regions_empty": "Nincsenek felfedezett régiók",

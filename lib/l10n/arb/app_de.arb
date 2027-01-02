@@ -10859,7 +10859,7 @@
   "insights_geographic_countries_title": "Besuchte Länder",
   "insights_geographic_crossings_empty": "Keine Tauchgänge an einem Platz mit Land",
   "insights_geographic_crossings_error": "Ländergrenzen konnten nicht geladen werden",
-  "insights_geographic_crossings_subtitle": "Eine Flagge für jeden Tauchgang in einem anderen Land als der vorherige",
+  "insights_geographic_crossings_subtitle": "Das erste Land jedes Jahres, dann eine Flagge für jeden Länderwechsel",
   "insights_geographic_crossings_title": "Ländergrenzen überquert",
   "insights_geographic_crossings_year": "{year}: {countries}",
   "insights_geographic_regions_empty": "Keine erkundeten Regionen",

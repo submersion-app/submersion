@@ -78,6 +78,24 @@ void main() {
     expect(findSemanticsLabelled('2025: Germany, Atlantis'), findsOne);
   });
 
+  testWidgets('a site with only a code is named in the app language', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      () async => const [
+        CountryCrossingYear(
+          year: 2025,
+          countries: [CrossedCountry(code: 'EG', name: null)],
+        ),
+      ],
+      locale: const Locale('de'),
+    );
+
+    expect(find.byTooltip('Ägypten'), findsOneWidget);
+    expect(findSemanticsLabelled('2025: Ägypten'), findsOne);
+  });
+
   for (final (name, locale) in [
     ('left to right', const Locale('en')),
     ('right to left', const Locale('ar')),

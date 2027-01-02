@@ -38229,7 +38229,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'Egy zászló minden merüléshez, amely más országban volt, mint az előző';
+      'Minden év első országa, majd egy zászló minden országváltáshoz';
 
   @override
   String get insights_geographic_crossings_title => 'Átlépett országhatárok';

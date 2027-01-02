@@ -38448,7 +38448,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_geographic_crossings_subtitle =>
-      'Una bandiera per ogni immersione in un paese diverso dalla precedente';
+      'Il primo paese di ogni anno, poi una bandiera per ogni cambio di paese';
 
   @override
   String get insights_geographic_crossings_title => 'Confini attraversati';

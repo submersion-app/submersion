@@ -36670,7 +36670,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_geographic_crossings_error => '国境データの読み込みに失敗しました';
 
   @override
-  String get insights_geographic_crossings_subtitle => '前回と異なる国で潜るたびに国旗を1つ追加';
+  String get insights_geographic_crossings_subtitle =>
+      '各年の最初の国と、国が変わるたびに国旗を1つ表示';
 
   @override
   String get insights_geographic_crossings_title => '越えた国境';
