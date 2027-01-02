@@ -247,10 +247,6 @@ extension RungsFromV454 on AppDatabase {
     if (from < 791) await _assertDiveEnergyTables();
     if (from < 791) await reportProgress();
 
-    // v797 (issue #6342): per-plan ICD advisory settings. Defaulted, synced
-    // columns; older readers omit them, so the compatibility floor stays put.
-    if (from < 797) await _assertDivePlanIcdColumns();
-    if (from < 797) await reportProgress();
     // v820 (issue #5924): the gradient factors of a loop plan's open-circuit
     // bailout, on diver_settings and dive_plans. Off by default, no
     // backfill, re-asserted in beforeOpen. The floor does not move.
@@ -265,5 +261,10 @@ extension RungsFromV454 on AppDatabase {
     // PRs claim up to 810.
     if (from < 830) await _assertPreDiveValueOptionalColumns();
     if (from < 830) await reportProgress();
+
+    // v836 (issue #6342): per-plan ICD advisory settings. Defaulted, synced
+    // columns; older readers omit them, so the compatibility floor stays put.
+    if (from < 836) await _assertDivePlanIcdColumns();
+    if (from < 836) await reportProgress();
   }
 }

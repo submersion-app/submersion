@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 830;
+  static const int currentSchemaVersion = 836;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2386,9 +2386,6 @@ class AppDatabase extends _$AppDatabase {
     // v791: Local dive energy candidates and export receipts.
     // #6048 takes v791 and #6045 follows at v792. The floor stays at v780.
     791,
-    // v797: per-plan ICD advisory settings (issue #6342). These defaulted
-    // columns snapshot the effective checks so saved plans remain reproducible.
-    797,
     // v820: diver_settings.planner_bailout_gf_enabled/low/high and
     // dive_plans.bailout_gf_low/high, the gradient factors of a loop plan's
     // open-circuit bailout (issue #5924). Off by default, no backfill; the
@@ -2401,6 +2398,9 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 830: main holds 820, and open
     // PRs claim up to 810.
     830,
+    // v836: per-plan ICD advisory settings (issue #6342). These defaulted
+    // columns snapshot the effective checks so saved plans remain reproducible.
+    836,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
