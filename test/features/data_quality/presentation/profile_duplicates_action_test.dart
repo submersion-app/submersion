@@ -117,24 +117,8 @@ void main() {
     return {for (final r in rows!) r.id};
   }
 
-  testWidgets('a duplicate found by time alone has no merge button', (
-    tester,
-  ) async {
-    await open(tester, _duplicate(byProfile: false));
-    expect(find.byKey(mergeProfileDuplicatesKey), findsNothing);
-  });
-
-  testWidgets('dives that no longer match leave everything as it is', (
-    tester,
-  ) async {
-    await open(tester, _duplicate(byProfile: true));
-    await tester.tap(find.byKey(mergeProfileDuplicatesKey));
-    await settle(tester);
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(find.byType(SnackBar), findsOneWidget);
-  });
-
-  testWidgets('lists the pair, merges it and takes it back', (tester) async {
+  /// One dive on two computers, the second an hour and ten minutes late.
+  Future<void> logPair(WidgetTester tester) async {
     await tester.runAsync(() async {
       final dives = DiveRepository();
       final at = DateTime.utc(2026, 5, 3, 10);
@@ -154,6 +138,27 @@ void main() {
         const DivesCompanion(createdAt: Value(1000)),
       );
     });
+  }
+
+  testWidgets('a duplicate found by time alone has no merge button', (
+    tester,
+  ) async {
+    await open(tester, _duplicate(byProfile: false));
+    expect(find.byKey(mergeProfileDuplicatesKey), findsNothing);
+  });
+
+  testWidgets('dives that no longer match leave everything as it is', (
+    tester,
+  ) async {
+    await open(tester, _duplicate(byProfile: true));
+    await tester.tap(find.byKey(mergeProfileDuplicatesKey));
+    await settle(tester);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('lists the pair, merges it and takes it back', (tester) async {
+    await logPair(tester);
     await open(tester, _duplicate(byProfile: true));
     await tester.tap(find.byKey(mergeProfileDuplicatesKey));
     await settle(tester);
@@ -167,5 +172,21 @@ void main() {
     await tester.tap(find.text('Undo'));
     await settle(tester);
     expect(await diveIds(tester), {'first', 'second'});
+  });
+
+  testWidgets('Consolidate on one card lets the diver keep the other dive', (
+    tester,
+  ) async {
+    await logPair(tester);
+    await open(tester, _duplicate(byProfile: true));
+    await tester.tap(find.text('Consolidate'));
+    await settle(tester);
+    expect(find.textContaining('Clocks 1h 10m apart'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Keep the other dive'));
+    await tester.pump();
+    await tester.tap(find.text('Merge 1 dive'));
+    await settle(tester);
+    expect(await diveIds(tester), {'second'});
   });
 }

@@ -143,6 +143,14 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('Cancel closes it and merges nothing', (tester) async {
+    await open(tester, 2);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(closed, isTrue);
+    expect(ran, isNull);
+  });
+
   testWidgets('with nothing ticked there is nothing to confirm', (
     tester,
   ) async {

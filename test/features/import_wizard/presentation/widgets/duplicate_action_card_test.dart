@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/domain/models/incoming_dive_data.dart';
+import 'package:submersion/core/presentation/widgets/dive_comparison_card.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
@@ -168,6 +171,42 @@ void main() {
       expect(chose, 1);
     });
   });
+
+  testWidgets(
+    'a match by depth profile names the clock difference and offers no '
+    'Replace source (#6392)',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: _buildCard(
+            card: _makeCardNullable(
+              item: EntityItem(
+                title: '2026-01-15 09:00',
+                subtitle: '',
+                diveData: IncomingDiveData(
+                  startTime: DateTime.utc(2026, 1, 15),
+                ),
+              ),
+              matchResult: const DiveMatchResult(
+                diveId: _testDiveId,
+                score: 0.9,
+                timeDifferenceMs: 4080000,
+                profileClockOffset: Duration(minutes: -68),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.textContaining('Clock is 1h 8m behind.'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.expand_more));
+      await tester.pump();
+      final offered = tester
+          .widget<DiveComparisonCard>(find.byType(DiveComparisonCard))
+          .availableActions;
+      expect(offered, contains(DuplicateAction.consolidate));
+      expect(offered, isNot(contains(DuplicateAction.replaceSource)));
+    },
+  );
 
   group('DuplicateActionCard - collapsed state', () {
     testWidgets('renders item title and subtitle', (tester) async {
