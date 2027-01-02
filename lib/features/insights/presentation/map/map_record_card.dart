@@ -92,7 +92,10 @@ class _MapRecordCardState extends State<MapRecordCard> {
         ),
       if (body != null)
         Padding(
-          padding: const EdgeInsets.only(top: Spacing.s4, right: Spacing.s8),
+          padding: const EdgeInsetsDirectional.only(
+            top: Spacing.s4,
+            end: Spacing.s8,
+          ),
           child: body,
         ),
     ];
@@ -112,7 +115,7 @@ class _MapRecordCardState extends State<MapRecordCard> {
                 constraints.maxHeight >=
                 MediaQuery.textScalerOf(context).scale(_pinnedMinHeight);
             final content = Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: const EdgeInsetsDirectional.fromSTEB(
                 Spacing.s16,
                 Spacing.s12,
                 Spacing.s8,

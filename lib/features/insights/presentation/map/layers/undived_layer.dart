@@ -42,7 +42,7 @@ class UndivedLayer extends InsightsMapLayer {
   bool get onByDefault => false;
 
   @override
-  int get drawOrder => 28;
+  int get drawOrder => 29;
 
   @override
   String title(AppLocalizations l10n) => l10n.insights_map_layer_undived;

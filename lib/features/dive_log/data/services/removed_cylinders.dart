@@ -80,6 +80,18 @@ class RemovedCylinder {
     'he': hePercent,
   };
 
+  /// This cylinder as [computerId]'s, for a computer record merged into
+  /// another.
+  RemovedCylinder withComputer(String computerId) => RemovedCylinder(
+    tankOrder: tankOrder,
+    sourceTankIndex: sourceTankIndex,
+    computerId: computerId,
+    transmitterSerial: transmitterSerial,
+    startPressure: startPressure,
+    o2Percent: o2Percent,
+    hePercent: hePercent,
+  );
+
   /// This cylinder as a stored row of [diveId], so the pairing a resync
   /// runs on the dive's cylinders can run on removed ones too. [id] marks
   /// it as no real row.
@@ -164,6 +176,13 @@ class RemovedCylinders {
       ],
     );
   }
+
+  /// This record with the cylinders of the computers [fromIds] as [toId]'s.
+  RemovedCylinders withComputer(Set<String> fromIds, String toId) =>
+      RemovedCylinders(reconciled: reconciled).withRemoved([
+        for (final c in removed)
+          fromIds.contains(c.computerId) ? c.withComputer(toId) : c,
+      ]);
 
   RemovedCylinders reconciledFor(String? sourceId) => RemovedCylinders(
     reconciled: {...reconciled, sourceKey(sourceId)},

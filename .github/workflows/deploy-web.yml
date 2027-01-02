@@ -97,6 +97,9 @@ jobs:
   configured:
     name: Check the site is set up
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     timeout-minutes: 5
     outputs:
       deploy: ${{ steps.configured.outputs.deploy }}
@@ -118,6 +121,9 @@ jobs:
     needs: configured
     if: needs.configured.outputs.deploy == 'true'
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     timeout-minutes: 20
     steps:
       - name: Refuse an unknown site

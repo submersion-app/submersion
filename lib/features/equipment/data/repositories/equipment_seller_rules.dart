@@ -53,13 +53,14 @@ Future<EquipmentItem> _applyContactRules(
   if (name == _trimmed(stored.attrText(role.attrKey))) {
     return current == null || current == name
         ? next
-        : _withName(next, role, current);
+        : withContactName(next, role, current);
   }
   if (name != null && name == current) return next;
   return role.withoutLinks(next);
 }
 
-EquipmentItem _withName(
+/// [item] with [name] as the stored name of its [role].
+EquipmentItem withContactName(
   EquipmentItem item,
   GearContactRole role,
   String name,

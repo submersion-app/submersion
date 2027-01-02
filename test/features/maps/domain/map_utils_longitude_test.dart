@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/maps/domain/map_utils.dart';
 
 void main() {
@@ -32,6 +33,31 @@ void main() {
       final span = shortestLongitudeSpan(const [179, -179])!;
       expect(span.west, 179);
       expect(span.east, closeTo(181, 1e-9));
+    });
+  });
+
+  group('worldCentreFor', () {
+    test('is the usual world while the widest gap is over the date line', () {
+      expect(worldCentreFor(const []), 0);
+      expect(worldCentreFor(const [-68]), 0);
+      expect(worldCentreFor(const [-68, 34, 55]), 0);
+    });
+
+    test('puts the edges of the world opposite sites around the date line', () {
+      expect(worldCentreFor(const [179, -179]).abs(), closeTo(180, 1e-9));
+      // Australia to Tahiti, 61 degrees wide.
+      expect(worldCentreFor(const [150, 178, -149]), closeTo(-179.5, 1e-9));
+    });
+
+    test('keeps every point within one world, neighbours side by side', () {
+      const fiji = LatLng(-17, 179);
+      const samoa = LatLng(-14, -172);
+      final centre = worldCentreFor([fiji.longitude, samoa.longitude]);
+      final a = aroundWorldCentre(fiji, centre);
+      final b = aroundWorldCentre(samoa, centre);
+      expect(b.longitude - a.longitude, closeTo(9, 1e-9));
+      expect(a.latitude, -17);
+      expect(aroundWorldCentre(samoa, 0), samoa);
     });
   });
 }

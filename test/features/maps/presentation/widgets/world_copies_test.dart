@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/features/maps/domain/map_utils.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 
 MapCamera _camera({
@@ -87,6 +88,39 @@ void main() {
     test('a bleed adds nothing away from the seam', () {
       final camera = _camera(longitude: 0, zoom: 5);
       expect(worldCopyCameras(camera, bleed: 30).map((c) => c.shift), [0]);
+    });
+
+    test('a world centred elsewhere puts each point on the same pixel, and '
+        'both sides of 180 in one copy', () {
+      const centre = 178.0;
+      for (final longitude in [170.0, -170.0, 0.0, 179.9]) {
+        final camera = _camera(longitude: longitude);
+        final plain = worldCopyCameras(camera);
+        final moved = worldCopyCameras(camera, worldCentre: centre);
+        for (final point in const [
+          LatLng(-17, 179),
+          LatLng(-14, -172),
+          LatLng(12, -68),
+        ]) {
+          List<double> shown(List<WorldCopy> copies, LatLng at) => [
+            for (final copy in copies)
+              if (copy.camera.latLngToScreenOffset(at).dx case final x
+                  when x >= 0 && x <= 800)
+                x,
+          ];
+          final expected = shown(plain, point);
+          final got = shown(moved, aroundWorldCentre(point, centre));
+          expect(got, hasLength(expected.length), reason: '$longitude $point');
+          for (final (i, x) in expected.indexed) {
+            expect(got[i], closeTo(x, 1e-6), reason: '$longitude $point');
+          }
+        }
+      }
+      // Centred on 178E there is no cut near 180, so one copy has both.
+      expect(
+        worldCopyCameras(_camera(longitude: 180, zoom: 5), worldCentre: centre),
+        hasLength(1),
+      );
     });
 
     test('is just the camera for a CRS that does not repeat the world', () {

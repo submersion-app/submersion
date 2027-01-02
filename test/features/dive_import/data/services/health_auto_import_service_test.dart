@@ -64,6 +64,8 @@ class _FailingConsolidation extends DiveConsolidationService {
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
     Map<String, int> placements = const {},
+    Set<String>? leaveOutTankIds,
+    bool? treatAsBackup,
   }) async => throw StateError('merge failed');
 }
 

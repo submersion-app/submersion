@@ -548,6 +548,27 @@ EquipmentItem gearItemToSave(EquipmentItem stored, EquipmentItem merged) {
   );
 }
 
+/// [item] as its page would save it after the diver only changed its type to
+/// [type]: with the new type's attributes ([gearItemToSave]), and still
+/// fitted to its host only where [active] says that can hold the new type
+/// ([gearParentAfterType]).
+EquipmentItem gearItemRetyped(
+  EquipmentItem item,
+  EquipmentType type,
+  List<EquipmentItem> active,
+) => gearItemToSave(
+  item,
+  _with(
+    item,
+    type: type,
+    parentEquipmentId: gearParentAfterType(
+      type,
+      item.parentEquipmentId,
+      active,
+    ),
+  ),
+);
+
 /// [days] with [day] switched: added, or removed unless it is the last.
 /// In ascending order, as the chips show them.
 List<int> gearReminderDaysToggled(List<int> days, int day) {

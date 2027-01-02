@@ -18,9 +18,13 @@ class _FailingRepository extends EquipmentRepository {
   final String failingName;
 
   @override
-  Future<void> updateEquipment(EquipmentItem equipment, {bool notify = true}) {
+  Future<void> updateEquipment(
+    EquipmentItem equipment, {
+    bool notify = true,
+    bool moveClocks = true,
+  }) {
     if (equipment.name == failingName) throw StateError('write failed');
-    return super.updateEquipment(equipment);
+    return super.updateEquipment(equipment, moveClocks: moveClocks);
   }
 }
 

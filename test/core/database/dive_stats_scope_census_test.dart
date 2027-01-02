@@ -17,6 +17,7 @@ const _censusFiles = <String>[
   'lib/features/insights/data/repositories/insights_repository_focus.dart',
   'lib/features/insights/data/repositories/insights_repository_map.dart',
   'lib/features/insights/data/repositories/insights_repository_map_places.dart',
+  'lib/features/insights/data/repositories/insights_repository_map_rings.dart',
   'lib/features/insights/data/repositories/insights_repository_map_safety.dart',
   'lib/features/insights/data/repositories/insights_repository_ccr_gas_use.dart',
   'lib/features/dive_log/data/repositories/dive_repository_impl.dart',

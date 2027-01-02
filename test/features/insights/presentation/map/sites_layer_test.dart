@@ -302,6 +302,25 @@ void main() {
       expect(identical(layer().options.markers, before), isTrue);
     });
 
+    testWidgets('a bubble takes taps on its circle and not in the corners of '
+        'its box', (tester) async {
+      final container = await pumpMap(tester, sites: spread);
+      final box = tester.getRect(find.byKey(const ValueKey('site_bubble_a')));
+      final radius = bubble(tester, 'a').radius;
+
+      await tester.tapAt(box.topLeft + const Offset(1, 1));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(container.read(selectedMapItemProvider), isNull);
+
+      // Just outside the circle itself: a small bubble needs the room.
+      await tester.tapAt(box.center + Offset(radius + 2, 0));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        container.read(selectedMapItemProvider),
+        const InsightsMapSelection(kSitesLayerId, 'a'),
+      );
+    });
+
     testWidgets('tapping a bubble selects its site, and again clears it', (
       tester,
     ) async {

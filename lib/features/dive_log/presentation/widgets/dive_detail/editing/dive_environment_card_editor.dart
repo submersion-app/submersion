@@ -358,6 +358,8 @@ class _DiveEnvironmentCardEditorState
         displayName: (value) => value.localizedName(l10n),
         onChanged: (value) => session.set(diveCurrentDirectionField, value),
       ),
+      // A wind is named by where it comes from, so say which way this is.
+      FormCaption(l10n.diveLog_edit_hint_currentDirection),
       EnumPickerRow<CurrentStrength>(
         label: l10n.diveLog_edit_label_currentStrength,
         value: session.valueOf(diveCurrentStrengthField),

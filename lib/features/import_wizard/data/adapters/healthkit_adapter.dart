@@ -603,6 +603,7 @@ class HealthKitAdapter implements ImportSourceAdapter {
       consolidatedCount: consolidated,
       filledCount: filled,
       timesCorrectedCount: timesCorrected,
+      timesCorrectedDiveIds: correctedDiveIds.toSet(),
       skippedCount: skipped,
       importedDiveIds: importedDiveIds,
       // A corrected time can move a dive into a recorded track.

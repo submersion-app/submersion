@@ -262,9 +262,16 @@ extension RungsFromV454 on AppDatabase {
     if (from < 830) await _assertPreDiveValueOptionalColumns();
     if (from < 830) await reportProgress();
 
-    // v831: Local Apple Health body measurements. #6045 takes this rung after
-    // main's v830; the floor stays at v780.
-    if (from < 831) await _assertDiverHealthMeasurementsTable();
-    if (from < 831) await reportProgress();
+    // v840 (issue #6410): dive_computers.is_backup, whether a merge leaves
+    // out the cylinders only this computer lists. Defaulted off, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 840: main
+    // holds 830, and open PRs claim up to 837 and 850.
+    if (from < 840) await _assertDiveComputerBackupColumn();
+    if (from < 840) await reportProgress();
+
+    // v841: Local Apple Health body measurements. #6045 takes this rung after
+    // main's v840; the floor stays at v780.
+    if (from < 841) await _assertDiverHealthMeasurementsTable();
+    if (from < 841) await reportProgress();
   }
 }
