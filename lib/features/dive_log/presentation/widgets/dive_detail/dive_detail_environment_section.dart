@@ -21,6 +21,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 /// The Environment card: what the diver logged about the weather and the
 /// dive conditions, with the maximum, minimum and average water temperature
@@ -64,12 +65,21 @@ class DiveEnvironmentSection extends ConsumerWidget {
 
     // From the series the chart draws: the viewed source's samples on a dive
     // several computers logged, never the merged union of them all (#543).
+    final showsWaterTemps = watchShowsProfileWaterTemperature(
+      ref,
+      dive,
+      RecordEditScope.maybeOf<Dive>(context),
+    );
+    // Null while an open editor holds the row for a source without any.
     final waterTemps = ProfileWaterTemperature.underwaterRangeOf(
-      watchChartProfile(ref, dive),
+      waterTemperatureSamples(
+        ref.watch(activeSourceProfileProvider(dive.id)),
+        dive,
+      ),
     );
 
     final hasDiveConditions =
-        waterTemps != null ||
+        showsWaterTemps ||
         trimmedOrNull(dive.surfaceConditions) != null ||
         dive.currentDirection != null ||
         dive.currentStrength != null ||
@@ -198,24 +208,25 @@ class DiveEnvironmentSection extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                if (waterTemps != null)
+                if (showsWaterTemps)
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_waterTempMaxMinAvg,
                     // Isolated one by one, so that in right-to-left text they
                     // run in the order the label names them.
-                    value:
-                        [
-                              waterTemps.maximum,
-                              waterTemps.minimum,
-                              waterTemps.average,
-                            ]
-                            .map(
-                              (t) => isolateForDirection(
-                                units.formatTemperature(t),
-                                Directionality.of(context),
-                              ),
-                            )
-                            .join(' / '),
+                    value: waterTemps == null
+                        ? units.formatTemperature(null)
+                        : [
+                                waterTemps.maximum,
+                                waterTemps.minimum,
+                                waterTemps.average,
+                              ]
+                              .map(
+                                (t) => isolateForDirection(
+                                  units.formatTemperature(t),
+                                  Directionality.of(context),
+                                ),
+                              )
+                              .join(' / '),
                   ),
                 if (dive.currentDirection != null)
                   DiveDetailRow(

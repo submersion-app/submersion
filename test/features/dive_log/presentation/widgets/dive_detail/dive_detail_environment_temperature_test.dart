@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/presentation/providers/active_sourc
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_environment_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import '../../../../../helpers/l10n_test_helpers.dart';
 
@@ -25,13 +26,19 @@ void main() {
     profile: [_p(0, 28), _p(60, 28), _p(120, 28)],
   );
 
+  // A minute each at 12, 16 and 20 degrees.
+  final rising = [_p(0, 12), _p(60, 16), _p(120, 20), _p(180, 20)];
+
   Future<void> pump(
     WidgetTester tester,
     Dive dive, {
     List<DiveProfilePoint>? viewed,
     AppSettings settings = const AppSettings(),
     Locale locale = const Locale('en'),
+    bool loading = false,
+    RecordEditController<Dive>? controller,
   }) async {
+    final section = DiveEnvironmentSection(dive: dive);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -44,6 +51,7 @@ void main() {
                     computerId: 'c',
                     isEdited: false,
                     points: viewed,
+                    isLoading: loading,
                   ),
           ),
         ],
@@ -51,7 +59,12 @@ void main() {
           locale: locale,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: DiveEnvironmentSection(dive: dive),
+              child: controller == null
+                  ? section
+                  : RecordEditScope<Dive>(
+                      controller: controller,
+                      child: section,
+                    ),
             ),
           ),
         ),
@@ -63,10 +76,7 @@ void main() {
   testWidgets(
     'shows all three on one line under Dive Conditions from the profile alone',
     (tester) async {
-      await pump(
-        tester,
-        dive.copyWith(profile: [_p(0, 12), _p(60, 16), _p(120, 20)]),
-      );
+      await pump(tester, dive.copyWith(profile: rising));
 
       final heading = tester.getTopLeft(find.text('Dive Conditions')).dy;
       final row = tester.getTopLeft(find.text('Water Temp\n(max/min/avg)')).dy;
@@ -80,7 +90,7 @@ void main() {
   ) async {
     await pump(
       tester,
-      dive.copyWith(profile: [_p(0, 12), _p(60, 16), _p(120, 20)]),
+      dive.copyWith(profile: rising),
       locale: const Locale('ar'),
     );
 
@@ -105,16 +115,49 @@ void main() {
   testWidgets('reads the viewed source, not the merged profile', (
     tester,
   ) async {
-    await pump(tester, dive, viewed: [_p(0, 12), _p(60, 16), _p(120, 20)]);
+    await pump(tester, dive, viewed: rising);
 
     expect(find.text('20°C / 12°C / 16°C'), findsOneWidget);
     expect(find.textContaining('28°C'), findsNothing);
   });
 
+  testWidgets('keeps the row while the viewed source loads', (tester) async {
+    await pump(tester, dive, viewed: const [], loading: true);
+
+    expect(find.text('28°C / 28°C / 28°C'), findsOneWidget);
+  });
+
+  testWidgets('keeps its rows while an editor is open', (tester) async {
+    // Switching to a computer without temperatures must not take the row off
+    // the page under an open editor, nor one with them bring it in.
+    for (final (before, after, held) in [
+      (rising, [_p(0, null)], '--'),
+      ([_p(0, null)], rising, null),
+    ]) {
+      final logged = dive.copyWith(airTemp: 25);
+      final controller = RecordEditController<Dive>(onSave: (_) async {})
+        ..unlock(logged)
+        ..openCard('details');
+      addTearDown(controller.dispose);
+      final row = find.text('Water Temp\n(max/min/avg)');
+
+      await pump(tester, logged, viewed: before, controller: controller);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(tester, logged, viewed: after, controller: controller);
+      expect(row, held == null ? findsNothing : findsOneWidget);
+      if (held != null) expect(find.text(held), findsOneWidget);
+
+      controller.closeCard('details');
+      await tester.pump();
+      expect(row, held == null ? findsOneWidget : findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   testWidgets('follows the diver\'s temperature unit', (tester) async {
     await pump(
       tester,
-      dive.copyWith(profile: [_p(0, 10), _p(60, 20)]),
+      dive.copyWith(profile: [_p(0, 10), _p(60, 20), _p(120, 20)]),
       settings: const AppSettings(temperatureUnit: TemperatureUnit.fahrenheit),
     );
 

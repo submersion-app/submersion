@@ -21,6 +21,9 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 /// the dive they are looked up for when that is not [dive]: see
 /// [diveCardIsOnPage].
 ///
+/// [edit] is the page's controller, when it has one: while an editor is open
+/// it holds whether the profile has water temperatures to show.
+///
 /// Watches providers, so call it from a widget's `build`.
 bool diveCardIsShown(
   WidgetRef ref,
@@ -28,11 +31,12 @@ bool diveCardIsShown(
   Dive dive, {
   Dive? satelliteFor,
   EditSession<Dive>? session,
+  RecordEditController<Dive>? edit,
 }) {
   final card = diveEditCards[id];
   if (card == null || !card.isEmptyDuring(dive, session)) return true;
   return id == DiveDetailSectionId.environment &&
-      (watchHasProfileWaterTemperature(ref, dive) ||
+      (watchShowsProfileWaterTemperature(ref, dive, edit) ||
           watchSatelliteWaterConditions(ref, satelliteFor ?? dive) != null);
 }
 
@@ -84,7 +88,15 @@ bool diveCardIsOnPage(
     );
     return !emptyNow && !emptyAtLayout;
   }
-  if (!diveCardIsShown(ref, id, layout, satelliteFor: stored)) return false;
+  if (!diveCardIsShown(ref, id, layout, satelliteFor: stored, edit: edit)) {
+    return false;
+  }
   return identical(layout, working) ||
-      diveCardIsShown(ref, id, working, satelliteFor: stored ?? layout);
+      diveCardIsShown(
+        ref,
+        id,
+        working,
+        satelliteFor: stored ?? layout,
+        edit: edit,
+      );
 }

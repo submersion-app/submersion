@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
@@ -14,6 +14,7 @@ import 'package:submersion/features/reef/domain/entities/reef_health.dart';
 import 'package:submersion/features/reef/domain/services/bleaching_alert_level.dart';
 import 'package:submersion/features/reef/presentation/providers/reef_providers.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import '../../../../../../helpers/mock_providers.dart' show Override;
 
@@ -155,6 +156,67 @@ void main() {
     expect(await withProfiles(warm, viewed: blank), isFalse);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(await withProfiles(blank, viewed: warm), isTrue);
+  });
+
+  // Issue #5273: another computer picked in the source bar must not bring the
+  // card in above an open editor, nor take it off the page.
+  testWidgets('environment holds its profile temperatures while editing', (
+    tester,
+  ) async {
+    const warm = DiveProfilePoint(timestamp: 0, depth: 5, temperature: 20);
+    const blank = DiveProfilePoint(timestamp: 0, depth: 5);
+    final points = StateProvider<DiveProfilePoint>((ref) => warm);
+
+    for (final (before, after) in [(warm, blank), (blank, warm)]) {
+      final edit = RecordEditController<Dive>(onSave: (_) async {})
+        ..unlock(bare)
+        ..openCard(DiveDetailSectionId.details.name);
+      addTearDown(edit.dispose);
+      late bool onPage;
+      late WidgetRef pageRef;
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            points.overrideWith((ref) => before),
+            activeSourceProfileProvider.overrideWith(
+              (ref, id) => SourceProfile(
+                sourceId: 's',
+                computerId: 'c',
+                isEdited: false,
+                points: [ref.watch(points)],
+              ),
+            ),
+          ],
+          child: RecordEditScope<Dive>(
+            controller: edit,
+            child: Consumer(
+              builder: (context, ref, _) {
+                pageRef = ref;
+                onPage = diveCardIsOnPage(
+                  ref,
+                  DiveDetailSectionId.environment,
+                  layout: bare,
+                  working: bare,
+                  stored: bare,
+                  edit: RecordEditScope.maybeOf<Dive>(context),
+                );
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+      expect(onPage, before == warm);
+
+      pageRef.read(points.notifier).state = after;
+      await tester.pump();
+      expect(onPage, before == warm, reason: 'held while an editor is open');
+
+      edit.closeCard(DiveDetailSectionId.details.name);
+      await tester.pump();
+      expect(onPage, after == warm, reason: 'follows the source again');
+    }
   });
 
   testWidgets('a section with no card is shown', (tester) async {

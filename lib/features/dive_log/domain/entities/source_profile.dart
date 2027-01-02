@@ -9,6 +9,7 @@ class SourceProfile {
     required this.computerId,
     required this.isEdited,
     required this.points,
+    this.isLoading = false,
   });
 
   final String sourceId;
@@ -18,6 +19,10 @@ class SourceProfile {
   /// original samples.
   final bool isEdited;
   final List<DiveProfilePoint> points;
+
+  /// True for the empty stand-in shown until the per-source samples have
+  /// loaded: its [points] say nothing yet about what the source recorded.
+  final bool isLoading;
 }
 
 /// True when [profiles] read as consecutive segments of one timeline rather

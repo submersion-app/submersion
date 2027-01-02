@@ -2,6 +2,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/buoyancy_twin_provider.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/features/reef/domain/entities/reef_health.dart';
 import 'package:submersion/features/reef/presentation/providers/reef_providers.dart';
 import 'package:submersion/features/reef/presentation/widgets/water_conditions_lines.dart';
 import 'package:submersion/features/tides/presentation/providers/tide_providers.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 // What the section list needs to know to lay the page out: whether a section
 // has anything to show, which is what decides if it takes a slot and if a pair
@@ -41,7 +43,7 @@ bool diveHasBuoyancyInputs(Dive dive) =>
 /// Whether the diver logged any weather or dive-conditions value, which is
 /// what the Environment card's editor holds. Satellite conditions and the
 /// profile's water temperatures are not counted: the card shows for those too
-/// ([watchSatelliteWaterConditions], [watchHasProfileWaterTemperature]),
+/// ([watchSatelliteWaterConditions], [watchShowsProfileWaterTemperature]),
 /// which `diveCardIsShown` adds.
 bool hasLoggedEnvironmentData(Dive dive) {
   return trimmedOrNull(dive.surfaceConditions) != null ||
@@ -63,18 +65,37 @@ bool hasLoggedEnvironmentData(Dive dive) {
       dive.exposureProtection != null;
 }
 
-/// Whether the profile on show for [dive] recorded water temperatures, which
-/// the Environment card gives the average and maximum of (issue #5273).
+/// The samples the Environment card reads water temperatures from: the series
+/// `watchChartProfile` resolves, the viewed source's own on a dive several
+/// computers logged. Until those have loaded it is the dive's own profile,
+/// not the chart's empty stand-in, which would take the card off the page for
+/// a moment each time such a dive is opened.
+List<DiveProfilePoint> waterTemperatureSamples(
+  SourceProfile? source,
+  Dive dive,
+) => source == null || source.isLoading ? dive.profile : source.points;
+
+/// Whether the Environment card gives the maximum, minimum and average water
+/// temperature of the profile on show for [dive] (issue #5273).
 ///
-/// Reads the series `watchChartProfile` resolves, the viewed source's own on
-/// a dive several computers logged, narrowed to that answer.
-bool watchHasProfileWaterTemperature(WidgetRef ref, Dive dive) => ref.watch(
-  activeSourceProfileProvider(dive.id).select(
-    (source) => ProfileWaterTemperature.hasInWaterReading(
-      source?.points ?? dive.profile,
+/// While an editor is open on [edit]'s page the answer is the one it had when
+/// the first one opened: another source picked in the source bar must neither
+/// bring the card in above an editor nor take it off the page.
+bool watchShowsProfileWaterTemperature(
+  WidgetRef ref,
+  Dive dive,
+  RecordEditController<Dive>? edit,
+) {
+  final recorded = ref.watch(
+    activeSourceProfileProvider(dive.id).select(
+      (source) => ProfileWaterTemperature.hasInWaterReading(
+        waterTemperatureSamples(source, dive),
+      ),
     ),
-  ),
-);
+  );
+  return edit?.layoutAnswer('profileWaterTemperature', () => recorded) ??
+      recorded;
+}
 
 /// Satellite water conditions on the date of this dive, or null when there
 /// are none to show.
