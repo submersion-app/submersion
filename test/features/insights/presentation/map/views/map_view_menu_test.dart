@@ -53,8 +53,11 @@ class _Views implements InsightsMapViewRepository {
       _write(() => _edit(id, name: name));
 
   @override
-  Future<void> replaceConfig(String id, String config) async =>
-      _write(() => _edit(id, config: config));
+  Future<bool> replaceConfig(String id, String config) async {
+    if (!rows.any((r) => r.id == id)) return false;
+    _write(() => _edit(id, config: config));
+    return true;
+  }
 
   @override
   Future<void> delete(String id) async =>
@@ -353,6 +356,23 @@ void main() {
       await tester.pumpAndSettle();
       final row = views.rows.single;
       expect((row.id, row.name), ('Cells', 'Cells'));
+      expect(decodeMapViewConfig(row.config)!.setup.layers, {'photos'});
+    });
+
+    testWidgets('over a view another device deleted meanwhile saves it '
+        'anew', (tester) async {
+      store('Cells', only('grid'));
+      final c = await pump(tester);
+      c.read(enabledInsightsMapLayersProvider.notifier).state = {'photos'};
+      await saveAs(tester, 'Cells');
+      // Gone under the question, before the menu has heard of it.
+      views.rows.clear();
+      await tester.tap(
+        find.byKey(const ValueKey('insights_map_view_replaceButton')),
+      );
+      await tester.pumpAndSettle();
+      final row = views.rows.single;
+      expect(row.name, 'Cells');
       expect(decodeMapViewConfig(row.config)!.setup.layers, {'photos'});
     });
 

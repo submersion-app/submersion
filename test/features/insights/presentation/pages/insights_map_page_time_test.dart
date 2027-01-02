@@ -26,6 +26,9 @@ import '../../../../helpers/test_database.dart';
 import '../map/site_totals_override.dart';
 import 'insights_map_page_fixtures.dart';
 
+/// Whether the page is open: a diver leaves the map and comes back.
+final _pageShown = StateProvider<bool>((ref) => true);
+
 /// The time slider on the page that hosts it (issue #6431).
 void main() {
   setUp(() async {
@@ -79,15 +82,21 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...base,
-          siteTotalsOverride((ref) async {
-            final shown = within(ref.watch(insightsMapFilterProvider));
-            final old = shown.where((y) => y < 2019).length;
-            final recent = shown.where((y) => y > 2019).length;
-            return [
-              if (old > 0) site('old', kMapHome, old),
-              if (recent > 0) site('new', kMapAway, recent),
-            ];
-          }),
+          siteTotalsOverride(
+            track: (ref) => [
+              site('old', kMapHome, 4),
+              site('new', kMapAway, 5),
+            ],
+            (ref) async {
+              final shown = within(ref.watch(insightsMapFilterProvider));
+              final old = shown.where((y) => y < 2019).length;
+              final recent = shown.where((y) => y > 2019).length;
+              return [
+                if (old > 0) site('old', kMapHome, old),
+                if (recent > 0) site('new', kMapAway, recent),
+              ];
+            },
+          ),
           offMapDivesOverride(
             (ref) async => [
               for (final y in within(ref.watch(insightsMapFilterProvider)))
@@ -102,7 +111,13 @@ void main() {
           if (enabled != null)
             enabledInsightsMapLayersProvider.overrideWith((ref) => enabled),
         ],
-        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+        child: Scaffold(
+          body: Consumer(
+            builder: (_, ref, _) => ref.watch(_pageShown)
+                ? const InsightsMapPage(embedded: true)
+                : const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
     await settle(tester);
@@ -259,6 +274,26 @@ void main() {
     await narrow(tester, c, span(2020, 2021));
     expect(camera(tester).center, before.center);
     expect(camera(tester).zoom, before.zoom);
+  });
+
+  testWidgets('opened while the range is narrowed, the map frames every '
+      'site, not the range\'s', (tester) async {
+    final c = await pumpPage(tester);
+    final whole = camera(tester);
+    for (final range in [span(2019, 2019), span(2021, 2022)]) {
+      await narrow(tester, c, range);
+      // Left and come back to, with the range still set.
+      c.read(_pageShown.notifier).state = false;
+      await settle(tester);
+      expect(find.byType(InsightsMapPage), findsNothing);
+      c.read(_pageShown.notifier).state = true;
+      await settle(tester);
+      expect(camera(tester).zoom, closeTo(whole.zoom, 0.01), reason: '$range');
+      expect(
+        camera(tester).center.longitude,
+        closeTo(whole.center.longitude, 0.01),
+      );
+    }
   });
 
   testWidgets('narrowing keeps an open card whose site is still drawn, and '

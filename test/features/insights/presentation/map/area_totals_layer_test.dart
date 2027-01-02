@@ -223,6 +223,25 @@ void main() {
     );
   });
 
+  testWidgets('right to left it still keeps clear of the corner buttons, '
+      'which stay at the right', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      size: const Size(600, 740),
+      locale: const Locale('ar'),
+      overrides: [
+        siteTotalsOverride((ref) => sites),
+        offMapDivesOverride((ref) => const []),
+      ],
+    );
+    final map = tester.getRect(find.byType(FlutterMap));
+    expect(
+      tester.getRect(box).right,
+      lessThanOrEqualTo(map.right - 16 - MapRoundControl.side),
+    );
+  });
+
   testWidgets('on a narrow phone at twice the text size it stays clear of '
       'the corner buttons', (tester) async {
     await pump(tester, size: const Size(360, 740), textScale: 2, offMap: 12);

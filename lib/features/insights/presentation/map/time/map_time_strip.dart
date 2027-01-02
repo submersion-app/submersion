@@ -44,8 +44,9 @@ class MapTimeStrip extends ConsumerStatefulWidget {
 }
 
 class _MapTimeStripState extends ConsumerState<MapTimeStrip> {
-  /// What the handles show while they are dragged, ahead of the map.
-  _Steps? _pending;
+  /// What the handles show while they are moved, ahead of the map, and the
+  /// track it counts the steps of: on another track they are other days.
+  ({_Steps steps, MapTimeTrack track})? _pending;
   Timer? _commit;
 
   /// The range this strip last set, to tell its own changes from others'.
@@ -72,34 +73,36 @@ class _MapTimeStripState extends ConsumerState<MapTimeStrip> {
   MapTimeTrack? get _track => ref.read(mapTimeTrackProvider).value;
 
   _Steps _current(MapTimeTrack track) =>
-      _pending ??
+      _pendingOn(track) ??
       track.stepsOf(ref.read(insightsMapTimeRangeProvider)) ??
       (first: 0, last: track.stepCount - 1);
+
+  _Steps? _pendingOn(MapTimeTrack? track) =>
+      _pending?.track == track ? _pending?.steps : null;
 
   void _write(MapTimeRange? range) {
     _written = range;
     ref.read(insightsMapTimeRangeProvider.notifier).state = range;
   }
 
+  /// Sets the range the handles show. From then on they follow the range:
+  /// the keys and a screen reader never say that a move has ended.
   void _commitPending() {
     _commit?.cancel();
     final track = _track;
-    final pending = _pending;
+    final pending = _pendingOn(track);
+    if (_pending != null) setState(() => _pending = null);
     if (track == null || pending == null) return;
     _write(track.rangeOf(pending.first, pending.last));
   }
 
-  /// Moves the handles to [next] and lets the map follow once they rest.
-  void _drag(_Steps next) {
+  /// Moves the handles to [next] on [track] and lets the map follow once
+  /// they rest.
+  void _drag(_Steps next, MapTimeTrack track) {
     _player.stop();
-    setState(() => _pending = next);
+    setState(() => _pending = (steps: next, track: track));
     _commit?.cancel();
     _commit = Timer(kMapTimeDragPause, _commitPending);
-  }
-
-  void _dropped() {
-    _commitPending();
-    setState(() => _pending = null);
   }
 
   void _allTime() {
@@ -114,6 +117,7 @@ class _MapTimeStripState extends ConsumerState<MapTimeStrip> {
       _player.stop();
       return;
     }
+    _commitPending();
     final track = _track;
     if (track == null) return;
     final now = _current(track);
@@ -159,7 +163,7 @@ class _MapTimeStripState extends ConsumerState<MapTimeStrip> {
             first: now.first,
             last: (now.last + by).clamp(now.first, track.stepCount - 1),
           );
-    if (next != now) _drag(next);
+    if (next != now) _drag(next, track);
     return KeyEventResult.handled;
   }
 
@@ -341,14 +345,14 @@ class _MapTimeStripState extends ConsumerState<MapTimeStrip> {
                   ? AppHaptics.of(context).rangeSlider(
                       (v) {
                         final next = stepsAt(v);
-                        if (next != steps) _drag(next);
+                        if (next != steps) _drag(next, track);
                       },
                       values: values,
                       max: count.toDouble(),
                       stepped: true,
                     )
                   : null,
-              onChangeEnd: canMove ? (_) => _dropped() : null,
+              onChangeEnd: canMove ? (_) => _commitPending() : null,
             ),
           ),
         ),

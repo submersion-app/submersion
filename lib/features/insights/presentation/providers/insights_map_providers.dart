@@ -60,6 +60,15 @@ final siteMapTrackAggregatesProvider =
       ),
     );
 
+/// The sites the map frames when it opens or starts over: the whole time
+/// track's, so narrowing the range does not decide where the map looks.
+final mapFramedSitesProvider = Provider<AsyncValue<List<SiteMapAggregate>>>(
+  (ref) => switch (ref.watch(mapRulerScopeProvider)) {
+    MapReadScope.shown => ref.watch(siteMapAggregatesProvider),
+    MapReadScope.ruler => ref.watch(siteMapTrackAggregatesProvider),
+  },
+);
+
 /// For one category: siteId to value key to dives.
 final siteMapCategoryCountsProvider =
     FutureProvider.family<Map<String, Map<String, int>>, SiteMapCategory>(

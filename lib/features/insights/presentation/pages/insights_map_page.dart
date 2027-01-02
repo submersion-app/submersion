@@ -237,7 +237,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
         ref.read(selectedMapItemProvider.notifier).state = null;
       }
     });
-    ref.listen(siteMapAggregatesProvider, (_, next) {
+    ref.listen(mapFramedSitesProvider, (_, next) {
       final sites = next.value;
       if (!_refitPending || next.isLoading || sites == null) return;
       _refitPending = false;
@@ -399,8 +399,9 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     if (_options == null) {
       // Opened before the data, or while it reloads for a filter changed
       // elsewhere: frame it when it arrives.
-      if (!sitesAsync.hasValue || sitesAsync.isLoading) _refitPending = true;
-      _options = _mapOptions(points);
+      final framed = ref.watch(mapFramedSitesProvider);
+      if (!framed.hasValue || framed.isLoading) _refitPending = true;
+      _options = _mapOptions(_points(framed.value ?? sites));
     }
 
     // Keyed so the map moves, rather than being rebuilt, when the page

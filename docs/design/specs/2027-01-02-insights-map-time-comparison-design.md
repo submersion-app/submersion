@@ -825,6 +825,11 @@ right.
 - **The strip is laid out under the map,** not over it, so the legend, a
   card and every framing need not know of it. Under a map less than 320 px
   high the corner buttons lie in a row.
+- **Opening and refitting frame the whole track's sites,** whatever the
+  range, so a map opened on a year without dives is not the whole world.
+  Fit-all still frames what is shown.
+- **Replacing a view another device has just deleted** saves the setup as a
+  new view of that name.
 - **The arrow keys** move the focused handle a step; the platform's
   two-handled slider takes focus and no keys of its own.
 - **Dates on the strip** are in the diver's own date format. A strip that

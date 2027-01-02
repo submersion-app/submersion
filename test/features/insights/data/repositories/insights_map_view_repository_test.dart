@@ -81,7 +81,7 @@ void main() {
       config: '{"old":1}',
     );
     await settled();
-    await repository.replaceConfig(id, '{"new":1}');
+    expect(await repository.replaceConfig(id, '{"new":1}'), isTrue);
     final row = await only();
     expect((row.id, row.name, row.config), (id, 'Reefs', '{"new":1}'));
     expect(await pending(), {id});
@@ -103,7 +103,7 @@ void main() {
 
   test('writing to a view another device deleted marks nothing', () async {
     await repository.rename('gone', 'x');
-    await repository.replaceConfig('gone', '{}');
+    expect(await repository.replaceConfig('gone', '{}'), isFalse);
     expect(await pending(), isEmpty);
   });
 }

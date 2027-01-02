@@ -30,6 +30,7 @@ void main() {
   Future<ProviderContainer> pump(
     WidgetTester tester, {
     List<MapDiveDay>? days,
+    StateProvider<List<MapDiveDay>>? live,
     FutureOr<List<SiteMapAggregate>> Function(Ref ref)? sites,
     double width = 600,
     double textScale = 1,
@@ -44,7 +45,9 @@ void main() {
         locale: locale,
         overrides: [
           ...await getBaseOverrides(),
-          mapDiveDaysReadProvider.overrideWith((ref, diver) => days ?? year),
+          mapDiveDaysReadProvider.overrideWith(
+            (ref, diver) => live == null ? days ?? year : ref.watch(live),
+          ),
           siteTotalsOverride(sites ?? (ref) => const []),
         ],
         child: MediaQuery.withClampedTextScaling(
@@ -218,6 +221,57 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pump(kMapTimeDragPause);
     expect(range(c), months(2, 7));
+  });
+
+  testWidgets('after the keys or a screen reader moved a handle, Play goes on '
+      'from there', (tester) async {
+    final handle = tester.ensureSemantics();
+    final c = await pump(tester);
+    c.read(insightsMapTimeRangeProvider.notifier).state = months(3, 6);
+    await tester.pump();
+    final play = find.byKey(const ValueKey('insights_map_time_play'));
+    Future<void> playsOn(MapTimeRange from, List<MapTimeRange> steps) async {
+      await tester.pump(kMapTimeDragPause);
+      expect(range(c), from);
+      await tester.tap(play);
+      for (final to in steps) {
+        await tester.pump(kMapTimePlayFloor);
+        await tester.pump();
+        expect(range(c), to);
+      }
+      if (find.byIcon(Icons.pause).evaluate().isNotEmpty) {
+        await tester.tap(play);
+        await tester.pump();
+      }
+    }
+
+    await tester.tapAt(boundary(tester, 6));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await playsOn(months(3, 7), [months(4, 8), months(5, 9)]);
+
+    // What a screen reader's "increase" on the right handle calls: a change
+    // with no end.
+    tester.widget<RangeSlider>(slider).onChanged!(const RangeValues(4, 10));
+    await playsOn(months(5, 10), [months(6, 11), months(7, 12)]);
+    handle.dispose();
+  });
+
+  testWidgets('a track that shrinks under a moved handle does not break the '
+      'strip', (tester) async {
+    final days = StateProvider<List<MapDiveDay>>((ref) => year);
+    final c = await pump(tester, live: days);
+    await tester.tapAt(boundary(tester, 12));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    c.read(days.notifier).state = [year.first];
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await tester.pump(kMapTimeDragPause);
+    expect(tester.takeException(), isNull);
+    expect(range(c), isNull);
   });
 
   group('Play', () {

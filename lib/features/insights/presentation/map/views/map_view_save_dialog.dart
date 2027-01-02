@@ -87,17 +87,18 @@ class _SaveDialogState extends ConsumerState<_SaveDialog> {
       _place ? widget.readCamera() : null,
     );
     try {
-      final String id;
-      if (replaced == null) {
-        id = await repository.create(
-          diverId: diverId,
-          name: _name.text.trim(),
-          config: config,
-        );
-      } else {
-        id = replaced.id;
-        await repository.replaceConfig(id, config);
-      }
+      // A view another device deleted while the question was up cannot be
+      // replaced: the setup is saved as a new one of that name.
+      final kept =
+          replaced != null &&
+          await repository.replaceConfig(replaced.id, config);
+      final id = kept
+          ? replaced.id
+          : await repository.create(
+              diverId: diverId,
+              name: _name.text.trim(),
+              config: config,
+            );
       last.state = id;
       if (mounted) Navigator.of(context).pop();
     } catch (e, stackTrace) {

@@ -189,10 +189,16 @@ class _AreaTotalsBoxState extends ConsumerState<_AreaTotalsBox> {
       lines = const [LinearProgressIndicator()];
     }
 
-    return Align(
-      alignment: AlignmentDirectional.topStart,
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(start: Spacing.s16, top: top),
+    // The corner buttons are at the right in every language, so their room is
+    // kept there, and the box starts where the language does in the rest.
+    return Padding(
+      padding: EdgeInsets.only(
+        left: Spacing.s16,
+        top: top,
+        right: Spacing.s16 + MapRoundControl.side + Spacing.s8,
+      ),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: width, maxHeight: height),
           child: Card(

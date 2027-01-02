@@ -57,8 +57,9 @@ class InsightsMapViewRepository {
     return id;
   }
 
-  /// Gives the view another setup, and leaves its name.
-  Future<void> replaceConfig(String id, String config) =>
+  /// Gives the view another setup, and leaves its name. False when another
+  /// device has deleted it meanwhile, and nothing was written.
+  Future<bool> replaceConfig(String id, String config) =>
       _write(id, InsightsMapViewsCompanion(config: Value(config)));
 
   /// Gives the view another name, and leaves its setup as it is stored: a
@@ -75,13 +76,15 @@ class InsightsMapViewRepository {
   }
 
   /// Writes [changes] to the view with [id]. A view another device has
-  /// deleted meanwhile has no row to change, and nothing to sync.
-  Future<void> _write(String id, InsightsMapViewsCompanion changes) async {
+  /// deleted meanwhile has no row to change, and nothing to sync: false.
+  Future<bool> _write(String id, InsightsMapViewsCompanion changes) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final changed =
         await (_db.update(_db.insightsMapViews)..where((t) => t.id.equals(id)))
             .write(changes.copyWith(updatedAt: Value(now)));
-    if (changed > 0) await _markPending(id, now);
+    if (changed == 0) return false;
+    await _markPending(id, now);
+    return true;
   }
 
   Future<void> _markPending(String id, int now) async {
