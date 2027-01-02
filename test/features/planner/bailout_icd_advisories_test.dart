@@ -45,6 +45,17 @@ void main() {
     );
   });
 
+  test('an oxygen-only diluent falls back without a spurious advisory', () {
+    expect(
+      bailoutIcdRuleOfFifthsAdvisories(
+        loopRows: [_row(runtime: 60, depth: 21, o2: 1.0, he: 0, ppO2: 1.3)],
+        bailoutRows: [_row(runtime: 120, depth: 21, o2: .50, he: 0)],
+        environment: DiveEnvironment.standard,
+      ),
+      isEmpty,
+    );
+  });
+
   test('compares the first bailout gas with the inspired loop mix', () {
     final loop = _row(runtime: 60, depth: 21, o2: .10, he: .80, ppO2: 1.2);
     final bailout = _row(

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/plan_issue_grouping.dart';
 import 'package:submersion/features/planner/domain/services/plan_issue_markers.dart';
 
 PlanIssue _issue(
@@ -79,6 +80,9 @@ void main() {
       _issue(PlanIssueType.ppO2High, PlanIssueSeverity.warning, at: 100),
     ]).single;
     expect(marker.keys, {(PlanIssueType.ppO2High, PlanIssueSeverity.warning)});
+    final key = marker.keys.single;
+    expect(key.$1, PlanIssueType.ppO2High);
+    expect(key.$2, PlanIssueSeverity.warning);
   });
 
   test('ICD transitions at different runtimes keep distinct marker keys', () {
