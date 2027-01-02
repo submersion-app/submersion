@@ -26984,7 +26984,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_hiddenSections_show => 'Show';
 
   @override
-  String get equipment_hiddenSections_customise => 'Customise';
+  String get equipment_hiddenSections_customize => 'Customize';
 
   @override
   String get equipment_hiddenSections_findingShown =>

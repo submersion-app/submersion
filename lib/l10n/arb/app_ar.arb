@@ -2460,7 +2460,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{تم التطبيق على نوع واحد} two{تم التطبيق على نوعين} few{تم التطبيق على {count} أنواع} many{تم التطبيق على {count} نوعًا} other{تم التطبيق على {count} نوع}}",
   "equipment_hiddenSections_message": "بعض الأقسام مخفية",
   "equipment_hiddenSections_show": "إظهار",
-  "equipment_hiddenSections_customise": "تخصيص",
+  "equipment_hiddenSections_customize": "تخصيص",
   "equipment_hiddenSections_findingShown": "يظهر بسبب نتيجة نشطة",
   "equipment_typeSections_conditionHint": "تبقى النتائج النشطة التي تتطلب الانتباه ظاهرة",
   "settings_equipmentTypeSections_title": "استثناءات حسب النوع",

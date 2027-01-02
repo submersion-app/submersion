@@ -27435,7 +27435,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_hiddenSections_show => 'Afficher';
 
   @override
-  String get equipment_hiddenSections_customise => 'Personnaliser';
+  String get equipment_hiddenSections_customize => 'Personnaliser';
 
   @override
   String get equipment_hiddenSections_findingShown =>

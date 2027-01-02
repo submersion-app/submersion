@@ -12192,7 +12192,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{1 típusra alkalmazva} other{{count} típusra alkalmazva}}",
   "equipment_hiddenSections_message": "Néhány szakasz rejtett",
   "equipment_hiddenSections_show": "Megjelenítés",
-  "equipment_hiddenSections_customise": "Testreszabás",
+  "equipment_hiddenSections_customize": "Testreszabás",
   "equipment_hiddenSections_findingShown": "Aktív megállapítás miatt látható",
   "equipment_typeSections_conditionHint": "A figyelmet igénylő aktív megállapítások láthatók maradnak",
   "settings_equipmentTypeSections_title": "Kivételek típusonként",

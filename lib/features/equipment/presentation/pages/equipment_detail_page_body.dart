@@ -74,9 +74,11 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
       !_creating &&
       ref.watch(hasActiveConditionWarningProvider(equipmentId));
 
-  /// Whether the page ends by saying that it hides sections: while it is
-  /// locked, since the add strip names them once it is unlocked. Empty notes
-  /// have no card to hide.
+  /// Whether the page ends by saying that it hides sections. Only while it is
+  /// locked: unlocked, the add strip offers the cards that can be edited, and
+  /// the line is back after the sitting. Empty notes have no card to hide. A
+  /// hidden Condition counts also while its findings show for a warning: its
+  /// trends are hidden.
   bool _hidesSections(WidgetRef ref) {
     if (_creating || _session != null || _revealed(ref)) return false;
     final multipleDivers = ref.watch(hasMultipleDiversProvider);
@@ -85,7 +87,6 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
         .any(
           (section) =>
               !section.visible &&
-              !_warnsOfCondition(ref, section.id) &&
               (section.id != EquipmentDetailSectionId.notes ||
                   equipment.notes.trim().isNotEmpty) &&
               equipmentDetailSectionApplies(

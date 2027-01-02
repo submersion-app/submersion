@@ -2552,7 +2552,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{Toegepast op 1 type} other{Toegepast op {count} typen}}",
   "equipment_hiddenSections_message": "Sommige secties zijn verborgen",
   "equipment_hiddenSections_show": "Tonen",
-  "equipment_hiddenSections_customise": "Aanpassen",
+  "equipment_hiddenSections_customize": "Aanpassen",
   "equipment_hiddenSections_findingShown": "Getoond vanwege een actieve bevinding",
   "equipment_typeSections_conditionHint": "Actieve bevindingen die aandacht vragen blijven zichtbaar",
   "settings_equipmentTypeSections_title": "Uitzonderingen per type",

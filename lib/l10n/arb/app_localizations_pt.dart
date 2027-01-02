@@ -27371,7 +27371,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_hiddenSections_show => 'Mostrar';
 
   @override
-  String get equipment_hiddenSections_customise => 'Personalizar';
+  String get equipment_hiddenSections_customize => 'Personalizar';
 
   @override
   String get equipment_hiddenSections_findingShown =>

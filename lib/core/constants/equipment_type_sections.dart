@@ -80,40 +80,22 @@ class EquipmentTypeSections {
   /// A copy in which [type] follows the shared choice throughout.
   EquipmentTypeSections without(EquipmentType type) => _with(type, const {});
 
-  /// Whether [target] can take over anything [source] sets.
-  bool canCopy({
-    required EquipmentType source,
-    required EquipmentType target,
-    required bool Function(EquipmentDetailSectionId id, EquipmentType type)
-    applies,
-  }) =>
-      source != target &&
-      sectionsOf(
-        source,
-      ).keys.any((id) => applies(id, source) && applies(id, target));
-
-  /// A copy in which each of [targets] takes over what [source] sets. Only
-  /// sections that [applies] to both types are touched: a cylinder keeps its
-  /// own choice for the twin set when a mask's is copied to it. A target that
-  /// would take over nothing ([canCopy]) is left as it is.
+  /// A copy in which each of [targets] shows or hides [sections] as given,
+  /// what another type does differently. A target keeps its own choice for
+  /// every other section, and takes over no section that is not [offered] for
+  /// it.
   EquipmentTypeSections copied({
-    required EquipmentType source,
+    required Map<EquipmentDetailSectionId, bool> sections,
     required Iterable<EquipmentType> targets,
     required bool Function(EquipmentDetailSectionId id, EquipmentType type)
-    applies,
+    offered,
   }) {
     var result = this;
     for (final target in targets) {
-      if (!canCopy(source: source, target: target, applies: applies)) continue;
-      final both = {
-        for (final id in EquipmentDetailSectionId.values)
-          if (applies(id, source) && applies(id, target)) id.name,
-      };
       result = result._with(target, {
-        for (final entry in (_byType[target.name] ?? const {}).entries)
-          if (!both.contains(entry.key)) entry.key: entry.value,
-        for (final entry in (_byType[source.name] ?? const {}).entries)
-          if (both.contains(entry.key)) entry.key: entry.value,
+        ...?_byType[target.name],
+        for (final MapEntry(key: id, value: visible) in sections.entries)
+          if (offered(id, target)) id.name: visible,
       });
     }
     return result;
@@ -129,8 +111,18 @@ class EquipmentTypeSections {
         }),
       );
 
-  /// The stored form, or null when no type differs.
-  String? toJson() => _byType.isEmpty ? null : jsonEncode(_byType);
+  /// The stored form, or null when no type differs. Names are sorted, so two
+  /// devices with the same choice store the same text, whatever the order it
+  /// was made in, and a sync finds no difference.
+  String? toJson() => _byType.isEmpty
+      ? null
+      : jsonEncode({
+          for (final type in _byType.keys.sorted())
+            type: {
+              for (final id in _byType[type]!.keys.sorted())
+                id: _byType[type]![id],
+            },
+        });
 
   /// The stored differences, or [none] when [json] is null, empty or
   /// unreadable. An entry that is not a yes or no is dropped.

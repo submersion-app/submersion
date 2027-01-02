@@ -17519,7 +17519,7 @@
   "@equipment_typeSections_applied": {"description": "Snackbar after taking one type's sections over to others", "placeholders": {"count": {"type": "int"}}},
   "equipment_hiddenSections_message": "Some sections are hidden",
   "equipment_hiddenSections_show": "Show",
-  "equipment_hiddenSections_customise": "Customise",
+  "equipment_hiddenSections_customize": "Customize",
   "equipment_hiddenSections_findingShown": "Shown because of an active finding",
   "equipment_typeSections_conditionHint": "Active findings that need attention still show",
   "settings_equipmentTypeSections_title": "Exceptions by Type",

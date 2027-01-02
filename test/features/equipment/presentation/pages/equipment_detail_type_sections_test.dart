@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_finding.
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/components_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/condition_findings_card.dart';
+import 'package:submersion/features/equipment/presentation/widgets/exposure_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_clocks_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -245,6 +246,52 @@ void main() {
     );
   });
 
+  testWidgets('a section switched off after Show goes at once', (tester) async {
+    final notifier = settings(byType);
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      item: mask,
+      settingsNotifier: notifier,
+    );
+    await tester.ensureVisible(show);
+    await tester.tap(show);
+    await tester.pumpAndSettle();
+    expect(line, findsNothing);
+
+    await notifier.changeEquipmentTypeSections(
+      (c) => c.withVisibility(
+        mask.type,
+        EquipmentDetailSectionId.exposure,
+        visible: false,
+        shared: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ExposureCard), findsNothing);
+    expect(line, findsOneWidget);
+  });
+
+  testWidgets('an entry the shared choice matches can still be dropped', (
+    tester,
+  ) async {
+    final notifier = settings(
+      EquipmentTypeSections.fromJson('{"mask":{"components":true}}'),
+    );
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      item: mask,
+      settingsNotifier: notifier,
+    );
+    await openSheet(tester, 'Mask');
+    await tester.tap(
+      find.byKey(const ValueKey('equipment-type-sections-reset')),
+    );
+    await tester.pumpAndSettle();
+    expect(notifier.state.equipmentTypeSections, EquipmentTypeSections.none);
+  });
+
   testWidgets('a page that hides nothing says nothing', (tester) async {
     await pumpGearPage(tester, locale: _en, settingsNotifier: settings(byType));
     expect(line, findsNothing);
@@ -258,7 +305,7 @@ void main() {
       settingsNotifier: settings(byType),
     );
     final customise = find.byKey(
-      const ValueKey('equipment-hidden-sections-customise'),
+      const ValueKey('equipment-hidden-sections-customize'),
     );
     await tester.ensureVisible(customise);
     await tester.tap(customise);
@@ -312,7 +359,8 @@ void main() {
         await pump(tester, finding(severity));
         expect(find.byType(ConditionFindingsCard), findsOneWidget);
         expect(note, findsOneWidget);
-        expect(line, findsNothing);
+        // Its trends stay hidden, and the page says so.
+        expect(line, findsOneWidget);
       });
     }
 

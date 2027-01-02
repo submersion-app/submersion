@@ -88,7 +88,7 @@ void main() {
     });
   });
 
-  test('copied replaces the targets and leaves the source', () {
+  test('copied adds to the targets and leaves the other types', () {
     final start = hidden.withVisibility(
       EquipmentType.snorkel,
       _components,
@@ -96,57 +96,26 @@ void main() {
       shared: true,
     );
     final copied = start.copied(
-      source: _mask,
-      targets: [EquipmentType.snorkel, EquipmentType.fins, _mask],
-      applies: (_, _) => true,
+      sections: {_clocks: false},
+      targets: [EquipmentType.snorkel, EquipmentType.fins],
+      offered: (_, _) => true,
     );
-    expect(copied.sectionsOf(EquipmentType.snorkel), {_clocks: false});
+    expect(copied.sectionsOf(EquipmentType.snorkel), {
+      _components: false,
+      _clocks: false,
+    });
     expect(copied.sectionsOf(EquipmentType.fins), {_clocks: false});
     expect(copied.sectionsOf(_mask), {_clocks: false});
   });
 
-  test('copied leaves sections the two types do not share', () {
+  test('copied takes over no section a target does not offer', () {
     const twinSet = EquipmentDetailSectionId.twinSet;
-    final start = hidden.withVisibility(
-      EquipmentType.tank,
-      twinSet,
-      visible: false,
-      shared: true,
+    final copied = hidden.copied(
+      sections: {twinSet: false, _components: false},
+      targets: [_mask],
+      offered: (id, type) => id != twinSet || type == EquipmentType.tank,
     );
-    final copied = start.copied(
-      source: _mask,
-      targets: [EquipmentType.tank],
-      applies: (id, type) => id != twinSet || type == EquipmentType.tank,
-    );
-    expect(copied.sectionsOf(EquipmentType.tank), {
-      _clocks: false,
-      twinSet: false,
-    });
-  });
-
-  test('a target that can take over nothing is left as it is', () {
-    const twinSet = EquipmentDetailSectionId.twinSet;
-    final start = EquipmentTypeSections.fromJson(
-      '{"tank":{"${twinSet.name}":false},"mask":{"serviceClocks":false}}',
-    );
-    bool applies(EquipmentDetailSectionId id, EquipmentType type) =>
-        id != twinSet || type == EquipmentType.tank;
-    expect(
-      start.canCopy(
-        source: EquipmentType.tank,
-        target: _mask,
-        applies: applies,
-      ),
-      isFalse,
-    );
-    expect(
-      start.copied(
-        source: EquipmentType.tank,
-        targets: [_mask],
-        applies: applies,
-      ),
-      start,
-    );
+    expect(copied.sectionsOf(_mask), {_clocks: false, _components: false});
   });
 
   test('a choice the shared one comes to match is no difference now', () {
@@ -171,6 +140,27 @@ void main() {
         EquipmentTypeSections.fromJson(hidden.toJson()).hashCode,
         hidden.hashCode,
       );
+    });
+
+    test('the order the choice was made in does not show', () {
+      EquipmentTypeSections hide(
+        EquipmentTypeSections from,
+        EquipmentType type,
+        EquipmentDetailSectionId id,
+      ) => from.withVisibility(type, id, visible: false, shared: true);
+      const none = EquipmentTypeSections.none;
+      const snorkel = EquipmentType.snorkel;
+      final one = hide(
+        hide(hide(none, _mask, _clocks), _mask, _components),
+        snorkel,
+        _clocks,
+      );
+      final other = hide(
+        hide(hide(none, snorkel, _clocks), _mask, _components),
+        _mask,
+        _clocks,
+      );
+      expect(one.toJson(), other.toJson());
     });
 
     test('unreadable input reads as no differences', () {

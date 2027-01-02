@@ -26302,7 +26302,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_hiddenSections_show => '表示';
 
   @override
-  String get equipment_hiddenSections_customise => 'カスタマイズ';
+  String get equipment_hiddenSections_customize => 'カスタマイズ';
 
   @override
   String get equipment_hiddenSections_findingShown => '有効な所見があるため表示しています';

@@ -26,12 +26,13 @@ hide those sections for that type, and keep them on a regulator.
 - **One order for every type**, as decided in
   `2026-11-27-equipment-detail-card-order-design.md`.
 - **Hidden, not lost.** Nothing is deleted. A locked page that hides sections
-  ends with a line that says so; Show reveals them for this visit, Customise
+  ends with a line that says so; Show reveals them for this visit, Customize
   opens the choice. Unlocked, an editable hidden card waits on the add strip,
   as before.
 - **Safety signals stay.** The service banner in the header is no section. The
   condition findings card shows while the item has an active finding of caution
-  or more, with a note saying why; the trend cards stay hidden.
+  or more, with a note saying why; the trend cards stay hidden, so the line at
+  the end shows too.
 
 | Shared | Type | Type shows | Others show |
 |---|---|---|---|
@@ -61,4 +62,4 @@ hide those sections for that type, and keep them on a regulator.
 | Show a hidden section once it has data? | No | The switch would say off while the card shows |
 | Is the hidden line counted? | No | "3 sections hidden": some sections draw nothing when empty, so the number would promise cards that do not appear |
 | Can Details be hidden? | Yes | The earlier spec said no, but #4975 shipped it as hideable, and it stays reachable |
-| Several types at once? | Yes, by copying one type's choice | Repeating it per type |
+| Several types at once? | Yes, by copying one type's choice. A target's own choice for other sections stays | Repeating it per type; replacing the targets, which would drop choices unannounced |

@@ -42685,11 +42685,11 @@ abstract class AppLocalizations {
   /// **'Show'**
   String get equipment_hiddenSections_show;
 
-  /// No description provided for @equipment_hiddenSections_customise.
+  /// No description provided for @equipment_hiddenSections_customize.
   ///
   /// In en, this message translates to:
-  /// **'Customise'**
-  String get equipment_hiddenSections_customise;
+  /// **'Customize'**
+  String get equipment_hiddenSections_customize;
 
   /// No description provided for @equipment_hiddenSections_findingShown.
   ///

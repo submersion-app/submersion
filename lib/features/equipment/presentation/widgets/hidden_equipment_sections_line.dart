@@ -53,10 +53,10 @@ class HiddenEquipmentSectionsLine extends ConsumerWidget {
             ),
             if (offersLogbookChanges)
               TextButton(
-                key: const ValueKey('equipment-hidden-sections-customise'),
+                key: const ValueKey('equipment-hidden-sections-customize'),
                 onPressed: () =>
                     showEquipmentTypeSections(context, equipment.type),
-                child: Text(l10n.equipment_hiddenSections_customise),
+                child: Text(l10n.equipment_hiddenSections_customize),
               ),
           ],
         ),

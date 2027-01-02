@@ -27216,7 +27216,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_hiddenSections_show => 'Tonen';
 
   @override
-  String get equipment_hiddenSections_customise => 'Aanpassen';
+  String get equipment_hiddenSections_customize => 'Aanpassen';
 
   @override
   String get equipment_hiddenSections_findingShown =>

@@ -53,81 +53,83 @@ class EquipmentDetailSectionsPage extends ConsumerWidget {
             ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const ViewOnlySettingsNote(),
-          const _TypeExceptionsTile(),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.s16,
-              Spacing.s16,
-              Spacing.s16,
-              Spacing.s8,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.settings_diveDetailSections_configurableSections,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: Spacing.s4),
-                // A wide gear page has two columns (issue #6209): one list
-                // here orders both.
-                Text(
-                  context.l10n.settings_equipmentDetailSections_wideHint,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: ReorderableListView.builder(
-              onReorderStart: AppHaptics.of(context).reorderLifted,
-              onReorderEnd: AppHaptics.of(context).reorderDropped,
-
-              buildDefaultDragHandles: false,
-              itemCount: sections.length,
-              onReorderItem: (oldIndex, newIndex) => ref
-                  .read(settingsProvider.notifier)
-                  .setEquipmentDetailSections(
-                    EquipmentDetailSectionConfig.moveRenderedSection(
-                      sections,
-                      [for (final s in sections) s.id],
-                      oldIndex,
-                      newIndex,
+      // The head scrolls with the list: a phone on its side has no room for
+      // both.
+      body: ReorderableListView.builder(
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ViewOnlySettingsNote(),
+            const _TypeExceptionsTile(),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.s16,
+                Spacing.s16,
+                Spacing.s16,
+                Spacing.s8,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context
+                        .l10n
+                        .settings_diveDetailSections_configurableSections,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-              itemBuilder: (context, index) {
-                final section = sections[index];
-                return ViewOnlyLock(
-                  key: ValueKey(section.id),
-                  child: _SectionTile(
-                    section: section,
-                    index: index,
-                    onToggle: (visible) => ref
-                        .read(settingsProvider.notifier)
-                        .setEquipmentDetailSections([
-                          for (final s in sections)
-                            if (s.id == section.id)
-                              s.copyWith(visible: visible)
-                            else
-                              s,
-                        ]),
+                  const SizedBox(height: Spacing.s4),
+                  // A wide gear page has two columns (issue #6209): one list
+                  // here orders both.
+                  Text(
+                    context.l10n.settings_equipmentDetailSections_wideHint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
-          ),
-        ],
+            const Divider(height: 1),
+          ],
+        ),
+        onReorderStart: AppHaptics.of(context).reorderLifted,
+        onReorderEnd: AppHaptics.of(context).reorderDropped,
+
+        buildDefaultDragHandles: false,
+        itemCount: sections.length,
+        onReorderItem: (oldIndex, newIndex) => ref
+            .read(settingsProvider.notifier)
+            .setEquipmentDetailSections(
+              EquipmentDetailSectionConfig.moveRenderedSection(
+                sections,
+                [for (final s in sections) s.id],
+                oldIndex,
+                newIndex,
+              ),
+            ),
+        itemBuilder: (context, index) {
+          final section = sections[index];
+          return ViewOnlyLock(
+            key: ValueKey(section.id),
+            child: _SectionTile(
+              section: section,
+              index: index,
+              onToggle: (visible) => ref
+                  .read(settingsProvider.notifier)
+                  .setEquipmentDetailSections([
+                    for (final s in sections)
+                      if (s.id == section.id)
+                        s.copyWith(visible: visible)
+                      else
+                        s,
+                  ]),
+            ),
+          );
+        },
       ),
     );
   }
@@ -189,7 +191,11 @@ class _SectionTile extends StatelessWidget {
           style: theme.textTheme.bodyLarge,
         ),
         subtitle: Text(
-          section.id.localizedDescription(context.l10n),
+          [
+            section.id.localizedDescription(context.l10n),
+            if (section.id == EquipmentDetailSectionId.condition)
+              context.l10n.equipment_typeSections_conditionHint,
+          ].join('\n'),
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

@@ -27382,7 +27382,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_hiddenSections_show => 'Mostra';
 
   @override
-  String get equipment_hiddenSections_customise => 'Personalizza';
+  String get equipment_hiddenSections_customize => 'Personalizza';
 
   @override
   String get equipment_hiddenSections_findingShown =>

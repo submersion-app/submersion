@@ -2552,7 +2552,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{Aplicado a 1 tipo} other{Aplicado a {count} tipos}}",
   "equipment_hiddenSections_message": "Algunas secciones están ocultas",
   "equipment_hiddenSections_show": "Mostrar",
-  "equipment_hiddenSections_customise": "Personalizar",
+  "equipment_hiddenSections_customize": "Personalizar",
   "equipment_hiddenSections_findingShown": "Se muestra por un hallazgo activo",
   "equipment_typeSections_conditionHint": "Los hallazgos activos que requieren atención siguen visibles",
   "settings_equipmentTypeSections_title": "Excepciones por tipo",

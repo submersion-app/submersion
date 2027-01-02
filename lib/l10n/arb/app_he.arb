@@ -7372,7 +7372,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{הוחל על סוג אחד} other{הוחל על {count} סוגים}}",
   "equipment_hiddenSections_message": "חלק מהמקטעים מוסתרים",
   "equipment_hiddenSections_show": "הצגה",
-  "equipment_hiddenSections_customise": "התאמה אישית",
+  "equipment_hiddenSections_customize": "התאמה אישית",
   "equipment_hiddenSections_findingShown": "מוצג בגלל ממצא פעיל",
   "equipment_typeSections_conditionHint": "ממצאים פעילים שדורשים תשומת לב נשארים מוצגים",
   "settings_equipmentTypeSections_title": "חריגים לפי סוג",

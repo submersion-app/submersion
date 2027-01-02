@@ -50,8 +50,9 @@ class _EquipmentTypeSectionsState
   EquipmentType get _type => widget.type;
 
   /// Takes this type's choice over to the types the diver ticks, among
-  /// [targets].
+  /// [targets]. Their own choice for other sections stays.
   Future<void> _applyToOthers(
+    Map<EquipmentDetailSectionId, bool> differences,
     Set<EquipmentType> targets,
     bool Function(EquipmentDetailSectionId id, EquipmentType type) offered,
   ) async {
@@ -65,8 +66,11 @@ class _EquipmentTypeSectionsState
     );
     if (picked == null || picked.isEmpty) return;
     await settings.changeEquipmentTypeSections(
-      (current) =>
-          current.copied(source: _type, targets: picked, applies: offered),
+      (current) => current.copied(
+        sections: differences,
+        targets: picked,
+        offered: offered,
+      ),
     );
     final list = _listKey.currentContext;
     if (list == null || !list.mounted) return;
@@ -93,26 +97,28 @@ class _EquipmentTypeSectionsState
       for (final section in shared)
         if (offered(section.id, _type)) section,
     ];
-    final differs = byType
-        .differencesOf(_type, shared, offered: offered)
-        .isNotEmpty;
+    final differences = byType.differencesOf(_type, shared, offered: offered);
     final targets = {
-      if (differs)
-        for (final target in EquipmentType.values)
-          if (byType.canCopy(source: _type, target: target, applies: offered))
-            target,
+      for (final target in EquipmentType.values)
+        if (target != _type &&
+            differences.keys.any((id) => offered(id, target)))
+          target,
     };
     final header = _header(context);
     final buttons = _buttons(
       context,
-      onReset: differs
+      // Also for an entry the shared choice matches now: it would part from
+      // the shared choice again at the next change there.
+      onReset: byType.sectionsOf(_type).isNotEmpty
           ? () => ref
                 .read(settingsProvider.notifier)
                 .changeEquipmentTypeSections(
                   (current) => current.without(_type),
                 )
           : null,
-      onApply: targets.isEmpty ? null : () => _applyToOthers(targets, offered),
+      onApply: targets.isEmpty
+          ? null
+          : () => _applyToOthers(differences, targets, offered),
     );
     final switches = [
       for (final section in sections)
@@ -134,9 +140,10 @@ class _EquipmentTypeSectionsState
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final roomy =
-            constraints.maxHeight >=
-            MediaQuery.textScalerOf(context).scale(_roomyHeight);
+        // Measured at a text size: a scaler may enlarge a length this big
+        // by less.
+        final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final roomy = constraints.maxHeight >= _roomyHeight * textScale;
         final list = SheetMessengerScope(
           child: ListView(
             key: _listKey,

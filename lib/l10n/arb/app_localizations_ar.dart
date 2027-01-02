@@ -27867,7 +27867,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_hiddenSections_show => 'إظهار';
 
   @override
-  String get equipment_hiddenSections_customise => 'تخصيص';
+  String get equipment_hiddenSections_customize => 'تخصيص';
 
   @override
   String get equipment_hiddenSections_findingShown => 'يظهر بسبب نتيجة نشطة';

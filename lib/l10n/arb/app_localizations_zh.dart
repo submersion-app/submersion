@@ -25930,7 +25930,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_hiddenSections_show => '显示';
 
   @override
-  String get equipment_hiddenSections_customise => '自定义';
+  String get equipment_hiddenSections_customize => '自定义';
 
   @override
   String get equipment_hiddenSections_findingShown => '因存在未处理的发现而显示';

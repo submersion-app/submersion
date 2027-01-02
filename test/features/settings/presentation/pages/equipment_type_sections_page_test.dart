@@ -100,18 +100,11 @@ void main() {
   testWidgets('every type differing stays within the row', (tester) async {
     await pump(
       tester,
-      byType: EquipmentTypeSections.none
-          .withVisibility(
-            EquipmentType.mask,
-            EquipmentDetailSectionId.notes,
-            visible: false,
-            shared: true,
-          )
-          .copied(
-            source: EquipmentType.mask,
-            targets: EquipmentType.values,
-            applies: (_, _) => true,
-          ),
+      byType: EquipmentTypeSections.none.copied(
+        sections: {EquipmentDetailSectionId.notes: false},
+        targets: EquipmentType.values,
+        offered: (_, _) => true,
+      ),
     );
     expect(tester.takeException(), isNull);
     expect(tester.getSize(entry).height, lessThan(120));
@@ -177,5 +170,16 @@ void main() {
       ),
     );
     expect(find.text('1 hidden'), findsOneWidget);
+  });
+
+  testWidgets('the head scrolls away on a low screen', (tester) async {
+    tester.view.physicalSize = const Size(740, 340);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester);
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(ReorderableListView), const Offset(0, -250));
+    await tester.pumpAndSettle();
+    expect(entry.hitTestable(), findsNothing);
   });
 }

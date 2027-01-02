@@ -27262,7 +27262,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_hiddenSections_show => 'Megjelenítés';
 
   @override
-  String get equipment_hiddenSections_customise => 'Testreszabás';
+  String get equipment_hiddenSections_customize => 'Testreszabás';
 
   @override
   String get equipment_hiddenSections_findingShown =>

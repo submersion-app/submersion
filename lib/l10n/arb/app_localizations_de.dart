@@ -27339,7 +27339,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_hiddenSections_show => 'Anzeigen';
 
   @override
-  String get equipment_hiddenSections_customise => 'Anpassen';
+  String get equipment_hiddenSections_customize => 'Anpassen';
 
   @override
   String get equipment_hiddenSections_findingShown =>

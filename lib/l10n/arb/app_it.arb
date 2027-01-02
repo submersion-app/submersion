@@ -12230,7 +12230,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{Applicato a 1 tipo} other{Applicato a {count} tipi}}",
   "equipment_hiddenSections_message": "Alcune sezioni sono nascoste",
   "equipment_hiddenSections_show": "Mostra",
-  "equipment_hiddenSections_customise": "Personalizza",
+  "equipment_hiddenSections_customize": "Personalizza",
   "equipment_hiddenSections_findingShown": "Mostrato per un rilievo attivo",
   "equipment_typeSections_conditionHint": "I rilievi attivi che richiedono attenzione restano visibili",
   "settings_equipmentTypeSections_title": "Eccezioni per tipo",

@@ -26795,7 +26795,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_hiddenSections_show => 'הצגה';
 
   @override
-  String get equipment_hiddenSections_customise => 'התאמה אישית';
+  String get equipment_hiddenSections_customize => 'התאמה אישית';
 
   @override
   String get equipment_hiddenSections_findingShown => 'מוצג בגלל ממצא פעיל';

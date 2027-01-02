@@ -65,9 +65,21 @@ final equipmentTypeSectionDifferencesProvider =
     });
 
 /// Whether the item's page shows its hidden sections all the same, for as
-/// long as the page is open.
+/// long as the page is open. A change to the choice of sections ends it, so
+/// the page shows what the diver has just chosen.
 final hiddenEquipmentSectionsShownProvider = StateProvider.autoDispose
-    .family<bool, String>((ref, equipmentId) => false);
+    .family<bool, String>((ref, equipmentId) {
+      ref.watch(settingsProvider.select((s) => s.equipmentTypeSections));
+      ref.watch(
+        settingsProvider.select(
+          (s) => [
+            for (final section in s.equipmentDetailSections)
+              if (!section.visible) section.id.name,
+          ].join(','),
+        ),
+      );
+      return false;
+    });
 
 /// Whether the item has an active condition finding of caution or more. Such
 /// a finding shows even when the diver hides the Condition section: hiding

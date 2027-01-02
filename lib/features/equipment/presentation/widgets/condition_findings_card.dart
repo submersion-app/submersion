@@ -204,7 +204,8 @@ class _ConditionFindingsCardState extends ConsumerState<ConditionFindingsCard> {
                 ],
               ),
               const Divider(),
-              if (widget.shownThoughHidden)
+              if (widget.shownThoughHidden &&
+                  active.any((f) => f.severity != ConditionSeverity.info))
                 Padding(
                   padding: const EdgeInsets.only(bottom: Spacing.s8),
                   child: Text(

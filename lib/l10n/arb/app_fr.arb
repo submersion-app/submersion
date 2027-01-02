@@ -12192,7 +12192,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{Appliqué à {count} type} other{Appliqué à {count} types}}",
   "equipment_hiddenSections_message": "Certaines sections sont masquées",
   "equipment_hiddenSections_show": "Afficher",
-  "equipment_hiddenSections_customise": "Personnaliser",
+  "equipment_hiddenSections_customize": "Personnaliser",
   "equipment_hiddenSections_findingShown": "Affiché en raison d'un constat actif",
   "equipment_typeSections_conditionHint": "Les constats actifs à surveiller restent affichés",
   "settings_equipmentTypeSections_title": "Exceptions par type",
