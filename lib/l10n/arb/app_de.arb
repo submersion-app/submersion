@@ -10656,6 +10656,7 @@
   "insights_map_view_saveFailed": "Die Ansicht konnte nicht gespeichert werden. Versuche es noch einmal.",
   "insights_map_view_deleteFailed": "Die Ansicht konnte nicht gelöscht werden. Versuche es noch einmal.",
   "insights_map_views_title": "Kartenansichten",
+  "insights_map_time_loadFailed": "Deine Tauchgänge konnten nicht geladen werden",
   "insights_category_marineLife_subtitle": "Artensichtungen",
   "insights_category_marineLife_title": "Arten",
   "insights_category_profile_subtitle": "Aufstiegsraten & Deko",

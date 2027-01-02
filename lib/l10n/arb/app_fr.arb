@@ -10204,6 +10204,7 @@
   "insights_map_view_saveFailed": "Impossible d'enregistrer la vue. Réessayez.",
   "insights_map_view_deleteFailed": "Impossible de supprimer la vue. Réessayez.",
   "insights_map_views_title": "Vues de la carte",
+  "insights_map_time_loadFailed": "Impossible de charger vos plongées",
   "insights_category_marineLife_subtitle": "Observations d'espèces",
   "insights_category_marineLife_title": "Espèces",
   "insights_category_profile_subtitle": "Vitesses de remontée et déco",

@@ -10492,6 +10492,7 @@
   "insights_map_view_saveFailed": "De weergave kon niet worden opgeslagen. Probeer het opnieuw.",
   "insights_map_view_deleteFailed": "De weergave kon niet worden verwijderd. Probeer het opnieuw.",
   "insights_map_views_title": "Kaartweergaven",
+  "insights_map_time_loadFailed": "Je duiken konden niet worden geladen",
   "insights_category_marineLife_subtitle": "Soortwaarnemingen",
   "insights_category_marineLife_title": "Soorten",
   "insights_category_profile_subtitle": "Opstijgsnelheden & deco",

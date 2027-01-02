@@ -10492,6 +10492,7 @@
   "insights_map_view_saveFailed": "تعذّر حفظ طريقة العرض. حاول مرة أخرى.",
   "insights_map_view_deleteFailed": "تعذّر حذف طريقة العرض. حاول مرة أخرى.",
   "insights_map_views_title": "طرق عرض الخريطة",
+  "insights_map_time_loadFailed": "تعذّر تحميل غطساتك",
   "insights_category_marineLife_subtitle": "رصد الأنواع",
   "insights_category_marineLife_title": "الأنواع",
   "insights_category_profile_subtitle": "معدلات الصعود وتخفيف الضغط",

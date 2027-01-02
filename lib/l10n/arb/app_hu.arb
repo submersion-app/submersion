@@ -10204,6 +10204,7 @@
   "insights_map_view_saveFailed": "A nézetet nem sikerült menteni. Próbáld újra.",
   "insights_map_view_deleteFailed": "A nézetet nem sikerült törölni. Próbáld újra.",
   "insights_map_views_title": "Térképnézetek",
+  "insights_map_time_loadFailed": "Nem sikerült betölteni a merüléseidet",
   "insights_category_marineLife_subtitle": "Fajok észlelések",
   "insights_category_marineLife_title": "Fajok",
   "insights_category_profile_subtitle": "Felszállási sebesség és dekó",

@@ -10492,6 +10492,7 @@
   "insights_map_view_saveFailed": "No se pudo guardar la vista. Inténtalo de nuevo.",
   "insights_map_view_deleteFailed": "No se pudo eliminar la vista. Inténtalo de nuevo.",
   "insights_map_views_title": "Vistas del mapa",
+  "insights_map_time_loadFailed": "No se pudieron cargar tus inmersiones",
   "insights_category_marineLife_subtitle": "Avistamientos de especies",
   "insights_category_marineLife_title": "Especies",
   "insights_category_profile_subtitle": "Tasas de ascenso y deco",

@@ -36777,6 +36777,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_map_views_title => 'תצוגות מפה';
 
   @override
+  String get insights_map_time_loadFailed => 'לא ניתן היה לטעון את הצלילות שלך';
+
+  @override
   String get insights_category_marineLife_subtitle => 'תצפיות מינים';
 
   @override

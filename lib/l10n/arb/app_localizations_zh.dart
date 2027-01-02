@@ -35419,6 +35419,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_map_views_title => '地图视图';
 
   @override
+  String get insights_map_time_loadFailed => '无法加载你的潜水记录';
+
+  @override
   String get insights_category_marineLife_subtitle => '物种目击';
 
   @override

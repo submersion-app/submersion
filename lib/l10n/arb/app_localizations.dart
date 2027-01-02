@@ -58828,6 +58828,12 @@ abstract class AppLocalizations {
   /// **'Map views'**
   String get insights_map_views_title;
 
+  /// No description provided for @insights_map_time_loadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your dives'**
+  String get insights_map_time_loadFailed;
+
   /// No description provided for @insights_category_marineLife_subtitle.
   ///
   /// In en, this message translates to:

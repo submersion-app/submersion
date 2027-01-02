@@ -37603,6 +37603,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_map_views_title => 'Kartenansichten';
 
   @override
+  String get insights_map_time_loadFailed =>
+      'Deine Tauchgänge konnten nicht geladen werden';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Artensichtungen';
 
   @override

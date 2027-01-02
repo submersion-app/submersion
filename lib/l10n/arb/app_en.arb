@@ -21736,6 +21736,7 @@
   "insights_map_view_saveFailed": "The view could not be saved. Try again.",
   "insights_map_view_deleteFailed": "The view could not be deleted. Try again.",
   "insights_map_views_title": "Map views",
+  "insights_map_time_loadFailed": "Couldn't load your dives",
   "insights_category_marineLife_subtitle": "Species sightings",
   "insights_category_marineLife_title": "Species",
   "insights_category_overview_title": "Overview",

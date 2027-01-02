@@ -33,6 +33,10 @@ final insightsMapTimeRangeProvider = StateProvider<MapTimeRange?>((ref) {
   return null;
 });
 
+/// Whether the time slider is open under the map. Session only, as the
+/// range is; closing it keeps the range.
+final insightsMapTimeStripOpenProvider = StateProvider<bool>((ref) => false);
+
 /// The days with a dive under the Insights filter, for one diver. Show
 /// [mapTimeTrackProvider], never this.
 ///

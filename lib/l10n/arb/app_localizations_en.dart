@@ -37080,6 +37080,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_map_views_title => 'Map views';
 
   @override
+  String get insights_map_time_loadFailed => 'Couldn\'t load your dives';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Species sightings';
 
   @override

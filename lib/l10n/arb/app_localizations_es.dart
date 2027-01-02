@@ -37683,6 +37683,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get insights_map_views_title => 'Vistas del mapa';
 
   @override
+  String get insights_map_time_loadFailed =>
+      'No se pudieron cargar tus inmersiones';
+
+  @override
   String get insights_category_marineLife_subtitle =>
       'Avistamientos de especies';
 

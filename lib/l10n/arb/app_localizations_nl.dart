@@ -37451,6 +37451,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_map_views_title => 'Kaartweergaven';
 
   @override
+  String get insights_map_time_loadFailed =>
+      'Je duiken konden niet worden geladen';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Soortwaarnemingen';
 
   @override

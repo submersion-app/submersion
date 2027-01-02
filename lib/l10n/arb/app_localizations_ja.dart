@@ -35952,6 +35952,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_map_views_title => 'マップビュー';
 
   @override
+  String get insights_map_time_loadFailed => 'ダイブを読み込めませんでした';
+
+  @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
 
   @override

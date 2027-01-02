@@ -10667,6 +10667,7 @@
   "insights_map_view_saveFailed": "无法保存视图。请重试。",
   "insights_map_view_deleteFailed": "无法删除视图。请重试。",
   "insights_map_views_title": "地图视图",
+  "insights_map_time_loadFailed": "无法加载你的潜水记录",
   "insights_category_marineLife_subtitle": "物种目击",
   "insights_category_marineLife_title": "物种",
   "insights_category_profile_subtitle": "上升速率与减压",

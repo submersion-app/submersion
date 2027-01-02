@@ -10492,6 +10492,7 @@
   "insights_map_view_saveFailed": "Não foi possível salvar a visualização. Tente novamente.",
   "insights_map_view_deleteFailed": "Não foi possível excluir a visualização. Tente novamente.",
   "insights_map_views_title": "Visualizações do mapa",
+  "insights_map_time_loadFailed": "Não foi possível carregar seus mergulhos",
   "insights_category_marineLife_subtitle": "Avistamentos de espécies",
   "insights_category_marineLife_title": "Espécies",
   "insights_category_profile_subtitle": "Taxas de subida e deco",

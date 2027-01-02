@@ -68,8 +68,10 @@ MapPhotoSpot mapSpot(LatLng at, int count) => MapPhotoSpot(
 
 /// Small fixtures for every layer of the Insights map, for the page's
 /// tests. [sites], [fixes], [photos] and [records] can be replaced for a
-/// test that needs a particular arrangement.
+/// test that needs a particular arrangement; with [withSites] false the
+/// test overrides the sites and the dives off the map itself.
 Future<List<Object>> mapPageOverrides({
+  bool withSites = true,
   List<SiteMapAggregate>? sites,
   List<MapDiveFix>? fixes,
   List<MapPhotoSpot>? photos,
@@ -78,8 +80,10 @@ Future<List<Object>> mapPageOverrides({
   Future<List<GpsTrackPoint>> Function()? geometry,
 }) async => [
   ...await getBaseOverrides(),
-  siteTotalsOverride((ref) async => sites ?? [mapSite('a', kMapHome)]),
-  offMapDivesOverride((ref) async => const []),
+  if (withSites) ...[
+    siteTotalsOverride((ref) async => sites ?? [mapSite('a', kMapHome)]),
+    offMapDivesOverride((ref) async => const []),
+  ],
   siteJourneyPairsProvider.overrideWith((ref) async => const []),
   siteMapCategoryCountsProvider.overrideWith((ref, c) async => categoryCounts),
   mapDiveFixesProvider.overrideWith(

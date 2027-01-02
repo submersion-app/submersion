@@ -10746,6 +10746,7 @@
   "insights_map_view_saveFailed": "ビューを保存できませんでした。もう一度お試しください。",
   "insights_map_view_deleteFailed": "ビューを削除できませんでした。もう一度お試しください。",
   "insights_map_views_title": "マップビュー",
+  "insights_map_time_loadFailed": "ダイブを読み込めませんでした",
   "insights_category_marineLife_subtitle": "種の観察記録",
   "insights_category_marineLife_title": "生物",
   "insights_category_overview_title": "概要",

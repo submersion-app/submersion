@@ -10200,6 +10200,7 @@
   "insights_map_view_saveFailed": "Impossibile salvare la vista. Riprova.",
   "insights_map_view_deleteFailed": "Impossibile eliminare la vista. Riprova.",
   "insights_map_views_title": "Viste della mappa",
+  "insights_map_time_loadFailed": "Impossibile caricare le tue immersioni",
   "insights_category_marineLife_subtitle": "Avvistamenti di specie",
   "insights_category_marineLife_title": "Specie",
   "insights_category_profile_subtitle": "Velocità di risalita e deco",

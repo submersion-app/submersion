@@ -10492,6 +10492,7 @@
   "insights_map_view_saveFailed": "לא ניתן היה לשמור את התצוגה. יש לנסות שוב.",
   "insights_map_view_deleteFailed": "לא ניתן היה למחוק את התצוגה. יש לנסות שוב.",
   "insights_map_views_title": "תצוגות מפה",
+  "insights_map_time_loadFailed": "לא ניתן היה לטעון את הצלילות שלך",
   "insights_category_marineLife_subtitle": "תצפיות מינים",
   "insights_category_marineLife_title": "מינים",
   "insights_category_profile_subtitle": "קצבי עלייה ודקו",
