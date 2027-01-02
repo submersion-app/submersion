@@ -45863,6 +45863,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escolha o computador cujos dados estes mergulhos mostram primeiro. Notas, avaliação e outros valores que você inseriu permanecem como estão.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'O computador de mergulho exibido em cada mergulho passa a ser o escolhido, mesmo que você tenha informado outro.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'O conservadorismo e o tempo de fundo que você alterou em uma versão anterior do app podem ser substituídos.';
 

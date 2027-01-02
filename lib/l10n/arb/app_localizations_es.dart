@@ -45911,6 +45911,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elige el ordenador cuyos datos muestran primero estas inmersiones. Las notas, la valoración y otros valores que introdujiste no cambian.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'El ordenador de buceo que muestra cada inmersión pasa a ser el elegido, aunque hayas introducido otro.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'El conservadurismo y el tiempo de fondo que cambiaste en una versión anterior de la app pueden reemplazarse.';
 

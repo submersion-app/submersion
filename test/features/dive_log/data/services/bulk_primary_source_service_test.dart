@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/bulk_primary_source_service.dart';
@@ -128,6 +129,13 @@ void main() {
       for (final s in sources.where((s) => s.isPrimary)) s.computerId,
     ];
   }
+
+  /// Points the database's one change log context at 'sync-op', as a sync
+  /// that started meanwhile does.
+  Future<void> takeContext() => db.customStatement(
+    "UPDATE change_log_context SET operation_id = 'sync-op', "
+    'scope_expires_at = ${DateTime.now().millisecondsSinceEpoch + 60000}',
+  );
 
   Future<PrimarySourceChoice> dcChoice(
     BulkPrimarySourceService service,
@@ -279,6 +287,42 @@ void main() {
     await service.apply((await dcChoice(service, {'d1'})).switches);
 
     expect((await dive('d1')).maxDepth, 30);
+  });
+
+  test('a writer that takes the change log over between two dives keeps none '
+      'of them from the undo', () async {
+    await addDive('d1');
+    await addDive('d2');
+    await db
+        .into(db.changeLogOperations)
+        .insert(
+          ChangeLogOperationsCompanion.insert(
+            id: 'sync-op',
+            source: ChangeLogSource.sync.name,
+            startedAt: 1,
+            endedAt: 1,
+          ),
+        );
+    final service = BulkPrimarySourceService(DiveRepository());
+
+    Future<void>? taken;
+    final result = await service.apply(
+      (await dcChoice(service, {'d1', 'd2'})).switches,
+      onProgress: (done) {
+        if (done == 1) taken = takeContext();
+      },
+    );
+    await taken;
+
+    final syncEvents = await (db.select(
+      db.changeLogEvents,
+    )..where((e) => e.operationId.equals('sync-op'))).get();
+    expect(syncEvents, isEmpty);
+    expect(await service.undo(result), isTrue);
+    for (final id in ['d1', 'd2']) {
+      expect((await dive(id)).maxDepth, 20);
+      expect(await primaryOf(id), ['file', 'file']);
+    }
   });
 
   test('nothing switched leaves nothing to undo', () async {

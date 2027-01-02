@@ -45783,6 +45783,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle den Computer, dessen Daten diese Tauchgänge zuerst zeigen. Notizen, Bewertung und andere von dir eingegebene Werte bleiben, wie sie sind.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'Der angezeigte Tauchcomputer jedes Tauchgangs wird zum gewählten, auch wenn du einen anderen eingetragen hast.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'Konservatismus und Grundzeit, die du in einer älteren Version der App geändert hast, können ersetzt werden.';
 

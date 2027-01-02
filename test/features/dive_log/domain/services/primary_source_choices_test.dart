@@ -94,4 +94,21 @@ void main() {
     );
     expect(choices.single.switches, [(diveId: 'd1', sourceId: 'a')]);
   });
+
+  test('the computer a dive shows without a primary source counts as its '
+      'primary', () {
+    final choices = primarySourceChoices(
+      {'d1'},
+      {
+        'd1': [
+          _source('f1', 'd1', computerId: 'file'),
+          _source('f2', 'd1', computerId: 'file'),
+          _source('c1', 'd1', computerId: 'dc'),
+        ],
+      },
+      shownByDive: const {'d1': 'file'},
+    );
+
+    expect(choices.single.computerId, 'dc');
+  });
 }

@@ -43105,6 +43105,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '选择这些潜水优先显示哪台电脑的数据。你输入的备注、评分和其他值保持不变。';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      '每次潜水显示的潜水电脑将变为所选的电脑，即使你填写过其他电脑。';
+
+  @override
   String get diveLog_primarySource_olderEdits => '你在旧版应用中更改过的保守程度和底部时间可能会被替换。';
 
   @override

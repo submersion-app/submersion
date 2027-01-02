@@ -45905,6 +45905,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scegli il computer di cui queste immersioni mostrano prima i dati. Note, valutazione e altri valori inseriti da te restano invariati.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'Il computer subacqueo mostrato per ogni immersione diventa quello scelto, anche se ne avevi inserito un altro.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'Il conservatorismo e il tempo di fondo modificati in una versione precedente dell\'app possono essere sostituiti.';
 

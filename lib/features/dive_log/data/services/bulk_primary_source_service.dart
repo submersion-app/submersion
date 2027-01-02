@@ -1,6 +1,7 @@
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -41,11 +42,20 @@ class BulkPrimarySourceService {
   final DiveRepository _dives;
 
   /// The computers [diveIds] can switch to.
-  Future<List<PrimarySourceChoice>> choices(Set<String> diveIds) async =>
-      primarySourceChoices(
-        diveIds,
-        await _dives.getDataSourcesForDives(diveIds.toList()),
-      );
+  Future<List<PrimarySourceChoice>> choices(Set<String> diveIds) async {
+    final sources = await _dives.getDataSourcesForDives(diveIds.toList());
+    final unmarked = [
+      for (final MapEntry(:key, :value) in sources.entries)
+        if (!value.any((source) => source.isPrimary)) key,
+    ];
+    return primarySourceChoices(
+      diveIds,
+      sources,
+      shownByDive: unmarked.isEmpty
+          ? const {}
+          : await _dives.getShownComputersWithoutPrimary(unmarked),
+    );
+  }
 
   /// Makes each source of [switches] its dive's primary. A dive that fails
   /// is counted and skipped; the others stay switched.
@@ -56,38 +66,65 @@ class BulkPrimarySourceService {
     String? operationId;
     final switched = <String>[];
     var failed = 0;
-    // run, not bulk: the label is what records the profile swap, and bulk
-    // would join a scope already open under another one.
-    await ChangeLogScope.run(
-      DatabaseService.instance.databaseOrNull,
-      source: ChangeLogSource.manual,
-      label: ChangeLogLabels.setPrimarySource,
-      body: () async {
-        operationId = ChangeLogScope.currentOperationId;
-        for (final (index, (:diveId, :sourceId)) in switches.indexed) {
-          try {
-            final done = await _dives.setPrimaryDataSourceKeepingHandSet(
-              diveId: diveId,
-              computerReadingId: sourceId,
-            );
-            done ? switched.add(diveId) : failed++;
-          } catch (error, stackTrace) {
-            failed++;
-            _log.warning(
-              'Could not switch the primary source of dive $diveId',
-              error: error,
-              stackTrace: stackTrace,
-            );
-          }
-          onProgress?.call(index + 1);
-        }
-      },
-    );
+    for (final (index, (:diveId, :sourceId)) in switches.indexed) {
+      try {
+        final (:done, operationId: filedUnder) = await _switchOne(
+          diveId,
+          sourceId,
+          reopenId: operationId,
+        );
+        operationId = filedUnder ?? operationId;
+        done ? switched.add(diveId) : failed++;
+      } catch (error, stackTrace) {
+        failed++;
+        _log.warning(
+          'Could not switch the primary source of dive $diveId',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      onProgress?.call(index + 1);
+    }
     _refreshDerived(switched);
     return PrimarySourceSwitchResult(
       operationId: switched.isEmpty ? null : operationId,
       switched: List.unmodifiable(switched),
       failed: failed,
+    );
+  }
+
+  /// Switches one dive, filed under [reopenId], or a new change log entry.
+  ///
+  /// The entry open now is one row for the whole database, which a sync takes
+  /// over while it applies. So the entry opens inside the dive's own write
+  /// transaction, as a batch re-parse's does: no other writer can file under
+  /// it, nor the switch under theirs, where Undo would miss it.
+  Future<({bool done, String? operationId})> _switchOne(
+    String diveId,
+    String sourceId, {
+    required String? reopenId,
+  }) async {
+    Future<({bool done, String? operationId})> write() async => (
+      done: await _dives.setPrimaryDataSourceKeepingHandSet(
+        diveId: diveId,
+        computerReadingId: sourceId,
+      ),
+      operationId: ChangeLogScope.currentOperationId,
+    );
+    final db = DatabaseService.instance.databaseOrNull;
+    if (db == null) return write();
+    return SyncEventBus.holdNotices(
+      () => db.transaction(
+        // run, not bulk: the label is what records the profile swap, and
+        // bulk would join a scope already open under another one.
+        () => ChangeLogScope.run(
+          db,
+          source: ChangeLogSource.manual,
+          label: ChangeLogLabels.setPrimarySource,
+          reopenId: reopenId,
+          body: write,
+        ),
+      ),
     );
   }
 

@@ -73,6 +73,7 @@ class _BulkPrimarySourceDialogState extends State<BulkPrimarySourceDialog> {
             padding: const EdgeInsets.symmetric(horizontal: Spacing.s24),
             child: Text(
               '${l10n.diveLog_primarySource_body}\n\n'
+              '${l10n.diveLog_primarySource_computerShown}\n\n'
               '${l10n.diveLog_primarySource_olderEdits}',
             ),
           ),

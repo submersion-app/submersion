@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -41,10 +43,14 @@ class _MockPaginatedNotifier
 
 /// Answers with [offered] and records what is applied and undone.
 class _FakeService extends BulkPrimarySourceService {
-  _FakeService(this.offered, {this.failed = 0}) : super(DiveRepository());
+  _FakeService(this.offered, {this.failed = 0, this.hold})
+    : super(DiveRepository());
 
   final List<PrimarySourceChoice> offered;
   final int failed;
+
+  /// Keeps [apply] running until it completes, when given.
+  final Completer<void>? hold;
   final scopes = <Set<String>>[];
   final applied = <List<PrimarySourceSwitch>>[];
   int undone = 0;
@@ -61,6 +67,8 @@ class _FakeService extends BulkPrimarySourceService {
     void Function(int done)? onProgress,
   }) async {
     applied.add(switches);
+    onProgress?.call(1);
+    await hold?.future;
     final switched = [for (final s in switches.skip(failed)) s.diveId];
     return PrimarySourceSwitchResult(
       operationId: switched.isEmpty ? null : 'op',
@@ -258,5 +266,51 @@ void main() {
     expect(find.text('Dives that could not be switched: 2'), findsOneWidget);
     expect(find.text('Undo'), findsNothing);
     expect(find.text('2 selected'), findsOneWidget);
+  });
+
+  testWidgets('a page opened from outside during the switch stays, and the '
+      'progress dialog under it goes', (tester) async {
+    final hold = Completer<void>();
+    final service = _FakeService([_choice('dc')], hold: hold);
+    await pumpList(tester, service);
+
+    await invoke(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Set as primary'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 1'), findsOneWidget);
+
+    final navigator = Navigator.of(
+      tester.element(find.text('1 / 1')),
+      rootNavigator: true,
+    );
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Buddy card')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    hold.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buddy card'), findsOneWidget);
+    expect(find.text('1 / 1', skipOffstage: false), findsNothing);
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Primary source set. Dives switched: 1'), findsOneWidget);
+  });
+
+  testWidgets('the dialog says which values the switch replaces', (
+    tester,
+  ) async {
+    await pumpList(tester, _FakeService([_choice('dc')]));
+
+    await invoke(tester);
+
+    expect(
+      find.textContaining('The dive computer shown on each dive becomes'),
+      findsOneWidget,
+    );
   });
 }

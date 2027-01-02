@@ -44796,6 +44796,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'בחר את המחשב שנתוניו יוצגו ראשונים בצלילות אלה. הערות, דירוג וערכים אחרים שהזנת יישארו כפי שהם.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'מחשב הצלילה שמוצג בכל צלילה יהפוך למחשב שנבחר, גם אם הזנת מחשב אחר.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'ייתכן שהשמרנות וזמן התחתית ששינית בגרסה ישנה יותר של האפליקציה יוחלפו.';
 

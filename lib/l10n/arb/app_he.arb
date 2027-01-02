@@ -12604,6 +12604,7 @@
   "reparseBatch_noneWithRawData": "לאף אחת מהצלילות שנבחרו אין נתונים גולמיים שמורים לניתוח מחדש.",
   "diveLog_selection_tooltip_setPrimarySource": "הגדרת מקור ראשי",
   "diveLog_primarySource_body": "בחר את המחשב שנתוניו יוצגו ראשונים בצלילות אלה. הערות, דירוג וערכים אחרים שהזנת יישארו כפי שהם.",
+  "diveLog_primarySource_computerShown": "מחשב הצלילה שמוצג בכל צלילה יהפוך למחשב שנבחר, גם אם הזנת מחשב אחר.",
   "diveLog_primarySource_olderEdits": "ייתכן שהשמרנות וזמן התחתית ששינית בגרסה ישנה יותר של האפליקציה יוחלפו.",
   "diveLog_primarySource_switched": "יוחלפו: {count}",
   "diveLog_primarySource_skippedAlready": "דולגו, כבר ראשי: {count}",

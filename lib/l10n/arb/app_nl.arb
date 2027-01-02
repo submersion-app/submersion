@@ -12604,6 +12604,7 @@
   "reparseBatch_noneWithRawData": "Geen van de geselecteerde duiken heeft opgeslagen ruwe data om opnieuw te verwerken.",
   "diveLog_selection_tooltip_setPrimarySource": "Primaire bron instellen",
   "diveLog_primarySource_body": "Kies de computer waarvan deze duiken de gegevens als eerste tonen. Notities, beoordeling en andere waarden die je hebt ingevoerd blijven zoals ze zijn.",
+  "diveLog_primarySource_computerShown": "De duikcomputer die bij elke duik wordt getoond, wordt de gekozen computer, ook als je een andere had ingevuld.",
   "diveLog_primarySource_olderEdits": "Conservatisme en bodemtijd die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.",
   "diveLog_primarySource_switched": "Wordt omgezet: {count}",
   "diveLog_primarySource_skippedAlready": "Overgeslagen, al primair: {count}",

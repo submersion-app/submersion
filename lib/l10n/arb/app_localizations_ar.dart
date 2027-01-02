@@ -46623,6 +46623,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر الكمبيوتر الذي تعرض هذه الغطسات بياناته أولاً. تبقى الملاحظات والتقييم والقيم الأخرى التي أدخلتها كما هي.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'يصبح حاسوب الغوص المعروض في كل غوصة هو الحاسوب المختار، حتى لو أدخلت حاسوبًا آخر.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'قد يتم استبدال درجة التحفظ ووقت القاع اللذين غيّرتهما في إصدار أقدم من التطبيق.';
 

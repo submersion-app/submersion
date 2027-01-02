@@ -45999,6 +45999,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez l\'ordinateur dont ces plongées affichent d\'abord les données. Les notes, l\'évaluation et les autres valeurs que vous avez saisies ne changent pas.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'L\'ordinateur de plongée affiché pour chaque plongée devient celui choisi, même si vous en aviez saisi un autre.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'Le conservatisme et le temps au fond que vous avez modifiés dans une ancienne version de l\'app peuvent être remplacés.';
 

@@ -45631,6 +45631,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válaszd ki a számítógépet, amelynek adatait ezek a merülések elsőként mutatják. A jegyzetek, az értékelés és a többi általad megadott érték változatlan marad.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'Az egyes merüléseknél megjelenő búvárkomputer a kiválasztott lesz, akkor is, ha másikat adtál meg.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'Az alkalmazás egy régebbi verziójában módosított konzervativizmus és fenékidő felülíródhat.';
 

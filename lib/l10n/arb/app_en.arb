@@ -27586,6 +27586,7 @@
   "@reparseBatch_noneWithRawData": {"description": "Bulk re-parse (issue #224)"},
   "diveLog_selection_tooltip_setPrimarySource": "Set primary source",
   "diveLog_primarySource_body": "Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.",
+  "diveLog_primarySource_computerShown": "The dive computer shown on each dive becomes the chosen one, also where you entered another.",
   "diveLog_primarySource_olderEdits": "Conservatism and bottom time you changed in an older version of the app may be replaced.",
   "diveLog_primarySource_switched": "Will be switched: {count}",
   "@diveLog_primarySource_switched": {

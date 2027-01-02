@@ -45143,6 +45143,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'The dive computer shown on each dive becomes the chosen one, also where you entered another.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'Conservatism and bottom time you changed in an older version of the app may be replaced.';
 

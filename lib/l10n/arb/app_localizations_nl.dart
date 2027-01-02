@@ -45587,6 +45587,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies de computer waarvan deze duiken de gegevens als eerste tonen. Notities, beoordeling en andere waarden die je hebt ingevoerd blijven zoals ze zijn.';
 
   @override
+  String get diveLog_primarySource_computerShown =>
+      'De duikcomputer die bij elke duik wordt getoond, wordt de gekozen computer, ook als je een andere had ingevuld.';
+
+  @override
   String get diveLog_primarySource_olderEdits =>
       'Conservatisme en bodemtijd die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.';
 

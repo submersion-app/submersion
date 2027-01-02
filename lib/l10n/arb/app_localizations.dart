@@ -71148,6 +71148,12 @@ abstract class AppLocalizations {
   /// **'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.'**
   String get diveLog_primarySource_body;
 
+  /// No description provided for @diveLog_primarySource_computerShown.
+  ///
+  /// In en, this message translates to:
+  /// **'The dive computer shown on each dive becomes the chosen one, also where you entered another.'**
+  String get diveLog_primarySource_computerShown;
+
   /// No description provided for @diveLog_primarySource_olderEdits.
   ///
   /// In en, this message translates to:

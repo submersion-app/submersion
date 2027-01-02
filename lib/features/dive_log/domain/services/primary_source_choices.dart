@@ -35,12 +35,16 @@ class PrimarySourceChoice {
 ///
 /// [sourcesByDive] holds each dive's sources, primary first and then oldest,
 /// so of two sources of one computer (a combined dive's halves) the older is
-/// promoted. A source without a computer cannot be told apart from another
+/// promoted, and the switch takes the other with it. A source without a computer cannot be told apart from another
 /// file's across dives, so it is not offered.
+///
+/// [shownByDive] names the computer a dive shows although none of its sources
+/// is primary, as a Combine leaves it: that one counts as its primary.
 List<PrimarySourceChoice> primarySourceChoices(
   Set<String> diveIds,
-  Map<String, List<DiveDataSource>> sourcesByDive,
-) {
+  Map<String, List<DiveDataSource>> sourcesByDive, {
+  Map<String, String> shownByDive = const {},
+}) {
   final named = <String, DiveDataSource>{};
   final switches = <String, List<PrimarySourceSwitch>>{};
   final already = <String, int>{};
@@ -54,7 +58,7 @@ List<PrimarySourceChoice> primarySourceChoices(
     for (final MapEntry(key: computerId, value: source)
         in firstByComputer.entries) {
       named.putIfAbsent(computerId, () => source);
-      if (source.isPrimary) {
+      if (source.isPrimary || shownByDive[diveId] == computerId) {
         already[computerId] = (already[computerId] ?? 0) + 1;
       } else {
         (switches[computerId] ??= []).add((

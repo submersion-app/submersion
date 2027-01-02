@@ -45,6 +45,8 @@ Future<BulkActionOutcome> showSetPrimarySourceFlow(
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
   // The Undo can outlive the list, so nothing below reads its ref.
   final container = ProviderScope.containerOf(context, listen: false);
   void say(String text) =>
@@ -72,12 +74,15 @@ Future<BulkActionOutcome> showSetPrimarySourceFlow(
   if (chosen == null || !context.mounted) return BulkActionOutcome.cancelled;
 
   final done = ValueNotifier(0);
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final progress = showDialog<void>(
+  // Held as a route, to close this one and no other: a page opened from
+  // outside meanwhile (a buddy card link) lies above it.
+  final progress = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
+    themes: themes,
     builder: (_) => _ProgressDialog(done: done, total: chosen.switches.length),
   );
+  unawaited(navigator.push(progress));
   final PrimarySourceSwitchResult result;
   try {
     result = await service.apply(
@@ -85,9 +90,8 @@ Future<BulkActionOutcome> showSetPrimarySourceFlow(
       onProgress: (count) => done.value = count,
     );
   } finally {
-    if (navigator.mounted) {
-      navigator.pop();
-      await progress;
+    if (navigator.mounted && progress.isActive) {
+      progress.isCurrent ? navigator.pop() : navigator.removeRoute(progress);
     }
     done.dispose();
   }
