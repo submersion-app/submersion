@@ -238,6 +238,10 @@ class ProblemsTest(unittest.TestCase):
             "see \\\\wsl$\\Ubuntu\\home\\someone\\repo",
             "see \\\\nas\\share\\repo",
             "see \\Users\\someone\\repo",
+            "**/home/someone/x**",
+            "cmd >/Users/someone/out.txt",
+            "<b>/home/someone/x</b>",
+            "(a)/tmp/work-someone/x",
             "see \\\\home\\\\someone",
         ):
             with self.subTest(text=text):

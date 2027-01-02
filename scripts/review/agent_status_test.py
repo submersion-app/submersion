@@ -128,6 +128,11 @@ class ParseLogTest(unittest.TestCase):
             ("gh pr diff 12 > x.diff 2>/dev/null; wc -l x.diff", "0 x.diff", "NO PATCH: "),
             ("gh pr diff 12 > x.diff 2>/dev/null", "", "NO PATCH: "),
             ("gh pr diff 12 > x.diff 2>&1", "", "NO PATCH: "),
+            (
+                "gh pr diff 12 > x.diff 2>/dev/null; wc -l x.diff lib/a.dart",
+                "  0 x.diff\n500 lib/a.dart\n500 total",
+                "NO PATCH: ",
+            ),
             ("gh pr diff 12 > x.diff 2>&1; wc -l x.diff", "1 x.diff", "NO PATCH: "),
             ("gh pr diff 12 > x.diff; wc -l x.diff", "0 x.diff", "NO PATCH: "),
             (
@@ -151,6 +156,7 @@ class ParseLogTest(unittest.TestCase):
             "diff --cc lib/a.dart\n@@@ -1,2 -1,2 +1,3 @@@",
             '[{"patch": "@@ -1 +1 @@"}]',
             "<persisted-output>\nOutput too large (60.7KB). Full output saved to: x\n\nPreview:\n a.dart | 9 +",
+            "<persisted-output>\nOutput too large (60KB).\n\nPreview:\nError handling is new.\ngit is used",
         ):
             with self.subTest(output=output):
                 calls = status.parse_log(self._bash("git diff a...b", output))[0]
@@ -208,6 +214,10 @@ class ParseLogTest(unittest.TestCase):
             ("git diff a...b | Set-Content x.diff", "", False),
             ('gh pr diff 12 > "my file.diff"', "", False),
             ("git diff a...b > x.diff 2>&1; wc -l x.diff", "1510 x.diff", False),
+            ("git diff a...b > /t/x.diff 2>&1; wc -l /t/x.diff lib/a", "1510 /t/x.diff\n3 lib/a\n1513 total", False),
+            ("F=/t/x.diff; git diff a...b > $F 2>&1; wc -l $F", "1510 /t/x.diff", False),
+            ("gh pr diff 12 > x.diff; echo $?", "0", False),
+            ("gh pr diff 12 > x.diff; grep -c TODO x.diff", "2", False),
             ("git diff a...b > x.diff 2>&1 && wc -l < x.diff", "1510", False),
             ("git diff --output=x.diff a...b", "", False),
             ("git diff a...b | tee x.diff | wc -l", "40", False),
@@ -368,6 +378,7 @@ class TreeTest(unittest.TestCase):
             "Bash git log --stat a..b",
             "Bash git show-ref",
             "Bash git diff-index HEAD",
+            "Bash git diff-tree -r a b",
             "Bash gh pr -R o/n diff 5 --name-only",
         ):
             with self.subTest(call=call):
@@ -388,6 +399,8 @@ class TreeTest(unittest.TestCase):
             "Bash git diff -p --stat a...b",
             "Bash git diff --stat --patch a...b",
             "Bash git log -p a..b",
+            "Bash git diff-tree -p a b",
+            "Bash git diff-index -p HEAD",
             "Bash gh pr -R o/n diff 5",
             "Bash gh pr diff https://github.com/o/n/pull/5 --repo o/n",
             'Bash gh api -H "Accept: application/vnd.github.v3.diff" repos/o/n/pulls/12',

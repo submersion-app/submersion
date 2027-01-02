@@ -47,7 +47,7 @@ ACTIVE_SECONDS = 120
 # <dir> diff`, `git --no-pager diff`); `git show-ref` is another command.
 GIT_COMMAND = re.compile(
     r"\bgit(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|\S+)|-c\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+))*"
-    r"\s+(diff|show|log)\b(?!-)([^|\n]*)"
+    r"\s+(diff-tree|diff-index|diff|show|log)(?![\w-])([^|\n]*)"
 )
 GH_DIFF = re.compile(r"\bgh\s+pr\s+(?:(?:-R|--repo)[\s=]\s*\S+\s+)*diff\b(?![^|\n]*--name-only)")
 API_DIFF = re.compile(r"application/vnd\.github(\.v3)?\.(diff|patch)\b")
@@ -68,6 +68,9 @@ JQ_EXPRESSION = re.compile(
 )
 QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
 COMMAND_END = re.compile(r";|\n|&&|\|\|")
+# In a large output only the first lines are logged, and any text may come
+# before the patch there, so only the exact error lines of git and gh count.
+EXACT_ERROR = re.compile(r"^(fatal|error): |\bgh: [^\n]*\(HTTP [45]\d\d\)|^error connecting to ", re.MULTILINE)
 # What a tool printed: a patch, also behind line numbers (`| cat -n`), or the
 # error of a command that got none. A diff sent to a file prints no patch, so
 # there the text has to show that nothing went wrong.
@@ -88,10 +91,12 @@ TO_FILE = re.compile(
     re.IGNORECASE,
 )
 # The errors of a command that wrote to a file went nowhere or into that file,
-# so nobody saw whether it worked. A line count (`wc -l`) tells: zero is no
-# diff, and a file of more than a few lines is no error message.
+# so nobody saw whether it worked. The line count of that file (`wc -l`) tells:
+# zero is no diff, and more than a few lines are no error message.
 ERRORS_HIDDEN = re.compile(r"2>|&>|\*>|-ErrorAction\s+SilentlyContinue", re.IGNORECASE)
-LINE_COUNT = re.compile(r"^\s*(\d+)(?:\s+\S*[\w.]\S*)?\s*$", re.MULTILINE)
+LINE_COUNT = re.compile(r"^\s*(\d+)(?:\s+(\S.*?))?\s*$", re.MULTILINE)
+COUNTS_LINES = re.compile(r"\bwc\s+-l\b")
+TARGET_FILE = re.compile(r"(?:>{1,2}\s*|-FilePath\s+|(?:Out-File|Set-Content|Add-Content)\s+|--output[=\s]\s*)(\"[^\"]+\"|'[^']+'|[^\s&>|]+)")
 ERROR_LINES = 5
 REFUSED = re.compile(r"\"success\"\s*:\s*false")
 # Marks on a recorded call that is no evidence of a diff that was read: it
@@ -172,7 +177,7 @@ def _prints_patch(part):
             continue
         if ASKS_FOR_PATCH.search(options):
             return True
-        if name != "log" and not NO_PATCH_OPTION.search(options):
+        if name in ("diff", "show") and not NO_PATCH_OPTION.search(options):
             return True
     return False
 
@@ -197,17 +202,33 @@ def mark_of(result, call):
         return FAILED
     if not wanted:
         return ""
+    if SHORTENED.search(text):
+        return FAILED if EXACT_ERROR.search(text) else ""
     if COMMAND_ERROR.search(text):
         return FAILED
-    if SHORTENED.search(text):
-        return ""
-    filed = [part for part in map(mask_quotes, wanted) if TO_FILE.search(part)]
+    filed = [part for part in wanted if TO_FILE.search(mask_quotes(part))]
     if not filed:
         return NO_PATCH
-    counts = [int(count) for count in LINE_COUNT.findall(text)]
-    if counts:
-        return "" if max(counts) > ERROR_LINES else NO_PATCH
-    return NO_PATCH if all(ERRORS_HIDDEN.search(part) for part in filed) else ""
+    count = lines_written(filed, call, text)
+    if count is not None:
+        return "" if count > ERROR_LINES else NO_PATCH
+    return NO_PATCH if all(ERRORS_HIDDEN.search(mask_quotes(part)) for part in filed) else ""
+
+
+def lines_written(filed, call, text):
+    """The line count `wc -l` printed for a file a diff went to, or None. Other
+    numbers, such as an exit code or another file's count, do not matter."""
+    if not COUNTS_LINES.search(call):
+        return None
+    targets = [t.strip("\"'") for part in filed for t in TARGET_FILE.findall(part)]
+    names = {re.split(r"[\\/]", t)[-1] for t in targets}
+    found = [(int(count), name) for count, name in LINE_COUNT.findall(text)]
+    counts = [count for count, name in found if name and re.split(r"[\\/]", name)[-1] in names]
+    # `wc -l < file` prints no name, and a variable hides it: then only a
+    # single number is clear.
+    if not counts and len(found) == 1 and (not found[0][1] or any("$" in t for t in targets)):
+        counts = [found[0][0]]
+    return max(counts) if counts else None
 
 
 def fetched_diff(call):

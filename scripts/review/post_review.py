@@ -68,15 +68,17 @@ FORBIDDEN_NAMES = re.compile(
 # `file:///home/x`), in either slash style and without anything after the
 # name, except CI's /home/runner/. Windows network paths (`\\server\share\x`)
 # cover a checkout inside WSL. An image for a pixel density (`icon@2x.png`) and
-# a Git remote (`git@host:x`) are no address, and a path after a placeholder
-# (`lib/<feature>/data/models`) is no absolute one.
+# a Git remote (`git@host:x`) are no address.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
-    r"(?<![\w.:/~>})\]*-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
-    r"(?<![\w.~>})\]*-])[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
+    r"(?<![\w.:/~-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
+    r"(?<![\w.~-])[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
     r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
     r"\b(?!git@)[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
 )
+# A placeholder inside a relative path (`lib/<feature>/data`, `test/*/tmp`,
+# `${dir}/tmp`); what follows it is no absolute path.
+PLACEHOLDER = re.compile(r"(?:(?<=/)(?:<[\w -]+>|\*{1,2})|\$?\{[\w.]+\})(?=/)")
 # A bare @name would notify a GitHub user; Dart annotations look the same.
 # Wrapping it in a code span keeps the text and notifies nobody. The
 # lookbehind leaves e-mail addresses alone, the lookahead a pixel density (@2x).
@@ -269,8 +271,8 @@ def build(result, only=None, with_model=False, diff_lines=None):
 def problems(texts):
     found = []
     for text in texts:
-        for pattern in (FORBIDDEN_NAMES, FORBIDDEN_PERSONAL):
-            for match in pattern.finditer(text):
+        for pattern, checked in ((FORBIDDEN_NAMES, text), (FORBIDDEN_PERSONAL, PLACEHOLDER.sub("x", text))):
+            for match in pattern.finditer(checked):
                 found.append("forbidden text %r in: %s" % (match.group(0), text[:60]))
     return found
 

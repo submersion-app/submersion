@@ -141,7 +141,8 @@ ends as incomplete.
    It never includes pre-existing findings. Points already raised are only
    named in one line, with file and line.
    Exit code 4 ("Nothing to post"): send nothing, not even an older payload
-   file of the same name. Exit code 2 means the call itself was wrong, not
+   file of the same name; when it names points that were already reported and
+   are still in the code, tell the user. Exit code 2 means the call itself was wrong, not
    that the review is clean: correct the call. A line "Note: not a file of
    this PR" names a finding in an unchanged file, or a misspelt path. Exit code 3 (the diff could not be read, after one
    retry): send nothing either and go on as without GitHub access (5.).

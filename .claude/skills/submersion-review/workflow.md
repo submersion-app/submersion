@@ -183,8 +183,9 @@ otherwise its evidence is the main run's and does not count. What counts:
   (for example "code-review agent: gh pr diff 1234").
 - The right diff: for a branch, both ends of the diff command in `calls` must
   be right. The base is `<base>`, or a name that stands for the same change,
-  such as `<REMOTE>/main` or `<REMOTE>/HEAD` (`git merge-base <name> <head>`
-  gives `<base>`). The other end is `<head>`, or a name that
+  such as `<REMOTE>/main` or `<REMOTE>/HEAD`, when `git merge-base <name> <head>`
+  gives `<base>` and the diff has the three-dot form `<name>...<head>`; with
+  two dots or a space it would also show newer commits in reverse. The other end is `<head>`, or a name that
   `git rev-parse` resolves to it; a bare `HEAD` counts only when the command
   ran in `<WORK>` and `<WORK>` is still at `<head>`. Anything else (such as the
   fork's `main`, which may lag far behind) reviews a different change: drop
@@ -238,8 +239,9 @@ open there: nobody has answered it as fixed, or the comment was written on the
 current head. A point that was reported before, answered as fixed and is still
 in the code is posted again; start its `comment` with "Still present after the
 earlier fix:". REST does not say whether a thread was resolved, so
-`post_review.py` names every marked finding in one line of the review: a
-point that was closed without an answer stays visible.
+`post_review.py` names every marked finding in one line of the review, or to
+the session when there is nothing new to post: a point that was closed
+without an answer stays visible.
 
 ## 8. Result file
 
