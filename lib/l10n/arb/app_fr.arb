@@ -6955,6 +6955,8 @@
   "plannerCanvas_ccr_setpointLow": "Setpoint bas (bar)",
   "plannerCanvas_ccr_switchDepth": "Profondeur de bascule du setpoint",
   "plannerCanvas_ccr_switchDepthOffNote": "Pas de bascule selon la profondeur : setpoint bas en permanence",
+  "plannerCanvas_ccr_switchDepthBottom": "Au segment du fond",
+  "plannerCanvas_ccr_switchDepthBottomNote": "Passer au setpoint haut au début du segment du fond ; revenir au bas à la profondeur choisie pendant la remontée",
   "plannerCanvas_pscr_ratio": "Ratio pSCR",
   "plannerCanvas_pscr_ratio_hint": "Plus grand = plus de gaz frais, chute d'O₂ plus faible",
   "plannerCanvas_scr_injectionRate": "Débit d'injection",

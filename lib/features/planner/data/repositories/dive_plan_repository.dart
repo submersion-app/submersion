@@ -418,6 +418,7 @@ class DivePlanRepository {
         for (final s in plan.segments)
           s.copyWith(id: segmentIdMap[s.id], tankId: tankIdMap[s.tankId]),
       ],
+      setpointSwitchSegmentId: segmentIdMap[plan.setpointSwitchSegmentId],
       overhead: plan.overhead?.withSegmentIds(segmentIdMap),
     );
   }
@@ -892,6 +893,7 @@ class DivePlanRepository {
       updatedAt: now,
       tanks: newTanks,
       segments: newSegments,
+      setpointSwitchSegmentId: segmentIdMap[source.setpointSwitchSegmentId],
       mission: source.mission == null
           ? null
           : _missions.remint(source.mission!, _uuid.v4),
@@ -971,6 +973,8 @@ class DivePlanRepository {
       setpointHigh: Value(plan.setpointHigh),
       setpointSwitchDepth: Value(plan.setpointSwitchDepth),
       setpointSwitchOff: Value(plan.setpointSwitchOff),
+      setpointSwitchAtBottom: Value(plan.setpointSwitchAtBottom),
+      setpointSwitchSegmentId: Value(plan.setpointSwitchSegmentId),
       ascentSetpointStages: Value(
         plan.ascentSetpointStages == null
             ? null
@@ -1189,6 +1193,8 @@ class DivePlanRepository {
       setpointHigh: row.setpointHigh,
       setpointSwitchDepth: row.setpointSwitchDepth,
       setpointSwitchOff: row.setpointSwitchOff,
+      setpointSwitchAtBottom: row.setpointSwitchAtBottom,
+      setpointSwitchSegmentId: row.setpointSwitchSegmentId,
       ascentSetpointStages: SetpointStage.listFromJson(
         row.ascentSetpointStages,
       ),

@@ -24694,6 +24694,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'No switch by depth: low setpoint throughout';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'At bottom segment';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'Switch high at the start of the bottom segment; return low at the selected depth on ascent';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'pSCR ratio';
 
   @override

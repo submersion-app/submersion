@@ -39079,6 +39079,18 @@ abstract class AppLocalizations {
   /// **'No switch by depth: low setpoint throughout'**
   String get plannerCanvas_ccr_switchDepthOffNote;
 
+  /// No description provided for @plannerCanvas_ccr_switchDepthBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'At bottom segment'**
+  String get plannerCanvas_ccr_switchDepthBottom;
+
+  /// No description provided for @plannerCanvas_ccr_switchDepthBottomNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch high at the start of the bottom segment; return low at the selected depth on ascent'**
+  String get plannerCanvas_ccr_switchDepthBottomNote;
+
   /// No description provided for @plannerCanvas_pscr_ratio.
   ///
   /// In en, this message translates to:

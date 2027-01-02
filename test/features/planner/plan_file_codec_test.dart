@@ -35,6 +35,8 @@ domain.DivePlan _plan() {
     setpointLow: 0.7,
     setpointHigh: 1.4,
     setpointSwitchDepth: 12.0,
+    setpointSwitchAtBottom: true,
+    setpointSwitchSegmentId: 'seg-2',
     deviationDepthDelta: 6.0,
     deviationTimeMinutes: 10,
     turnPressureRule: domain.TurnPressureRule.thirds,
@@ -82,6 +84,13 @@ domain.DivePlan _plan() {
 }
 
 void main() {
+  test('rejects ambiguous high switch markers in portable plans', () {
+    final file = jsonDecode(planToSubplanJson(_plan())) as Map;
+    final segments = (file['plan'] as Map)['segments'] as List;
+    (segments.first as Map)['switchToHigh'] = true;
+    expect(() => subplanFromJson(jsonEncode(file)), throwsFormatException);
+  });
+
   test('round-trip preserves every engine-relevant field', () {
     final original = _plan();
     final restored = subplanFromJson(planToSubplanJson(original));
@@ -107,6 +116,9 @@ void main() {
     expect(restored.reservePressure, original.reservePressure);
     expect(restored.setpointHigh, original.setpointHigh);
     expect(restored.setpointSwitchDepth, original.setpointSwitchDepth);
+    expect(restored.setpointSwitchAtBottom, isTrue);
+    expect(restored.setpointSwitchSegmentId, restored.segments.last.id);
+    expect(restored.setpointSwitchSegmentId, isNot('seg-2'));
     expect(restored.deviationDepthDelta, original.deviationDepthDelta);
     expect(restored.deviationTimeMinutes, original.deviationTimeMinutes);
     expect(restored.turnPressureRule, original.turnPressureRule);

@@ -24085,6 +24085,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_ccr_switchDepthOffNote => '水深による切り替えなし: 常に低セットポイント';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'ボトムセグメントで';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'ボトムセグメントの開始時に高セットポイントへ切り替え、浮上中は選択した深度で低セットポイントへ戻します';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'pSCR比';
 
   @override

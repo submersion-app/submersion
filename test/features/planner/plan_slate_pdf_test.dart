@@ -253,6 +253,41 @@ Future<List<int>> _build(
 }
 
 void main() {
+  for (final format in PlanSlatePdfFormat.values) {
+    test(
+      'CCR $format prints the chosen switch hold and return depth',
+      () async {
+        final plan = _plan(mode: domain.PlanMode.ccr).copyWith(
+          setpointSwitchAtBottom: true,
+          setpointSwitchSegmentId: 'seg-2',
+          setpointSwitchDepth: 5,
+        );
+        final labels = planSlateLabels(AppLocalizationsEn());
+        final settings = planSlateSettings(
+          plan,
+          const PlanEngineConfig(),
+          const UnitFormatter(AppSettings()),
+          labels,
+        );
+        final bytes = await _build(
+          plan,
+          format: format,
+          labels: labels,
+          settings: settings,
+        );
+        final text = pdfVisibleText(bytes);
+        for (final value in [
+          'At bottom segment',
+          '#2',
+          '45m',
+          'Ascent',
+          '5m',
+        ]) {
+          expect(text, contains(value));
+        }
+      },
+    );
+  }
   // PdfFonts downloads Roboto on first use. The font host answers as
   // offline, so the PDF falls back to Helvetica, as it would on a device
   // without a network, and its text stays readable for the assertions.

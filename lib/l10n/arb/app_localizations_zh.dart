@@ -23747,6 +23747,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_ccr_switchDepthOffNote => '不按深度切换：全程使用低设定点';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => '在底部段';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      '在底部段开始时切换到高设定点；上升时在选定深度切回低设定点';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'pSCR 比率';
 
   @override

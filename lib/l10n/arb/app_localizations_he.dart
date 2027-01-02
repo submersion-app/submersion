@@ -24521,6 +24521,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'ללא החלפה לפי עומק: נקודת כיוון נמוכה לאורך כל הצלילה';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'במקטע הקרקעית';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'מעבר לגבוה בתחילת מקטע הקרקעית; חזרה לנמוך בעומק שנבחר בעלייה';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'יחס pSCR';
 
   @override

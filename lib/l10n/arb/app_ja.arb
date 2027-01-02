@@ -7063,6 +7063,8 @@
   "plannerCanvas_ccr_setpointLow": "低セットポイント（bar）",
   "plannerCanvas_ccr_switchDepth": "セットポイント切り替え水深",
   "plannerCanvas_ccr_switchDepthOffNote": "水深による切り替えなし: 常に低セットポイント",
+  "plannerCanvas_ccr_switchDepthBottom": "ボトムセグメントで",
+  "plannerCanvas_ccr_switchDepthBottomNote": "ボトムセグメントの開始時に高セットポイントへ切り替え、浮上中は選択した深度で低セットポイントへ戻します",
   "plannerCanvas_pscr_ratio": "pSCR比",
   "plannerCanvas_pscr_ratio_hint": "大きくすると新鮮なガスが増え、O₂の低下が小さくなります",
   "plannerCanvas_scr_injectionRate": "注入流量",

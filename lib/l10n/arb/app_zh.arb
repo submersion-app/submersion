@@ -7385,6 +7385,8 @@
   "plannerCanvas_ccr_setpointLow": "低设定点（bar）",
   "plannerCanvas_ccr_switchDepth": "设定点切换深度",
   "plannerCanvas_ccr_switchDepthOffNote": "不按深度切换：全程使用低设定点",
+  "plannerCanvas_ccr_switchDepthBottom": "在底部段",
+  "plannerCanvas_ccr_switchDepthBottomNote": "在底部段开始时切换到高设定点；上升时在选定深度切回低设定点",
   "plannerCanvas_pscr_ratio": "pSCR 比率",
   "plannerCanvas_pscr_ratio_hint": "越大 = 新鲜气体越多，氧分压下降越小",
   "plannerCanvas_scr_injectionRate": "注入流量",

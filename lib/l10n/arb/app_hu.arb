@@ -6955,6 +6955,8 @@
   "plannerCanvas_ccr_setpointLow": "Alacsony setpoint (bar)",
   "plannerCanvas_ccr_switchDepth": "Setpoint váltási mélység",
   "plannerCanvas_ccr_switchDepthOffNote": "Nincs mélység szerinti váltás: végig alacsony setpoint",
+  "plannerCanvas_ccr_switchDepthBottom": "Az aljzati szakasznál",
+  "plannerCanvas_ccr_switchDepthBottomNote": "Váltás magasra az aljzati szakasz kezdetén; visszaváltás alacsonyra a kiválasztott mélységen emelkedéskor",
   "plannerCanvas_pscr_ratio": "pSCR arány",
   "plannerCanvas_pscr_ratio_hint": "Nagyobb = több friss gáz, kisebb O₂-esés",
   "plannerCanvas_scr_injectionRate": "Adagolási sebesség",

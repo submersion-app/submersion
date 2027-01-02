@@ -770,9 +770,102 @@ double setpointAt(
     onFinalAscent: onFinalAscent,
   );
   if (staged != null) return staged;
+  if (plan.setpointSwitchAtBottom &&
+      !plan.setpointSwitchOff &&
+      segment != null &&
+      !onFinalAscent &&
+      modeFor(plan, segment) == domain.PlanMode.ccr) {
+    return bottomSetpointActive(
+          plan,
+          segment,
+          config: config,
+          onFinalAscent: onFinalAscent,
+        )
+        ? config.setpointHighFor(plan)
+        : config.setpointLowFor(plan);
+  }
   return depth > config.setpointSwitchDepthFor(plan)
       ? config.setpointHighFor(plan)
       : config.setpointLowFor(plan);
+}
+
+/// Whether the authored leg is at or after the selected bottom leg. This uses
+/// the same resolved segment chain as the planner, including multilevel and
+/// rate-split profiles.
+bool bottomSetpointActive(
+  domain.DivePlan plan,
+  PlanSegment? segment, {
+  required PlanEngineConfig config,
+  required bool onFinalAscent,
+}) {
+  if (!plan.setpointSwitchAtBottom ||
+      plan.setpointSwitchOff ||
+      segment == null ||
+      onFinalAscent ||
+      modeFor(plan, segment) != domain.PlanMode.ccr) {
+    return false;
+  }
+  final legs = _switchLegs(plan, config);
+  final bottom = _switchIndex(plan, legs);
+  final current = legs.indexWhere((leg) => leg.segment.id == segment.id);
+  return bottom != null && current >= bottom;
+}
+
+List<ResolvedLeg> _switchLegs(domain.DivePlan plan, PlanEngineConfig config) {
+  final authored = List<PlanSegment>.from(plan.segments)
+    ..sort((a, b) => a.order.compareTo(b.order));
+  final segments = expandRateSplitSegments(
+    authored,
+    plan,
+    descentRate: config.descentRate,
+    ascentRate: config.ascentRate,
+  );
+  return const SegmentChain().resolve(segments);
+}
+
+bool _eligibleSwitchHold(domain.DivePlan plan, ResolvedLeg leg) =>
+    leg.phase == SegmentPhase.level &&
+    leg.endDepth > 0 &&
+    leg.durationSeconds > 0 &&
+    modeFor(plan, leg.segment) == domain.PlanMode.ccr;
+
+int? _switchIndex(domain.DivePlan plan, List<ResolvedLeg> legs) {
+  final id = plan.setpointSwitchSegmentId;
+  if (id != null) {
+    final index = legs.indexWhere(
+      (leg) =>
+          rateSplitSegmentId(leg.segment.id) == id &&
+          _eligibleSwitchHold(plan, leg),
+    );
+    if (index >= 0) return index;
+  }
+  // An edited-away hold returns to the automatic choice shown in Setup.
+  int? deepest;
+  for (var i = 0; i < legs.length; i++) {
+    if (!_eligibleSwitchHold(plan, legs[i])) continue;
+    if (deepest == null || legs[i].endDepth >= legs[deepest].endDepth) {
+      deepest = i;
+    }
+  }
+  return deepest;
+}
+
+/// Authored holds offered by Setup. A combined travel/hold switches only
+/// after arrival, but its stable authored ID survives edits and reordering.
+List<PlanSegment> ccrSwitchHolds(
+  domain.DivePlan plan,
+  PlanEngineConfig config,
+) => [
+  for (final leg in _switchLegs(plan, config))
+    if (_eligibleSwitchHold(plan, leg))
+      leg.segment.copyWith(id: rateSplitSegmentId(leg.segment.id)),
+];
+
+/// The actual switch hold, including the automatic deepest/last tie break.
+PlanSegment? ccrSwitchHold(domain.DivePlan plan, PlanEngineConfig config) {
+  final legs = _switchLegs(plan, config);
+  final index = _switchIndex(plan, legs);
+  return index == null ? null : legs[index].segment;
 }
 
 /// The setpoint of [plan]'s ascent stage in force at [depth] (#5923), or null
@@ -1790,6 +1883,7 @@ class PlanEngine {
     ascentStages: leg.onFinalAscent
         ? config.ascentSetpointStagesFor(plan)
         : const [],
+    onFinalAscent: leg.onFinalAscent,
   );
 
   /// The diver-authored segment a resolved leg came from, or null for a leg

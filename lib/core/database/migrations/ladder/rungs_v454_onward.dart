@@ -268,5 +268,10 @@ extension RungsFromV454 on AppDatabase {
     // holds 830, and open PRs claim up to 837 and 850.
     if (from < 840) await _assertDiveComputerBackupColumn();
     if (from < 840) await reportProgress();
+
+    // v843 (issue #6259): a plan may switch low-to-high at its resolved
+    // bottom segment while retaining the depth-based ascent return.
+    if (from < 843) await _assertCcrBottomSetpointColumn();
+    if (from < 843) await reportProgress();
   }
 }

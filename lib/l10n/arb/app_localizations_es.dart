@@ -25045,6 +25045,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin cambio por profundidad: setpoint bajo en todo momento';
 
   @override
+  String get plannerCanvas_ccr_switchDepthBottom => 'En el segmento de fondo';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthBottomNote =>
+      'Cambiar a alto al inicio del segmento de fondo; volver a bajo a la profundidad seleccionada durante el ascenso';
+
+  @override
   String get plannerCanvas_pscr_ratio => 'Relación pSCR';
 
   @override

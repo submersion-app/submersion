@@ -7243,6 +7243,8 @@
   "plannerCanvas_ccr_setpointLow": "Setpoint bajo (bar)",
   "plannerCanvas_ccr_switchDepth": "Profundidad de cambio de setpoint",
   "plannerCanvas_ccr_switchDepthOffNote": "Sin cambio por profundidad: setpoint bajo en todo momento",
+  "plannerCanvas_ccr_switchDepthBottom": "En el segmento de fondo",
+  "plannerCanvas_ccr_switchDepthBottomNote": "Cambiar a alto al inicio del segmento de fondo; volver a bajo a la profundidad seleccionada durante el ascenso",
   "plannerCanvas_pscr_ratio": "Relación pSCR",
   "plannerCanvas_pscr_ratio_hint": "Mayor = más gas fresco, menor caída de O₂",
   "plannerCanvas_scr_injectionRate": "Caudal de inyección",

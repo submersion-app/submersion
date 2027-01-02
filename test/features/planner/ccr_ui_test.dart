@@ -5,6 +5,13 @@ import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -420,6 +427,117 @@ void main() {
     expect(state.setpointSwitchOff, isFalse);
     expect(state.setpointSwitchDepth, isNull);
     expect(find.text('12m'), findsOneWidget);
+  });
+
+  testWidgets(
+    'select a shallow hold, set the ascent return and reopen the slate',
+    (tester) async {
+      final container = await pumpSection(tester, settings: settingsWithCcr);
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      const gas = GasMix(o2: 18, he: 45);
+      notifier.loadPlan(
+        stateFromDivePlan(
+          domain.DivePlan(
+            id: 'two-level',
+            name: 'Two levels',
+            mode: domain.PlanMode.ccr,
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            tanks: const [
+              DiveTank(id: 'dil', gasMix: gas, role: TankRole.diluent),
+            ],
+            segments: [
+              for (final (i, depth) in [12.0, 12.0, 40.0, 40.0].indexed)
+                PlanSegment(
+                  id: 'leg-$i',
+                  order: i,
+                  targetDepth: depth,
+                  durationSeconds: 120,
+                  tankId: 'dil',
+                  gasMix: gas,
+                ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(choice(control(2), 'At bottom segment'));
+      await tester.pumpAndSettle();
+      final shallow = find.text('#2 · 12m');
+      await tester.ensureVisible(shallow);
+      await tester.tap(shallow);
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byKey(const ValueKey('ccr-return-depth')),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '5');
+      await tester.pumpAndSettle();
+      final state = container.read(divePlanNotifierProvider);
+      expect(state.setpointSwitchAtBottom, isTrue);
+      expect(state.setpointSwitchSegmentId, 'leg-1');
+      expect(state.setpointSwitchDepth, 5);
+      final plan = divePlanFromState(state);
+      final repo = DivePlanRepository();
+      final saved = await tester.runAsync(() async {
+        await repo.savePlan(plan);
+        return (await repo.getPlan(plan.id))!;
+      });
+      notifier.loadPlan(stateFromDivePlan(saved!));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(field).controller!.text, '5');
+      final en = AppLocalizationsEn();
+      final rows = planSlateSettings(
+        saved,
+        const PlanEngineConfig(ccrSetpointSwitchDepth: 12),
+        const UnitFormatter(settingsWithCcr),
+        planSlateLabels(en),
+      );
+      expect(
+        rows
+            .singleWhere((r) => r.label == en.plannerCanvas_ccr_switchDepth)
+            .value,
+        contains('#2 · 12m'),
+      );
+      expect(
+        rows
+            .singleWhere(
+              (r) => r.label == en.diveLog_detail_sacSegments_phaseAscent,
+            )
+            .value,
+        '5m',
+      );
+      final inherit = find.text('Default · 12m');
+      await tester.ensureVisible(inherit);
+      await tester.tap(inherit);
+      await tester.pumpAndSettle();
+      final inherited = container.read(divePlanNotifierProvider);
+      expect(inherited.setpointSwitchDepth, isNull);
+      expect(inherited.setpointSwitchAtBottom, isTrue);
+      expect(inherited.setpointSwitchSegmentId, 'leg-1');
+    },
+  );
+
+  testWidgets('bottom segment selects an independent low-to-high trigger', (
+    tester,
+  ) async {
+    final container = await pumpSection(tester, settings: settingsWithCcr);
+    final depth = control(2);
+
+    await tester.tap(choice(depth, 'At bottom segment'));
+    await tester.pumpAndSettle();
+    final state = container.read(divePlanNotifierProvider);
+    expect(state.setpointSwitchAtBottom, isTrue);
+    expect(state.setpointSwitchOff, isFalse);
+    expect(state.setpointSwitchDepth, isNull);
+    expect(
+      find.text(
+        'Switch high at the start of the bottom segment; return low at the '
+        'selected depth on ascent',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('switch depth Custom edits in feet and stores meters', (

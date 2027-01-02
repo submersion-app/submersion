@@ -6955,6 +6955,8 @@
   "plannerCanvas_ccr_setpointLow": "נקודת כיוון נמוכה (bar)",
   "plannerCanvas_ccr_switchDepth": "עומק החלפת נקודת הכיוון",
   "plannerCanvas_ccr_switchDepthOffNote": "ללא החלפה לפי עומק: נקודת כיוון נמוכה לאורך כל הצלילה",
+  "plannerCanvas_ccr_switchDepthBottom": "במקטע הקרקעית",
+  "plannerCanvas_ccr_switchDepthBottomNote": "מעבר לגבוה בתחילת מקטע הקרקעית; חזרה לנמוך בעומק שנבחר בעלייה",
   "plannerCanvas_pscr_ratio": "יחס pSCR",
   "plannerCanvas_pscr_ratio_hint": "גדול יותר = יותר גז טרי, ירידת חמצן קטנה יותר",
   "plannerCanvas_scr_injectionRate": "קצב הזרקה",
