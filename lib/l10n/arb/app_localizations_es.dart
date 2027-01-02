@@ -27365,7 +27365,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'Estos tipos muestran secciones distintas de la selección común. También puedes abrir esta opción desde el menú de cualquier artículo.';
+      'Los tipos de esta lista muestran secciones distintas de la selección común. También puedes abrir esta opción desde el menú de cualquier artículo.';
 
   @override
   String get settings_equipmentTypeSections_choose => 'Elegir un tipo';

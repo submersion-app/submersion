@@ -2552,7 +2552,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{Aplicado a 1 tipo} other{Aplicado a {count} tipos}}",
   "settings_equipmentTypeSections_title": "Exceções por tipo",
   "settings_equipmentTypeSections_none": "Sem exceções",
-  "settings_equipmentTypeSections_hint": "Estes tipos mostram seções diferentes da seleção comum. Você também pode abrir esta opção pelo menu de qualquer item.",
+  "settings_equipmentTypeSections_hint": "Os tipos listados aqui mostram seções diferentes da seleção comum. Você também pode abrir esta opção pelo menu de qualquer item.",
   "settings_equipmentTypeSections_choose": "Escolher um tipo",
   "settings_equipmentTypeSections_hidden": "{count, plural, =1{{count} oculta} other{{count} ocultas}}",
   "settings_equipmentTypeSections_shown": "{count, plural, =1{{count} visível} other{{count} visíveis}}",

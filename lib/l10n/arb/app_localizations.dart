@@ -42688,7 +42688,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_equipmentTypeSections_hint.
   ///
   /// In en, this message translates to:
-  /// **'These types show other sections than the shared selection. You can also open this from the menu of any item.'**
+  /// **'Types listed here show other sections than the shared selection. You can also open this from the menu of any item.'**
   String get settings_equipmentTypeSections_hint;
 
   /// No description provided for @settings_equipmentTypeSections_choose.

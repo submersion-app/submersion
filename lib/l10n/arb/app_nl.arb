@@ -2552,7 +2552,7 @@
   "equipment_typeSections_applied": "{count, plural, =1{Toegepast op 1 type} other{Toegepast op {count} typen}}",
   "settings_equipmentTypeSections_title": "Uitzonderingen per type",
   "settings_equipmentTypeSections_none": "Geen uitzonderingen",
-  "settings_equipmentTypeSections_hint": "Deze typen tonen andere secties dan de gedeelde selectie. Je opent deze keuze ook via het menu van elk item.",
+  "settings_equipmentTypeSections_hint": "Typen in deze lijst tonen andere secties dan de gedeelde selectie. Je opent deze keuze ook via het menu van elk item.",
   "settings_equipmentTypeSections_choose": "Kies een type",
   "settings_equipmentTypeSections_hidden": "{count} verborgen",
   "settings_equipmentTypeSections_shown": "{count} zichtbaar",

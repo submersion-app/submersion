@@ -27867,7 +27867,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'تعرض هذه الأنواع أقسامًا مختلفة عن الاختيار المشترك. يمكنك فتح هذا الخيار أيضًا من قائمة أي قطعة.';
+      'تعرض الأنواع المدرجة هنا أقسامًا مختلفة عن الاختيار المشترك. يمكنك فتح هذا الخيار أيضًا من قائمة أي قطعة.';
 
   @override
   String get settings_equipmentTypeSections_choose => 'اختر نوعًا';

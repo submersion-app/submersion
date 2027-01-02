@@ -56,6 +56,8 @@ class EquipmentDetailSectionsPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const ViewOnlySettingsNote(),
+          const _TypeExceptionsTile(),
+          const Divider(height: 1),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Spacing.s16,
@@ -85,7 +87,6 @@ class EquipmentDetailSectionsPage extends ConsumerWidget {
               ],
             ),
           ),
-          const _TypeExceptionsTile(),
           const Divider(height: 1),
           Expanded(
             child: ReorderableListView.builder(

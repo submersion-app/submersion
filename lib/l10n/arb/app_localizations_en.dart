@@ -26985,7 +26985,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'These types show other sections than the shared selection. You can also open this from the menu of any item.';
+      'Types listed here show other sections than the shared selection. You can also open this from the menu of any item.';
 
   @override
   String get settings_equipmentTypeSections_choose => 'Choose a type';

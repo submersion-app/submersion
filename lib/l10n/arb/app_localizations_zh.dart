@@ -25931,7 +25931,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      '这些类型显示的分区与通用选择不同。也可以从任一装备的菜单中打开此选项。';
+      '此处列出的类型所显示的分区与通用选择不同。也可以从任一装备的菜单中打开此选项。';
 
   @override
   String get settings_equipmentTypeSections_choose => '选择类型';

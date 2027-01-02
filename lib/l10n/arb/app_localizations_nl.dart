@@ -27216,7 +27216,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'Deze typen tonen andere secties dan de gedeelde selectie. Je opent deze keuze ook via het menu van elk item.';
+      'Typen in deze lijst tonen andere secties dan de gedeelde selectie. Je opent deze keuze ook via het menu van elk item.';
 
   @override
   String get settings_equipmentTypeSections_choose => 'Kies een type';

@@ -17519,7 +17519,7 @@
   "@equipment_typeSections_applied": {"description": "Snackbar after taking one type's sections over to others", "placeholders": {"count": {"type": "int"}}},
   "settings_equipmentTypeSections_title": "Exceptions by Type",
   "settings_equipmentTypeSections_none": "No exceptions",
-  "settings_equipmentTypeSections_hint": "These types show other sections than the shared selection. You can also open this from the menu of any item.",
+  "settings_equipmentTypeSections_hint": "Types listed here show other sections than the shared selection. You can also open this from the menu of any item.",
   "settings_equipmentTypeSections_choose": "Choose a type",
   "settings_equipmentTypeSections_hidden": "{count} hidden",
   "@settings_equipmentTypeSections_hidden": {"description": "How many sections a type of gear hides", "placeholders": {"count": {"type": "int"}}},

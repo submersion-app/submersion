@@ -27435,7 +27435,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'Ces types affichent d\'autres sections que la sélection commune. Vous pouvez aussi ouvrir ce choix depuis le menu de chaque élément.';
+      'Les types listés ici affichent d\'autres sections que la sélection commune. Vous pouvez aussi ouvrir ce choix depuis le menu de chaque élément.';
 
   @override
   String get settings_equipmentTypeSections_choose => 'Choisir un type';

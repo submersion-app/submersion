@@ -27339,7 +27339,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'Diese Typen zeigen andere Abschnitte als die gemeinsame Auswahl. Du erreichst die Auswahl auch über das Menü jedes Teils.';
+      'Hier aufgeführte Typen zeigen andere Abschnitte als die gemeinsame Auswahl. Du erreichst die Auswahl auch über das Menü jedes Teils.';
 
   @override
   String get settings_equipmentTypeSections_choose => 'Typ auswählen';

@@ -26303,7 +26303,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'これらの種類は共通の設定と異なるセクションを表示します。各器材のメニューからも開けます。';
+      'ここに表示される種類は共通の設定と異なるセクションを表示します。各器材のメニューからも開けます。';
 
   @override
   String get settings_equipmentTypeSections_choose => '種類を選択';

@@ -26796,7 +26796,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'סוגים אלה מציגים מקטעים שונים מהבחירה המשותפת. אפשר לפתוח זאת גם מהתפריט של כל פריט.';
+      'הסוגים ברשימה זו מציגים מקטעים שונים מהבחירה המשותפת. אפשר לפתוח זאת גם מהתפריט של כל פריט.';
 
   @override
   String get settings_equipmentTypeSections_choose => 'בחירת סוג';

@@ -27263,7 +27263,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_equipmentTypeSections_hint =>
-      'Ezek a típusok a közös beállítástól eltérő szakaszokat mutatnak. Ezt bármelyik felszerelés menüjéből is megnyithatod.';
+      'Az itt felsorolt típusok a közös beállítástól eltérő szakaszokat mutatnak. Ezt bármelyik felszerelés menüjéből is megnyithatod.';
 
   @override
   String get settings_equipmentTypeSections_choose => 'Típus kiválasztása';
