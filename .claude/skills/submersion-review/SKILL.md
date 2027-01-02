@@ -54,6 +54,8 @@ never start the skill from a checkout you do not trust.
    ends in `/<REPO>` or `:<REPO>`, with or without `.git` (a plain substring
    match would also take `<REPO>-something`). None: stop and tell the user
    for a branch; a PR is read from GitHub, so go on with `REMOTE=none`.
+   The name goes into shell commands too: it must match
+   `[A-Za-z0-9][A-Za-z0-9._/-]*` as a whole. Otherwise treat it as not found.
 7. **Language `<LANG>`:** the language the user writes in.
 8. **Work folder `<WORK>`:** `<MAIN>` for a PR. For a named branch, the
    worktree that has it checked out (`git -C '<MAIN>' worktree list --porcelain`,

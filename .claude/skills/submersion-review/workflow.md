@@ -21,12 +21,13 @@ You run in the background; nobody can answer questions.
 | target, arguments, your description | as given |
 
 Assume no other paths or remote names. A value is missing: status `failed`
-with the problem "value <name> missing", and answer at once (step 10). Both
-`<REPO>` and the number of a PR go into shell commands. Before the first one,
-check that `<REPO>` as a whole matches
-`[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9._-]+` and that the number has only
-digits. Otherwise run nothing and answer with status `failed` and the problem
-"invalid repository or PR number".
+with the problem "value <name> missing", and answer at once (step 10).
+`<REPO>`, `<REMOTE>` and the number of a PR go into shell commands. Before the
+first one, check that `<REPO>` as a whole matches
+`[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9._-]+`, `<REMOTE>` as a whole
+`[A-Za-z0-9][A-Za-z0-9._/-]*`, and that the number has only digits. Otherwise
+run nothing and answer with status `failed` and the problem "invalid
+repository, remote or PR number".
 
 ## Fixed rules
 

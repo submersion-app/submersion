@@ -267,8 +267,9 @@ The skill runs on other machines and in cloud sessions:
    GraphQL (`gh pr view`) and `gh api --paginate`. The diff comes from
    `Accept: application/vnd.github.diff`. `gh api user` may fail; the PR is
    then treated as someone else's.
-7. The repository and the PR number come from the user or a link and go into
-   shell commands, so both are checked against a fixed pattern first.
+7. The repository and the PR number come from the user or a link, the remote's
+   name from the local configuration. They go into shell commands, so each is
+   checked against a fixed pattern first.
 8. The skill runs as it lies in the checkout. A PR is read from GitHub, never
    checked out, so it cannot change its own review; someone else's branch that
    touches the skill is not reviewed from its own checkout. The skill can only
