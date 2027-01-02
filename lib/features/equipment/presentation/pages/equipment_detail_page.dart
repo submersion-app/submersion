@@ -62,6 +62,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_sit
 import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
 import 'package:submersion/features/equipment/presentation/helpers/equipment_web_link_launcher.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_detail_section_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/open_gear_sitting_provider.dart';
 import 'package:submersion/features/firmware/presentation/widgets/firmware_card.dart';
@@ -93,6 +94,7 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_div
 import 'package:submersion/features/equipment/presentation/widgets/equipment_photos_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sharing_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tag_chips.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_type_sections_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/exposure_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/installed_in_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/observations_card.dart';

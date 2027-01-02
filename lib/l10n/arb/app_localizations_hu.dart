@@ -27226,6 +27226,63 @@ class AppLocalizationsHu extends AppLocalizations {
       'Széles oldalon a rövidebb szakaszok oldalsó oszlopba kerülnek. Ez a sorrend az egyes oszlopokon belül érvényes.';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return 'Szakaszok ehhez: $type';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'Az ilyen típusú összes felszerelésre érvényes. A rejtett szakaszok adatai megmaradnak.';
+
+  @override
+  String get equipment_typeSections_differs =>
+      'Csak ennél a típusnál beállítva';
+
+  @override
+  String get equipment_typeSections_reset => 'Közös beállítás követése';
+
+  @override
+  String get equipment_typeSections_applyToOthers => 'Alkalmazás más típusokra';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count típusra alkalmazva',
+      one: '1 típusra alkalmazva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_equipmentTypeSections_title => 'Kivételek típusonként';
+
+  @override
+  String get settings_equipmentTypeSections_none => 'Nincs kivétel';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'Ezek a típusok a közös beállítástól eltérő szakaszokat mutatnak. Ezt bármelyik felszerelés menüjéből is megnyithatod.';
+
+  @override
+  String get settings_equipmentTypeSections_choose => 'Típus kiválasztása';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    return '$count rejtett';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    return '$count látható';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections =>
+      'Felszerelés-részletek szakaszai típusonként';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Felszerelés részletei';
 

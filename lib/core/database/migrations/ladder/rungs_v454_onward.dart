@@ -261,5 +261,12 @@ extension RungsFromV454 on AppDatabase {
     // PRs claim up to 810.
     if (from < 830) await _assertPreDiveValueOptionalColumns();
     if (from < 830) await reportProgress();
+
+    // v860 (issue #4185): diver_settings.equipment_type_sections, where single
+    // gear types differ from the shared sections of the gear item page.
+    // Nullable, no backfill; re-asserted in beforeOpen. The floor does not
+    // move. Numbered 860: main holds 830, and open PRs claim up to 850.
+    if (from < 860) await _assertEquipmentTypeSectionsColumn();
+    if (from < 860) await reportProgress();
   }
 }

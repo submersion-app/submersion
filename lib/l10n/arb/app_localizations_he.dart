@@ -26760,6 +26760,62 @@ class AppLocalizationsHe extends AppLocalizations {
       'בעמוד רחב, המקטעים הקצרים מוצגים בעמודה צדדית. הסדר הזה חל בתוך כל עמודה.';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return 'מקטעים עבור $type';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'חל על כל הפריטים מסוג זה. מקטעים מוסתרים שומרים על הנתונים שלהם.';
+
+  @override
+  String get equipment_typeSections_differs => 'הוגדר לסוג זה בלבד';
+
+  @override
+  String get equipment_typeSections_reset => 'לפי הבחירה המשותפת';
+
+  @override
+  String get equipment_typeSections_applyToOthers => 'החלה על סוגים אחרים';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוחל על $count סוגים',
+      one: 'הוחל על סוג אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_equipmentTypeSections_title => 'חריגים לפי סוג';
+
+  @override
+  String get settings_equipmentTypeSections_none => 'אין חריגים';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'סוגים אלה מציגים מקטעים שונים מהבחירה המשותפת. אפשר לפתוח זאת גם מהתפריט של כל פריט.';
+
+  @override
+  String get settings_equipmentTypeSections_choose => 'בחירת סוג';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    return '$count מוסתרים';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    return '$count מוצגים';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections =>
+      'מקטעי פרטי הציוד לפי סוג';
+
+  @override
   String get settings_appearance_header_equipmentDetails => 'פרטי ציוד';
 
   @override

@@ -377,6 +377,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: listViewModeLabeler,
   ),
+  'equipmentTypeSections': ConflictField(
+    (l) => l.settings_conflict_field_equipmentTypeSections,
+    FieldKind.opaque,
+  ),
   'firstDayOfWeek': ConflictField(
     (l) => l.settings_conflict_field_firstDayOfWeek,
     FieldKind.enumValue,

@@ -115,7 +115,7 @@ mixin _EquipmentDetailPageEditing
     final session = maybeEditController?.session;
     if (session == null) return const [];
     final sections = ref.watch(
-      settingsProvider.select((s) => s.equipmentDetailSections),
+      equipmentDetailSectionsForTypeProvider(working.type),
     );
     // What `isCreating` reads: that mixin is applied after this one, so its
     // getter is out of reach here.

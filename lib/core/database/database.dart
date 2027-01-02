@@ -404,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 830;
+  static const int currentSchemaVersion = 860;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2398,6 +2398,11 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 830: main holds 820, and open
     // PRs claim up to 810.
     830,
+    // v860: diver_settings.equipment_type_sections, where single gear types
+    // differ from the shared choice of sections on the gear item page (issue
+    // #4185). Nullable, no backfill; the floor does not move. Numbered 860:
+    // main holds 830, and open PRs claim up to 850.
+    860,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

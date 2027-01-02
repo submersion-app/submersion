@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -81,6 +83,43 @@ void main() {
     final saved = (await stored()).equipmentDetailSections;
     expect([for (final s in saved) s.id], EquipmentDetailSectionId.values);
     expect(saved.every((s) => s.visible), isTrue);
+  });
+
+  test('changeEquipmentTypeSections persists every quick change', () async {
+    expect((await stored()).equipmentTypeSections, EquipmentTypeSections.none);
+    EquipmentTypeSections hide(
+      EquipmentTypeSections current,
+      EquipmentDetailSectionId id,
+    ) => current.withVisibility(
+      EquipmentType.mask,
+      id,
+      visible: false,
+      shared: true,
+    );
+    await Future.wait([
+      notifier().changeEquipmentTypeSections(
+        (c) => hide(c, EquipmentDetailSectionId.serviceClocks),
+      ),
+      notifier().changeEquipmentTypeSections(
+        (c) => hide(c, EquipmentDetailSectionId.components),
+      ),
+    ]);
+    expect(
+      (await stored()).equipmentTypeSections.sectionsOf(EquipmentType.mask),
+      {
+        EquipmentDetailSectionId.serviceClocks: false,
+        EquipmentDetailSectionId.components: false,
+      },
+    );
+
+    // Resetting the shared choice leaves the types' own.
+    await notifier().resetEquipmentDetailSections();
+    expect((await stored()).equipmentTypeSections.types, [EquipmentType.mask]);
+
+    await notifier().changeEquipmentTypeSections(
+      (c) => c.without(EquipmentType.mask),
+    );
+    expect((await stored()).equipmentTypeSections, EquipmentTypeSections.none);
   });
 
   test('the list the setter stores cannot be changed afterwards', () async {

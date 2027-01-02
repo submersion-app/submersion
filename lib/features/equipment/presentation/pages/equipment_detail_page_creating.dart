@@ -51,8 +51,9 @@ mixin _EquipmentDetailPageCreating
   /// #4975): a card laid out opens on the page, so a hidden one would show
   /// all the same. It waits on the add strip instead.
   @override
-  List<String> newRecordLaidOut(EquipmentItem seed) =>
-      newGearItemLaidOutFor(ref.read(settingsProvider).equipmentDetailSections);
+  List<String> newRecordLaidOut(EquipmentItem seed) => newGearItemLaidOutFor(
+    ref.read(equipmentDetailSectionsForTypeProvider(seed.type)),
+  );
 
   @override
   Future<void> applyNewRecordPrefill(EditSession<EquipmentItem> session) async {

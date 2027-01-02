@@ -10,6 +10,7 @@ import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
+import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/gas_model.dart';
@@ -304,6 +305,9 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setSiteDetailSections(d.siteDetailSections.reversed.toList()),
     n.setSiteDetailLayout(DiveDetailLayout.values.last),
     n.setEquipmentDetailSections(d.equipmentDetailSections.reversed.toList()),
+    n.changeEquipmentTypeSections(
+      (_) => EquipmentTypeSections.fromJson('{"mask":{"components":false}}'),
+    ),
     n.setSiteDetailSectionExpanded(
       d.siteDetailSections.first.id,
       !d.siteDetailSections.first.expanded,

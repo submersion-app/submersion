@@ -80,6 +80,7 @@ const _pages = <String, Set<String>>{
   '/settings/dive-detail-sections': {},
   '/settings/site-detail-sections': {},
   '/settings/equipment-detail-sections': {},
+  '/settings/equipment-detail-sections/types': {},
   '/settings/safety/review': {'help'},
   '/settings/safety/decompression': {'help'},
   '/settings/safety/planner-defaults': {'help'},

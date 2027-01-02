@@ -116,6 +116,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v408 backstop: diver_settings.equipment_detail_sections (issue #4975).
     await _assertEquipmentDetailSectionsColumn();
 
+    // v860 backstop: diver_settings.equipment_type_sections (issue #4185).
+    await _assertEquipmentTypeSectionsColumn();
+
     // v371 backstop: diver_settings.favourite_dive_type_ids (issue #4413).
     await _assertFavouriteDiveTypeIdsColumn();
 

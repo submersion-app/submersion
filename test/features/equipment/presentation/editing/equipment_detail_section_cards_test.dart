@@ -37,6 +37,18 @@ void main() {
     }
   });
 
+  test('what an item shows is offered for its type', () {
+    for (final type in EquipmentType.values) {
+      for (final id in _applying(_item(type), multipleDivers: true)) {
+        expect(
+          equipmentDetailSectionAppliesToType(id, type),
+          isTrue,
+          reason: '${type.name} ${id.name}',
+        );
+      }
+    }
+  });
+
   test('a regulator has none of the type-bound cards', () {
     final shown = _applying(_item(EquipmentType.regulator));
     expect(shown, isNot(contains(EquipmentDetailSectionId.diveComputer)));

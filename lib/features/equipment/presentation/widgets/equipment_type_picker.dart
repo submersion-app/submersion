@@ -49,7 +49,7 @@ Future<EquipmentTypeChoice?> showEquipmentTypePicker(
   String? noneLabel,
   ValueChanged<String>? onSuggest,
   Set<EquipmentType> hidden = const {},
-}) => _showAdaptive<EquipmentTypeChoice>(
+}) => showEquipmentTypeFrame<EquipmentTypeChoice>(
   context,
   (asSheet) => _EquipmentTypePicker(
     title: title,
@@ -64,13 +64,15 @@ Future<EquipmentTypeChoice?> showEquipmentTypePicker(
 );
 
 /// Opens the type picker for a set of types, ticked on and off and returned
-/// on Done. Returns null when the picker is cancelled or dismissed.
+/// on Done. Neither the list nor a search shows a [hidden] type. Returns null
+/// when the picker is cancelled or dismissed.
 Future<Set<EquipmentType>?> showEquipmentTypesPicker(
   BuildContext context, {
   required String title,
   required Set<EquipmentType> selected,
   ValueChanged<String>? onSuggest,
-}) => _showAdaptive<Set<EquipmentType>>(
+  Set<EquipmentType> hidden = const {},
+}) => showEquipmentTypeFrame<Set<EquipmentType>>(
   context,
   (asSheet) => _EquipmentTypePicker(
     title: title,
@@ -78,12 +80,15 @@ Future<Set<EquipmentType>?> showEquipmentTypesPicker(
     noneLabel: null,
     onSuggest: onSuggest,
     multi: selected,
+    hidden: hidden,
     autofocusSearch: !asSheet,
     asSheet: asSheet,
   ),
 );
 
-Future<T?> _showAdaptive<T>(
+/// The frame the pickers of gear types and a type's own settings open in: a
+/// sheet below the desktop breakpoint, a dialog above it.
+Future<T?> showEquipmentTypeFrame<T>(
   BuildContext context,
   Widget Function(bool asSheet) picker,
 ) {

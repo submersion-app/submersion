@@ -29,6 +29,7 @@ import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/gas_model.dart';
@@ -686,6 +687,7 @@ class DiverSettingsRepository {
                     s.equipmentDetailSections,
                   ),
                 ),
+                equipmentTypeSections: Value(s.equipmentTypeSections.toJson()),
                 hasAcceptedPlanningDisclaimer: Value(
                   s.hasAcceptedPlanningDisclaimer,
                 ),
@@ -1212,6 +1214,7 @@ class DiverSettingsRepository {
           settings.equipmentDetailSections,
         ),
       ),
+      equipmentTypeSections: Value(settings.equipmentTypeSections.toJson()),
       hasAcceptedPlanningDisclaimer: Value(
         settings.hasAcceptedPlanningDisclaimer,
       ),
@@ -1558,6 +1561,9 @@ class DiverSettingsRepository {
       siteDetailLayout: DiveDetailLayout.fromName(row.siteDetailLayout),
       equipmentDetailSections: EquipmentDetailSectionConfig.sectionsFromJson(
         row.equipmentDetailSections,
+      ),
+      equipmentTypeSections: EquipmentTypeSections.fromJson(
+        row.equipmentTypeSections,
       ),
       hasAcceptedPlanningDisclaimer: row.hasAcceptedPlanningDisclaimer,
     );

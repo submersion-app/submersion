@@ -27829,6 +27829,64 @@ class AppLocalizationsAr extends AppLocalizations {
       'في الصفحة العريضة تظهر الأقسام الأقصر في عمود جانبي. يُطبَّق هذا الترتيب داخل كل عمود.';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return 'أقسام $type';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'ينطبق على كل القطع من هذا النوع. تحتفظ الأقسام المخفية ببياناتها.';
+
+  @override
+  String get equipment_typeSections_differs => 'محدد لهذا النوع فقط';
+
+  @override
+  String get equipment_typeSections_reset => 'اتباع الاختيار المشترك';
+
+  @override
+  String get equipment_typeSections_applyToOthers => 'تطبيق على أنواع أخرى';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم التطبيق على $count نوعًا',
+      few: 'تم التطبيق على $count أنواع',
+      two: 'تم التطبيق على نوعين',
+      one: 'تم التطبيق على نوع واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_equipmentTypeSections_title => 'استثناءات حسب النوع';
+
+  @override
+  String get settings_equipmentTypeSections_none => 'لا توجد استثناءات';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'تعرض هذه الأنواع أقسامًا مختلفة عن الاختيار المشترك. يمكنك فتح هذا الخيار أيضًا من قائمة أي قطعة.';
+
+  @override
+  String get settings_equipmentTypeSections_choose => 'اختر نوعًا';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    return 'المخفية: $count';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    return 'الظاهرة: $count';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections =>
+      'أقسام تفاصيل المعدات حسب النوع';
+
+  @override
   String get settings_appearance_header_equipmentDetails => 'تفاصيل المعدات';
 
   @override

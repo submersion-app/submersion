@@ -42,6 +42,7 @@ import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_type_sections.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
@@ -990,6 +991,13 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> resetEquipmentDetailSections() async =>
       state = state.copyWith(clearEquipmentDetailSections: true);
+
+  @override
+  Future<void> changeEquipmentTypeSections(
+    EquipmentTypeSections Function(EquipmentTypeSections current) change,
+  ) async => state = state.copyWith(
+    equipmentTypeSections: change(state.equipmentTypeSections),
+  );
 
   @override
   Future<void> setSiteDetailLayout(DiveDetailLayout layout) async =>

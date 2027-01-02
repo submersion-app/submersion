@@ -27329,6 +27329,74 @@ class AppLocalizationsEs extends AppLocalizations {
       'En una página ancha, las secciones más cortas se muestran en una columna lateral. Este orden se aplica dentro de cada columna.';
 
   @override
+  String equipment_typeSections_title(String type) {
+    return 'Secciones para $type';
+  }
+
+  @override
+  String get equipment_typeSections_hint =>
+      'Se aplica a todos los artículos de este tipo. Las secciones ocultas conservan sus datos.';
+
+  @override
+  String get equipment_typeSections_differs => 'Definido solo para este tipo';
+
+  @override
+  String get equipment_typeSections_reset => 'Seguir la selección común';
+
+  @override
+  String get equipment_typeSections_applyToOthers => 'Aplicar a otros tipos';
+
+  @override
+  String equipment_typeSections_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aplicado a $count tipos',
+      one: 'Aplicado a 1 tipo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_equipmentTypeSections_title => 'Excepciones por tipo';
+
+  @override
+  String get settings_equipmentTypeSections_none => 'Sin excepciones';
+
+  @override
+  String get settings_equipmentTypeSections_hint =>
+      'Estos tipos muestran secciones distintas de la selección común. También puedes abrir esta opción desde el menú de cualquier artículo.';
+
+  @override
+  String get settings_equipmentTypeSections_choose => 'Elegir un tipo';
+
+  @override
+  String settings_equipmentTypeSections_hidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ocultas',
+      one: '$count oculta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_equipmentTypeSections_shown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visibles',
+      one: '$count visible',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_conflict_field_equipmentTypeSections =>
+      'Secciones del detalle del equipo por tipo';
+
+  @override
   String get settings_appearance_header_equipmentDetails =>
       'Detalles del equipo';
 

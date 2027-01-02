@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
@@ -13,7 +15,9 @@ import 'package:submersion/shared/widgets/view_only_lock.dart';
 /// (issue #4975).
 ///
 /// Lists every card, also those only some types of gear have: one order
-/// serves every type, and a card a type lacks is skipped where it sits.
+/// serves every type, and a card a type lacks is skipped where it sits. A
+/// type can show or hide cards differently (issue #4185); the row above the
+/// list leads to those.
 class EquipmentDetailSectionsPage extends ConsumerWidget {
   const EquipmentDetailSectionsPage({super.key});
 
@@ -81,6 +85,7 @@ class EquipmentDetailSectionsPage extends ConsumerWidget {
               ],
             ),
           ),
+          const _TypeExceptionsTile(),
           const Divider(height: 1),
           Expanded(
             child: ReorderableListView.builder(
@@ -122,6 +127,34 @@ class EquipmentDetailSectionsPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Names the types whose cards differ from this list, and opens them.
+class _TypeExceptionsTile extends ConsumerWidget {
+  const _TypeExceptionsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final types = ref
+        .watch(settingsProvider.select((s) => s.equipmentTypeSections))
+        .types
+        .sortedByLocalizedName(l10n);
+    return ListTile(
+      key: const ValueKey('equipment-type-sections-entry'),
+      leading: const Icon(Icons.tune),
+      title: Text(l10n.settings_equipmentTypeSections_title),
+      subtitle: Text(
+        types.isEmpty
+            ? l10n.settings_equipmentTypeSections_none
+            : types.map((type) => type.localizedName(l10n)).join(', '),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push('/settings/equipment-detail-sections/types'),
     );
   }
 }

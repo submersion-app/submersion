@@ -277,6 +277,7 @@ const viewOnlyOpenRoutes = <String>{
   '/settings/dive-detail-sections',
   '/settings/site-detail-sections',
   '/settings/equipment-detail-sections',
+  '/settings/equipment-detail-sections/types',
   '/settings/safety',
   '/settings/safety/review',
   '/settings/safety/decompression',

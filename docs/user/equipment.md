@@ -285,6 +285,18 @@ show them in one column. To reorder or hide cards, open
 **Settings > Appearance > Equipment > Section Order & Visibility**; on a wide
 window that order applies within each column.
 
+To hide cards for one type of gear only, such as the service cards on a mask,
+open an item of that type and choose **Sections for Mask** from its menu. The
+choice applies to every item of that type and comes before the shared one; the
+order stays the same for all types. Hiding a card deletes nothing, and a
+service that falls due still shows at the top of the item.
+
+- **Follow shared selection** drops the type's own choice.
+- **Apply to other types** copies it to the types you tick.
+
+**Exceptions by Type**, on the **Section Order & Visibility** page, lists the
+types that have a choice of their own.
+
 - **Details:** what the item is, in up to four groups. **About** has its
   status, brand, model and serial number, and when a retired or lost item left
   you. **Specification** has its measurements and any fields of your own.

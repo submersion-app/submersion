@@ -42,7 +42,7 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
   /// with a card the sitting has open or brought in from the strip.
   List<EquipmentDetailSectionId> _shownSections(WidgetRef ref) {
     final sections = ref.watch(
-      settingsProvider.select((s) => s.equipmentDetailSections),
+      equipmentDetailSectionsForTypeProvider(equipment.type),
     );
     final multipleDivers = ref.watch(hasMultipleDiversProvider);
     return [
@@ -58,9 +58,9 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
     ];
   }
 
-  /// Whether the diver has section [id] switched on.
+  /// Whether the diver has section [id] switched on for this type of gear.
   bool _sectionVisible(WidgetRef ref, EquipmentDetailSectionId id) => ref
-      .watch(settingsProvider.select((s) => s.equipmentDetailSections))
+      .watch(equipmentDetailSectionsForTypeProvider(equipment.type))
       .any((s) => s.id == id && s.visible);
 
   /// Whether the switched-off section [id] is shown all the same: its card
