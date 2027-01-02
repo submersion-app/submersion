@@ -69031,6 +69031,274 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_photos_quality => 'איכות העלאה';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'שמירת תמונות ממוזערות בלבד של פריטים מ-Apple Photos';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'התמונות והסרטונים המלאים נשארים בספריית התמונות שלך. שאר מכשירי Apple שלך מוצאים אותם שם. מכשירים אחרים ואפליקציית האינטרנט מציגים תמונה ממוזערת.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'שמירת תמונות ממוזערות בלבד של תמונות מספריית הטלפון הזה';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'התמונות והסרטונים המלאים נשארים בטלפון הזה. אם Google Photos מפנה מקום, Submersion תוכל להציג רק את התמונה הממוזערת.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'שום דבר לא מועלה כעת. לעותקים מלאים יש להשתמש ב\"$action\".';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'לא ניתן היה לשמור את ההגדרה. נסה שוב.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'להסיר עותקים מלאים מ-$account?';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'להסיר עותקים מלאים?';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'עד $countString תמונות וסרטונים, בערך $size. תמונה ממוזערת של כל אחד נשארת, ושום דבר לא נמחק מספריית התמונות שלך.',
+      one:
+          'עד תמונה או סרטון אחד, בערך $size. תמונה ממוזערת נשארת, ושום דבר לא נמחק מספריית התמונות שלך.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'עד $countString תמונות וסרטונים, בערך $size. תמונה ממוזערת של כל אחד נשארת, ושום דבר לא נמחק מהטלפון הזה.',
+      one:
+          'עד תמונה או סרטון אחד, בערך $size. תמונה ממוזערת נשארת, ושום דבר לא נמחק מהטלפון הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'רק עותקים של פריטים שנמצאו בספרייה של המכשיר הזה מוסרים.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'רק עותקים של פריטים שנמצאו בספרייה של הטלפון הזה מוסרים.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'Submersion לא יכולה לבדוק אם תמונות iCloud מופעל. אם הוא כבוי, העותק המלא היחיד נמצא במכשיר הזה.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'Submersion לא יכולה לבדוק אם Google Photos גיבה את הפריטים האלה.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'להשאיר';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'הסרת עותקים';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => 'הסרת עותקים מלאים';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עד $countString פריטים, בערך $size',
+      one: 'עד פריט אחד, בערך $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'נותרו $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString עותקים מלאים נשארים: לא נמצאו בספרייה של המכשיר הזה.',
+      one: 'עותק מלא אחד נשאר: לא נמצא בספרייה של המכשיר הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString עותקים מלאים נשארים: לא נמצאו בספרייה של הטלפון הזה.',
+      one: 'עותק מלא אחד נשאר: לא נמצא בספרייה של הטלפון הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString עותקים מלאים נשארים: Submersion לא רואה את כל ספריית התמונות של המכשיר הזה.',
+      one:
+          'עותק מלא אחד נשאר: Submersion לא רואה את כל ספריית התמונות של המכשיר הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString עותקים מלאים נשארים: התמונות השתנו אחרי ההעלאה.',
+      one: 'עותק מלא אחד נשאר: התמונה השתנתה אחרי ההעלאה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'לא ניתן היה להתחיל בהסרת העותקים. נסה שוב.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'מסיר עותקים מלאים, נותרו $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'מסיר את העותק המלא';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'העותק המלא הוסר';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'העותק המלא נשמר: לא נמצא בספרייה של המכשיר הזה';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'העותק המלא נשמר: אין גישה לכל ספריית התמונות';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'העותק המלא נשמר: התמונה השתנתה אחרי ההעלאה';
+
+  @override
+  String get media_info_backupThumbnailKept => 'תמונה ממוזערת בלבד';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'לא נמצא בטלפון הזה. התמונה הממוזערת נשמרת.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept => 'לא נמצא בטלפון הזה';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'תמונה ממוזערת בלבד. הסרטון המלא נמצא בספריית התמונות של $device.',
+      'other':
+          'תמונה ממוזערת בלבד. התמונה המלאה נמצאת בספריית התמונות של $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'תמונה ממוזערת בלבד. הסרטון המלא נמצא בספריית התמונות שממנה נוסף.',
+      'other':
+          'תמונה ממוזערת בלבד. התמונה המלאה נמצאת בספריית התמונות שממנה נוספה.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'תמונה ממוזערת בלבד. הסרטון המלא לא נמצא בטלפון הזה. חפש אותו ב-Google Photos.',
+      'other':
+          'תמונה ממוזערת בלבד. התמונה המלאה לא נמצאת בטלפון הזה. חפש אותה ב-Google Photos.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'תמונה ממוזערת בלבד. הסרטון המלא כבר לא נמצא בספריית התמונות שלך.',
+      'other':
+          'תמונה ממוזערת בלבד. התמונה המלאה כבר לא נמצאת בספריית התמונות שלך.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'העלאת כל מה שכבר צורף';
 
   @override

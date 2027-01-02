@@ -91,3 +91,14 @@ abstract interface class TileThumbnailResolver {
     required Size target,
   });
 }
+
+/// A resolver that holds on to the thumbnails it has read, for as long as
+/// the app runs.
+///
+/// An upload that finds a photo edited lets go of them before it makes the
+/// store's thumbnail (issue #5815). That one is kept under the hash of the
+/// edited bytes and never sent again, so it must not show the old ones.
+abstract interface class HeldThumbnailsResolver {
+  /// Drops what is held for [item]; the next request reads its source.
+  void forgetThumbnails(MediaItem item);
+}

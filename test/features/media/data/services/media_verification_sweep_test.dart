@@ -165,6 +165,24 @@ void main() {
     expect(verifier.verified, ['bad', 'good']);
   });
 
+  test('a photo kept as a thumbnail counts as checked, not missing', () async {
+    final sweep = MediaVerificationSweep(
+      repository: _StubRepository([
+        _item('freed'),
+        _item('marked', isOrphaned: true),
+      ]),
+      verifier: _StubVerifier(const {
+        'freed': VerifyResult.keptAsThumbnail,
+        'marked': VerifyResult.keptAsThumbnail,
+      }),
+    );
+
+    final outcome = await sweep.run();
+
+    expect(outcome.inconclusive, 0);
+    expect(outcome.flipped, 1);
+  });
+
   test('reports progress per row', () async {
     final repository = _StubRepository([_item('a'), _item('b')]);
     final sweep = MediaVerificationSweep(

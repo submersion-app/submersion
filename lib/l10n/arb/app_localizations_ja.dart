@@ -67536,6 +67536,249 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_photos_quality => 'アップロード品質';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple => 'Apple「写真」の項目はサムネイルのみ保存';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      '元の写真とビデオは写真ライブラリに残ります。お使いの他のAppleデバイスはそこから見つけます。その他のデバイスとWebアプリにはサムネイルが表示されます。';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'このスマートフォンのライブラリの写真はサムネイルのみ保存';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      '元の写真とビデオはこのスマートフォンに残ります。Googleフォトが空き容量を増やすと、Submersionではサムネイルしか表示できなくなります。';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return '今は何もアップロードされません。元のコピーが必要な場合は「$action」を使ってください。';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'この設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return '$accountから元のコピーを削除しますか？';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed => '元のコピーを削除しますか？';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最大$countString件の写真とビデオ、約$size。それぞれのサムネイルは残り、写真ライブラリからは何も削除されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '最大$countString件の写真とビデオ、約$size。それぞれのサムネイルは残り、このスマートフォンからは何も削除されません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'このデバイスのライブラリで見つかった項目のコピーのみが削除されます。';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'このスマートフォンのライブラリで見つかった項目のコピーのみが削除されます。';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'SubmersionではiCloud写真がオンかどうかを確認できません。オフの場合、元のコピーはこのデバイスにしかありません。';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'SubmersionではGoogleフォトがこれらをバックアップ済みかどうかを確認できません。';
+
+  @override
+  String get settings_photos_fullCopies_keep => '残す';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'コピーを削除';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => '元のコピーを削除';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最大$countString件、約$size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '残り$countString件';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。このデバイスのライブラリで見つかりませんでした。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。このスマートフォンのライブラリで見つかりませんでした。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。Submersionはこのデバイスの写真ライブラリ全体にアクセスできません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の元のコピーが残ります。アップロード後に写真が変更されています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'コピーの削除を開始できませんでした。もう一度お試しください。';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '元のコピーを削除中、残り$countString件';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      '元のコピーを削除中';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      '元のコピーを削除済み';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      '元のコピーを保持：このデバイスのライブラリで見つかりません';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      '元のコピーを保持：写真ライブラリ全体へのアクセス権がありません';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      '元のコピーを保持：アップロード後に写真が変更されています';
+
+  @override
+  String get media_info_backupThumbnailKept => 'サムネイルのみ';
+
+  @override
+  String get media_info_checkThumbnailKept => 'このスマートフォンにはありません。サムネイルは保持されます。';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept => 'このスマートフォンにありません';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは$deviceの写真ライブラリにあります。',
+      'other': 'サムネイルのみ。元の写真は$deviceの写真ライブラリにあります。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは追加元の写真ライブラリにあります。',
+      'other': 'サムネイルのみ。元の写真は追加元の写真ライブラリにあります。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオはこのスマートフォンにありません。Googleフォトで探してください。',
+      'other': 'サムネイルのみ。元の写真はこのスマートフォンにありません。Googleフォトで探してください。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'サムネイルのみ。元のビデオは写真ライブラリにもうありません。',
+      'other': 'サムネイルのみ。元の写真は写真ライブラリにもうありません。',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => '添付済みのものをすべてアップロード';
 
   @override

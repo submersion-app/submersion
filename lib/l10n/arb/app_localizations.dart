@@ -109652,6 +109652,228 @@ abstract class AppLocalizations {
   /// **'Upload quality'**
   String get settings_photos_quality;
 
+  /// Photos & videos, Advanced, Upload quality: switch on iPhone, iPad and Mac. Apple Photos is the app and its library
+  ///
+  /// In en, this message translates to:
+  /// **'Only keep thumbnails of Apple Photos items'**
+  String get settings_photos_thumbsOnly_titleApple;
+
+  /// No description provided for @settings_photos_thumbsOnly_subtitleApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Full photos and videos stay in your Photos library. Your other Apple devices find them there. Other devices and the web app show a thumbnail.'**
+  String get settings_photos_thumbsOnly_subtitleApple;
+
+  /// No description provided for @settings_photos_thumbsOnly_titleAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only keep thumbnails of photos from this phone\'s library'**
+  String get settings_photos_thumbsOnly_titleAndroid;
+
+  /// No description provided for @settings_photos_thumbsOnly_subtitleAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Full photos and videos stay on this phone. If Google Photos frees up space, Submersion can show only the thumbnail.'**
+  String get settings_photos_thumbsOnly_subtitleAndroid;
+
+  /// No description provided for @settings_photos_thumbsOnly_turnedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is uploaded now. For full copies, use \"{action}\".'**
+  String settings_photos_thumbsOnly_turnedOff(String action);
+
+  /// No description provided for @settings_photos_thumbsOnly_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save this setting. Try again.'**
+  String get settings_photos_thumbsOnly_saveFailed;
+
+  /// Dialog title; account is the cloud account the copies are in
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies from {account}?'**
+  String settings_photos_fullCopies_dialogTitle(String account);
+
+  /// No description provided for @settings_photos_fullCopies_dialogTitleUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies?'**
+  String get settings_photos_fullCopies_dialogTitleUnnamed;
+
+  /// No description provided for @settings_photos_fullCopies_dialogBodyApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} photo or video, about {size}. A thumbnail stays, and nothing is deleted from your Photos library.} other{Up to {count} photos and videos, about {size}. A thumbnail of each stays, and nothing is deleted from your Photos library.}}'**
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size);
+
+  /// No description provided for @settings_photos_fullCopies_dialogBodyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} photo or video, about {size}. A thumbnail stays, and nothing is deleted from this phone.} other{Up to {count} photos and videos, about {size}. A thumbnail of each stays, and nothing is deleted from this phone.}}'**
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size);
+
+  /// No description provided for @settings_photos_fullCopies_dialogCheckedApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Only copies of items found in this device\'s library are removed.'**
+  String get settings_photos_fullCopies_dialogCheckedApple;
+
+  /// No description provided for @settings_photos_fullCopies_dialogCheckedAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only copies of items found in this phone\'s library are removed.'**
+  String get settings_photos_fullCopies_dialogCheckedAndroid;
+
+  /// No description provided for @settings_photos_fullCopies_warnApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t check that iCloud Photos is on. If it\'s off, the only full copy is on this device.'**
+  String get settings_photos_fullCopies_warnApple;
+
+  /// No description provided for @settings_photos_fullCopies_warnAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t check that Google Photos has backed these up.'**
+  String get settings_photos_fullCopies_warnAndroid;
+
+  /// No description provided for @settings_photos_fullCopies_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them'**
+  String get settings_photos_fullCopies_keep;
+
+  /// No description provided for @settings_photos_fullCopies_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove copies'**
+  String get settings_photos_fullCopies_remove;
+
+  /// No description provided for @settings_photos_fullCopies_rowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove full copies'**
+  String get settings_photos_fullCopies_rowTitle;
+
+  /// No description provided for @settings_photos_fullCopies_rowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Up to {count} item, about {size}} other{Up to {count} items, about {size}}}'**
+  String settings_photos_fullCopies_rowSubtitle(int count, String size);
+
+  /// Under "Remove full copies" while they are being removed: how many are left
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to go'**
+  String settings_photos_fullCopies_rowRemoving(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNotFoundApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: not found in this device\'s library.} other{{count} full copies stay: not found in this device\'s library.}}'**
+  String settings_photos_fullCopies_keptNotFoundApple(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNotFoundAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: not found in this phone\'s library.} other{{count} full copies stay: not found in this phone\'s library.}}'**
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: Submersion can\'t see this device\'s whole photo library.} other{{count} full copies stay: Submersion can\'t see this device\'s whole photo library.}}'**
+  String settings_photos_fullCopies_keptNoAccess(int count);
+
+  /// No description provided for @settings_photos_fullCopies_keptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} full copy stays: the photo changed after it was uploaded.} other{{count} full copies stay: the photos changed after they were uploaded.}}'**
+  String settings_photos_fullCopies_keptChanged(int count);
+
+  /// No description provided for @settings_photos_fullCopies_startFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start removing the copies. Try again.'**
+  String get settings_photos_fullCopies_startFailed;
+
+  /// No description provided for @settings_photos_status_removing.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing full copies, {count} to go'**
+  String settings_photos_status_removing(int count);
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyRemoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the full copy'**
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy removed'**
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: not found in this device\'s library'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: no access to the whole photo library'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess;
+
+  /// No description provided for @settings_mediaStorage_transfers_state_fullCopyKeptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Full copy kept: the photo changed after it was uploaded'**
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged;
+
+  /// No description provided for @media_info_backupThumbnailKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail only'**
+  String get media_info_backupThumbnailKept;
+
+  /// No description provided for @media_info_checkThumbnailKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this phone. The thumbnail is kept.'**
+  String get media_info_checkThumbnailKept;
+
+  /// Placeholder on an Android tile whose photo is no longer on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this phone'**
+  String get media_unavailablePlaceholder_thumbnailKept;
+
+  /// Label over a soft picture in the full-screen viewer; type is photo or video, device is the name of the device it was added on
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is in the photo library on {device}.} other{Thumbnail only. The full photo is in the photo library on {device}.}}'**
+  String media_viewer_thumbnailOnly_onDevice(String device, String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_elsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is in the photo library it was added from.} other{Thumbnail only. The full photo is in the photo library it was added from.}}'**
+  String media_viewer_thumbnailOnly_elsewhere(String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_goneAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video isn\'t on this phone. Look for it in Google Photos.} other{Thumbnail only. The full photo isn\'t on this phone. Look for it in Google Photos.}}'**
+  String media_viewer_thumbnailOnly_goneAndroid(String type);
+
+  /// No description provided for @media_viewer_thumbnailOnly_goneApple.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, video{Thumbnail only. The full video is no longer in your Photos library.} other{Thumbnail only. The full photo is no longer in your Photos library.}}'**
+  String media_viewer_thumbnailOnly_goneApple(String type);
+
   /// Advanced: queue every photo already attached for upload
   ///
   /// In en, this message translates to:
