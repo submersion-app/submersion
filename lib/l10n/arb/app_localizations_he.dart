@@ -45379,6 +45379,56 @@ class AppLocalizationsHe extends AppLocalizations {
       'לאף אחת מהצלילות שנבחרו אין נתונים גולמיים שמורים לניתוח מחדש.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'הגדרת מקור ראשי';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'בחר את המחשב שנתוניו יוצגו ראשונים בצלילות אלה. הערות, דירוג וערכים אחרים שהזנת יישארו כפי שהם.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'מחשב הצלילה שמוצג בכל צלילה יהפוך למחשב שנבחר, גם אם הזנת מחשב אחר.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'ייתכן שהשמרנות וזמן התחתית ששינית בגרסה ישנה יותר של האפליקציה יוחלפו.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'יוחלפו: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'דולגו, כבר ראשי: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'דולגו, אין נתונים ממנו: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'לאף אחת מהצלילות שנבחרו אין מחשב אחר לעבור אליו.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'המקור הראשי הוגדר. צלילות שהוחלפו: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'צלילות שלא ניתן היה להחליף: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'המקור הראשי הוחזר';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'המקור הראשי הוגדר';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'אחזור תנאים';
 
   @override

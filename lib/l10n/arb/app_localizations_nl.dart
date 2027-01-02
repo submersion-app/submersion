@@ -46176,6 +46176,57 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen van de geselecteerde duiken heeft opgeslagen ruwe data om opnieuw te verwerken.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'Primaire bron instellen';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Kies de computer waarvan deze duiken de gegevens als eerste tonen. Notities, beoordeling en andere waarden die je hebt ingevoerd blijven zoals ze zijn.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'De duikcomputer die bij elke duik wordt getoond, wordt de gekozen computer, ook als je een andere had ingevuld.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Conservatisme en bodemtijd die je in een oudere versie van de app hebt gewijzigd, kunnen worden vervangen.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Wordt omgezet: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Overgeslagen, al primair: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Overgeslagen, geen gegevens ervan: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'Geen van de geselecteerde duiken heeft een andere computer om naar over te schakelen.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Primaire bron ingesteld. Omgezette duiken: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Duiken die niet konden worden omgezet: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Primaire bron teruggezet';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Primaire bron ingesteld';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions =>
       'Omstandigheden ophalen';
 

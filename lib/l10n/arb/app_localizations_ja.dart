@@ -44392,6 +44392,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reparseBatch_noneWithRawData => '選択したダイブには、再解析できる生データが保存されていません。';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'メインソースを設定';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'これらのダイブで最初に表示するデータのコンピュータを選んでください。メモ、評価、その他の入力した値はそのまま残ります。';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      '各ダイブに表示されるダイブコンピューターは、別のものを入力していた場合も、選択したものになります。';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      '以前のバージョンのアプリで変更した保守性とボトムタイムは置き換えられることがあります。';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return '切り替え対象: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'スキップ（すでにメイン）: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'スキップ（データなし）: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none => '選択したダイブには、切り替え可能な別のコンピュータがありません。';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'メインソースを設定しました。切り替えたダイブ: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return '切り替えできなかったダイブ: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'メインソースを元に戻しました';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'メインソースを設定';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'コンディションを取得';
 
   @override

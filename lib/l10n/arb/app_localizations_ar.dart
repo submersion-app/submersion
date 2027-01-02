@@ -47290,6 +47290,57 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد بيانات أولية مخزنة لإعادة التحليل في أي من الغطسات المحددة.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'تعيين المصدر الأساسي';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'اختر الكمبيوتر الذي تعرض هذه الغطسات بياناته أولاً. تبقى الملاحظات والتقييم والقيم الأخرى التي أدخلتها كما هي.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'يصبح حاسوب الغوص المعروض في كل غوصة هو الحاسوب المختار، حتى لو أدخلت حاسوبًا آخر.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'قد يتم استبدال درجة التحفظ ووقت القاع اللذين غيّرتهما في إصدار أقدم من التطبيق.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'سيتم تبديلها: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'تم تخطيها لأنه أساسي بالفعل: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'تم تخطيها لعدم وجود بيانات منه: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'لا تحتوي أي من الغطسات المحددة على كمبيوتر آخر للتبديل إليه.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'تم تعيين المصدر الأساسي. الغطسات المبدّلة: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'غطسات تعذّر تبديلها: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'تمت استعادة المصدر الأساسي';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'تعيين المصدر الأساسي';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'جلب الظروف';
 
   @override

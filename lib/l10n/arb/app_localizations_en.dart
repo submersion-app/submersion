@@ -45728,6 +45728,56 @@ class AppLocalizationsEn extends AppLocalizations {
       'None of the selected dives have stored raw data to re-parse.';
 
   @override
+  String get diveLog_selection_tooltip_setPrimarySource => 'Set primary source';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'Choose the computer whose data these dives show first. Notes, rating and other values you entered stay as they are.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'The dive computer shown on each dive becomes the chosen one, also where you entered another.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'Conservatism and bottom time you changed in an older version of the app may be replaced.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'Will be switched: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'Skipped, already primary: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'Skipped, no data from it: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'None of the selected dives has another computer to switch to.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'Primary source set. Dives switched: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'Dives that could not be switched: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'Primary source put back';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'Set the primary source';
+
+  @override
   String get diveLog_selection_tooltip_fetchConditions => 'Fetch Conditions';
 
   @override
