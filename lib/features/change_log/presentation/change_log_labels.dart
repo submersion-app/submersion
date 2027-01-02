@@ -217,6 +217,7 @@ String changeLogTableLabel(AppLocalizations l, String table) => switch (table) {
   'gps_tracks' => l.gpsTrack_detail_title,
   // Named as its Settings page names it (issue #5504).
   'chart_presets' => l.settings_chartPresets_title,
+  'insights_map_views' => l.insights_map_views_title,
   // A dive's link to one of its types, named as the type it links.
   'dive_dive_types' => l.settings_conflict_ref_diveType,
   _ => conflictReferenceLabel(

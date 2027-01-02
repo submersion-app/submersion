@@ -268,5 +268,12 @@ extension RungsFromV454 on AppDatabase {
     // holds 830, and open PRs claim up to 837 and 850.
     if (from < 840) await _assertDiveComputerBackupColumn();
     if (from < 840) await reportProgress();
+
+    // v880 (issue #6431): insights_map_views, a diver's saved views of the
+    // Insights map. A new synced table, re-asserted in beforeOpen. The
+    // floor does not move. Numbered 880: main holds 840, and open PRs
+    // claim up to 860.
+    if (from < 880) await _assertInsightsMapViewSchema();
+    if (from < 880) await reportProgress();
   }
 }

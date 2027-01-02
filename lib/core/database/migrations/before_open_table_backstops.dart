@@ -161,6 +161,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // issue #5504).
     await _assertChartPresetSchema();
 
+    // v880 backstop: saved views of the Insights map (synced, idempotent,
+    // issue #6431).
+    await _assertInsightsMapViewSchema();
+
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
     // issue #3356).

@@ -7,6 +7,7 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_config_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/connections/data/repositories/connection_map_repository.dart';
+import 'package:submersion/features/insights/data/repositories/insights_map_view_repository.dart';
 import 'package:submersion/features/query/data/repositories/saved_query_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/chart_preset_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
@@ -227,6 +228,8 @@ void main() {
           ConnectionMapRepository().watchConnectionMapsChanges(),
       'ChartPresetRepository.watchChartPresetsChanges': () =>
           ChartPresetRepository().watchChartPresetsChanges(),
+      'InsightsMapViewRepository.watchInsightsMapViewsChanges': () =>
+          InsightsMapViewRepository().watchInsightsMapViewsChanges(),
       'SavedQueryRepository.watchSavedQueriesChanges': () =>
           SavedQueryRepository().watchSavedQueriesChanges(),
       'DiveComputerRepository.watchComputersChanges': () =>
@@ -831,6 +834,38 @@ void main() {
                 ChartPresetsCompanion.insert(
                   id: 'preset-tick',
                   diverId: 'diver-preset-tick',
+                  name: 'Tick',
+                  config: '{}',
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              ),
+        ),
+        isTrue,
+      );
+    });
+  });
+  group('saved map views', () {
+    test('watchInsightsMapViewsChanges fires on a view write', () async {
+      await db
+          .into(db.divers)
+          .insert(
+            DiversCompanion.insert(
+              id: 'diver-view-tick',
+              name: 'Tick',
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      expect(
+        await fires(
+          InsightsMapViewRepository().watchInsightsMapViewsChanges(),
+          () => db
+              .into(db.insightsMapViews)
+              .insert(
+                InsightsMapViewsCompanion.insert(
+                  id: 'view-tick',
+                  diverId: 'diver-view-tick',
                   name: 'Tick',
                   config: '{}',
                   createdAt: now,

@@ -396,6 +396,9 @@ class SyncData {
 
   /// Named dive profile chart presets (v620, issue #5504).
   final List<Map<String, dynamic>> chartPresets;
+
+  /// Saved views of the Insights map (v880, issue #6431).
+  final List<Map<String, dynamic>> insightsMapViews;
   final List<Map<String, dynamic>> savedQueries;
   final List<Map<String, dynamic>> rules;
   final List<Map<String, dynamic>> ruleRuns;
@@ -580,6 +583,7 @@ class SyncData {
     this.cylinderFills = const [],
     this.connectionMaps = const [],
     this.chartPresets = const [],
+    this.insightsMapViews = const [],
     this.savedQueries = const [],
     this.rules = const [],
     this.ruleRuns = const [],
@@ -742,6 +746,7 @@ class SyncData {
     'cylinderFills': cylinderFills,
     'connectionMaps': connectionMaps,
     'chartPresets': chartPresets,
+    'insightsMapViews': insightsMapViews,
     'savedQueries': savedQueries,
     'rules': rules,
     'ruleRuns': ruleRuns,
@@ -919,6 +924,7 @@ class SyncData {
       cylinderFills: _parseList(json['cylinderFills']),
       connectionMaps: _parseList(json['connectionMaps']),
       chartPresets: _parseList(json['chartPresets']),
+      insightsMapViews: _parseList(json['insightsMapViews']),
       savedQueries: _parseList(json['savedQueries']),
       rules: _parseList(json['rules']),
       ruleRuns: _parseList(json['ruleRuns']),
@@ -1808,6 +1814,12 @@ class SyncDataSerializer {
     (key: 'cylinderFills', table: _db.cylinderFills, blob: false, full: null),
     (key: 'connectionMaps', table: _db.connectionMaps, blob: false, full: null),
     (key: 'chartPresets', table: _db.chartPresets, blob: false, full: null),
+    (
+      key: 'insightsMapViews',
+      table: _db.insightsMapViews,
+      blob: false,
+      full: null,
+    ),
     (key: 'savedQueries', table: _db.savedQueries, blob: false, full: null),
     (key: 'rules', table: _db.rules, blob: false, full: null),
     (key: 'ruleRuns', table: _db.ruleRuns, blob: false, full: null),
@@ -3595,6 +3607,10 @@ class SyncDataSerializer {
         'chartPresets',
         () => _exportChartPresets(hlcSince),
       ),
+      insightsMapViews: await _safeExport(
+        'insightsMapViews',
+        () => _exportInsightsMapViews(hlcSince),
+      ),
       savedQueries: await _safeExport(
         'savedQueries',
         () => _exportSavedQueries(hlcSince),
@@ -4939,6 +4955,11 @@ class SyncDataSerializer {
           _db.chartPresets,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'insightsMapViews':
+        final row = await (_db.select(
+          _db.insightsMapViews,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'savedQueries':
         final row = await (_db.select(
           _db.savedQueries,
@@ -5592,6 +5613,11 @@ class SyncDataSerializer {
       case 'chartPresets':
         final rows = await (_db.select(
           _db.chartPresets,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'insightsMapViews':
+        final rows = await (_db.select(
+          _db.insightsMapViews,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'savedQueries':
@@ -7873,6 +7899,13 @@ class SyncDataSerializer {
               ChartPresetRow.fromJson(data).toCompanion(false),
             );
         return;
+      case 'insightsMapViews':
+        await _db
+            .into(_db.insightsMapViews)
+            .insertOnConflictUpdate(
+              InsightsMapViewRow.fromJson(data).toCompanion(false),
+            );
+        return;
       case 'savedQueries':
         await _db
             .into(_db.savedQueries)
@@ -9788,6 +9821,16 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'insightsMapViews':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.insightsMapViews,
+            records
+                .map((r) => InsightsMapViewRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
       case 'savedQueries':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
@@ -10481,6 +10524,8 @@ class SyncDataSerializer {
         return plain(_db.connectionMaps, _db.connectionMaps.id);
       case 'chartPresets':
         return plain(_db.chartPresets, _db.chartPresets.id);
+      case 'insightsMapViews':
+        return plain(_db.insightsMapViews, _db.insightsMapViews.id);
       case 'savedQueries':
         return plain(_db.savedQueries, _db.savedQueries.id);
       case 'rules':
@@ -11075,6 +11120,8 @@ class SyncDataSerializer {
         return _db.connectionMaps;
       case 'chartPresets':
         return _db.chartPresets;
+      case 'insightsMapViews':
+        return _db.insightsMapViews;
       case 'savedQueries':
         return _db.savedQueries;
       case 'rules':
@@ -11884,6 +11931,11 @@ class SyncDataSerializer {
       case 'chartPresets':
         await (_db.delete(
           _db.chartPresets,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'insightsMapViews':
+        await (_db.delete(
+          _db.insightsMapViews,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'savedQueries':
@@ -13682,6 +13734,18 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     final query = _db.select(_db.chartPresets);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// Saved views of the Insights map (v880, issue #6431), on their own clock.
+  Future<List<Map<String, dynamic>>> _exportInsightsMapViews(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.insightsMapViews);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }

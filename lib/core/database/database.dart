@@ -26,6 +26,7 @@ import 'package:submersion/core/database/tables/equipment_service_status_tables.
 import 'package:submersion/core/database/tables/equipment_set_bundle_tables.dart';
 import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/identification_tables.dart';
+import 'package:submersion/core/database/tables/insights_map_view_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
 import 'package:submersion/core/database/tables/media_equipment_tables.dart';
 import 'package:submersion/core/database/tables/open_check_tables.dart';
@@ -81,6 +82,7 @@ export 'package:submersion/core/database/tables/equipment_service_status_tables.
 export 'package:submersion/core/database/tables/equipment_set_bundle_tables.dart';
 export 'package:submersion/core/database/tables/equipment_tables.dart';
 export 'package:submersion/core/database/tables/identification_tables.dart';
+export 'package:submersion/core/database/tables/insights_map_view_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
 export 'package:submersion/core/database/tables/media_equipment_tables.dart';
 export 'package:submersion/core/database/tables/open_check_tables.dart';
@@ -353,6 +355,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     ConnectionMaps,
     // Named dive profile chart presets (v620, issue #5504)
     ChartPresets,
+    // Saved views of the Insights map (v880, issue #6431)
+    InsightsMapViews,
     // Gear packed for a trip (v248, issue #2338)
     TripEquipment,
     // Download connections per dive computer (v279, issue #3106)
@@ -404,7 +408,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 840;
+  static const int currentSchemaVersion = 880;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2403,6 +2407,10 @@ class AppDatabase extends _$AppDatabase {
     // #6410). Defaulted off, no backfill; the floor does not move. Numbered
     // 840: main holds 830, and open PRs claim up to 837 and 850.
     840,
+    // v880: insights_map_views, a diver's saved views of the Insights map
+    // (issue #6431). A new synced table; the floor does not move. Numbered
+    // 880: main holds 840, and open pull requests claim up to 860.
+    880,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

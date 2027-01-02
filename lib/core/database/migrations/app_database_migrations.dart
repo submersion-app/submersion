@@ -98,6 +98,7 @@ part 'helpers/cylinder_pairing_migrations.dart';
 part 'helpers/data_source_migrations.dart';
 part 'helpers/deco_status_migrations.dart';
 part 'helpers/deco_zone_migrations.dart';
+part 'helpers/insights_map_view_migrations.dart';
 part 'helpers/map_overlay_migrations.dart';
 part 'helpers/regulator_suggestion_migrations.dart';
 part 'helpers/certification_archive_migrations.dart';
