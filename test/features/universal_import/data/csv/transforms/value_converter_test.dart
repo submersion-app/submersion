@@ -294,6 +294,12 @@ void main() {
 
   // ---------------------------------------------------------------------------
   group('parseDiveTypes', () {
+    test('names in another script stay apart (#6232)', () {
+      final types = converter.parseDiveTypes(names: 'ボート 釣り; 講習 ダイブ; ナイト');
+      expect(types.map((t) => t.$2), ['ボート 釣り', '講習 ダイブ', 'ナイト']);
+      expect(types.map((t) => t.$1).toSet(), hasLength(3));
+    });
+
     group('from names alone', () {
       test('keys each name by its slug, in order', () {
         expect(converter.parseDiveTypes(names: 'Night; Search & Recovery'), [

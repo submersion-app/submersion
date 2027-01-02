@@ -4,6 +4,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_sites/domain/constants/site_field.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 void main() {
   final adapter = SiteFieldAdapter.instance;
@@ -62,5 +64,39 @@ void main() {
       adapter.extractValue(SiteField.exitMethod, wrap(site)),
       'Ladder, Platform',
     );
+  });
+
+  group('with l10n (on-screen table, cards and sheet, #6380)', () {
+    const site = DiveSite(
+      id: 's',
+      name: 'S',
+      entryMethods: [EntryMethod.shore, EntryMethod.boat],
+      exitMethods: [EntryMethod.shore, EntryMethod.boat],
+    );
+
+    test('a shore or boat exit never reads as an entry', () {
+      final en = SiteFieldAdapter(l10n: AppLocalizationsEn());
+      for (final field in [SiteField.entryType, SiteField.exitMethod]) {
+        expect(en.extractValue(field, wrap(site)), 'Shore, Boat');
+      }
+    });
+
+    test('methods follow the app language', () {
+      final de = SiteFieldAdapter(l10n: AppLocalizationsDe());
+      for (final field in [SiteField.entryType, SiteField.exitMethod]) {
+        expect(de.extractValue(field, wrap(site)), 'Ufer, Boot');
+      }
+    });
+
+    // The table keeps its sorted rows while its adapter compares equal
+    // (#3850), and the list builds one adapter per build.
+    test('adapters for the same l10n are equal, others are not', () {
+      final l10n = AppLocalizationsEn();
+      final a = SiteFieldAdapter(l10n: l10n);
+      expect(a, SiteFieldAdapter(l10n: l10n));
+      expect(a.hashCode, SiteFieldAdapter(l10n: l10n).hashCode);
+      expect(a, isNot(SiteFieldAdapter(l10n: AppLocalizationsDe())));
+      expect(a, isNot(SiteFieldAdapter.instance));
+    });
   });
 }

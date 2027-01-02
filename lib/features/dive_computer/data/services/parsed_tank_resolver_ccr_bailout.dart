@@ -79,7 +79,7 @@ String? _rankedRoleOfClosestGas(
 ///    by the higher helium percentage, and a further tie gave Bailout to
 ///    every still-tied gas, while a gas that only lost the helium tie-break
 ///    fell through;
-/// 2. every other gas at or above [_decoMinO2Percent] became
+/// 2. every other gas at or above [decoMinO2Percent] became
 ///    [TankRole.deco];
 /// 3. everything else became [TankRole.stage].
 Map<int, String> _rankedBailoutCandidates(
@@ -101,7 +101,7 @@ Map<int, String> _rankedBailoutCandidates(
           atLowestO2.contains(i) &&
               _nearlyEqualPercent(gasMixes[i].hePercent, highestHeAtLowestO2)
           ? TankRole.bailout.name
-          : gasMixes[i].o2Percent >= _decoMinO2Percent
+          : gasMixes[i].o2Percent >= decoMinO2Percent
           ? TankRole.deco.name
           : TankRole.stage.name,
   };

@@ -319,4 +319,63 @@ void main() {
       expect(_span(tester, 'calm').style?.backgroundColor, isNull);
     });
   });
+
+  group('blank lines (issue #6319)', () {
+    /// The gap between the bottom of the text [above] and the top of [below].
+    double gap(WidgetTester tester, String above, String below) =>
+        tester.getTopLeft(find.text(below, findRichText: true)).dy -
+        tester.getBottomLeft(find.text(above, findRichText: true)).dy;
+
+    double lineHeight(WidgetTester tester, String text) =>
+        tester.getSize(find.text(text, findRichText: true)).height;
+
+    testWidgets('one between paragraphs shows as one line of text', (
+      tester,
+    ) async {
+      await pump(tester, 'One\n\nTwo');
+      expect(gap(tester, 'One', 'Two'), lineHeight(tester, 'One'));
+    });
+
+    testWidgets('each further one shows as another line', (tester) async {
+      await pump(tester, 'One\n\n\n\nTwo');
+      expect(
+        gap(tester, 'One', 'Two'),
+        closeTo(3 * lineHeight(tester, 'One'), 0.01),
+      );
+    });
+
+    testWidgets('grow with the text size', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, 'One\n\nTwo');
+      expect(lineHeight(tester, 'One'), greaterThan(30));
+      expect(gap(tester, 'One', 'Two'), lineHeight(tester, 'One'));
+    });
+
+    testWidgets('one beside a heading or a list keeps the small gap', (
+      tester,
+    ) async {
+      await pump(tester, '# Head\n\nOne\n\n- item\n\nTwo');
+      expect(gap(tester, 'Head', 'One'), 6);
+      expect(gap(tester, 'One', 'item'), 6);
+      expect(gap(tester, 'item', 'Two'), 6);
+    });
+
+    testWidgets('a second one beside a list shows', (tester) async {
+      await pump(tester, '- item\n\n\nTwo');
+      expect(gap(tester, 'item', 'Two'), 6 + lineHeight(tester, 'Two'));
+    });
+
+    testWidgets('show in a quote as well', (tester) async {
+      await pump(tester, '> One\n>\n> Two');
+      expect(gap(tester, 'One', 'Two'), lineHeight(tester, 'One'));
+    });
+
+    testWidgets('before the first and after the last text do not', (
+      tester,
+    ) async {
+      await pump(tester, '\n\nOne\n\n\n');
+      expect(find.byType(RichText), findsOneWidget);
+    });
+  });
 }

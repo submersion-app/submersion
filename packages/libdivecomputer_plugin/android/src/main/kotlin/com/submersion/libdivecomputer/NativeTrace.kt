@@ -40,8 +40,22 @@ object NativeTrace {
     @Volatile
     private var logFile: File? = null
 
-    fun init(context: Context) {
-        logFile = File(context.filesDir, RELATIVE_PATH)
+    /**
+     * Hands a libdivecomputer line (level, message) to the app's own log
+     * writer. False when this process has no Flutter engine to take it; after
+     * true, the last argument is called if the line got lost on the way.
+     */
+    @Volatile
+    internal var appLog: (String, String, () -> Unit) -> Boolean =
+        { level, message, onLost ->
+            NativeLogger.forward("LDC", level, message, onLost)
+        }
+
+    fun init(context: Context) = attach(File(context.filesDir, RELATIVE_PATH))
+
+    /** The file to append to, or null for none. */
+    internal fun attach(file: File?) {
+        logFile = file
     }
 
     /**
@@ -53,21 +67,33 @@ object NativeTrace {
     fun write(level: String, message: String) = writeLine("SER", level, message)
 
     /**
-     * Appends a libdivecomputer diagnostic under the LDC channel. Called from
-     * JNI (nativeDownloadRun's log callback) for WARNING/ERROR messages, so
-     * protocol-level failures like a NAK'd Shearwater dive request (#766)
-     * land in the user-exportable debug log instead of only logcat.
+     * Logs a libdivecomputer diagnostic under the LDC channel. Called from
+     * JNI (nativeDownloadRun's log callback) for WARNING/ERROR messages and
+     * the once-per-download summary lines, so protocol-level failures like a
+     * NAK'd Shearwater dive request (#766) land in the user-exportable debug
+     * log instead of only logcat.
+     *
+     * The app writes the line itself while its engine runs. Dart finds the end
+     * of submersion.log when it opens it, so a line appended from here while
+     * Dart is writing, as it is throughout a Bluetooth download in debug mode,
+     * is overwritten (#5294). This appends only what the app does not take:
+     * every line in a process with no engine, :dc, and one whose engine went
+     * away before Dart had it.
      */
-    @Synchronized
-    fun writeLibdc(level: String, message: String) =
-        writeLine("LDC", level, message)
+    fun writeLibdc(level: String, message: String) {
+        val at = Date()
+        val append = { writeLine("LDC", level, message, at) }
+        if (!appLog(level, message, append)) append()
+    }
 
     @Synchronized
-    private fun writeLine(channel: String, level: String, message: String) {
+    private fun writeLine(
+        channel: String, level: String, message: String, at: Date = Date()
+    ) {
         val file = logFile ?: return
         if (!file.exists()) return
         val line =
-            "[${timestampFormat.format(Date())}] [$channel] [$level] $message\n"
+            "[${timestampFormat.format(at)}] [$channel] [$level] $message\n"
         try {
             FileOutputStream(file, true).use { out ->
                 out.write(line.toByteArray(Charsets.UTF_8))

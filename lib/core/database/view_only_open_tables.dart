@@ -13,6 +13,8 @@ const viewOnlyOpenTables = <String>{
   'deletion_log',
   'dive_deco_status',
   'dive_derived_metrics',
+  'dive_energy_exports',
+  'dive_energy_records',
   'dive_profile_series_history',
   'dive_sensor_summaries',
   'equipment_condition_reviews',

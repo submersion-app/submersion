@@ -7,13 +7,13 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
 void main() {
-  test('v796 advances the schema for the bottom switch columns', () {
-    expect(AppDatabase.migrationVersions, contains(796));
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(796));
+  test('v835 advances the schema for the bottom switch columns', () {
+    expect(AppDatabase.migrationVersions, contains(835));
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(835));
   });
 
   test('v790 plans retain their original switch depth on upgrade', () async {
-    final dir = Directory.systemTemp.createTempSync('v796_switch');
+    final dir = Directory.systemTemp.createTempSync('v835_switch');
     addTearDown(() => dir.deleteSync(recursive: true));
     final file = File(p.join(dir.path, 'plans.db'));
     AppDatabase open() =>

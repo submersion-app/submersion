@@ -40,6 +40,33 @@ void main() {
     });
   });
 
+  group('local_day', () {
+    late sqlite3.Database db;
+
+    setUp(() {
+      db = sqlite3.sqlite3.openInMemory();
+      registerAppSqlFunctions(db);
+    });
+
+    tearDown(() => db.close());
+
+    Object? day(Object? value) =>
+        db.select('SELECT $kLocalDayFunction(?) AS v', [value]).first['v'];
+
+    test('is one number for a local day, and grows with the days', () {
+      int at(DateTime time) => day(time.millisecondsSinceEpoch)! as int;
+      expect(at(DateTime(2026, 6)), 20260601);
+      expect(at(DateTime(2026, 6, 1, 23, 59, 59)), 20260601);
+      expect(at(DateTime(2026, 12, 31, 23)), lessThan(at(DateTime(2027))));
+    });
+
+    test('is NULL for what is not a time', () {
+      expect(day(null), isNull);
+      expect(day('soon'), isNull);
+      expect(day(9000000000000000), isNull);
+    });
+  });
+
   group('same_computer_identity', () {
     late sqlite3.Database db;
 

@@ -300,7 +300,55 @@ void main() {
     });
   });
 
+  group('measuredLength', () {
+    test('is the length of the workout, not entry to exit, when the exit '
+        'clock is wrong', () {
+      final dive = _dive(
+        runtime: null,
+        exit: DateTime.utc(2024, 6, 1, 11, 40),
+        profile: const [
+          DiveProfilePoint(timestamp: 0, depth: 0),
+          DiveProfilePoint(timestamp: 1200, depth: 18),
+          DiveProfilePoint(timestamp: 2400, depth: 0),
+        ],
+      );
+      final payload = _map(dive);
+
+      expect(dive.measuredRuntime, const Duration(minutes: 100));
+      expect(_mapper.measuredLength(dive), const Duration(minutes: 40));
+      expect(
+        payload.end.difference(payload.start),
+        _mapper.measuredLength(dive),
+      );
+    });
+
+    test('is null for a dive with only a bottom time, or a draft', () {
+      final table = _dive(
+        runtime: null,
+      ).copyWith(bottomTime: const Duration(minutes: 30));
+
+      expect(_map(table).end.difference(_map(table).start).inMinutes, 30);
+      expect(_mapper.measuredLength(table), isNull);
+      expect(_mapper.measuredLength(_dive(isDraft: true)), isNull);
+    });
+  });
+
   group('WorkoutPayload.toChannelArguments', () {
+    test('sends the dive version beside a raised workout version', () {
+      final payload = _map(_dive()).copyWith(syncVersion: 1717236000009);
+      final args = payload.toChannelArguments();
+
+      expect(args['syncVersion'], 1717236000009);
+      expect(args['diveVersion'], 1717236000000);
+      expect(args, isNot(contains('energyOmitted')));
+      expect(
+        payload
+            .copyWith(energyOmitted: true)
+            .toChannelArguments()['energyOmitted'],
+        isTrue,
+      );
+    });
+
     test('encodes instants as epoch milliseconds and series as columns', () {
       final args = _map(
         _dive(

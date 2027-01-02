@@ -10,6 +10,8 @@ import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_rates_section.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
+import 'package:submersion/features/planner/presentation/info/gas_setup_fields.dart';
 import 'package:submersion/features/planner/presentation/info/plan_setup_info.dart';
 import 'package:submersion/features/planner/presentation/mission/mission_team_section.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
@@ -47,6 +49,9 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(divePlanNotifierProvider.select((s) => s.mode));
+    final showsTurnRule = ref.watch(
+      openCircuitSettingShownProvider(PlanSettingGroup.contingencies),
+    );
     final missionOn = ref.watch(
       divePlanNotifierProvider.select((s) => s.mission != null),
     );
@@ -166,6 +171,8 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
                         infoUnits(context),
                         key,
                         title: title,
+                        showsTurnRule: showsTurnRule,
+                        gasFields: ref.read(planGasSetupFieldsProvider),
                       ),
                     ),
                   ListenableBuilder(

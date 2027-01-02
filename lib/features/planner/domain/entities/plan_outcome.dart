@@ -4,6 +4,7 @@ import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
 import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
+import 'package:submersion/features/planner/domain/entities/plan_tissue_profile.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_calculator.dart';
 
 /// Severity of a computed plan issue, ordered least to most severe.
@@ -680,6 +681,7 @@ class PlanOutcome {
   /// computed ascent, its stops and their air breaks. What a later dive of a
   /// series starts from.
   final BuhlmannState surfacedTissue;
+  final PlanTissueProfile? tissueProfile;
 
   /// The deco ceiling sampled at a fixed 30-second interval (see
   /// `PlanEngine.ceilingSampleSeconds`) across the whole dive (user segments
@@ -720,6 +722,7 @@ class PlanOutcome {
     required this.endTissue,
     required this.tissueTimeline,
     required this.surfacedTissue,
+    this.tissueProfile,
     required this.ceilingTrace,
     this.decoZoneTrace = const [],
     this.ascentStartSeconds,
@@ -769,6 +772,7 @@ class PlanOutcome {
     endTissue: endTissue,
     tissueTimeline: tissueTimeline,
     surfacedTissue: surfacedTissue,
+    tissueProfile: tissueProfile,
     ceilingTrace: ceilingTrace,
     decoZoneTrace: decoZoneTrace,
     ascentStartSeconds: ascentStartSeconds,

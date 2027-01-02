@@ -160,6 +160,10 @@ double molarDensity(
 
 /// The pressure at which [mix] holds [density] mol/L at [kelvin]. The inverse
 /// of [molarDensity].
+///
+/// Infinite under [BlendGasModel.vanDerWaals] once the molecules would fill
+/// the whole cylinder: past that density the equation turns negative, which
+/// would tell a search for a pressure to add still more gas.
 double pressureAt(
   BlendGasModel model,
   double density,
@@ -173,6 +177,7 @@ double pressureAt(
     case BlendGasModel.vanDerWaals:
       final a = _aMix(mix);
       final b = _bMix(mix);
+      if (b * density >= 1) return double.infinity;
       return density * kGasConstant * kelvin / (1 - b * density) -
           a * density * density;
     case BlendGasModel.zFactor:

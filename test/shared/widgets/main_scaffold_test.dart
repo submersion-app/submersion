@@ -199,6 +199,9 @@ class _FakeRepo implements AppSettingsRepository {
   Future<void> setShareByDefault(bool value) async {}
   @override
   Future<String?> getRawSetting(String key) async => null;
+
+  @override
+  Future<DateTime?> getSettingChangedAt(String key) async => null;
   @override
   Future<void> setRawSetting(String key, String value) async {}
 

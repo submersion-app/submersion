@@ -9,6 +9,7 @@ import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/compact_dive_stat_line.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/deco_analysis_progress.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/search/dive_search_action.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_export_units.dart';
@@ -47,6 +48,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/trip_group_hea
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/find_species_batch_flow.dart';
 import 'package:submersion/features/trips/presentation/helpers/new_trip_from_selection.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/bulk_primary_source_action.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_bulk_action.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
@@ -211,6 +213,18 @@ class DiveListContent extends ConsumerStatefulWidget {
 }
 
 class _DiveListContentState extends ConsumerState<DiveListContent> {
+  /// How many optional compact stats the rows show, the same on each. Those
+  /// beyond are hidden, and loading every dive for them would be wasted
+  /// (issue #6240).
+  int _optionalStatsShown = 0;
+
+  bool _onOptionalStatsShown(CompactOptionalStatsShown notification) {
+    if (notification.count != _optionalStatsShown) {
+      setState(() => _optionalStatsShown = notification.count);
+    }
+    return true;
+  }
+
   /// Moved when opening a row was refused (issue #4527), so the keyboard
   /// cursor goes back to the dive that stayed open.
   final _refusedOpen = ValueNotifier<int>(0);
@@ -2145,6 +2159,12 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         ref,
         selected: () => _selectedIds.toSet(),
       ),
+      // One computer as the primary source of the checked dives (#6318).
+      setPrimarySourceBulkAction(
+        context,
+        ref,
+        selected: () => _selectedIds.toSet(),
+      ),
       // Find species in the checked dives' photos and videos (#5127), where
       // this device can run the models and a pack is installed.
       if (ref.watch(speciesBatchAvailableProvider))
@@ -2393,26 +2413,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         watchDiveTypeListVisibilityPredicate(ref);
     final diveTypeIdOrder = watchDiveTypeIdOrder(ref);
 
-    // Load full Dive objects when the active card shows a field DiveSummary
-    // does not carry. A compact slot can name any field too (#3229).
-    final cardConfig = ref.watch(
-      ref.watch(diveListViewModeProvider) == ListViewMode.compact
-          ? compactCardConfigProvider
-          : detailedCardConfigProvider,
-    );
-    final needsFullDive = [
-      for (final slot in cardConfig.slots) slot.field,
-      ...cardConfig.extraFields,
-    ].any((f) => !DiveField.summaryFields.contains(f));
-    final Map<String, Dive> fullDiveLookup;
-    if (needsFullDive) {
-      final divesAsync = ref.watch(allDivesForTableProvider);
-      final fullDives = divesAsync.whenOrNull(data: (d) => d) ?? [];
-      fullDiveLookup = {for (final d in fullDives) d.id: d};
-    } else {
-      fullDiveLookup = {};
-    }
-
     // Trip grouping (#1193). Disabled unless the toggle is on, the sort is
     // chronological and the view mode is a card mode; see
     // [diveListGroupingEnabledProvider].
@@ -2442,6 +2442,32 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     final visibleDives = visibleDivesOf(sections);
     final navStops = diveListNavStops(sections);
 
+    // With every trip collapsed no row is left to report that it shows no
+    // optional stat, and the list may change its width before one is back.
+    if (visibleDives.isEmpty) _optionalStatsShown = 0;
+
+    // Load full Dive objects when the active card shows a field DiveSummary
+    // does not carry. A compact slot can name any field too (#3229).
+    final cardConfig = ref.watch(
+      ref.watch(diveListViewModeProvider) == ListViewMode.compact
+          ? compactCardConfigProvider
+          : detailedCardConfigProvider,
+    );
+    final needsFullDive = [
+      for (final slot in cardConfig.slots)
+        if (!CardViewConfig.optionalSlotIds.contains(slot.slotId)) slot.field,
+      ...cardConfig.optionalFields.take(_optionalStatsShown),
+      ...cardConfig.extraFields,
+    ].any((f) => !DiveField.summaryFields.contains(f));
+    final Map<String, Dive> fullDiveLookup;
+    if (needsFullDive) {
+      final divesAsync = ref.watch(allDivesForTableProvider);
+      final fullDives = divesAsync.whenOrNull(data: (d) => d) ?? [];
+      fullDiveLookup = {for (final d in fullDives) d.id: d};
+    } else {
+      fullDiveLookup = {};
+    }
+
     // One closure over every per-build value, shared by all the sliver
     // builders below. Hoisting these to fields would risk a row reading a
     // stale one; a closure cannot.
@@ -2461,6 +2487,7 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         diveTypeListVisibilityPredicate: diveTypeListVisibilityPredicate,
         diveTypeIdOrder: diveTypeIdOrder,
         fullDive: fullDiveLookup[dive.id],
+        optionalStatsShown: _optionalStatsShown,
         // The flat index, not a position within the section: the badge
         // numbers dives by their place in the whole list.
         diveNumber: dive.diveNumber ?? entry.flatIndex + 1,
@@ -2544,46 +2571,49 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                 busy: _restLoads > 0,
                 selectedDiveId:
                     widget.selectedId ?? ref.watch(highlightedDiveIdProvider),
-                child: CustomScrollView(
-                  controller: _scrollController,
-                  // Lets rows that all fit still be pulled to refresh.
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    if (ref.watch(diveListGroupingPausedBySortProvider))
+                child: NotificationListener<CompactOptionalStatsShown>(
+                  onNotification: _onOptionalStatsShown,
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    // Lets rows that all fit still be pulled to refresh.
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      if (ref.watch(diveListGroupingPausedBySortProvider))
+                        SliverToBoxAdapter(
+                          child: _buildGroupingPausedNotice(context),
+                        ),
+                      for (final (index, section) in sections.indexed)
+                        if (section is TripSection)
+                          _buildTripSectionSliver(
+                            context,
+                            section,
+                            sliverForEntries,
+                            diveListTripHeaderKey(index, section.tripId),
+                          )
+                        else
+                          sliverForEntries(section.entries),
+                      // Its own consumer, so a page load starting or finishing
+                      // rebuilds this row alone rather than every card (#3506).
                       SliverToBoxAdapter(
-                        child: _buildGroupingPausedNotice(context),
+                        child: Consumer(
+                          builder: (context, ref, _) {
+                            final latest = ref
+                                .watch(paginatedDiveListProvider)
+                                .value;
+                            if (latest == null ||
+                                !(latest.hasMore || latest.isLoadingMore)) {
+                              return const SizedBox.shrink();
+                            }
+                            return _buildTrailingRow(context, latest);
+                          },
+                        ),
                       ),
-                    for (final (index, section) in sections.indexed)
-                      if (section is TripSection)
-                        _buildTripSectionSliver(
-                          context,
-                          section,
-                          sliverForEntries,
-                          diveListTripHeaderKey(index, section.tripId),
-                        )
-                      else
-                        sliverForEntries(section.entries),
-                    // Its own consumer, so a page load starting or finishing
-                    // rebuilds this row alone rather than every card (#3506).
-                    SliverToBoxAdapter(
-                      child: Consumer(
-                        builder: (context, ref, _) {
-                          final latest = ref
-                              .watch(paginatedDiveListProvider)
-                              .value;
-                          if (latest == null ||
-                              !(latest.hasMore || latest.isLoadingMore)) {
-                            return const SizedBox.shrink();
-                          }
-                          return _buildTrailingRow(context, latest);
-                        },
+                      // Clears the FAB, matching the old list's bottom padding.
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: _kListBottomSpacer),
                       ),
-                    ),
-                    // Clears the FAB, matching the old list's bottom padding.
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: _kListBottomSpacer),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

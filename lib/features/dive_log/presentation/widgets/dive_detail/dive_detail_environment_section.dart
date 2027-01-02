@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
+import 'package:submersion/core/utils/bidi_isolate.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/exposure_protection_from_gear.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/info/water_conditions_info.dart';
+import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_section_gates.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
@@ -18,9 +21,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 /// The Environment card: what the diver logged about the weather and the
-/// dive conditions, then the satellite water conditions on the dive date.
+/// dive conditions, with the maximum, minimum and average water temperature
+/// of the profile on show (issue #5273), then the satellite water conditions
+/// on the dive date.
 ///
 /// Each subsection shows only when it has something to say, so callers gate
 /// the card as a whole on `diveCardIsShown`.
@@ -57,7 +63,23 @@ class DiveEnvironmentSection extends ConsumerWidget {
         dive.humidity != null ||
         dive.weatherDescription != null;
 
+    // From the series the chart draws: the viewed source's samples on a dive
+    // several computers logged, never the merged union of them all (#543).
+    final showsWaterTemps = watchShowsProfileWaterTemperature(
+      ref,
+      dive,
+      RecordEditScope.maybeOf<Dive>(context),
+    );
+    // Null while an open editor holds the row for a source without any.
+    final waterTemps = ProfileWaterTemperature.underwaterRangeOf(
+      waterTemperatureSamples(
+        ref.watch(activeSourceProfileProvider(dive.id)),
+        dive,
+      ),
+    );
+
     final hasDiveConditions =
+        showsWaterTemps ||
         trimmedOrNull(dive.surfaceConditions) != null ||
         dive.currentDirection != null ||
         dive.currentStrength != null ||
@@ -186,6 +208,27 @@ class DiveEnvironmentSection extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
+                if (showsWaterTemps)
+                  DiveDetailRow(
+                    label: context.l10n.diveLog_detail_label_waterTempMaxMinAvg,
+                    valueOnOneLine: true,
+                    // Isolated one by one, so that in right-to-left text they
+                    // run in the order the label names them.
+                    value: waterTemps == null
+                        ? units.formatTemperature(null)
+                        : [
+                                waterTemps.maximum,
+                                waterTemps.minimum,
+                                waterTemps.average,
+                              ]
+                              .map(
+                                (t) => isolateForDirection(
+                                  units.formatTemperature(t),
+                                  Directionality.of(context),
+                                ),
+                              )
+                              .join(' / '),
+                  ),
                 if (dive.currentDirection != null)
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_currentDirection,

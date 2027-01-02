@@ -112,6 +112,7 @@ String photosStatusText(
   PhotosUploading(:final count) => l10n.settings_photos_status_uploadingOnly(
     count,
   ),
+  PhotosRemoving(:final count) => l10n.settings_photos_status_removing(count),
   PhotosAllCopied(:final copied, :final total) =>
     l10n.settings_photos_status_copied(copied, total),
 };

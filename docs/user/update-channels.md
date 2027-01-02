@@ -2,14 +2,18 @@
 
 Submersion ships on two channels:
 
-- **Stable:** tested releases, published every few weeks. This is what you get
-  by default, and the right choice for most divers.
+- **Stable:** tested releases, on no fixed schedule. Recent ones have come one
+  to three weeks apart. This is what you get by default, and the right choice
+  for most divers.
 - **Beta:** new builds published from every change. Betas are how fixes and
   features reach real divers early, and how problems get caught before a stable
   release. Every stable release is a beta build that proved itself first.
 
 If you have ever wished a fix arrived sooner, or you enjoy trying features early
 and reporting what you find, the beta channel is for you.
+
+For the path a change takes from a merge to your device, and how long each
+step takes, see [How Releases Work](how-releases-work.md).
 
 ## What to expect on the beta channel
 
@@ -49,9 +53,7 @@ You can also download any beta directly from
 
 > [!NOTE]
 > On Linux, if you installed the `.deb` or `.rpm` package, the update banner
-> gives you the command to upgrade with your package manager. Builds from the
-> Microsoft Store and the Snap Store are updated by the store and have no
-> **Update channel** setting.
+> gives you the command to upgrade with your package manager.
 
 ### iOS and the Mac App Store version
 

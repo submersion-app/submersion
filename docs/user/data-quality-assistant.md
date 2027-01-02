@@ -62,7 +62,7 @@ at 12:31", not "profile problem".
 
 | Check | Flags |
 |-------|-------|
-| **Likely duplicate** | Two dives within 15 minutes of each other that match closely enough to be the same dive downloaded twice |
+| **Likely duplicate** | Two dives within 15 minutes of each other that match closely enough to be the same dive downloaded twice, or two dives up to 2 hours apart with the same depth profile from two different computers, where one clock is wrong |
 | **Accidental split** | The same computer resuming within about 10 minutes at shallow depth: one dive recorded as two |
 
 ### Profile
@@ -157,6 +157,36 @@ way.
 > dialog (consolidating duplicates, combining a split pair) use that dialog's own
 > confirmation instead.
 
+### Merging dives recorded by two computers
+
+A second computer with a wrong clock can fill your log with dives you already
+have. The **Likely duplicate** check finds them by their depth profile, and the
+card says how far the clocks are apart.
+
+To merge many at once, choose the **Duplicates** chip and tap the merge button
+at the top. Submersion lists every pair with the dive that stays, the recording
+that is added to it, the clock difference and the mean depth difference. Untick
+the pairs you do not want and confirm. The dive you logged first stays, with
+its date, time and entries. To keep the other one, tap the swap button beside
+the pair. **Undo** takes all of them back.
+
+If a sync or an edit changes one of the chosen dives while the list is open,
+nothing is merged yet. Submersion updates the list, unticks the pairs that
+changed and asks you to confirm again.
+
+**Consolidate** on a single card opens the same list for that pair. If the
+profiles no longer single out these two dives, for example because a sync
+brought in a third recording, it opens the combine dialog instead, where you
+decide yourself.
+
+Only dives that both name their computer are paired this way. When one of them
+names none, for example after a file import, it may be a second copy of the same
+recording, so Submersion leaves it to you to merge.
+
+If the clock was off by whole hours, **Clock & timezone** reports the added
+recording afterwards. Its first repair corrects the times of that recording only
+and leaves the dive as it is.
+
 Profile repairs (despiking, gap filling, temperature smoothing) never destroy
 what your computer recorded. They work like editing a profile by hand: each one
 is saved as a new profile revision labelled **Data quality repair**, and the
@@ -175,6 +205,30 @@ when the same dive keeps a downloaded recording of the same computer model and
 the file source has no profile, cylinder, pressure series, event or gas switch
 of its own. A serial number only the file source knows moves to the downloaded
 source. A dialog states the count first, and one **Undo** puts everything back.
+
+### Cleaning up Diving Log notes
+
+Earlier versions wrote a line into a dive's notes for every Diving Log value
+without a field of its own, even where it said nothing: a plain gas name
+(`Gas / computer settings: Air`), the lowest altitude range
+(`Altitude / surface pressure: 0m ... 850m`), or a `Suit:` line on a dive that
+already lists the wetsuit or drysuit as gear. `Nitrox` counts as needless only
+when a cylinder of the dive holds nitrox, and `Trimix` or `Heliox` only when one
+holds helium. Gear that only goes with a suit, such as `Drysuit gloves` or
+`Drysuit wrist seals`, does not count as the suit. New imports leave these lines
+out. For dives already in your log, open the page's menu (three dots) and choose
+**Clean up Diving Log notes**. The entry shows the number of dives and appears
+only when there are any.
+
+Only whole lines in exactly that form are removed, only on dives imported from
+Diving Log, and only from the block of imported lines at the very end of the
+notes. The same line anywhere else may be your own, so it stays, and so does the
+block when you have added text after it. Higher altitude ranges and gas names
+with a mix, such as `Nitrox 32`, stay too. A `Suit:` line goes only when it
+stands right before that block and a line of the block goes as well. If your own
+comment ended with a paragraph of exactly this form in exactly this place, it
+cannot be told apart and goes too. **Undo**, or reverting the entry in the
+[change log](change-log.md), puts the lines back.
 
 ## Choosing Which Checks Run
 
