@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The layers of the Insights map drawn around a site rather than beside
 /// it (issue #6412), by their ids in the catalogue.
@@ -112,7 +113,10 @@ abstract class SiteAnchoredSource {
 
   String get layerId;
 
-  /// The color of the centre dot while this layer is the innermost.
+  /// The layer's name, for the mark's screen reader label.
+  String title(AppLocalizations l10n);
+
+  /// The color of the centre dot while this layer's ink is the innermost.
   Color get hue;
 
   /// The layer's part for [siteIds] (one site, or those of a merged mark),

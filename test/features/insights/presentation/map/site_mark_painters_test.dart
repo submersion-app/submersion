@@ -90,7 +90,7 @@ void main() {
   });
 
   test('a centre dot is hit at the centre', () {
-    final dot = CentreDotPart(
+    const dot = CentreDotPart(
       layerId: kSeasonsLayerId,
       color: MapDataColors.seasons,
     );
