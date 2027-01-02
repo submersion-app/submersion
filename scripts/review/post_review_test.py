@@ -67,6 +67,12 @@ class CommentBodyTest(unittest.TestCase):
                 post.comment_body(finding(example=empty)), "**Medium**: The list can be empty here."
             )
 
+    def test_a_code_block_starts_on_its_own_line(self):
+        block = "```dart\n@override\nvoid a() {}\n```"
+        body = post.comment_body(finding(example=block))
+        self.assertTrue(body.endswith("here.\n\nExample:\n\n" + block))
+        self.assertTrue(post.comment_body(finding(comment=block)).startswith("**Medium**:\n\n```dart\n@override"))
+
     def test_raised(self):
         body = post.comment_body(finding(severity="nit", raised="changes a count"))
         self.assertTrue(body.startswith("**Medium** (raised from nit: changes a count): "))
@@ -85,6 +91,10 @@ class BuildTest(unittest.TestCase):
         )
         self.assertEqual(len(built["selected"]), 1)
         self.assertEqual(built["inline"][0]["side"], "RIGHT")
+        note = "Already reported in an earlier comment and still in the code: `lib/a.dart:10` (Low)"
+        self.assertTrue(built["body"].endswith("\n\n" + note))
+        self.assertTrue(post.as_text(built).endswith(note))
+        self.assertIn("1 comment (1 Critical, 0 Medium, 0 Low)", built["header"])
 
     def test_outside_the_diff_goes_to_the_body(self):
         built = post.build(result([finding(in_diff=False), finding(line="12")]))
@@ -334,6 +344,9 @@ class ProblemsTest(unittest.TestCase):
             "`/settings/diver-profile/new` opens without a diver",
             "/dives/123/edit/photos loses the draft",
             "a literal /tmp fails on Windows",
+            "`lib/features/<feature>/data/models` has no test",
+            "`${dir}/tmp/x` and `packages/*/data/y` and `{root}/home/z`",
+            "the remote git@github.com:owner/repo.git",
             "icon@2x.png and icon@3x.png and icon@1.5x.png are missing",
             "the `.claude` folder and ~/.claude/settings.json",
         ):
@@ -389,6 +402,21 @@ class MainTest(unittest.TestCase):
                 code = post.main([path])
             self.assertEqual(code, 1)
             self.assertIn("finding 1: example", out.getvalue())
+
+    def test_an_empty_comment_is_a_problem(self):
+        for comment in (None, "", " ", ["x"]):
+            with self.subTest(comment=comment):
+                self.assertEqual(post.missing_keys(result([finding(comment=comment)])), ["finding 1: no comment"])
+
+    def test_a_byte_order_mark_is_fine(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self._write(folder, result([finding()]))
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            with open(path, "w", encoding="utf-8-sig") as fh:
+                fh.write(text)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(post.main([path]), 0)
 
     def test_an_unknown_weight_is_a_problem(self):
         for weight in ("Kritisch", "P1", "", None):
@@ -518,20 +546,21 @@ class MainTest(unittest.TestCase):
 
     def test_short_head_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = self._write(folder, result([finding()], head="abc1234"))
             out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                code = post.main([path])
-            self.assertEqual(code, 1)
+            for head in ("abc1234", "a" * 40 + "\n"):
+                path = self._write(folder, result([finding()], head=head))
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(post.main([path]), 1)
             self.assertFalse(os.path.exists(os.path.join(folder, "12-abc1234.payload.json")))
 
     def test_bad_only_value_is_a_usage_error(self):
         with tempfile.TemporaryDirectory() as folder:
             path = self._write(folder, result([finding()]))
             with contextlib.redirect_stderr(io.StringIO()):
-                with self.assertRaises(SystemExit) as raised:
-                    post.main([path, "--only", "1,,3"])
-            self.assertEqual(raised.exception.code, 2)
+                for only in ("1,,3", "", "1,33", "0"):
+                    with self.subTest(only=only), self.assertRaises(SystemExit) as raised:
+                        post.main([path, "--only", only])
+                    self.assertEqual(raised.exception.code, 2)
 
     def test_as_text_with_a_problem_prints_no_text(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -557,10 +586,11 @@ class MainTest(unittest.TestCase):
 
     def test_nothing_to_post_has_its_own_exit_code(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = self._write(folder, result([finding("Pre-existing")]))
+            path = self._write(folder, result([finding("Pre-existing"), finding(already_reported=True)]))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = post.main([path])
+            self.assertIn("still in the code: `lib/a.dart:10`", out.getvalue())
             self.assertEqual(code, 4)  # 2 is argparse's usage error
 
 

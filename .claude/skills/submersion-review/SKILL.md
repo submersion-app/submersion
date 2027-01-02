@@ -1,6 +1,6 @@
 ---
 name: submersion-review
-description: Submersion repository and its worktrees only. Code review of a pull request or branch with weighted findings (Critical / Medium / Low / Pre-existing), in the style of the Copilot review; never changes code. The review runs as a background agent with a fixed model. For a PR (number or link) the result is posted as a GitHub review with inline comments; a local branch is only reviewed. Without a target it reviews the branch of the worktree the conversation works in, and asks when that is unclear. Triggers: "review the PR", "code review of PR", "review my branch", "/submersion-review".
+description: Submersion repository and its worktrees only. Code review of a pull request or branch with weighted findings (Critical / Medium / Low / Pre-existing), in the style of the Copilot review; never changes code. The review runs as a background agent with a fixed model. For a PR (number or link) the result is posted as a GitHub review with inline comments; a local branch is only reviewed. Without a target it reviews the branch of the worktree the conversation works in, and asks when that is unclear. Use for "review the PR", "code review of PR", "review my branch", "/submersion-review".
 argument-hint: "[pr-number | pr-link | branch | nothing: the current worktree's branch] [--repo owner/name] [--local-only] [--depth low|high|xhigh|max] [--model opus|sonnet|haiku|fable]"
 ---
 
@@ -86,6 +86,11 @@ starts.
    reviewed, that uncommitted changes are not part of it, the expected duration (depth `low`: about 1 to
    2 minutes, `high`: about 4 to 6, an extra `xhigh` pass: about 10 more) and
    that they can ask for the status.
+4. Set a check for yourself at twice the expected duration, with whatever the
+   session offers for it (a scheduled wake-up, for example), so a review that
+   hangs is noticed without anyone asking. When it fires and the review is not
+   back, go through "While it runs" below; cancel it when the review is done.
+   The session offers nothing like that: say so, so the user knows to ask.
 
 The review agent writes outside the repository: the system temp folder and
 the result folder `<config>/submersion-review/`, nothing else. A background agent cannot ask for
@@ -133,7 +138,8 @@ ends as incomplete.
 2. Build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file> --repo <REPO>`.
    It reads the PR's diff and puts findings outside it into the review text,
    because GitHub refuses a review with a single comment outside the diff.
-   It never includes pre-existing findings or points already raised.
+   It never includes pre-existing findings. Points already raised are only
+   named in one line, with file and line.
    Exit code 4 ("Nothing to post"): send nothing, not even an older payload
    file of the same name. Exit code 2 means the call itself was wrong, not
    that the review is clean: correct the call. A line "Note: not a file of

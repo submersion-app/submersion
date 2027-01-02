@@ -50,7 +50,7 @@ the assistant's version.
   and nobody can pick the cheapest model by accident.
 - Models are named only by alias (`opus`, `sonnet`), never by version, so
   every review uses the newest version of that model without a change here.
-  The header reports the version that actually ran.
+  The report names the version that actually ran; the posted header does not.
 - `/code-review` inherits the model of its caller. When a run's model equals
   the review agent's, the agent calls it directly; otherwise a wrapper agent
   with that model calls it and does nothing else.
@@ -165,7 +165,8 @@ raise shows a short reason, locally and on GitHub
 - Findings that contradict `.github/copilot-instructions.md` are dropped and
   listed with the reason, so both automated reviewers follow the same rules.
 - Points already raised in the PR (by Copilot or anyone else) and still open
-  are marked "already reported" and not posted again. A point that was
+  are marked "already reported" and not posted again, only named in one line
+  of the review with file and line. A point that was
   answered as fixed but is still in the code is posted again.
 
 ## Posting

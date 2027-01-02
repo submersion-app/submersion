@@ -43,18 +43,23 @@ from datetime import datetime
 from pathlib import Path
 
 ACTIVE_SECONDS = 120
-# A patch was asked for: not a summary (--stat and friends) and not one file's
-# content at a commit (`git show <rev>:<path>`). Global git options may come
-# first (`git -C <dir> diff`, `git --no-pager diff`); a drive letter (`C:/`)
-# is a path, not `<rev>:<path>`.
-DIFF_FETCHED = re.compile(
-    r"(gh pr diff\b(?![^|&;\n]*--name-only)|vnd\.github\.diff|"
-    r"\bgit(\s+(-C\s+(\"[^\"]*\"|'[^']*'|\S+)|-c\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+))*"
-    r"\s+(diff|show)\b"
-    r"(?![^|&;\n]*(--stat|--shortstat|--numstat|--name-only|--name-status|"
-    r"--no-patch|--quiet|--raw|--dirstat|--summary|--compact-summary|--check|\s-s(?!\S)|"
-    r"[\w.~^@{}-]{2,}:(?![/\\])\S)))"
+# Commands that print a patch. Global git options may come first (`git -C
+# <dir> diff`, `git --no-pager diff`); `git show-ref` is another command.
+GIT_COMMAND = re.compile(
+    r"\bgit(?:\s+(?:-C\s+(?:\"[^\"]*\"|'[^']*'|\S+)|-c\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+))*"
+    r"\s+(diff|show|log)\b(?!-)([^|\n]*)"
 )
+GH_DIFF = re.compile(r"\bgh\s+pr\s+(?:(?:-R|--repo)[\s=]\s*\S+\s+)*diff\b(?![^|\n]*--name-only)")
+API_DIFF = re.compile(r"application/vnd\.github(\.v3)?\.(diff|patch)\b")
+ASKS_FOR_PATCH = re.compile(r"\s(-p|-u|--patch|--patch-with-stat|-U\d+|--unified(=\d+)?)(?!\S)")
+# Options that leave the patch out unless it is asked for by name.
+NO_PATCH_OPTION = re.compile(
+    r"\s(--stat|--shortstat|--numstat|--name-only|--name-status|--no-patch|--quiet|--raw|--dirstat|"
+    r"--summary|--compact-summary|--check|-s)(?![\w-])"
+)
+# One file's content at a commit (`git show <rev>:<path>`); a drive letter
+# (`C:/`) is a path, not `<rev>:<path>`.
+FILE_AT_COMMIT = re.compile(r"[\w.~^@{}-]{2,}:(?![/\\])\S")
 # The file list of a PR carries the patches, unless a jq filter drops them.
 PULL_FILES = re.compile(r"pulls/\d+/files")
 JQ_FILTER = re.compile(r"(--jq|\s-q|\bjq)\b")
@@ -75,12 +80,20 @@ COMMAND_ERROR = re.compile(
 # A large output is kept in a file, and the log shows only its first lines.
 SHORTENED = re.compile(r"\A\s*<persisted-output>\s*Output too large")
 # Output sent to a file, but not errors alone (`2>x`) or nowhere (`>/dev/null`).
+# A file name in quotes is fine, a `>` in quotes (`awk 'NR>9'`) is no redirect.
 TO_FILE = re.compile(
     r"(?<![\d&>=-])>{1,2}\s*(?!/dev/null|\$null|NUL\b)[^\s&>]|"
     r"\|\s*(Out-File|Set-Content|Add-Content)\b|\s--output[=\s]\s*\S|"
     r"\|\s*tee\s+[^|;]*(\||>\s*/dev/null)",
     re.IGNORECASE,
 )
+# The errors of a command that wrote to a file went nowhere or into that file,
+# so nobody saw whether it worked. A line count (`wc -l`) tells: zero is no
+# diff, and a file of more than a few lines is no error message.
+ERRORS_HIDDEN = re.compile(r"2>|&>|\*>|-ErrorAction\s+SilentlyContinue", re.IGNORECASE)
+LINE_COUNT = re.compile(r"^\s*(\d+)(?:\s+\S*[\w.]\S*)?\s*$", re.MULTILINE)
+ERROR_LINES = 5
+REFUSED = re.compile(r"\"success\"\s*:\s*false")
 # Marks on a recorded call that is no evidence of a diff that was read: it
 # brought an error, it printed no patch, or its answer never came.
 FAILED = "FAILED: "
@@ -134,10 +147,14 @@ def _keeps_patches(part):
     return any("patch" in expression for expression in JQ_EXPRESSION.findall(part))
 
 
+def mask_quotes(text):
+    return QUOTED.sub(lambda quoted: "_" * len(quoted.group(0)), text)
+
+
 def split_commands(call):
     """The single commands of a call. A separator inside quotes, such as the
     `;` of a jq expression, does not split."""
-    masked = QUOTED.sub(lambda quoted: "_" * len(quoted.group(0)), call)
+    masked = mask_quotes(call)
     parts, start = [], 0
     for end in COMMAND_END.finditer(masked):
         parts.append(call[start : end.start()])
@@ -145,9 +162,24 @@ def split_commands(call):
     return parts + [call[start:]]
 
 
+def _prints_patch(part):
+    """Whether one command asks git or GitHub for a patch."""
+    if GH_DIFF.search(part) or API_DIFF.search(part) or _keeps_patches(part):
+        return True
+    for command in GIT_COMMAND.finditer(part):
+        name, options = command.group(1), mask_quotes(command.group(2))
+        if name == "show" and FILE_AT_COMMIT.search(command.group(2)):
+            continue
+        if ASKS_FOR_PATCH.search(options):
+            return True
+        if name != "log" and not NO_PATCH_OPTION.search(options):
+            return True
+    return False
+
+
 def diff_commands(call):
     """The parts of a call that ask for a patch."""
-    return [part for part in split_commands(call) if DIFF_FETCHED.search(part) or _keeps_patches(part)]
+    return [part for part in split_commands(call) if _prints_patch(part)]
 
 
 def mark_of(result, call):
@@ -163,13 +195,19 @@ def mark_of(result, call):
         return ""
     if result.get("is_error"):
         return FAILED
-    if wanted and SHORTENED.search(text):
-        return ""
     if not wanted:
         return ""
     if COMMAND_ERROR.search(text):
         return FAILED
-    return "" if any(TO_FILE.search(part) for part in wanted) else NO_PATCH
+    if SHORTENED.search(text):
+        return ""
+    filed = [part for part in map(mask_quotes, wanted) if TO_FILE.search(part)]
+    if not filed:
+        return NO_PATCH
+    counts = [int(count) for count in LINE_COUNT.findall(text)]
+    if counts:
+        return "" if max(counts) > ERROR_LINES else NO_PATCH
+    return NO_PATCH if all(ERRORS_HIDDEN.search(part) for part in filed) else ""
 
 
 def fetched_diff(call):
@@ -211,8 +249,11 @@ def parse_log(path):
                 for block in answers:
                     if not isinstance(block, dict) or block.get("type") != "tool_result":
                         continue
-                    # A hand-back that failed ("not active") does not end the agent.
-                    if block.get("tool_use_id") == hand_back_id and block.get("is_error"):
+                    # A refused hand-back ("not active") does not end the agent;
+                    # the refusal is in the text, not marked as an error.
+                    if block.get("tool_use_id") == hand_back_id and (
+                        block.get("is_error") or REFUSED.search(result_text(block.get("content")))
+                    ):
                         handed_back = False
                     index = call_by_id.pop(block.get("tool_use_id"), None)
                     if index is not None:
@@ -323,12 +364,13 @@ def load(root, hours, session, now=None):
 
 
 def mark_waiting(agents):
-    """An agent with a running descendant waits; it is not stuck."""
+    """An agent with a running descendant waits; it is not stuck, and it is
+    not done either when it only ended its turn to wait."""
     changed = True
     while changed:
         changed = False
         for parent in agents:
-            if parent["state"] in ("done", "waiting on sub-agent"):
+            if parent["state"] == "waiting on sub-agent":
                 continue
             if any(a["parent"] == parent["id"] and a["state"] in RUNNING for a in agents):
                 parent["state"] = "waiting on sub-agent"

@@ -81,6 +81,13 @@ class ParseLogTest(unittest.TestCase):
         ]
         self.assertFalse(status.parse_log(self._log(entries))[1])
 
+    def test_a_refused_hand_back_does_not_finish(self):
+        entries = [
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "SubagentHandback", "input": {}}], "stop_reason": "tool_use"}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": [{"type": "text", "text": '{"success":false,"message":"Nothing was sent"}'}]}]}},
+        ]
+        self.assertFalse(status.parse_log(self._log(entries))[1])
+
     def test_hand_back_stays_finished_after_its_tool_result(self):
         path = self._log([assistant([("SubagentHandback", {})]), user(content=TOOL_RESULT)])
         self.assertTrue(status.parse_log(path)[1])
@@ -117,6 +124,17 @@ class ParseLogTest(unittest.TestCase):
             ("git diff a...b; echo done > log.txt", "", "NO PATCH: "),
             ("git diff a...b || echo done > log.txt", "", "NO PATCH: "),
             ("git diff a...b | tee x.diff", "", "NO PATCH: "),
+            ("gh pr diff 12 | awk 'NR>2000'", "", "NO PATCH: "),
+            ("gh pr diff 12 > x.diff 2>/dev/null; wc -l x.diff", "0 x.diff", "NO PATCH: "),
+            ("gh pr diff 12 > x.diff 2>/dev/null", "", "NO PATCH: "),
+            ("gh pr diff 12 > x.diff 2>&1", "", "NO PATCH: "),
+            ("gh pr diff 12 > x.diff 2>&1; wc -l x.diff", "1 x.diff", "NO PATCH: "),
+            ("gh pr diff 12 > x.diff; wc -l x.diff", "0 x.diff", "NO PATCH: "),
+            (
+                "git diff bad...b; cat big.json",
+                "<persisted-output>\nOutput too large (60KB).\n\nPreview:\nfatal: bad revision 'bad...b'\n{",
+                "FAILED: ",
+            ),
             ("git diff a...b > /dev/null", "", "NO PATCH: "),
             ("gh api repos/o/n/pulls/5/files --jq '.[] | .patch'", "", "NO PATCH: "),
         ):
@@ -188,6 +206,9 @@ class ParseLogTest(unittest.TestCase):
             ("gh pr diff 12 > x.diff; wc -l x.diff", "40 x.diff", False),
             ("git diff a...b | Out-File -FilePath x.diff", "", False),
             ("git diff a...b | Set-Content x.diff", "", False),
+            ('gh pr diff 12 > "my file.diff"', "", False),
+            ("git diff a...b > x.diff 2>&1; wc -l x.diff", "1510 x.diff", False),
+            ("git diff a...b > x.diff 2>&1 && wc -l < x.diff", "1510", False),
             ("git diff --output=x.diff a...b", "", False),
             ("git diff a...b | tee x.diff | wc -l", "40", False),
             ("gh pr diff 12 > x.diff; head x.diff; grep -n TODO x.diff", "Exit code 1\n" + PATCH, True),
@@ -293,6 +314,11 @@ class HelpersTest(unittest.TestCase):
             ["waiting on sub-agent", "waiting on sub-agent", "working", "silent for 9:00"],
         )
 
+    def test_an_agent_that_ended_its_turn_to_wait_is_not_done(self):
+        agents = [agent("a", state="done"), agent("bb", parent="a", state="working"), agent("ccc", parent="bb")]
+        status.mark_waiting(agents)
+        self.assertEqual([a["state"] for a in agents], ["waiting on sub-agent", "working", "done"])
+
 
 class TreeTest(unittest.TestCase):
     def setUp(self):
@@ -338,6 +364,11 @@ class TreeTest(unittest.TestCase):
             "Bash git diff --quiet a...b",
             "Bash git diff --raw a...b",
             "Bash git diff --check a...b",
+            "Bash git log --oneline a..b",
+            "Bash git log --stat a..b",
+            "Bash git show-ref",
+            "Bash git diff-index HEAD",
+            "Bash gh pr -R o/n diff 5 --name-only",
         ):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]
@@ -354,6 +385,12 @@ class TreeTest(unittest.TestCase):
             'Bash gh api repos/o/n/pulls/5/files --jq ".[] | \\"\\(.filename) \\(.patch)\\""',
             "Bash gh api repos/o/n/pulls/5/files | jq -r '.[].patch'",
             "Bash git diff a...b -- lib/x-s.dart",
+            "Bash git diff -p --stat a...b",
+            "Bash git diff --stat --patch a...b",
+            "Bash git log -p a..b",
+            "Bash gh pr -R o/n diff 5",
+            "Bash gh pr diff https://github.com/o/n/pull/5 --repo o/n",
+            'Bash gh api -H "Accept: application/vnd.github.v3.diff" repos/o/n/pulls/12',
         ):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]

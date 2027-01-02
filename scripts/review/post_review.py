@@ -67,14 +67,15 @@ FORBIDDEN_NAMES = re.compile(
 # names a person, so it counts wherever it starts (`HOME=/home/x`,
 # `file:///home/x`), in either slash style and without anything after the
 # name, except CI's /home/runner/. Windows network paths (`\\server\share\x`)
-# cover a checkout inside WSL. An image for a pixel density (`icon@2x.png`) is
-# no address.
+# cover a checkout inside WSL. An image for a pixel density (`icon@2x.png`) and
+# a Git remote (`git@host:x`) are no address, and a path after a placeholder
+# (`lib/<feature>/data/models`) is no absolute one.
 FORBIDDEN_PERSONAL = re.compile(
     r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
-    r"(?<![\w.:/~-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
-    r"(?<![\w.~-])[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
+    r"(?<![\w.:/~>})\]*-])/(?:(?:srv|mnt|media|run|opt|var|tmp|data|root|private|Volumes|workspaces?)/[\w.-]|[A-Za-z]/[\w.-]+/)|"
+    r"(?<![\w.~>})\]*-])[\\/]{1,2}(?:Users|home)[\\/]{1,2}(?!runner(?![\w-]))\w|"
     r"(?<!\\)\\\\[\w.$-]+\\[\w.$-]+\\\w|"
-    r"\b[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
+    r"\b(?!git@)[\w.+-]+@(?!\d(?:\.\d)?x\.)[\w-]+\.[A-Za-z]{2,}\b)"
 )
 # A bare @name would notify a GitHub user; Dart annotations look the same.
 # Wrapping it in a code span keeps the text and notifies nobody. The
@@ -91,7 +92,7 @@ CODE_SPAN = re.compile(
 REQUIRED = ("head", "model", "depth", "files_changed", "status", "findings")
 FINDING_KEYS = ("path", "line", "comment", "example", "weight")
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
-SHA = re.compile(r"^[0-9a-f]{40}$")
+SHA = re.compile(r"[0-9a-f]{40}")
 # Model IDs carry the vendor name as a prefix; the header names the model
 # by family and version only.
 VENDOR_PREFIX = re.compile(r"^[a-z]+-(?=(opus|sonnet|haiku|fable)\b)", re.IGNORECASE)
@@ -126,10 +127,17 @@ def comment_body(finding):
     head = "**%s**" % weight_of(finding)
     if finding.get("raised"):
         head += " (raised from %s: %s)" % (finding.get("severity") or "unknown", finding["raised"])
-    text = "%s: %s" % (head, finding["comment"])
+    text = _labelled(head, finding["comment"])
     if finding["example"]:
-        text += "\n\nExample: %s" % finding["example"]
+        text += "\n\n" + _labelled("Example", finding["example"])
     return defuse_mentions(text)
+
+
+def _labelled(label, text):
+    """`Label: text`. A code block starts on a line of its own, otherwise it
+    is none and its closing fence opens one."""
+    text = str(text).lstrip("\n")
+    return label + (":\n\n" if text.lstrip().startswith(("```", "~~~")) else ": ") + text
 
 
 def place_of(finding):
@@ -205,7 +213,7 @@ def read_diff_lines(repo, number):
 
 def is_inline(finding, diff_lines):
     path, line = finding.get("path"), finding.get("line")
-    if not path or not isinstance(line, int):
+    if not isinstance(path, str) or not isinstance(line, int):
         return False
     if diff_lines is None:
         return bool(finding.get("in_diff"))
@@ -216,11 +224,14 @@ def build(result, only=None, with_model=False, diff_lines=None):
     findings = result.get("findings")
     if not isinstance(findings, list):
         raise ValueError("result file has no list of findings")
-    selected, inline, outside = [], [], []
+    selected, inline, outside, repeated = [], [], [], []
     for number, finding in enumerate(findings, 1):
-        if weight_of(finding) not in WEIGHTS or finding.get("already_reported"):
+        if weight_of(finding) not in WEIGHTS:
             continue
         if only is not None and number not in only:
+            continue
+        if finding.get("already_reported"):
+            repeated.append(finding)
             continue
         selected.append(finding)
         body = comment_body(finding)
@@ -235,7 +246,24 @@ def build(result, only=None, with_model=False, diff_lines=None):
     body = head
     if outside:
         body += "\n\nFindings outside the changed lines:\n\n" + "\n\n".join(outside)
-    return {"selected": selected, "inline": inline, "outside": outside, "header": head, "body": body}
+    # Named in one line, so a point whose thread was closed without a fix does
+    # not vanish from the count.
+    note = ""
+    if repeated:
+        note = "Already reported in an earlier comment and still in the code: %s" % ", ".join(
+            "%s (%s)" % (place_of(f), weight_of(f)) for f in repeated
+        )
+    if selected and note:
+        body += "\n\n" + note
+    return {
+        "selected": selected,
+        "inline": inline,
+        "outside": outside,
+        "repeated": repeated,
+        "note": note,
+        "header": head,
+        "body": body,
+    }
 
 
 def problems(texts):
@@ -261,6 +289,8 @@ def missing_keys(result):
         # A weight this script does not know would drop the finding silently.
         if "weight" in finding and weight_of(finding) is None:
             missing.append("finding %d: unknown weight %r" % (number, finding["weight"]))
+        if "comment" in finding and not (isinstance(finding["comment"], str) and finding["comment"].strip()):
+            missing.append("finding %d: no comment" % number)
     return missing
 
 
@@ -294,6 +324,8 @@ def as_text(built):
     parts = [built["header"]]
     for finding in built["selected"]:
         parts.append("%s\n\n%s" % (place_of(finding), comment_body(finding)))
+    if built["note"]:
+        parts.append(built["note"])
     return "\n\n---\n\n".join(parts)
 
 
@@ -308,7 +340,7 @@ def main(argv=None):
 
     path = Path(args.result)
     try:
-        result = json.loads(path.read_text(encoding="utf-8"))
+        result = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as error:
         print("PROBLEM: result file unreadable: %s" % error)
         return 1
@@ -317,11 +349,14 @@ def main(argv=None):
         return 1
     result["findings"] = [dict(f, path=normal_path(f["path"])) for f in result["findings"]]
     only = None
-    if args.only:
+    if args.only is not None:
         try:
             only = {int(x) for x in args.only.split(",")}
         except ValueError:
             parser.error("--only takes finding numbers separated by commas, such as 1,3")
+        unknown = sorted(only - set(range(1, len(result["findings"]) + 1)))
+        if unknown:
+            parser.error("--only names findings that do not exist: %s" % ", ".join(map(str, unknown)))
     diff_lines = None
     if args.repo and not args.as_text:
         if not result.get("pr"):
@@ -333,11 +368,13 @@ def main(argv=None):
     built = build(result, only, with_model=args.with_model, diff_lines=diff_lines)
     if not built["selected"]:
         print("Nothing to post.")
+        if built["note"]:
+            print(built["note"])
         return 4
-    if not SHA.match(str(result.get("head", ""))):
+    if not SHA.fullmatch(str(result.get("head", ""))):
         print("PROBLEM: head is not a full commit SHA: %r" % result.get("head"))
         return 1
-    found = relative_path_problems(built["selected"]) + problems(
+    found = relative_path_problems(built["selected"] + built["repeated"]) + problems(
         [built["body"]] + [c["body"] for c in built["inline"]] + [str(c["path"]) for c in built["inline"]]
     )
 

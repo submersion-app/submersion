@@ -67,14 +67,16 @@ Before anything else, for the final check:
   `git -C <WORK> status --porcelain` not empty: only committed work is
   reviewed; say so in the report under Details.
 - Record the head commit as the full 40-character SHA (`head`); `<head7>` is
-  its first seven characters.
+  its first seven characters. For a branch, record the full SHA of the merge
+  base as `<base>` too. Every later step uses these two SHAs, never `HEAD` or
+  the branch name: the user may commit while the review runs.
 - `<slug>`: the PR number, or the branch name with every `/` replaced by `-`.
   Use it wherever a file or folder name needs the target.
 
 ## 2. Depth and model
 
 - PR: `<PY> -I <SCRIPTS>/review_depth.py --pr <n> --repo <REPO>`
-- Branch: `cd <WORK> && <PY> -I <SCRIPTS>/review_depth.py --git <base>...HEAD`
+- Branch: `cd <WORK> && <PY> -I <SCRIPTS>/review_depth.py --git <base>...<head>`
 - Depth: `low` when no line of code changed, otherwise `high`.
 - `truncated: true` (more than 3,000 files): report it as a problem, status
   `partial`.
@@ -100,7 +102,7 @@ Save the diff to a temporary file with a name unique to this run,
 - PR: `gh api -H "Accept: application/vnd.github.diff" repos/<REPO>/pulls/<n> > <file>`
   (GitHub refuses very large diffs; then report the problem and evaluate the
   checklist with the fixed detections only)
-- Branch: `git -C <WORK> diff <base>...HEAD > <file>`
+- Branch: `git -C <WORK> diff <base>...<head> > <file>`
 
 Fixed detections from `review_depth.py`: schema/migration, native code. Files
 in `risk_unknown` (Dart files without a patch, so they could not be scanned)
@@ -155,9 +157,10 @@ Arguments:
   models, and the weighting below needs them. For a PR, `<target>` is always the full address
   `https://github.com/<REPO>/pull/<n>`: with the number alone, `gh` may look it
   up in the fork it takes for the default repository and find another PR. For a branch it is
-  `<branch> (checked out in <WORK>, base <REMOTE>/main)`, with the head SHA
-  instead of the name when no branch is checked out: without the base,
-  `/code-review` may compare with a fork's `main` that lags far behind.
+  `<head> (branch <branch>, checked out in <WORK>, base <base>); review exactly
+  git -C <WORK> diff <base>...<head>`: without the base, `/code-review` may
+  compare with a fork's `main` that lags far behind, and without the head it
+  may take the commit of another folder.
 - Extra run on risk: `xhigh --include-nits --include-pre-existing --max-findings all <target>`,
   the same target as the main run. `/code-review` has no path filter for a
   PR or branch, and file paths alone give it no diff to review, so the extra
@@ -178,11 +181,14 @@ otherwise its evidence is the main run's and does not count. What counts:
   `NO ANSWER:` never finished; none of them counts.
   Only then does "(none)" mean "no findings"; put the evidence in `evidence`
   (for example "code-review agent: gh pr diff 1234").
-- The right diff: for a branch, the diff command in `calls` must name
-  `<REMOTE>/main` or the merge base of step 1. Another base (such as the
+- The right diff: for a branch, both ends of the diff command in `calls` must
+  be right. The base is `<base>`, or a name that stands for the same change,
+  such as `<REMOTE>/main` or `<REMOTE>/HEAD` (`git merge-base <name> <head>`
+  gives `<base>`). The other end is `<head>`, or a name that
+  `git rev-parse` resolves to it; a bare `HEAD` counts only when the command
+  ran in `<WORK>` and `<WORK>` is still at `<head>`. Anything else (such as the
   fork's `main`, which may lag far behind) reviews a different change: drop
-  its findings and retry the run once with the merge base as a full SHA in
-  the target; if that fails too, report it as a problem, status `partial`. For a PR, the diff must come from
+  its findings and retry the run once; if that fails too, report it as a problem, status `partial`. For a PR, the diff must come from
   this PR in `<REPO>`: the full address, `--repo <REPO>`, `repos/<REPO>/pulls/<n>`, or
   the PR's head commit. A bare `gh pr diff <n>` counts only when
   `gh repo set-default --view` in that folder names `<REPO>`.
@@ -231,7 +237,9 @@ Mark a finding with `already_reported: true` only when the same point is still
 open there: nobody has answered it as fixed, or the comment was written on the
 current head. A point that was reported before, answered as fixed and is still
 in the code is posted again; start its `comment` with "Still present after the
-earlier fix:".
+earlier fix:". REST does not say whether a thread was resolved, so
+`post_review.py` names every marked finding in one line of the review: a
+point that was closed without an answer stays visible.
 
 ## 8. Result file
 
