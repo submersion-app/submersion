@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/video_controls_bar.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
+import '../../../../helpers/in_memory_media_object_store.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/marine_life_id_off.dart';
 import 'video_viewer_test_harness.dart';
@@ -42,6 +47,39 @@ class _UnreleasableVideoPlatform extends FakeVideoPlatform {
     disposed++;
     throw PlatformException(code: 'VideoError', message: 'release blew up');
   }
+}
+
+/// A photo library on another device.
+class _ElsewhereGallery extends UnavailableVideoResolver {
+  @override
+  MediaSourceType get sourceType => MediaSourceType.platformGallery;
+  @override
+  Future<MediaSourceData> resolve(MediaItem item) async =>
+      const UnavailableData(kind: UnavailableKind.fromOtherDevice);
+}
+
+/// A media store with a video's still and nothing more.
+class _StillOnly extends MediaStoreResolver {
+  _StillOnly() : super.inMemory(store: InMemoryMediaObjectStore());
+
+  @override
+  Future<MediaSourceData?> tryResolveRemote(
+    MediaItem item, {
+    required bool thumbnail,
+  }) async => thumbnail
+      ? BytesData(
+          bytes: Uint8List.fromList(
+            img.encodePng(img.Image(width: 64, height: 36)),
+          ),
+          isPoster: true,
+        )
+      : null;
+
+  @override
+  Future<MediaSourceData?> tryResolveProbed(
+    MediaItem item, {
+    required bool thumbnail,
+  }) async => null;
 }
 
 /// Every log entry written from now until the test ends.
@@ -202,6 +240,69 @@ void main() {
       isNotEmpty,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  // Issue #5815: only its still was kept in the cloud, and the video is in a
+  // photo library this device cannot read.
+  testWidgets('a library video kept as a thumbnail shows it and says so', (
+    tester,
+  ) async {
+    final remote = _StillOnly();
+    addTearDown(remote.dispose);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            mediaSourceResolverRegistryProvider.overrideWithValue(
+              MediaSourceResolverRegistry({
+                MediaSourceType.platformGallery: _ElsewhereGallery(),
+              }),
+            ),
+            mediaStoreRuntimeProvider.overrideWith(
+              (ref) async => MediaStoreRuntime(
+                storeId: 's1',
+                store: InMemoryMediaObjectStore(),
+                resolver: remote,
+              ),
+            ),
+            mediaStoreProbeResolverProvider.overrideWith((ref) async => remote),
+            resolvedFilePathProvider.overrideWith(
+              (ref, MediaItem arg) async => null,
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MediaViewerPage(
+              mediaList: [
+                video('v1').copyWith(
+                  sourceType: MediaSourceType.platformGallery,
+                  contentHash: 'abc',
+                  remoteThumbUploadedAt: DateTime(2026),
+                ),
+              ],
+              initialMediaId: 'v1',
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await tester.pump();
+      }
+    });
+
+    expect(
+      find.text(
+        'Thumbnail only. The full video is in the photo library it was added '
+        'from.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Video file not found'), findsNothing);
+    expect(find.byIcon(Icons.play_arrow), findsNothing);
   });
 
   testWidgets('a resolvable video reaches the player and its controls', (

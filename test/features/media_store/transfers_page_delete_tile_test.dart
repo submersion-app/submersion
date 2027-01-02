@@ -10,6 +10,7 @@ void main() {
   MediaTransferQueueData entry({
     required String direction,
     required String state,
+    String? payload,
   }) => MediaTransferQueueData(
     id: 1,
     mediaId: 'dead-row',
@@ -17,6 +18,7 @@ void main() {
     objectKind: 'original',
     contentHash: 'aa',
     state: state,
+    payloadJson: payload,
     attempts: 0,
     priority: 0,
     createdAt: 0,
@@ -63,6 +65,43 @@ void main() {
     expect(find.text('Waiting'), findsOneWidget);
     expect(find.byIcon(Icons.delete_outline), findsOneWidget);
   });
+
+  // Issue #5815: the thumbnail stays, so a removal never says the photo is
+  // leaving the cloud.
+  for (final (state, payload, label, icon) in [
+    ('pending', null, 'Waiting', Icons.delete_outline),
+    ('transferring', null, 'Removing the full copy', Icons.delete_outline),
+    ('done', null, 'Full copy removed', Icons.delete_outline),
+    (
+      'done',
+      '{"kept":"notFound"}',
+      "Full copy kept: not found in this device's library",
+      Icons.cloud_done,
+    ),
+    (
+      'done',
+      '{"kept":"noAccess"}',
+      'Full copy kept: no access to the whole photo library',
+      Icons.cloud_done,
+    ),
+    (
+      'done',
+      '{"kept":"changed"}',
+      'Full copy kept: the photo changed after it was uploaded',
+      Icons.cloud_done,
+    ),
+    ('failed', null, 'Failed', Icons.error_outline),
+  ]) {
+    testWidgets('a $state removal ($payload) says "$label"', (tester) async {
+      await tester.pumpWidget(
+        app(entry(direction: 'removeFullCopy', state: state, payload: payload)),
+      );
+      await tester.pump();
+
+      expect(find.text(label), findsOneWidget);
+      expect(find.byIcon(icon), findsOneWidget);
+    });
+  }
 
   testWidgets('upload entries are unchanged', (tester) async {
     await tester.pumpWidget(

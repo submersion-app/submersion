@@ -233,10 +233,10 @@ void main() {
 
     testWidgets('tapping an invoice opens its detail route', (tester) async {
       final router = GoRouter(
-        initialLocation: '/planning/gas-calculators/blender',
+        initialLocation: '/planning/gas-blender/trimix',
         routes: [
           GoRoute(
-            path: '/planning/gas-calculators/blender',
+            path: '/planning/gas-blender/trimix',
             builder: (context, state) =>
                 const Scaffold(body: BlenderInvoiceArchiveSection()),
           ),

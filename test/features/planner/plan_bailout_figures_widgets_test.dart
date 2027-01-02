@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
@@ -157,6 +158,26 @@ void main() {
         _l10n.plannerCanvas_chip_cns(figures.cnsEnd.toStringAsFixed(0)),
       ),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('the Bailout section names the gradient factors it was '
+      'calculated at (#5924)', (tester) async {
+    final container = await _mount(
+      tester,
+      PlanResultsPane(controller: ScrollController()),
+    );
+    expect(find.text('Calculated at GF 30/70'), findsOneWidget);
+    final before = container.read(planHeadlineFiguresProvider).ttsSeconds;
+
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .updateBailoutGradientFactors(100, 100);
+    await tester.pumpAndSettle();
+    expect(find.text('Calculated at GF 100/100'), findsOneWidget);
+    expect(
+      container.read(planHeadlineFiguresProvider).ttsSeconds,
+      lessThan(before),
     );
   });
 

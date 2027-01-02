@@ -133,15 +133,25 @@ fi
 
 echo "Updated $PUBSPEC"
 
+# What follows depends on who ran this, and the two release paths use the
+# bump differently, so the closing text names each. promote.yml's bump-pr job
+# runs this after a promotion and then commits, pushes and opens the pull
+# request itself. release.sh runs it with --commit and goes straight on to
+# tag, on the legacy path, where the +N written here becomes the tag's build
+# number.
 if [ "$AUTO_COMMIT" = true ]; then
   git add "$PUBSPEC"
   git commit -m "chore: bump version to $NEW_FULL"
-  echo ""
-  echo "Next step:"
-  echo "  ./scripts/release/create_release.sh    # pushes commits, tags, triggers CI"
 else
   echo ""
-  echo "Next steps:"
+  echo "Not committed. To commit:"
   echo "  git add pubspec.yaml && git commit -m 'chore: bump version to $NEW_FULL'"
-  echo "  ./scripts/release/create_release.sh    # pushes commits, tags, triggers CI"
 fi
+echo ""
+echo "What comes next depends on the release path:"
+echo "  Beta and promotion (the normal path): land the commit on main through"
+echo "    a pull request. The next beta is then built as $NEW_SEMVER. Its build"
+echo "    number is the commit count on main, not the +$NEW_BUILD written here."
+echo "  Legacy tag path (hotfix): ./scripts/release/create_release.sh pushes"
+echo "    the commits and the tag v$NEW_SEMVER.$NEW_BUILD, which starts release.yml."
+echo "    Here +$NEW_BUILD is the build number. release.sh runs that step itself."

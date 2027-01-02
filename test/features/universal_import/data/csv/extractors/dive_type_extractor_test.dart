@@ -32,6 +32,7 @@ void main() {
         ('search_recovery_1a2b3c4d', 'Search & Recovery'),
         ('night', 'Night'),
       ]);
+      expect(types.map((t) => t['nameFromId']), [null, true]);
     });
 
     test('names a type by the display form of its id', () {
@@ -45,6 +46,7 @@ void main() {
         'id': 'deep_wreck',
         'uddfId': 'deep_wreck',
         'name': 'Deep wreck',
+        'nameFromId': true,
       });
     });
 

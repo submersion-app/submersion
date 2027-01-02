@@ -208,6 +208,7 @@ Map<String, Object?> preDiveSessionItemDocument(PreDiveSessionItem i) => {
   'value_min': i.valueMin,
   'value_max': i.valueMax,
   'is_required': i.isRequired,
+  'value_optional': i.valueOptional,
   'state': i.state.name,
   'value_number': i.valueNumber,
   'value_text': i.valueText,

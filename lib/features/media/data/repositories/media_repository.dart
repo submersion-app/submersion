@@ -29,6 +29,8 @@ import 'package:submersion/features/media/domain/entities/media_item.dart'
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/photo_gps_point_selector.dart';
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
+import 'package:submersion/features/media_store/data/library_thumbnail_sql.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart'
     show TagScope;
@@ -3393,9 +3395,12 @@ class MediaRepository {
   /// With [storeId], stamps made in another store do not count as copied.
   /// Unless [takesOver] (this device's store is the one the library
   /// announces), rows stamped in another store are left alone entirely.
+  /// A photo library item that [library] covers needs only its thumbnail
+  /// (issue #5815).
   Future<List<String>> getBackfillCandidateIds({
     String? storeId,
     bool takesOver = true,
+    LibraryThumbnailRule library = LibraryThumbnailRule.off,
   }) async {
     final id = _db.media.id;
     final query = _db.selectOnly(_db.media)
@@ -3403,7 +3408,7 @@ class MediaRepository {
       ..where(
         _uploadEligible(await _syncRepository.getDeviceId()) &
             _inReach(storeId, takesOver: takesOver) &
-            _uploadDone(storeId).not(),
+            _uploadDone(storeId, library).not(),
       )
       ..orderBy([OrderingTerm.desc(_db.media.takenAt)]);
     final rows = await query.get();
@@ -3419,6 +3424,7 @@ class MediaRepository {
     String mediaId, {
     String? storeId,
     bool takesOver = true,
+    LibraryThumbnailRule library = LibraryThumbnailRule.off,
   }) async {
     final id = _db.media.id;
     final query = _db.selectOnly(_db.media)
@@ -3427,7 +3433,7 @@ class MediaRepository {
         _db.media.id.equals(mediaId) &
             _uploadEligible(await _syncRepository.getDeviceId()) &
             _inReach(storeId, takesOver: takesOver) &
-            _uploadDone(storeId).not(),
+            _uploadDone(storeId, library).not(),
       );
     return (await query.getSingleOrNull()) != null;
   }
@@ -3438,11 +3444,12 @@ class MediaRepository {
   Future<({int copied, int total})> countUploadProgress({
     String? storeId,
     bool takesOver = true,
+    LibraryThumbnailRule library = LibraryThumbnailRule.off,
   }) async {
     final eligible =
         _uploadEligible(await _syncRepository.getDeviceId()) &
         _inReach(storeId, takesOver: takesOver);
-    final done = _uploadDone(storeId);
+    final done = _uploadDone(storeId, library);
     final total = countAll(filter: eligible);
     final copied = countAll(filter: eligible & done);
     final row = await (_db.selectOnly(
@@ -3519,9 +3526,12 @@ class MediaRepository {
   /// completes them. They never get remoteUploadedAt: judging them by it
   /// would re-enqueue them on every backfill. SQL twin of isThumbOnlyMedia.
   ///
+  /// A photo library item that [library] covers is done with any stamp, as
+  /// in isBackedUp.
+  ///
   /// With [storeId], only stamps made in that store, or naming no store,
   /// count: the same view as stampsInStore.
-  Expression<bool> _uploadDone(String? storeId) {
+  Expression<bool> _uploadDone(String? storeId, LibraryThumbnailRule library) {
     final m = _db.media;
     final accounts = _db.connectedAccounts;
     final lightroomAccounts = _db.selectOnly(accounts)
@@ -3534,8 +3544,11 @@ class MediaRepository {
         (m.fileType.equals('video') |
             (m.connectorAccountId.isNotNull() &
                 m.connectorAccountId.isNotInQuery(lightroomAccounts)));
+    final covered = coveredByLibraryRule(m, library);
     final stamped =
-        (thumbOnly.not() &
+        (covered & _anyStamp) |
+        (covered.not() &
+            thumbOnly.not() &
             (m.fileType.equals('photo') |
                 m.sourceType.isIn(['platformGallery', 'localFile'])) &
             (m.remoteUploadedAt.isNotNull() |

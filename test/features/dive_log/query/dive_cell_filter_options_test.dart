@@ -3,7 +3,10 @@ import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart' as enums;
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/query/compiler/query_validator.dart';
+import 'package:submersion/core/query/domain/query_json.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/core/query/syntax/query_parser.dart';
+import 'package:submersion/core/query/syntax/query_printer.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
@@ -15,6 +18,9 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 /// A cell's filter menu holds the dive that was clicked (#2984).
 void main() {
@@ -38,6 +44,7 @@ void main() {
     UnitPrefs prefs = kMetricPrefs,
     Map<String, Duration?>? si = const {},
     Set<String>? computers,
+    AppLocalizations? l10n,
   }) => diveCellFilterOptions(
     field: f,
     dive: d,
@@ -45,6 +52,7 @@ void main() {
     prefs: prefs,
     surfaceIntervals: si,
     knownComputerIds: computers,
+    l10n: l10n,
   );
 
   (double, double) betweenOf(QueryNode n) {
@@ -422,6 +430,64 @@ void main() {
       (options(DiveField.entryMethod, d).first.rule as ConditionNode).value,
       isA<EnumValue>().having((v) => v.name, 'name', 'shore'),
     );
+  });
+
+  // The cell names the method in the app language, so its menu must too
+  // (issue #6380).
+  test('an entry or exit method is named as its cell names it', () {
+    final d = base.copyWith(
+      entryMethod: enums.EntryMethod.shore,
+      exitMethod: enums.EntryMethod.shore,
+    );
+    for (final (l10n, name) in [
+      (AppLocalizationsEn(), 'Shore'),
+      (AppLocalizationsDe(), 'Ufer'),
+    ]) {
+      for (final field in [DiveField.entryMethod, DiveField.exitMethod]) {
+        expect(options(field, d, l10n: l10n).map((o) => o.valueLabel), [
+          name,
+          name,
+        ], reason: '$field ${l10n.localeName}');
+      }
+    }
+  });
+
+  // The rule is saved and synced, and its text can be edited, so it holds the
+  // stored name alone: a translated label would print in every language and
+  // the parser would refuse it.
+  test('an enum rule holds no display text and reads back', () {
+    final d = base.copyWith(
+      entryMethod: enums.EntryMethod.shore,
+      exitMethod: enums.EntryMethod.shore,
+      diveMode: enums.DiveMode.ccr,
+    );
+    final printer = QueryPrinter(
+      appQueryRegistry,
+      diveQueryEntity,
+      kMetricPrefs,
+    );
+    final parser = QueryParser(
+      appQueryRegistry,
+      diveQueryEntity,
+      ParseContext(
+        prefs: kMetricPrefs,
+        now: DateTime(2026, 4, 1),
+        names: const MapNameResolver({}),
+      ),
+    );
+    for (final field in [
+      DiveField.entryMethod,
+      DiveField.exitMethod,
+      DiveField.diveMode,
+    ]) {
+      for (final o in options(field, d, l10n: AppLocalizationsDe())) {
+        expect('${queryNodeToJson(o.rule)}', isNot(contains('label')));
+        final text = printer.print(o.rule);
+        final parsed = parser.parse(text);
+        expect(parsed, isA<ParseOk>(), reason: text);
+        expect((parsed as ParseOk).node, o.rule, reason: text);
+      }
+    }
   });
 
   group('derived display offers no items', () {

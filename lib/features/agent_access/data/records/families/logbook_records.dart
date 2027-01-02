@@ -8,6 +8,7 @@ import 'package:submersion/features/agent_access/data/records/record_repositorie
 import 'package:submersion/features/agent_access/data/records/record_scope.dart';
 import 'package:submersion/features/connections/domain/entities/saved_connection_map.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
+import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
@@ -191,7 +192,7 @@ List<RecordEntry> logbookEntries(RecordRepositories r) => [
     name: 'weight_entries',
     table: 'diver_weight_entries',
     scope: owned(),
-    orderBy: 'r0.measured_at DESC',
+    orderBy: DiverWeightEntryRepository.newestFirstSql('r0'),
     load: (ids, load) async => byId(
       await r.weightEntries.getEntriesForDiver(load.diverId),
       (e) => e.id,

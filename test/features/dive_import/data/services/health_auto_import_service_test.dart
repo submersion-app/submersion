@@ -4,6 +4,7 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/database/open_check/open_check_store.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_import/data/services/apple_watch_computer.dart';
 import 'package:submersion/features/dive_import/data/services/health_auto_import_service.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
@@ -52,6 +53,7 @@ class _FailingConsolidation extends DiveConsolidationService {
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
+    Map<String, int> placements = const {},
     Set<String>? leaveOutTankIds,
     bool? treatAsBackup,
   }) async => throw StateError('merge failed');
@@ -72,14 +74,16 @@ void main() {
   final now = DateTime(2026, 7, 17, 13);
   final created = DateTime.utc(2026, 7, 1).millisecondsSinceEpoch;
 
-  ImportedDive workout(String id, DateTime start) => ImportedDive(
-    sourceId: id,
-    source: ImportSource.appleWatch,
-    startTime: start,
-    endTime: start.add(const Duration(minutes: 45)),
-    maxDepth: 18,
-    profile: const [],
-  );
+  ImportedDive workout(String id, DateTime start, {double? calories}) =>
+      ImportedDive(
+        activeEnergyKcal: calories,
+        sourceId: id,
+        source: ImportSource.appleWatch,
+        startTime: start,
+        endTime: start.add(const Duration(minutes: 45)),
+        maxDepth: 18,
+        profile: const [],
+      );
 
   HealthAutoImportService service() => HealthAutoImportService(
     health: health,
@@ -217,10 +221,24 @@ void main() {
           diveNumber: 1,
         ),
       );
-      health.workouts = [workout('w1', ten)];
+      final energy = DiveEnergyRepository(db);
+      await energy.setManualOverride(
+        diveId: downloaded.id,
+        activeKilocalories: 400,
+      );
+      health.workouts = [workout('w1', ten, calories: 321)];
 
       final result = await service().run(now: now);
 
+      expect(
+        (await energy.resolvedForDive(downloaded.id))!.activeKilocalories,
+        400,
+      );
+      await energy.clearManualOverride(downloaded.id);
+      final imported = await energy.resolvedForDive(downloaded.id);
+      expect(imported!.activeKilocalories, 321);
+      expect(imported.sourceId, 'w1');
+      expect(imported.provenance.name, 'imported');
       expect(result.consolidatedIds, [downloaded.id]);
       expect(result.newDiveIds, isEmpty);
       expect(await dives.getAllDives(diverId: 'a'), hasLength(1));

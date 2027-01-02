@@ -109,6 +109,10 @@ When a download contains dives that look like ones you already have, the import 
 
 Re-downloading a dive from a computer that is already one of the dive's sources is recognised by fingerprint and defaults to **Skip**.
 
+**When the other computer's clock is wrong.** If a downloaded dive matches nothing by time, Submersion compares its depth profile with the dives logged up to 2 hours before and after it. When one of them clearly has the same profile and comes from another computer, the review suggests it and says how far the clock is off, for example "Same depth profile as a logged dive. Clock is 1h 8m behind." Nothing is selected for you. Choose **Consolidate** to add the recording to the logged dive, which keeps its own date and time. For many such dives, tap **Consolidate matched** at the top of the list.
+
+Submersion suggests nothing when several dives fit equally well, when a dive has no profile, or when it spent less than 10 minutes under water. Dives you already downloaded are found by the [data quality assistant](data-quality-assistant.md#merging-dives-recorded-by-two-computers).
+
 ### Matching dives to sites
 
 Right after a download, each new dive that has no site yet is linked to the nearest of **your own** sites, when one lies within the matching distance of your **Auto site matching** level (100 m for **Strict**, the default). The position comes from the dive computer's GPS when it recorded one. Otherwise, on a phone, Submersion uses the phone's own location while you download, but only for the newest dive of the download, only when it ended in the last 3 hours, and only when the phone knows its position at least that precisely: download at the water's edge and the dive you just made gets its site. The first download asks for the location permission. If you decline, downloads do not ask again, and you can allow it later in your phone's settings; if you allow it for one time only, the next download asks again. On Android, a second prompt may ask you to turn on Google's Location Accuracy; if you decline that one, Submersion reads the phone's GPS directly and does not ask again. The summary lists the dives it linked, to which sites and how far away, with **Undo**, which also takes back the water type, entry and exit and dive types the site filled in. A dive that already has a site is never changed, and sites from the built-in database are never linked on their own. Turn this off, or stop it from using the phone's location, in **Settings > Data > Advanced > Import options**. See [Dive sites](dive-sites.md#linking-a-download-to-your-nearest-site).
@@ -188,7 +192,7 @@ Many divers wear two computers for redundancy, or switch between a primary and a
 
 - The **dive profile** chart can overlay each computer's depth (and ceiling, temperature, and other traces) with per-computer toggles in its **SOURCES** bar. The primary computer draws as a solid line; others as dashed lines.
 - The dive's **Data Sources** section compares the computers side by side.
-- You can promote any computer with **Set as primary** (its readings become the dive's headline figures), or **Split into separate dive** to move one back out into its own dive. See [Dive Profiles](dive-profiles.md#multiple-profiles-per-dive).
+- You can promote any computer with **Set as primary** (its readings become the dive's headline figures; for several dives at once, select them in the dive list and choose [**Set primary source**](dive-logging.md#selecting-and-bulk-editing)), or **Split into separate dive** to move one back out into its own dive. See [Dive Profiles](dive-profiles.md#multiple-profiles-per-dive).
 
 If the dives were already imported as separate entries, select them in the dive list and choose **Combine**. **Combine dives** offers two ways to bring them together:
 

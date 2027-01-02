@@ -151,8 +151,26 @@ void main() {
 
     expect(result.saved, 1);
     expect(health.saveCalls, ['edited', 'same', 'edited']);
-    expect(health.workouts['edited']!.syncVersion, 2);
+    expect(health.workouts['edited']!.diveVersion, 2);
   });
+
+  test(
+    'energy denial keeps the dive due and lets later workouts through',
+    () async {
+      log
+        ..add('energy')
+        ..add('plain');
+      health.failures['energy'] = 'energyNotAuthorized';
+      final result = await sweep.run(diverId: 'a', since: since);
+      expect(result.failed, 1);
+      expect(result.notAllowed, isFalse);
+      expect(health.workouts.keys, ['plain']);
+      expect(records.recordFor('energy'), isNull);
+      health.failures.clear();
+      expect((await sweep.run(diverId: 'a', since: since)).saved, 1);
+      expect(health.saveCalls, ['energy', 'plain', 'energy']);
+    },
+  );
 
   test('keeps going after a dive Health refuses', () async {
     log
@@ -447,6 +465,10 @@ void main() {
     expect(result.removed, 0);
     expect(health.deleteCalls, ['gone']);
     expect(records.recordFor('gone'), isNotNull);
+    health.deleteFailures.clear();
+    expect((await sweep.run()).removed, 1);
+    expect(records.recordFor('gone'), isNull);
+    expect(health.deleteCalls, ['gone', 'gone']);
   });
 
   test('stops when Health withdraws permission partway', () async {

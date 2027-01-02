@@ -26,6 +26,16 @@ int healthExportRowVersion({String? hlc, required int updatedAt}) {
   return updatedAt * _counterSpan;
 }
 
+/// How far apart two versions must be for Apple Health to tell them apart. It
+/// keeps a sync version as a double, whose neighbours at the size of today's
+/// versions are 256 apart (512 from the year 2043, 1024 from 2116). A save it
+/// cannot tell is newer is dropped without an error.
+const _versionStep = 1024;
+
+/// The next version after [version] that Apple Health sees as newer, for a
+/// workout that changed while its dive did not.
+int nextHealthExportVersion(int version) => version + _versionStep;
+
 /// The columns [readHealthExportVersion] reads, from a query over `dives d`
 /// joined with [healthExportSiteJoin].
 const healthExportVersionColumns =
@@ -36,18 +46,24 @@ const healthExportVersionColumns =
 /// site changes the dive's version too.
 const healthExportSiteJoin = 'LEFT JOIN dive_sites s ON s.id = d.site_id';
 
-/// Whether the diver's Apple Watch is one of the dive `d`'s computers. Takes
-/// the [appleWatchVariables].
+/// Whether the diver's Apple Watch is one of the dive `d`'s computers, or was
+/// until its computer was deleted, which leaves its recording only the
+/// watch's name. Takes the [appleWatchVariables].
 const appleWatchRecordedSql =
-    'EXISTS (SELECT 1 FROM dive_computers c '
+    '(EXISTS (SELECT 1 FROM dive_computers c '
     'WHERE c.manufacturer = ? AND c.model = ? AND ('
     'c.id = d.computer_id OR c.id IN ('
     'SELECT s2.computer_id FROM dive_data_sources s2 '
-    'WHERE s2.dive_id = d.id)))';
+    'WHERE s2.dive_id = d.id))) '
+    'OR EXISTS (SELECT 1 FROM dive_data_sources s3 '
+    'WHERE s3.dive_id = d.id AND s3.computer_id IS NULL '
+    'AND s3.computer_model IN (?, ?)))';
 
-const appleWatchVariables = [
-  Variable<String>(domain.DiveComputer.appleWatchManufacturer),
-  Variable<String>(domain.DiveComputer.appleWatchModel),
+final appleWatchVariables = [
+  const Variable<String>(domain.DiveComputer.appleWatchManufacturer),
+  const Variable<String>(domain.DiveComputer.appleWatchModel),
+  for (final name in domain.DiveComputer.appleWatchNames)
+    Variable<String>(name),
 ];
 
 /// The later of the dive's and its site's versions, from a row with the

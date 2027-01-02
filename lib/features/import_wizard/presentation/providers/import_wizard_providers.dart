@@ -528,7 +528,8 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// current download's computer is pre-selected with
   /// [DuplicateAction.consolidate] and removed from the pending-review set.
   /// A same-computer match (a plain re-download) is never auto-selected —
-  /// it stays pending like any other duplicate.
+  /// it stays pending like any other duplicate. So does a match found by
+  /// depth profile alone ([DiveMatchResult.isProfileMatch]).
   ///
   /// Exact-source-hit default: a dive duplicate whose
   /// [DiveMatchResult.matchedExistingSource] is true is ALWAYS pre-selected
@@ -596,7 +597,9 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             // Auto-consolidate only for dive-computer downloads
             // (currentComputerId non-null): a file-based import cannot
             // prove the match is cross-computer, so it stays pending.
+            // A match by depth profile alone is only ever suggested (#6392).
             if (match.score >= kAutoConsolidateScore &&
+                !match.isProfileMatch &&
                 currentComputerId != null &&
                 matchedComputerId != null &&
                 matchedComputerId != currentComputerId) {
@@ -1064,6 +1067,11 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             null) {
       return;
     }
+    if (action == DuplicateAction.replaceSource &&
+        state.bundle?.groups[type]?.matchResults?[index]?.canReplaceSource ==
+            false) {
+      return;
+    }
 
     final actionsForType =
         state.duplicateActions[type] ?? const <int, DuplicateAction>{};
@@ -1138,8 +1146,10 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
   /// For [DuplicateAction.consolidate], only indices whose
   /// `DiveMatchResult.score >= 0.7` AND whose
   /// `DiveMatchResult.matchedExistingSource` is false are consolidated;
-  /// weaker matches and exact-source-hit re-downloads remain pending. For
-  /// other actions, every pending index is affected.
+  /// weaker matches and exact-source-hit re-downloads remain pending.
+  /// [DuplicateAction.replaceSource] leaves out matches with no source to
+  /// replace ([DiveMatchResult.canReplaceSource]). For other actions, every
+  /// pending index is affected.
   ///
   /// No-op if the type has no pending indices or (for consolidate) no
   /// eligible matches.
@@ -1170,6 +1180,12 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             !match.matchedExistingSource &&
             match.inBatchIndex == null;
       }).toSet();
+    } else if (action == DuplicateAction.replaceSource) {
+      final matchResults = state.bundle?.groups[type]?.matchResults;
+      affected = {
+        for (final i in pending)
+          if (matchResults?[i]?.canReplaceSource ?? true) i,
+      };
     } else {
       affected = pending;
     }

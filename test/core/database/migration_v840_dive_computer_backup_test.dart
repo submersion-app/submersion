@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v820: dive_computers gains is_backup (issue #6410), whether a merge
+/// Schema v840: dive_computers gains is_backup (issue #6410), whether a merge
 /// leaves out the cylinders only this computer lists. No existing computer
 /// becomes a backup.
 void main() {
@@ -29,17 +29,17 @@ void main() {
     },
   );
 
-  test('v820 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(820));
-    expect(AppDatabase.migrationVersions, contains(820));
+  test('v840 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(840));
+    expect(AppDatabase.migrationVersions, contains(840));
     expect(
-      AppDatabase.migrationStepCount(819),
-      AppDatabase.migrationStepCount(820) + 1,
+      AppDatabase.migrationStepCount(839),
+      AppDatabase.migrationStepCount(840) + 1,
     );
   });
 
   test('the column is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(820));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(840));
   });
 
   test('upgrading from v790 marks no computer as a backup', () async {
@@ -62,7 +62,7 @@ void main() {
     expect(columns, hasLength(1));
   });
 
-  test('the backstop restores the column at v820', () async {
+  test('the backstop restores the column at v840', () async {
     final db = AppDatabase(dbAt(AppDatabase.currentSchemaVersion));
     addTearDown(db.close);
     final row = await db

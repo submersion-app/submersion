@@ -110,6 +110,13 @@ const double kCondenseFadeEnd = 0.5;
 double condenseBackgroundOpacity(double t, {required double fadeEnd}) =>
     fadeEnd <= 0 ? 1 : (t / fadeEnd).clamp(0.0, 1.0);
 
+/// Whether the strip, its surface at [backgroundOpacity], is the one the
+/// reader uses: once it is the more visible of the two. From there on it
+/// takes the pointer and shows the readout, since its surface goes on to
+/// cover the chart's plot, and the chart's own readout with it, well before
+/// it has settled (issue #6322).
+bool stripTakesOver(double backgroundOpacity) => backgroundOpacity > 0.5;
+
 /// How far the shape has morphed from the card's chart to the strip at
 /// condense progress [t]: still until the background is opaque at
 /// [fadeEnd], then eased.
@@ -199,6 +206,14 @@ class PlotMapping {
               rect.height,
     );
   }
+
+  /// The time at [x] across, the inverse of [project]; [x] off the plot
+  /// reads its nearest edge.
+  double secondsAt(double x) => rect.width <= 0
+      ? minSeconds
+      : minSeconds +
+            ((x - rect.left) / rect.width).clamp(0.0, 1.0) *
+                (maxSeconds - minSeconds);
 
   @override
   bool operator ==(Object other) =>

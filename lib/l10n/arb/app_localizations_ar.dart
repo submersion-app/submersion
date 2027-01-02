@@ -5952,6 +5952,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preDive_item_required => 'مطلوب';
 
   @override
+  String get preDive_item_valueOptional => 'لا يلزم إدخال قيمة';
+
+  @override
   String get preDive_item_type_check => 'خانة اختيار';
 
   @override
@@ -6133,6 +6136,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get preDive_runner_valueRequired => 'أدخل قراءة';
+
+  @override
+  String get preDive_runner_valueOptional => 'اختياري';
+
+  @override
+  String get preDive_runner_noValueRecorded => 'لم تُسجَّل قيمة';
 
   @override
   String preDive_outOfRange_percent(String value) {
@@ -8737,6 +8746,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_avgDepth => 'متوسط العمق';
 
   @override
+  String get diveLog_detail_label_waterTempMaxMinAvg =>
+      'حرارة الماء\n(أعلى/أدنى/متوسط)';
+
+  @override
   String get diveLog_detail_label_buddy => 'زميل الغوص';
 
   @override
@@ -10579,6 +10592,34 @@ class AppLocalizationsAr extends AppLocalizations {
       few: 'لا يوجد ما يُملأ في $count غطسات',
       two: 'لا يوجد ما يُملأ في غطستين',
       one: 'لا يوجد ما يُملأ في غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryUnreached(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      many: 'لم ترد خدمة الطقس بشأن $count غطسة',
+      few: 'لم ترد خدمة الطقس بشأن $count غطسات',
+      two: 'لم ترد خدمة الطقس بشأن غطستين',
+      one: 'لم ترد خدمة الطقس بشأن غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_fetchConditions_summaryChangedMeanwhile(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تغيرت $count غطسة في هذه الأثناء وتُركت كما هي',
+      many: 'تغيرت $count غطسة في هذه الأثناء وتُركت كما هي',
+      few: 'تغيرت $count غطسات في هذه الأثناء وتُركت كما هي',
+      two: 'تغيرت غطستان في هذه الأثناء وتُركتا كما هما',
+      one: 'تغيرت غطسة واحدة في هذه الأثناء وتُركت كما هي',
     );
     return '$_temp0';
   }
@@ -12974,6 +13015,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_label_gfHigh => 'GF عالي';
 
   @override
+  String get divePlanner_label_bailoutGfHigh => 'GF المرتفع للطوارئ';
+
+  @override
+  String get divePlanner_label_bailoutGfLow => 'GF المنخفض للطوارئ';
+
+  @override
   String get divePlanner_label_gfLow => 'GF منخفض';
 
   @override
@@ -13010,13 +13057,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get divePlanner_gasOptions_sacFactor => 'معامل RMV';
 
   @override
+  String get divePlanner_gasOptions_sacFactorHelp =>
+      'مضاعف الشريك/الفريق المستخدم لمتطلبات الغاز المشترك.';
+
+  @override
   String get divePlanner_gasOptions_sacStressed => 'RMV تحت الضغط';
+
+  @override
+  String get divePlanner_gasOptions_sacStressedHelp =>
+      'معدل التنفس في حالات الطوارئ لهذه الخطة. اختر «معامل RMV تحت الضغط» لاتباع الإعدادات الافتراضية للمخطط بدلًا من ذلك.';
 
   @override
   String get divePlanner_gasOptions_sacStressedFactor => 'معامل RMV تحت الضغط';
 
   @override
+  String get divePlanner_gasOptions_sacStressedFactorHelp =>
+      'المعامل المستخدم عند عدم إدخال RMV تحت الضغط: RMV الأساسي × هذا المعامل = RMV تحت الضغط.';
+
+  @override
+  String get divePlanner_gasOptions_stressedChangeDefault =>
+      'التغيير في «الإعدادات الافتراضية للمخطط»';
+
+  @override
+  String get divePlanner_gasOptions_problemSolvingHelp =>
+      'الدقائق التي تُقضى في العمق لمعالجة مشكلة قبل بدء الصعود. يُضاف الغاز المستهلك خلال هذه المدة إلى غاز الطوارئ.';
+
+  @override
+  String get divePlanner_gasOptions_ppO2BandsHelp =>
+      'حدود ppO2 منفصلة لإزالة الضغط للغازات ذات نسبة الأكسجين المنخفضة والمتوسطة والعالية. عند تفعيلها تحل محل الحد الواحد لـ ppO2 أثناء إزالة الضغط.';
+
+  @override
+  String get divePlanner_gasOptions_hypercapniaHelp =>
+      'معدل تنفس أعلى في بداية الخروج الطارئ OC، بسبب تراكم ثاني أكسيد الكربون. بعد انتهاء مدته تستخدم الخطة RMV تحت الضغط.';
+
+  @override
   String get divePlanner_gasOptions_problemSolvingMinutes => 'زمن حل المشكلة';
+
+  @override
+  String get divePlanner_gasOptions_gasSwitchStopHelp =>
+      'الحد الأدنى لمدة التوقف بالثواني عند كل تبديل للغاز. تعيين القيمة إلى 0 يلغي التوقف الإضافي.';
 
   @override
   String get divePlanner_gasOptions_gasSwitchStopSeconds => 'توقف تبديل الغاز';
@@ -13850,6 +13929,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'فشل البحث عن الموقع. تحقق من الاتصال وحاول مرة أخرى.';
 
   @override
+  String diveSites_edit_waterType_suggested(String waterType) {
+    return 'اقتراح: $waterType';
+  }
+
+  @override
+  String get diveSites_edit_waterType_suggestedTooltip =>
+      'بناءً على إحداثيات موقع الغوص ونوعه. اضغط لاستخدامه.';
+
+  @override
   String get diveSites_edit_altitude_foundTooltip => 'وُجد لهذه الإحداثيات';
 
   @override
@@ -14275,15 +14363,15 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       many:
-          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count موقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       few:
-          '$count مواقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          '$count مواقع غوص لها إحداثيات ينقصها البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       two:
-          'موقعا غوص لهما إحداثيات ينقصهما البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          'موقعا غوص لهما إحداثيات ينقصهما البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
       one:
-          'موقع غوص واحد له إحداثيات ينقصه البلد أو المنطقة أو البلدة أو المسطح المائي.',
+          'موقع غوص واحد له إحداثيات ينقصه البلد أو المنطقة أو البلدة أو المسطح المائي أو نوع المياه.',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
@@ -25307,6 +25395,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'غاز الإنقاذ غير كافٍ لأسوأ حالة';
 
   @override
+  String plannerCanvas_bailout_gradientFactors(int low, int high) {
+    return 'محسوب عند GF $low/$high';
+  }
+
+  @override
   String get plannerCanvas_bailout_schedule => 'الجدول من أسوأ حالة';
 
   @override
@@ -25359,6 +25452,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerCanvas_bailout_title => 'إنقاذ (دائرة مفتوحة)';
+
+  @override
+  String plannerCanvas_bailout_firstStop(String depth) {
+    return 'أول توقف $depth';
+  }
+
+  @override
+  String get plannerCanvas_bailout_noStop => 'لا توقف لتخفيف الضغط';
+
+  @override
+  String plannerCanvas_bailout_timeToDepth(String depth, int minutes) {
+    return 'حتى $depth: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_timeToSurface(int minutes) {
+    return 'حتى السطح: $minutes′';
+  }
+
+  @override
+  String plannerCanvas_bailout_comparisonNote(int low, int high) {
+    return 'جدول التوقفات للمقارنة فقط. يبقى فحص الغاز والتحذيرات عند GF $low/$high.';
+  }
 
   @override
   String plannerCanvas_bailout_tts(String minutes) {
@@ -25725,6 +25841,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerSeries_scope_applyAll => 'تطبيق على كل الغطسات';
+
+  @override
+  String get plannerSeries_openCircuitOnly =>
+      'يُستخدم فقط في غطسات الدائرة المفتوحة';
 
   @override
   String plannerSeries_fill(String tank) {
@@ -26186,7 +26306,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'حدود العمق، الخلائط، استهلاك الغاز والتعبئة';
+      'حدود العمق والخلائط واستهلاك الغاز';
 
   @override
   String get planning_card_gasCalculators_title => 'حاسبات الغاز';
@@ -34163,6 +34283,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_decompression_bailoutGf_title => 'GF لصعود الطوارئ';
+
+  @override
+  String get settings_decompression_bailoutGf_same => 'مثل GF العادي';
+
+  @override
+  String get settings_decompression_bailoutGf_own => 'GF خاص بصعود الطوارئ';
+
+  @override
+  String settings_decompression_bailoutGf_lowest(int low) {
+    return 'لا يقل أبدًا عن GF المنخفض العادي لديك ($low).';
+  }
+
+  @override
+  String settings_decompression_bailoutGf_raised(
+    int fromLow,
+    int fromHigh,
+    int low,
+    int high,
+  ) {
+    return 'رُفع GF للإنقاذ من $fromLow/$fromHigh إلى $low/$high: لا يمكن أن يقل عن GF المنخفض العادي.';
+  }
+
+  @override
+  String get settings_decompression_bailoutGf_info =>
+      'لصعود الطوارئ بالدائرة المفتوحة في خطط CCR وSCR وpSCR. القيمة الأعلى تقصّر صعود الطوارئ لكنها تترك هامشًا أقل ضد مرض تخفيف الضغط. تحتفظ الغطسة على الدائرة بقيم GF الخاصة بها.';
+
+  @override
   String get settings_decompression_header_gradientFactors => 'عوامل التدرج';
 
   @override
@@ -37181,6 +37329,453 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_map_legend_photoDensityHigh => 'صور أكثر';
+
+  @override
+  String get insights_map_group_places => 'الأماكن';
+
+  @override
+  String get insights_map_layer_incidents => 'الحوادث الوشيكة';
+
+  @override
+  String get insights_map_layer_findings => 'نتائج السلامة';
+
+  @override
+  String get insights_map_layer_diveCentres => 'مراكز الغوص';
+
+  @override
+  String get insights_map_layer_chambers => 'غرف الضغط للطوارئ';
+
+  @override
+  String get insights_map_layer_wishList => 'قائمة الأمنيات';
+
+  @override
+  String get insights_map_layer_undived => 'مواقع لم يُغطس فيها';
+
+  @override
+  String get insights_map_layer_landmarks => 'المعالم';
+
+  @override
+  String get insights_map_legend_notFiltered => 'لا يتأثر بعامل التصفية';
+
+  @override
+  String insights_map_legend_labelCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get insights_map_option_includeInfo => 'تضمين مستوى المعلومات';
+
+  @override
+  String get insights_map_legend_findingsOff => 'مراجعة السلامة متوقفة';
+
+  @override
+  String get insights_map_centreSize_dives => 'الغطسات';
+
+  @override
+  String get insights_map_centreSize_fills => 'تعبئات الغاز';
+
+  @override
+  String get insights_map_centreSize_same => 'الحجم نفسه';
+
+  @override
+  String get insights_map_legend_centreSizeDives =>
+      'العلامات الأكبر تعني غطسات أكثر';
+
+  @override
+  String get insights_map_legend_centreSizeFills =>
+      'العلامات الأكبر تعني تعبئات غاز أكثر';
+
+  @override
+  String get insights_map_legend_passportFills =>
+      'التعبئات المسجلة في سجل الأسطوانة نفسها ليس لها مكان ولا تُحتسب';
+
+  @override
+  String get insights_map_card_openCentre => 'فتح المركز';
+
+  @override
+  String get insights_map_option_rings => 'حلقات المسافة';
+
+  @override
+  String get insights_map_legend_chamberUnconfirmed =>
+      'غير مؤكدة لحالات طوارئ الغوص';
+
+  @override
+  String get insights_map_legend_straightLine =>
+      'مسافة بخط مستقيم، وليست زمن الوصول.';
+
+  @override
+  String get insights_map_legend_chambersIncomplete =>
+      'هذه القائمة غير مكتملة. قد توجد غرفة ضغط في مكان لا تحيط به حلقة.';
+
+  @override
+  String get insights_map_legend_chambersNoSites =>
+      'لا توجد مواقع للقياس منها بعد';
+
+  @override
+  String get insights_map_card_chamberDirectory => 'دليل غرف الضغط';
+
+  @override
+  String get insights_map_card_notDivedYet => 'لم يُغطس فيه بعد';
+
+  @override
+  String get insights_map_card_onWishList => 'في قائمة أمنيات';
+
+  @override
+  String insights_map_card_divesYears(String dives, String years) {
+    return '$dives، $years';
+  }
+
+  @override
+  String insights_map_card_yearRange(String from, String to) {
+    return '$from إلى $to';
+  }
+
+  @override
+  String insights_map_card_fillsByMix(String fills, String mixes) {
+    return '$fills: $mixes';
+  }
+
+  @override
+  String insights_map_fillMix_air(int count) {
+    return '$count هواء';
+  }
+
+  @override
+  String insights_map_fillMix_nitrox(int count) {
+    return '$count نايتروكس';
+  }
+
+  @override
+  String insights_map_fillMix_oxygen(int count) {
+    return '$count أكسجين';
+  }
+
+  @override
+  String insights_map_fillMix_trimix(int count) {
+    return '$count ترايمكس';
+  }
+
+  @override
+  String insights_map_fillMix_heliox(int count) {
+    return '$count هيليوكس';
+  }
+
+  @override
+  String insights_map_fillMix_unknown(int count) {
+    return '$count بدون خليط مسجل';
+  }
+
+  @override
+  String insights_map_legend_rings(String near, String mid, String far) {
+    return 'حلقات عند $near و$mid و$far';
+  }
+
+  @override
+  String insights_map_card_nearestSite(String site, String distance) {
+    return 'أقرب مواقعك: $site، $distance';
+  }
+
+  @override
+  String insights_map_card_chamberChecked(String date) {
+    return 'تم التحقق في $date';
+  }
+
+  @override
+  String insights_map_card_depth(String depth) {
+    return 'العمق: $depth';
+  }
+
+  @override
+  String insights_map_card_bearing(String bearing) {
+    return 'الاتجاه: $bearing';
+  }
+
+  @override
+  String insights_map_card_reports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حادث وشيك',
+      many: '$count حادثًا وشيكًا',
+      few: '$count حوادث وشيكة',
+      two: 'حادثان وشيكان',
+      one: 'حادث وشيك واحد',
+      zero: 'لا حوادث وشيكة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_reportsUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حادث وشيك يتعذر وضعها على الخريطة',
+      many: '$count حادثًا وشيكًا يتعذر وضعها على الخريطة',
+      few: '$count حوادث وشيكة يتعذر وضعها على الخريطة',
+      two: 'حادثان وشيكان يتعذر وضعهما على الخريطة',
+      one: 'حادث وشيك واحد يتعذر وضعه على الخريطة',
+      zero: 'لا حوادث وشيكة يتعذر وضعها على الخريطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_unreviewed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في هذا العرض لم تُراجع',
+      many: '$count غطسة في هذا العرض لم تُراجع',
+      few: '$count غطسات في هذا العرض لم تُراجع',
+      two: 'غطستان في هذا العرض لم تُراجعا',
+      one: 'غطسة واحدة في هذا العرض لم تُراجع',
+      zero: 'لا غطسات غير مراجعة في هذا العرض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_findingsNoSite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'نتائج $count غطسة بلا موقع ليست على الخريطة',
+      many: 'نتائج $count غطسة بلا موقع ليست على الخريطة',
+      few: 'نتائج $count غطسات بلا موقع ليست على الخريطة',
+      two: 'نتائج غطستين بلا موقع ليست على الخريطة',
+      one: 'نتائج غطسة واحدة بلا موقع ليست على الخريطة',
+      zero: 'لا نتائج لغطسات بلا موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+      many: '$count نتيجة',
+      few: '$count نتائج',
+      two: 'نتيجتان',
+      one: 'نتيجة واحدة',
+      zero: 'لا نتائج',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_findingsOnDives(String findings, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$findings في $count غطسة',
+      many: '$findings في $count غطسة',
+      few: '$findings في $count غطسات',
+      two: '$findings في غطستين',
+      one: '$findings في غطسة واحدة',
+      zero: '$findings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centres(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزا غوص',
+      one: 'مركز غوص واحد',
+      zero: 'لا مراكز غوص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_centresNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص بلا موقع',
+      many: '$count مركز غوص بلا موقع',
+      few: '$count مراكز غوص بلا موقع',
+      two: 'مركزا غوص بلا موقع',
+      one: 'مركز غوص واحد بلا موقع',
+      zero: 'لا مراكز غوص بلا موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_fillsNoCentre(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة غاز لا تذكر مركز غوص',
+      many: '$count تعبئة غاز لا تذكر مركز غوص',
+      few: '$count تعبئات غاز لا تذكر مركز غوص',
+      two: 'تعبئتا غاز لا تذكران مركز غوص',
+      one: 'تعبئة غاز واحدة لا تذكر مركز غوص',
+      zero: 'لا تعبئات بلا مركز غوص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_fills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة غاز',
+      many: '$count تعبئة غاز',
+      few: '$count تعبئات غاز',
+      two: 'تعبئتا غاز',
+      one: 'تعبئة غاز واحدة',
+      zero: 'لا تعبئات غاز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرفة ضغط',
+      many: '$count غرفة ضغط',
+      few: '$count غرف ضغط',
+      two: 'غرفتا ضغط',
+      one: 'غرفة ضغط واحدة',
+      zero: 'لا غرف ضغط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_chambersNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرفة ضغط بلا موقع',
+      many: '$count غرفة ضغط بلا موقع',
+      few: '$count غرف ضغط بلا موقع',
+      two: 'غرفتا ضغط بلا موقع',
+      one: 'غرفة ضغط واحدة بلا موقع',
+      zero: 'لا غرف ضغط بلا موقع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_sitesBeyond(String distance, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count موقع من مواقعك تبعد أكثر من $distance عن أي غرفة مدرجة هنا',
+      many:
+          '$count موقعًا من مواقعك تبعد أكثر من $distance عن أي غرفة مدرجة هنا',
+      few: '$count مواقع من مواقعك تبعد أكثر من $distance عن أي غرفة مدرجة هنا',
+      two: 'موقعان من مواقعك يبعدان أكثر من $distance عن أي غرفة مدرجة هنا',
+      one: 'موقع واحد من مواقعك يبعد أكثر من $distance عن أي غرفة مدرجة هنا',
+      zero: 'لا مواقع أبعد من $distance عن غرفة مدرجة هنا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع مرغوب',
+      many: '$count موقعًا مرغوبًا',
+      few: '$count مواقع مرغوبة',
+      two: 'موقعان مرغوبان',
+      one: 'موقع مرغوب واحد',
+      zero: 'لا مواقع مرغوبة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_wishedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع مرغوب بلا إحداثيات',
+      many: '$count موقعًا مرغوبًا بلا إحداثيات',
+      few: '$count مواقع مرغوبة بلا إحداثيات',
+      two: 'موقعان مرغوبان بلا إحداثيات',
+      one: 'موقع مرغوب واحد بلا إحداثيات',
+      zero: 'لا مواقع مرغوبة بلا إحداثيات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع لم يُغطس فيها',
+      many: '$count موقعًا لم يُغطس فيها',
+      few: '$count مواقع لم يُغطس فيها',
+      two: 'موقعان لم يُغطس فيهما',
+      one: 'موقع واحد لم يُغطس فيه',
+      zero: 'لا مواقع لم يُغطس فيها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_undivedNoPosition(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موقع لم يُغطس فيها بلا إحداثيات',
+      many: '$count موقعًا لم يُغطس فيها بلا إحداثيات',
+      few: '$count مواقع لم يُغطس فيها بلا إحداثيات',
+      two: 'موقعان لم يُغطس فيهما بلا إحداثيات',
+      one: 'موقع واحد لم يُغطس فيه بلا إحداثيات',
+      zero: 'لا مواقع لم يُغطس فيها بلا إحداثيات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksZoom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قرّب العرض لرؤية $count معلم',
+      many: 'قرّب العرض لرؤية $count معلمًا',
+      few: 'قرّب العرض لرؤية $count معالم',
+      two: 'قرّب العرض لرؤية معلمين',
+      one: 'قرّب العرض لرؤية معلم واحد',
+      zero: 'لا معالم لعرضها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_landmarksUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معلم يتعذر وضعها على الخريطة',
+      many: '$count معلمًا يتعذر وضعها على الخريطة',
+      few: '$count معالم يتعذر وضعها على الخريطة',
+      two: 'معلمان يتعذر وضعهما على الخريطة',
+      one: 'معلم واحد يتعذر وضعه على الخريطة',
+      zero: 'لا معالم يتعذر وضعها على الخريطة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle => 'رصد الأنواع';
@@ -43494,6 +44089,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه الصيغة غير مدعومة بعد. يرجى التصدير كـ UDDF أو CSV.';
 
   @override
+  String get universalImport_profileMatch_sameClock =>
+      'نفس ملف العمق لغوصة مسجلة.';
+
+  @override
+  String universalImport_profileMatch_clockBehind(String duration) {
+    return 'نفس ملف العمق لغوصة مسجلة. الساعة متأخرة بمقدار $duration.';
+  }
+
+  @override
+  String universalImport_profileMatch_clockAhead(String duration) {
+    return 'نفس ملف العمق لغوصة مسجلة. الساعة متقدمة بمقدار $duration.';
+  }
+
+  @override
   String universalImport_fillDraft_ambiguous(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -46024,12 +46633,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appleHealth_export_subtitle =>
-      'تصبح الغطسات الجديدة والمعدلة تمارين غوص في Apple Health واللياقة. لا تُحفظ الطاقة المحروقة، لذا تضيف القليل إلى حلقة الحركة.';
+      'تصبح الغطسات الجديدة والمعدلة تمارين غوص في Apple Health واللياقة. عند تسجيل وزن الجسم تُحفظ أيضًا الطاقة النشطة المقدّرة وتُحتسب في حلقة الحركة.';
 
   @override
   String settings_appleHealth_export_since(String date) {
     return 'الغطسات منذ $date';
   }
+
+  @override
+  String get settings_appleHealth_energy_title => 'السماح بالطاقة النشطة';
+
+  @override
+  String get settings_appleHealth_energy_subtitle =>
+      'تُحفظ الغطسات بدون سعرات حتى يُسمح لـ Submersion بحفظ الطاقة النشطة.';
+
+  @override
+  String get settings_appleHealth_energy_denied =>
+      'اسمح لـ Submersion بحفظ الطاقة النشطة من الإعدادات > الخصوصية والأمن > صحتي';
 
   @override
   String get settings_appleHealth_backfill_title => 'حفظ الغطسات الأقدم أيضًا';
@@ -46752,6 +47372,57 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reparseBatch_noneWithRawData =>
       'لا توجد بيانات أولية مخزنة لإعادة التحليل في أي من الغطسات المحددة.';
+
+  @override
+  String get diveLog_selection_tooltip_setPrimarySource =>
+      'تعيين المصدر الأساسي';
+
+  @override
+  String get diveLog_primarySource_body =>
+      'اختر الكمبيوتر الذي تعرض هذه الغطسات بياناته أولاً. تبقى الملاحظات والتقييم والقيم الأخرى التي أدخلتها كما هي.';
+
+  @override
+  String get diveLog_primarySource_computerShown =>
+      'يصبح حاسوب الغوص المعروض في كل غوصة هو الحاسوب المختار، حتى لو أدخلت حاسوبًا آخر.';
+
+  @override
+  String get diveLog_primarySource_olderEdits =>
+      'قد يتم استبدال درجة التحفظ ووقت القاع اللذين غيّرتهما في إصدار أقدم من التطبيق.';
+
+  @override
+  String diveLog_primarySource_switched(int count) {
+    return 'سيتم تبديلها: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedAlready(int count) {
+    return 'تم تخطيها لأنه أساسي بالفعل: $count';
+  }
+
+  @override
+  String diveLog_primarySource_skippedNoData(int count) {
+    return 'تم تخطيها لعدم وجود بيانات منه: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_none =>
+      'لا تحتوي أي من الغطسات المحددة على كمبيوتر آخر للتبديل إليه.';
+
+  @override
+  String diveLog_primarySource_done(int count) {
+    return 'تم تعيين المصدر الأساسي. الغطسات المبدّلة: $count';
+  }
+
+  @override
+  String diveLog_primarySource_failed(int count) {
+    return 'غطسات تعذّر تبديلها: $count';
+  }
+
+  @override
+  String get diveLog_primarySource_undone => 'تمت استعادة المصدر الأساسي';
+
+  @override
+  String get changeLog_label_setPrimarySource => 'تعيين المصدر الأساسي';
 
   @override
   String get diveLog_selection_tooltip_fetchConditions => 'جلب الظروف';
@@ -52255,6 +52926,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_duplicateProfile(String duration) {
+    return 'نفس ملف العمق، الفرق بين الساعتين $duration';
+  }
+
+  @override
+  String get dataQuality_msg_duplicateProfile_sameClock =>
+      'نفس ملف العمق لغوصة أخرى';
+
+  @override
   String dataQuality_msg_split(int minutes) {
     return 'استؤنف الكمبيوتر نفسه بعد فترة سطح مدتها $minutes دقيقة';
   }
@@ -52892,8 +53572,119 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String dataQuality_profileMerge_button(int count) {
+    return 'دمج الغوصات ذات الملف نفسه ($count)';
+  }
+
+  @override
+  String get dataQuality_profileMerge_title => 'دمج الغوصات ذات الملف نفسه';
+
+  @override
+  String get dataQuality_profileMerge_body =>
+      'سجّل جهازا كمبيوتر كل غوصة من هذه الغوصات. تبقى الغوصة التي سجلتها أولاً بتاريخها ووقتها وبياناتها ما لم تبدّل بين الغوصتين، ويُضاف إليها التسجيل الآخر ككمبيوتر ثانٍ.';
+
+  @override
+  String get dataQuality_profileMerge_changed =>
+      'تغيّرت بعض هذه الغوصات أثناء فتح القائمة. حُدّثت الأزواج التي تغيّرت وأُلغي تحديدها، وأُزيلت الأزواج التي لم تعد متطابقة.';
+
+  @override
+  String dataQuality_profileMerge_selected(int count, int total) {
+    return 'تم تحديد $count من $total';
+  }
+
+  @override
+  String dataQuality_profileMerge_adds(String recording) {
+    return 'يُضاف $recording';
+  }
+
+  @override
+  String get dataQuality_profileMerge_swap => 'الاحتفاظ بالغوصة الأخرى';
+
+  @override
+  String dataQuality_profileMerge_clockApart(String duration) {
+    return 'الفرق بين الساعتين $duration';
+  }
+
+  @override
+  String get dataQuality_profileMerge_sameClock => 'الساعتان متطابقتان';
+
+  @override
+  String dataQuality_profileMerge_depthDifference(String depth) {
+    return 'متوسط فرق العمق $depth';
+  }
+
+  @override
+  String dataQuality_profileMerge_confirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دمج $count غوصة',
+      many: 'دمج $count غوصة',
+      few: 'دمج $count غوصات',
+      two: 'دمج غوصتين',
+      one: 'دمج غوصة واحدة',
+      zero: 'دمج $count غوصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_profileMerge_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم دمج $count غوصة',
+      many: 'تم دمج $count غوصة',
+      few: 'تم دمج $count غوصات',
+      two: 'تم دمج غوصتين',
+      one: 'تم دمج غوصة واحدة',
+      zero: 'تم دمج $count غوصة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dataQuality_redundantSources_button =>
       'إزالة مصادر الملفات الزائدة';
+
+  @override
+  String dataQuality_importNotes_menu(int count) {
+    return 'تنظيف ملاحظات Diving Log ($count)';
+  }
+
+  @override
+  String dataQuality_importNotes_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تنظيف ملاحظات $count غطسة؟',
+      many: 'تنظيف ملاحظات $count غطسة؟',
+      few: 'تنظيف ملاحظات $count غطسات؟',
+      two: 'تنظيف ملاحظات غطستين؟',
+      one: 'تنظيف ملاحظات غطسة واحدة؟',
+      zero: 'تنظيف ملاحظات $count غطسة؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_importNotes_body =>
+      'يزيل الأسطر التي كتبها استيراد Diving Log ولا تضيف شيئًا: اسم غاز مجرد، وأدنى نطاق ارتفاع، والبدلة عندما تكون بدلة رطبة أو جافة مرتبطة بالغطسة. يبقى كل نص آخر. يعيد التراجع الأسطر.';
+
+  @override
+  String dataQuality_importNotes_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تنظيف ملاحظات $count غطسة',
+      many: 'تم تنظيف ملاحظات $count غطسة',
+      few: 'تم تنظيف ملاحظات $count غطسات',
+      two: 'تم تنظيف ملاحظات غطستين',
+      one: 'تم تنظيف ملاحظات غطسة واحدة',
+      zero: 'تم تنظيف ملاحظات $count غطسة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dataQuality_redundantSources_title(int count) {
@@ -65601,6 +66392,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'درجة حرارة الماء - عينات درجة الحرارة المسجلة أثناء الغطسات';
 
   @override
+  String get settings_dataSources_appleHealth_dataTypeActiveEnergy =>
+      'الطاقة النشطة - الطاقة المسجلة مع تمارين الغوص';
+
+  @override
   String get settings_dataSources_appleHealth_permissionManagedInHealth =>
       'تتم إدارة وصول HealthKit من تطبيق صحة';
 
@@ -71240,6 +72035,301 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_photos_quality => 'جودة الرفع';
 
   @override
+  String get settings_photos_thumbsOnly_titleApple =>
+      'الاحتفاظ بصور مصغرة فقط لعناصر صور Apple';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleApple =>
+      'تبقى الصور ومقاطع الفيديو الكاملة في مكتبة صورك، وتجدها أجهزة Apple الأخرى لديك هناك. تعرض الأجهزة الأخرى وتطبيق الويب صورة مصغرة.';
+
+  @override
+  String get settings_photos_thumbsOnly_titleAndroid =>
+      'الاحتفاظ بصور مصغرة فقط لصور مكتبة هذا الهاتف';
+
+  @override
+  String get settings_photos_thumbsOnly_subtitleAndroid =>
+      'تبقى الصور ومقاطع الفيديو الكاملة على هذا الهاتف. إذا أخلى تطبيق صور Google مساحة، فلن يتمكن Submersion إلا من عرض الصورة المصغرة.';
+
+  @override
+  String settings_photos_thumbsOnly_turnedOff(String action) {
+    return 'لا يتم رفع أي شيء الآن. للحصول على نسخ كاملة، استخدم \"$action\".';
+  }
+
+  @override
+  String get settings_photos_thumbsOnly_saveFailed =>
+      'تعذّر حفظ هذا الإعداد. حاول مرة أخرى.';
+
+  @override
+  String settings_photos_fullCopies_dialogTitle(String account) {
+    return 'إزالة النسخ الكاملة من $account؟';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogTitleUnnamed =>
+      'إزالة النسخ الكاملة؟';
+
+  @override
+  String settings_photos_fullCopies_dialogBodyApple(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString عنصر كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+      many:
+          '$countString عنصرًا كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+      few:
+          '$countString عناصر كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+      two:
+          'عنصران كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+      one:
+          'عنصر واحد كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من مكتبة صورك.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_dialogBodyAndroid(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString عنصر كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+      many:
+          '$countString عنصرًا كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+      few:
+          '$countString عناصر كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+      two:
+          'عنصران كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+      one:
+          'عنصر واحد كحد أقصى، حوالي $size. تبقى صورة مصغرة لكل منها، ولا يُحذف أي شيء من هذا الهاتف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedApple =>
+      'تُزال فقط نسخ العناصر الموجودة في مكتبة هذا الجهاز.';
+
+  @override
+  String get settings_photos_fullCopies_dialogCheckedAndroid =>
+      'تُزال فقط نسخ العناصر الموجودة في مكتبة هذا الهاتف.';
+
+  @override
+  String get settings_photos_fullCopies_warnApple =>
+      'لا يمكن لـ Submersion التحقق من تشغيل صور iCloud. إذا كانت متوقفة، فالنسخة الكاملة الوحيدة موجودة على هذا الجهاز.';
+
+  @override
+  String get settings_photos_fullCopies_warnAndroid =>
+      'لا يمكن لـ Submersion التحقق من أن صور Google قد نسختها احتياطيًا.';
+
+  @override
+  String get settings_photos_fullCopies_keep => 'الاحتفاظ بها';
+
+  @override
+  String get settings_photos_fullCopies_remove => 'إزالة النسخ';
+
+  @override
+  String get settings_photos_fullCopies_rowTitle => 'إزالة النسخ الكاملة';
+
+  @override
+  String settings_photos_fullCopies_rowSubtitle(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString عنصر كحد أقصى، حوالي $size',
+      many: '$countString عنصرًا كحد أقصى، حوالي $size',
+      few: '$countString عناصر كحد أقصى، حوالي $size',
+      two: 'عنصران كحد أقصى، حوالي $size',
+      one: 'عنصر واحد كحد أقصى، حوالي $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_rowRemoving(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'المتبقي: $countString';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundApple(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقى $countString نسخة كاملة: غير موجودة في مكتبة هذا الجهاز.',
+      many: 'تبقى $countString نسخة كاملة: غير موجودة في مكتبة هذا الجهاز.',
+      few: 'تبقى $countString نسخ كاملة: غير موجودة في مكتبة هذا الجهاز.',
+      two: 'تبقى نسختان كاملتان: غير موجودة في مكتبة هذا الجهاز.',
+      one: 'تبقى نسخة كاملة واحدة: غير موجودة في مكتبة هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNotFoundAndroid(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقى $countString نسخة كاملة: غير موجودة في مكتبة هذا الهاتف.',
+      many: 'تبقى $countString نسخة كاملة: غير موجودة في مكتبة هذا الهاتف.',
+      few: 'تبقى $countString نسخ كاملة: غير موجودة في مكتبة هذا الهاتف.',
+      two: 'تبقى نسختان كاملتان: غير موجودة في مكتبة هذا الهاتف.',
+      one: 'تبقى نسخة كاملة واحدة: غير موجودة في مكتبة هذا الهاتف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptNoAccess(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تبقى $countString نسخة كاملة: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+      many:
+          'تبقى $countString نسخة كاملة: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+      few:
+          'تبقى $countString نسخ كاملة: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+      two:
+          'تبقى نسختان كاملتان: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+      one:
+          'تبقى نسخة كاملة واحدة: لا يمكن لـ Submersion رؤية مكتبة الصور الكاملة على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settings_photos_fullCopies_keptChanged(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقى $countString نسخة كاملة: تغيّرت الصور بعد رفعها.',
+      many: 'تبقى $countString نسخة كاملة: تغيّرت الصور بعد رفعها.',
+      few: 'تبقى $countString نسخ كاملة: تغيّرت الصور بعد رفعها.',
+      two: 'تبقى نسختان كاملتان: تغيّرت الصورتان بعد رفعهما.',
+      one: 'تبقى نسخة كاملة واحدة: تغيّرت الصورة بعد رفعها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_photos_fullCopies_startFailed =>
+      'تعذّر بدء إزالة النسخ. حاول مرة أخرى.';
+
+  @override
+  String settings_photos_status_removing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'تجري إزالة النسخ الكاملة، المتبقي: $countString';
+  }
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoving =>
+      'تجري إزالة النسخة الكاملة';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyRemoved =>
+      'أُزيلت النسخة الكاملة';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNotFound =>
+      'تم الاحتفاظ بالنسخة الكاملة: غير موجودة في مكتبة هذا الجهاز';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptNoAccess =>
+      'تم الاحتفاظ بالنسخة الكاملة: لا يوجد وصول إلى مكتبة الصور كاملة';
+
+  @override
+  String get settings_mediaStorage_transfers_state_fullCopyKeptChanged =>
+      'تم الاحتفاظ بالنسخة الكاملة: تغيّرت الصورة بعد رفعها';
+
+  @override
+  String get media_info_backupThumbnailKept => 'صورة مصغرة فقط';
+
+  @override
+  String get media_info_checkThumbnailKept =>
+      'غير موجود على هذا الهاتف. تم الاحتفاظ بالصورة المصغرة.';
+
+  @override
+  String get media_unavailablePlaceholder_thumbnailKept =>
+      'غير موجود على هذا الهاتف';
+
+  @override
+  String media_viewer_thumbnailOnly_onDevice(String device, String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'صورة مصغرة فقط. الفيديو الكامل موجود في مكتبة الصور على $device.',
+      'other':
+          'صورة مصغرة فقط. الصورة الكاملة موجودة في مكتبة الصور على $device.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_elsewhere(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'صورة مصغرة فقط. الفيديو الكامل موجود في مكتبة الصور التي أُضيف منها.',
+      'other':
+          'صورة مصغرة فقط. الصورة الكاملة موجودة في مكتبة الصور التي أُضيفت منها.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneAndroid(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video':
+          'صورة مصغرة فقط. الفيديو الكامل غير موجود على هذا الهاتف. ابحث عنه في صور Google.',
+      'other':
+          'صورة مصغرة فقط. الصورة الكاملة غير موجودة على هذا الهاتف. ابحث عنها في صور Google.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String media_viewer_thumbnailOnly_goneApple(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'video': 'صورة مصغرة فقط. لم يعد الفيديو الكامل موجودًا في مكتبة صورك.',
+      'other': 'صورة مصغرة فقط. لم تعد الصورة الكاملة موجودة في مكتبة صورك.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get settings_photos_uploadAll => 'رفع كل ما تم إرفاقه بالفعل';
 
   @override
@@ -72982,6 +74072,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get changeLog_label_visibilityReRate =>
       'أُعيد تقييم الرؤية وفق مقياس الرحلة';
+
+  @override
+  String get changeLog_label_cleanImportNotes => 'تنظيف الملاحظات المستوردة';
 
   @override
   String get changeLog_label_autoSiteLink =>
@@ -75084,6 +76177,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'حدد مدى العمق والطول الإضافيين لخطط الطوارئ، ثم اختر قاعدة الالتفاف ونسبته.';
 
   @override
+  String get info_plannerSetup_contingenciesLoop_summary => 'مدى خطط الطوارئ.';
+
+  @override
+  String get info_plannerSetup_contingenciesLoop_howToUse =>
+      'حدد مدى العمق والطول الإضافيين لخطط الطوارئ.';
+
+  @override
   String get info_plannerSetup_dpvTeam_summary =>
       'الفريق والدراجات المائية والظروف التي تقوم عليها خطة المهمة.';
 
@@ -75294,6 +76394,183 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'السرعات التي يلوّن عندها الملف الصعود ويسجّل أحداث سرعة الصعود.';
+
+  @override
+  String get planning_card_gasBlender_title => 'مزج الغازات';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'مزج الأسطوانات وإكمال تعبئتها والتعبئة من أسطوانة أخرى';
+
+  @override
+  String get navShortcut_short_nitrox => 'نيتروكس';
+
+  @override
+  String get gasBlender_start => 'البداية';
+
+  @override
+  String get gasBlender_end => 'النهاية';
+
+  @override
+  String get gasBlender_addOxygen => 'إضافة الأكسجين';
+
+  @override
+  String get gasBlender_addAir => 'إضافة الهواء';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas حتى $pressure';
+  }
+
+  @override
+  String get gasBlender_nitrox_title => 'خلاط نيتروكس';
+
+  @override
+  String get gasBlender_nitrox_desc => 'الأكسجين والهواء للنيتروكس المستهدف';
+
+  @override
+  String get gasBlender_topUp_title => 'تعبئة إضافية';
+
+  @override
+  String get gasBlender_topUp_desc => 'الخليط بعد إكمال تعبئة أسطوانة';
+
+  @override
+  String get gasBlender_transfill_title => 'نقل الغاز';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'الضغوط والخليط بعد التعبئة من أسطوانة تخزين';
+
+  @override
+  String get gasBlender_topUpGas => 'غاز التعبئة الإضافية';
+
+  @override
+  String get gasBlender_result => 'النتيجة';
+
+  @override
+  String get gasBlender_finishedMix => 'الخليط النهائي';
+
+  @override
+  String get gasBlender_settingsShared =>
+      'إعدادات مشتركة: أي تغيير هنا يسري على جميع حاسبات مزج الغازات.';
+
+  @override
+  String gasBlender_settingsFillTempNotFor(String calculator) {
+    return 'لا تُستخدم درجة حرارة التعبئة في: $calculator.';
+  }
+
+  @override
+  String gasBlender_settingsOnlyFor(String calculator) {
+    return 'فقط لـ: $calculator';
+  }
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD عند ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'التعبئة حتى، عند $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'أسطوانة التخزين';
+
+  @override
+  String get gasBlender_receiver => 'الأسطوانة المراد تعبئتها';
+
+  @override
+  String get gasBlender_equalize => 'معادلة الضغط';
+
+  @override
+  String get gasBlender_increase => 'رفع الضغط بمقدار';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'ضغط التخزين أقل من أن يحقق هذه الزيادة. هذا أعلى ضغط يمكن بلوغه.';
+
+  @override
+  String get gasBlender_carryOver => 'اعتماد ضغط التخزين المتبقي';
+
+  @override
+  String get gasBlender_error_increaseRequired => 'أدخل مقدار رفع الضغط.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'يجب أن يكون ضغط أسطوانة التخزين أعلى من ضغط الأسطوانة المراد تعبئتها.';
+
+  @override
+  String get gasBlender_error_sameCylinder =>
+      'تم اختيار الأسطوانة نفسها في الجانبين. اختر أسطوانتين مختلفتين.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure أعلى من ضغط التشغيل للأسطوانة $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_overReceiverPressure(
+    String pressure,
+    String workingPressure,
+  ) {
+    return '$pressure أعلى من ضغط التشغيل للأسطوانة المراد تعبئتها ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'هذا الخليط غير صالح للتنفس على السطح: ppO₂ هناك أقل من $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'يدخل هذه الأسطوانة غاز يحتوي على $o2 من O₂. يجب أن تكون الأسطوانة وصمامها نظيفين للأكسجين مهما كان الخليط النهائي.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'يحتوي الخليط النهائي على $o2 من O₂. يجب أن تكون الأسطوانة وصمامها نظيفين للأكسجين.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'غاز التعبئة الإضافية لا يحتوي على أكسجين ولا هيليوم، أي أنه نيتروجين نقي. تحقق من خليطه.';
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'نيتروكس بالضغط الجزئي: كمية الأكسجين التي تُضاف أولًا، ثم كمية الهواء.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'نموذج الغاز ودرجات الحرارة هي نفسها في خلاط الترايمكس، وتُضبط في إعداداته.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'أدخل الضغط ونسبة الأكسجين في البداية وفي النهاية. تُظهر النتيجة كمية الأكسجين وكمية الهواء المطلوب إضافتهما. الخطوة الأخيرة في كل مزج هي تحليل الخليط النهائي.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'الخليط الموجود في الأسطوانة بعد إكمال تعبئتها بغاز واحد، مثل الهواء فوق بقايا ترايمكس.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'أدخل ما في الأسطوانة وغاز التعبئة الإضافية والضغط النهائي. حلّل الخليط النهائي.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'ضغط الأسطوانتين والخليط في الأسطوانة المعبأة بعد انتقال الغاز من أسطوانة تخزين.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'يتدفق الغاز فقط من الضغط الأعلى إلى الأدنى، لذلك يبقى خليط أسطوانة التخزين كما هو. الضغوط هي بعد استقرار حرارة الأسطوانتين؛ بعد التعبئة مباشرة تكون الأسطوانة المعبأة دافئة وتُظهر قراءة أعلى.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'أدخل الحجم والضغط والخليط للأسطوانتين. دعهما تتعادلان أو ارفع الضغط بمقدار ثابت. لتعبئة الأسطوانة التالية، اعتمد ضغط التخزين المتبقي.';
 
   @override
   String get gasCalculators_blender_analyseNote =>
@@ -77667,6 +78944,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_siteWeatherReplace_replace => 'استبدال';
 
   @override
+  String get diveSites_moveWeather_title => 'تحديث الطقس؟';
+
+  @override
+  String diveSites_moveWeather_body(int count, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      many: '$count غطسة في $site لديها طقس تم جلبه للموقع القديم.',
+      few: '$count غطسات في $site لديها طقس تم جلبه للموقع القديم.',
+      two: 'غطستان في $site لديهما طقس تم جلبه للموقع القديم.',
+      one: 'غطسة واحدة في $site لديها طقس تم جلبه للموقع القديم.',
+    );
+    return '$_temp0 هل تريد استبداله بالطقس في الموقع الجديد؟ يتم أيضًا استبدال قيم الطقس التي أدخلتها بنفسك إلى جانبه. يتم الاحتفاظ بوصفك للطقس ودرجة حرارة الهواء والضغط السطحي.';
+  }
+
+  @override
   String get settings_conflict_field_linked => 'مرتبط';
 
   @override
@@ -78921,6 +80215,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String lakeMap_measure_sectionBed(String distance, String bed) {
     return '$distance ($bed على امتداد القاع)';
   }
+
+  @override
+  String lakeMap_measure_heading(String heading) {
+    return 'الاتجاه: $heading (الشمال الجغرافي)';
+  }
+
+  @override
+  String get lakeMap_measure_headingsTrueNorth =>
+      'الاتجاهات نسبةً إلى الشمال الجغرافي';
 
   @override
   String get lakeMap_sources_title => 'مصادر البيانات';

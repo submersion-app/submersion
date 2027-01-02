@@ -7,7 +7,6 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -177,7 +176,7 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
     // coverage) answers with an empty reading: that replaces nothing. Recent
     // hours are not such a case: the default model blend reaches the
     // present day (#5968).
-    if (!_replacesAnything(data)) return false;
+    if (!data.hasReplacingValues) return false;
     await repository.replaceDiveConditions(
       dive.id,
       fetchedFor: fetchedFor,
@@ -208,14 +207,3 @@ bool _hasGap(Dive dive) =>
     dive.weatherCode == null ||
     dive.airTemp == null ||
     dive.surfacePressure == null;
-
-/// Whether [data] holds any of the columns a replace writes. Air
-/// temperature and pressure are only ever filled, so a reading with nothing
-/// else would clear the dive's weather and put nothing in its place.
-bool _replacesAnything(WeatherData data) =>
-    data.windSpeed != null ||
-    data.windDirection != null ||
-    data.cloudCover != null ||
-    data.precipitation != null ||
-    data.humidity != null ||
-    data.weatherCode != null;

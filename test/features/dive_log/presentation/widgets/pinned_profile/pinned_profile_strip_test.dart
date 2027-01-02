@@ -452,9 +452,7 @@ void main() {
     expect(position.pixels, greaterThan(0));
   });
 
-  testWidgets('mid-condense the curve fills the height and shows no tooltip', (
-    tester,
-  ) async {
+  testWidgets('mid-condense the curve fills the height', (tester) async {
     final base = await getBaseOverrides();
     await tester.pumpWidget(
       ProviderScope(
@@ -484,11 +482,6 @@ void main() {
     );
     await tester.pump();
     expect(tester.getSize(find.byType(PinnedProfileStrip)).height, 200);
-    final c = ProviderScope.containerOf(
-      tester.element(find.byType(PinnedProfileStrip)),
-    );
-    await setCursor(c, tester, 75);
-    expect(tooltip(), findsNothing);
   });
 
   // A shadow under a see-through surface greyed the whole card; the strip
@@ -595,6 +588,70 @@ void main() {
     );
     await tester.pump();
   }
+
+  ProviderContainer containerOf(WidgetTester tester) =>
+      ProviderScope.containerOf(
+        tester.element(find.byType(PinnedProfileStrip)),
+      );
+
+  // Its surface covers the chart's own readout from there on, so the strip
+  // shows its tooltip once it is the more visible of the two (#6322).
+  testWidgets('the tooltip shows once the strip is more than half faded in', (
+    tester,
+  ) async {
+    await pumpMorphing(tester, condense: 0, background: 0.4);
+    await setCursor(containerOf(tester), tester, 75);
+    expect(tooltip(), findsNothing);
+
+    await pumpMorphing(tester, condense: 0, background: 0.6);
+    await tester.pump();
+    expect(tooltip(), findsOneWidget);
+    expect(
+      tester.getRect(tooltip()).top,
+      tester.getRect(find.byType(PinnedProfileStrip)).bottom + 4,
+    );
+  });
+
+  // Still on the chart's plot, its curve is narrower than its box: the mouse
+  // reads the sample drawn under it, not one scaled to the whole box.
+  testWidgets('condensing, the mouse reads the sample drawn under it', (
+    tester,
+  ) async {
+    await pumpMorphing(tester, condense: 0, background: 1);
+    final c = containerOf(tester);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: const Offset(500, 500));
+    // The plot runs from 30 to 370 for 0 to 1500 s: 200 is half way, 115 a
+    // quarter.
+    for (final (x, index) in [(200.0, 75), (115.0, 38), (10.0, 0)]) {
+      await mouse.moveTo(Offset(x, 100));
+      await tester.pump();
+      expect(cursor(c), closeTo(index, 1), reason: 'x=$x');
+    }
+
+    // The curve widens under a resting mouse, which then reads another one.
+    await mouse.moveTo(const Offset(115, 20));
+    await tester.pump();
+    await pumpMorphing(tester, condense: 1, background: 1);
+    await tester.pump();
+    expect(cursor(c), closeTo(115 / 400 * 150, 1));
+  });
+
+  testWidgets('a strip arriving under a resting mouse reads it out', (
+    tester,
+  ) async {
+    await pumpMorphing(tester, condense: 1, background: 1);
+    final c = containerOf(tester);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    // Added on the strip: the mouse tracker sends an enter and no hover.
+    await mouse.addPointer(location: const Offset(200, 20));
+    await tester.pump();
+    await tester.pump();
+    expect(cursor(c), closeTo(75, 1));
+    expect(tooltip(), findsOneWidget);
+  });
 
   // The strip's shading is drawn over the chart's own while it fades in; at
   // full strength the two stacked into a darker blue. It cross-fades instead.

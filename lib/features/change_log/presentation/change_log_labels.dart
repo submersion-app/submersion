@@ -85,12 +85,14 @@ String changeLogStoredLabel(AppLocalizations l, String label) =>
       ChangeLogLabels.accountMigration => l.changeLog_label_accountMigration,
       ChangeLogLabels.tableEditor => l.changeLog_label_tableEditor,
       ChangeLogLabels.removeSource => l.changeLog_label_removeSource,
+      ChangeLogLabels.setPrimarySource => l.changeLog_label_setPrimarySource,
       ChangeLogLabels.removeBackupCylinders =>
         l.changeLog_label_removeBackupCylinders,
       ChangeLogLabels.removeDuplicateCylinders =>
         l.changeLog_label_removeDuplicateCylinders,
       ChangeLogLabels.updatePlannedDives =>
         l.changeLog_label_updatePlannedDives,
+      ChangeLogLabels.cleanImportNotes => l.changeLog_label_cleanImportNotes,
       ChangeLogLabels.sidemountStandIn => l.changeLog_label_sidemountStandIn,
       ChangeLogLabels.moveMedia => l.changeLog_label_moveMedia,
       ChangeLogLabels.unlinkMedia => l.changeLog_label_unlinkMedia,

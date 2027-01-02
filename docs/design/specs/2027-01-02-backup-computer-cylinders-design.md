@@ -14,7 +14,7 @@ by dive.
 ## What changes
 
 1. **A computer can be marked as a backup** (`dive_computers.is_backup`,
-   schema 820, synced, off by default). The switch sits on the computer's page.
+   schema 840, synced, off by default). The switch sits on the computer's page.
 2. **Merging leaves out** the cylinders only a backup computer lists.
    This covers the dive computer download, the cloud imports that merge
    through the same service, and **Combine dives**.

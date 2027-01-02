@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tissue_pressure_bar_chart.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -76,12 +77,14 @@ Future<ProviderContainer> _mount(
   WidgetTester tester,
   Widget child, {
   List<Override> overrides = const [],
+  PlanResultRunner runner = const InlinePlanResultRunner(),
 }) async {
   await tester.pumpWidget(
     testApp(
       locale: const Locale('en'),
       overrides: [
-        ...plannerResultsInline(),
+        planResultsSettleDelayProvider.overrideWithValue(Duration.zero),
+        planResultRunnerProvider.overrideWithValue(runner),
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
         ...overrides,
       ],
@@ -102,6 +105,57 @@ Finder get _bailoutChip => find.descendant(
 );
 
 void main() {
+  testWidgets(
+    'Results uses the displayed bailout ascent and restores loop tissues',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final scope = await _mount(
+        tester,
+        Column(
+          children: [
+            const ChartModeToggle(),
+            Expanded(child: PlanResultsSheet(controller: ScrollController())),
+          ],
+        ),
+      );
+      final loop = scope.read(activePlanOutcomeProvider).tissueProfile!;
+      final bars = find.byType(TissuePressureBarChart);
+      TissuePressureBarChart chart() =>
+          tester.widget<TissuePressureBarChart>(bars);
+      expect(chart().status.compartments, loop.bottom.state.compartments);
+      await tester.tap(_bailoutChip);
+      await tester.pumpAndSettle();
+      final bailout = scope.read(planChartBailoutProvider).picture!;
+      final profile = bailout.tissueProfile!;
+      expect(profile.bottom.seconds, bailout.worstCase.runtimeSeconds);
+      expect(profile.bottom.depth, bailout.worstCase.depthMeters);
+      expect(chart().status.compartments, profile.bottom.state.compartments);
+      expect(find.textContaining('Bailout · '), findsOneWidget);
+      expect(profile.samples.last.seconds, bailout.ceilingTrace.last.$1);
+      expect(profile.samples.last.depth, 0);
+      final ascent = profile.samples.firstWhere(
+        (s) =>
+            s.seconds > bailout.worstCase.ascentStartRuntimeSeconds &&
+            s.depth > 0 &&
+            s.depth != loop.at(s.seconds.toDouble()).depth,
+      );
+      scope.read(scrubTimeProvider.notifier).state = ascent.seconds.toDouble();
+      await tester.pumpAndSettle();
+      final status = chart().status;
+      expect(status.currentDepthMeters, ascent.depth);
+      expect(status.compartments, ascent.state.compartments);
+      expect(find.text('${status.gf99.toStringAsFixed(0)}%'), findsWidgets);
+      expect(find.text('${status.surfGf.toStringAsFixed(0)}%'), findsWidgets);
+      scope.read(scrubTimeProvider.notifier).state = null;
+      await tester.tap(_bailoutChip);
+      await tester.pumpAndSettle();
+      expect(chart().status.compartments, loop.bottom.state.compartments);
+    },
+  );
+
   testWidgets('Bailout is one chip, and the plan view has none', (
     tester,
   ) async {
@@ -111,6 +165,55 @@ void main() {
     expect(find.text('Bailout'), findsOneWidget);
     expect(find.text('CCR'), findsNothing);
     expect(tester.widget<PlanChip>(_bailoutChip).emphasized, isFalse);
+  });
+
+  testWidgets("it names the bailout's gradient factors where they are not the "
+      "plan's (#5924)", (tester) async {
+    final container = await _mount(tester, const ChartModeToggle());
+    expect(tester.widget<PlanChip>(_bailoutChip).value, isNull);
+
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.updateBailoutGradientFactors(100, 100);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 100/100');
+
+    notifier.updateBailoutGradientFactors(null, null);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, isNull);
+  });
+
+  testWidgets('it names the gradient factors of the curve on screen until the '
+      "edit's own curve is in (#5924)", (tester) async {
+    final runner = HeldPlanResultRunner();
+    final container = await _mount(
+      tester,
+      const ChartModeToggle(),
+      runner: runner,
+    );
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    Future<void> finish() async {
+      runner.latest(computeBailout).finish();
+      await tester.pumpAndSettle();
+    }
+
+    notifier.updateBailoutGradientFactors(50, 85);
+    await tester.pumpAndSettle();
+    await finish();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 50/85');
+
+    notifier.updateBailoutGradientFactors(100, 100);
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 50/85');
+
+    await finish();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 100/100');
+
+    // A failed run leaves no curve, so the chip names what the plan asks for.
+    notifier.updateBailoutGradientFactors(60, 90);
+    await tester.pumpAndSettle();
+    runner.latest(computeBailout).fail(StateError('no bailout'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PlanChip>(_bailoutChip).value, 'GF 60/90');
   });
 
   testWidgets('tapping it turns the Bailout view on, and off again', (

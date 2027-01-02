@@ -9,6 +9,8 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_provenance.dart';
+import 'package:submersion/features/media_store/domain/library_thumbnail_rule.dart';
+import 'package:submersion/features/media_store/presentation/providers/library_thumbnails_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
 /// The newest upload row for one media id, reduced to the domain shape.
@@ -78,6 +80,9 @@ final mediaProvenanceProvider = Provider.family<MediaProvenance, MediaItem>((
     queue: queue,
     storeId: storeId,
     lightroomAccountIds: {?ref.watch(lightroomAccountProvider).value?.id},
+    library:
+        ref.watch(libraryThumbnailRuleProvider).value ??
+        LibraryThumbnailRule.off,
   );
 }, isAutoDispose: true);
 

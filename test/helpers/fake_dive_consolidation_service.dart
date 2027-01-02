@@ -77,6 +77,7 @@ class FakeDiveConsolidationService extends DiveConsolidationService {
     required String targetDiveId,
     required List<String> secondaryDiveIds,
     ConsolidationAlignment? alignment,
+    Map<String, int> placements = const {},
     Set<String>? leaveOutTankIds,
     bool? treatAsBackup,
   }) async {

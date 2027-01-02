@@ -59,7 +59,7 @@ class DiveComputers extends Table {
   IntColumn get standInLeftSlot => integer().withDefault(const Constant(0))();
 
   /// Only carried as a backup, so a merge leaves out the cylinders only this
-  /// computer lists (v820, issue #6410). One with a pressure, a gas switch or
+  /// computer lists (v840, issue #6410). One with a pressure, a gas switch or
   /// a value the diver set is kept.
   BoolColumn get isBackup => boolean().withDefault(const Constant(false))();
   TextColumn get notes => text().withDefault(const Constant(''))();

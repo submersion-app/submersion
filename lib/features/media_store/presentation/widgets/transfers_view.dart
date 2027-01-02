@@ -107,8 +107,33 @@ class _TransferTile extends ConsumerWidget {
     // a row never looks like an upload. 'failed' is the deliberate
     // exception - what went wrong outranks which direction it was going, so
     // both directions keep the error icon in the error color.
-    final isDelete = entry.direction == 'delete';
+    final isRemoval = entry.direction == kRemovalDirection;
+    final isDelete = isRemoval || entry.direction == 'delete';
     final (icon, label) = switch (entry.state) {
+      // A removal gives up only the full copy, and says so: "Removing from
+      // cloud" would read as losing the photo (issue #5815).
+      'transferring' when isRemoval => (
+        Icons.delete_outline,
+        l10n.settings_mediaStorage_transfers_state_fullCopyRemoving,
+      ),
+      'done' when isRemoval => switch (copyKeptReason(entry)) {
+        null => (
+          Icons.delete_outline,
+          l10n.settings_mediaStorage_transfers_state_fullCopyRemoved,
+        ),
+        CopyKept.notFound => (
+          Icons.cloud_done,
+          l10n.settings_mediaStorage_transfers_state_fullCopyKeptNotFound,
+        ),
+        CopyKept.noAccess => (
+          Icons.cloud_done,
+          l10n.settings_mediaStorage_transfers_state_fullCopyKeptNoAccess,
+        ),
+        CopyKept.changed => (
+          Icons.cloud_done,
+          l10n.settings_mediaStorage_transfers_state_fullCopyKeptChanged,
+        ),
+      },
       'transferring' => (
         isDelete ? Icons.delete_outline : Icons.cloud_upload,
         isDelete

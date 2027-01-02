@@ -157,7 +157,7 @@ void main() {
     );
 
     expect(await runner.exportDive('d1'), HealthExportOutcome.saved);
-    expect(health.workouts['d1']!.syncVersion, 200);
+    expect(health.workouts['d1']!.diveVersion, 200);
     expect(records.recordFor('d1')!.syncVersion, 200);
   });
 
