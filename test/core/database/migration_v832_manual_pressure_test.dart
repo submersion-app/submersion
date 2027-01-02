@@ -8,13 +8,16 @@ import 'package:submersion/core/database/database.dart';
 // Use raw inserts so SQLite, rather than a repository or companion, supplies
 // the defaults and enforces the constraints on both installation paths.
 Future<void> verifyPressureStorage(AppDatabase db) async {
-  Future<void> insert(String id, {String? diveId, double? pressure = 187.5}) =>
-      db.customStatement(
-        'INSERT INTO manual_pressure_observations '
-        '(id, diver_id, dive_id, pressure_bar, observed_at, created_at, updated_at) '
-        "VALUES (?, 'a', ?, ?, 123, 124, 125)",
-        [id, diveId, pressure],
-      );
+  Future<void> insert(
+    String id, {
+    String? diveId,
+    double? pressure = 187.5,
+  }) => db.customStatement(
+    'INSERT INTO manual_pressure_observations '
+    '(id, diver_id, dive_id, pressure_bar, observed_at, created_at, updated_at) '
+    "VALUES (?, 'a', ?, ?, 123, 124, 125)",
+    [id, diveId, pressure],
+  );
 
   final observations = db.select(db.manualPressureObservations);
   await insert('quick');
